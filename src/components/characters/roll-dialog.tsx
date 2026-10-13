@@ -11,6 +11,7 @@ import { injuryOperation, intimidateReach, rallyStances, taskDice, type CombatTa
 import { localName, localText } from "@/lib/localize";
 import { ResultCard, type DiceT } from "@/components/dice/dice-roller";
 import { Chip } from "@/components/ui/choice";
+import { FavouredMark } from "@/components/ui/favoured-mark";
 import type { Operation } from "@/rules/operations";
 import { virtueUsesLeft } from "@/rules/virtues";
 
@@ -173,6 +174,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
           <ul className="mt-2 flex flex-wrap gap-1 text-xs" aria-label={t("explain")}>
             {built.notes.map((n, i) => (
               <li key={i} className="rounded-full border border-gold/60 bg-parchment-light px-2 py-0.5">
+                {n.code === "favoured.skill" && <FavouredMark on className="mr-1 text-rubric" />}
                 {t(`notes.${n.code}` as never, (n.params ?? {}) as never)}
               </li>
             ))}

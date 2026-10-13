@@ -34,9 +34,9 @@ export function RollFeed({ rolls, nameFor }: { rolls: RollLogRow[]; nameFor: (ro
               </time>
             </div>
             <div className="mt-0.5 flex flex-wrap items-center gap-x-1">
-              {r.featKept !== null && <FeatDie face={r.featKept} className="h-8 w-8" />}
+              {r.featKept !== null && <FeatDie face={r.featKept} compact className="h-8 w-8" />}
               {r.successDice.map((d, i) => (
-                <SuccessDie key={i} face={d} dimmed={r.successValues[i] === 0} className="h-8 w-8" />
+                <SuccessDie key={i} face={d} dimmed={r.successValues[i] === 0} compact className="h-8 w-8" />
               ))}
               <span className="font-semibold">
                 = {r.total}

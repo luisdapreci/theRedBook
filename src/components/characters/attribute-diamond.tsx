@@ -19,7 +19,7 @@ type Props = {
   tn: number;
   rating: number;
   derived: { label: string; value: number | string };
-  labels: { tn: string; rating: string };
+  labels: { tn: string; targetNumber: string; rating: string };
 };
 
 /** Attribute block of the character sheet: TN in the large diamond, rating above, derived stat below. */
@@ -27,50 +27,57 @@ export function AttributeDiamond({ name, tn, rating, derived, labels }: Props) {
   return (
     <figure className="flex flex-col items-center">
       <figcaption className="font-display text-sm font-bold uppercase tracking-wider text-rubric sm:text-base">{name}</figcaption>
-      <svg
-        viewBox="0 0 150 150"
-        role="img"
-        aria-label={`${name}: ${labels.tn} ${tn}, ${labels.rating} ${rating}, ${derived.label} ${derived.value}`}
-        className="w-full max-w-44"
-      >
-        <g className="stroke-rubric" fill="none" strokeLinecap="round">
-          <Vine />
-          <polygon points={diamond(BIG.cx, BIG.cy, BIG.h)} className="fill-parchment-light" stroke="none" />
-          <path d={ruledDiamond(BIG.cx, BIG.cy, BIG.h, 1.8)} strokeWidth="1.6" />
-          <polygon points={diamond(BIG.cx, BIG.cy, BIG.h - 6)} strokeWidth="1" />
-          {[UP, DOWN].map((d) => (
-            <g key={d.cy}>
-              <polygon points={diamond(d.cx, d.cy, d.h)} className="fill-parchment-light" stroke="none" />
-              <path d={ruledDiamond(d.cx, d.cy, d.h, 1.4)} strokeWidth="1.4" />
-            </g>
-          ))}
-        </g>
-        <g className="fill-ink font-display" textAnchor="middle" dominantBaseline="central" fontWeight="700">
-          <text x={BIG.cx} y={BIG.cy + 1} fontSize="32">
-            {tn}
-          </text>
-          <text x={UP.cx} y={UP.cy + 1} fontSize="20">
-            {rating}
-          </text>
-          <text x={DOWN.cx} y={DOWN.cy + 1} fontSize="20">
-            {derived.value}
-          </text>
-        </g>
-        <g className="fill-rubric font-display uppercase" textAnchor="middle" fontSize="11" fontWeight="700" letterSpacing="0.5">
-          <text x="28" y="112">
-            {labels.tn}
-          </text>
-          <text x={UP.cx} y="12">
-            {labels.rating}
-          </text>
-          <text x={DOWN.cx} y="146">
-            {derived.label}
-          </text>
-        </g>
-      </svg>
+      <div className="relative w-full max-w-44">
+        <svg
+          viewBox="0 0 150 150"
+          role="img"
+          aria-label={`${name}: ${labels.targetNumber} ${tn}, ${labels.rating} ${rating}, ${derived.label} ${derived.value}`}
+          className="w-full"
+        >
+          <g className="stroke-rubric" fill="none" strokeLinecap="round">
+            <Vine />
+            <polygon points={diamond(BIG.cx, BIG.cy, BIG.h)} className="fill-parchment-light" stroke="none" />
+            <path d={ruledDiamond(BIG.cx, BIG.cy, BIG.h, 1.8)} strokeWidth="1.6" />
+            <polygon points={diamond(BIG.cx, BIG.cy, BIG.h - 6)} strokeWidth="1" />
+            {[UP, DOWN].map((d) => (
+              <g key={d.cy}>
+                <polygon points={diamond(d.cx, d.cy, d.h)} className="fill-parchment-light" stroke="none" />
+                <path d={ruledDiamond(d.cx, d.cy, d.h, 1.4)} strokeWidth="1.4" />
+              </g>
+            ))}
+          </g>
+          <g className="fill-rubric font-display" textAnchor="middle" dominantBaseline="central" fontWeight="700">
+            <text x={BIG.cx} y={BIG.cy + 1} fontSize="32">
+              {tn}
+            </text>
+            <text x={UP.cx} y={UP.cy + 1} fontSize="20">
+              {rating}
+            </text>
+            <text x={DOWN.cx} y={DOWN.cy + 1} fontSize="20">
+              {derived.value}
+            </text>
+          </g>
+        </svg>
+        {/* HTML labels keep a readable size when the diagram shrinks on phones. */}
+        <span aria-hidden="true" className={`${LABEL} left-[18.7%] top-[77%]`}>
+          <span className="sm:hidden">{labels.tn}</span>
+          <span className="hidden w-min whitespace-normal text-center sm:block">{labels.targetNumber}</span>
+        </span>
+        <span aria-hidden="true" className={`${LABEL} left-[70.7%] top-[6%]`}>
+          {labels.rating}
+        </span>
+        {/* Phones: pin the long derived label to the right edge so it can't spill into the next column. */}
+        <span aria-hidden="true" className={`${LABEL} top-[96%] left-[70.7%] max-sm:right-0 max-sm:left-auto max-sm:translate-x-0`}>
+          {derived.label}
+        </span>
+      </div>
     </figure>
   );
 }
+
+// The sheet's labels are bold ink capitals in the body serif.
+const LABEL =
+  "pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap font-serif text-[10px] font-bold uppercase leading-none tracking-wide text-ink sm:text-xs";
 
 function Vine() {
   return (

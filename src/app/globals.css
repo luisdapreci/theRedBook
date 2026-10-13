@@ -1,14 +1,14 @@
 @import "tailwindcss";
 
 @theme {
-  --color-parchment: #f3e9d2;
-  --color-parchment-light: #faf4e6;
-  --color-parchment-dark: #e2d2ad;
+  --color-parchment: #fffdee;
+  --color-parchment-light: #fffef8;
+  --color-parchment-dark: #ebe7e2;
   --color-ink: #2b2118;
   --color-blood: #7a1712;
   --color-blood-dark: #5a0f0b;
   --color-gold: #b08d3c;
-  --color-rubric: #a8443a;
+  --color-rubric: #ac473d;
   --font-display: var(--font-cinzel), serif;
   --font-serif: var(--font-garamond), Georgia, serif;
 }
@@ -19,4 +19,24 @@ body {
   font-family: var(--font-serif);
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);
+}
+
+/* Book hierarchy: section heads are rubric display caps, all heads slightly letterspaced. Utilities still override. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    letter-spacing: 0.04em;
+  }
+  h2 {
+    color: var(--color-rubric);
+  }
+}
+
+/* The sheet's hand-ruled line under each skill (Core Rulebook art). */
+@utility row-rule {
+  background-image: url(/ornaments/row-rule.svg);
+  background-position: left bottom;
+  background-size: 100% 3px;
+  background-repeat: no-repeat;
 }

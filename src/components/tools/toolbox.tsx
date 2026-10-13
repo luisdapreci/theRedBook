@@ -9,6 +9,7 @@ import type { FeatFace } from "@/rules/dice";
 import { featEntry, generateNamelessThing, randomName, rollFeat, rollOdds, rollTable, type NamelessThing } from "@/rules/tools";
 import { Chip } from "@/components/ui/choice";
 import { FeatDie, SuccessDie } from "@/components/dice/die-face";
+import { useStoredState } from "@/lib/use-stored-state";
 
 const panel = "rounded-lg border border-gold/50 bg-parchment-light p-3";
 const btn = "rounded-md border border-ink/30 px-2 py-1 text-sm hover:border-blood disabled:opacity-40";
@@ -32,7 +33,7 @@ export function Toolbox({ cultures, features, tables }: Props) {
 
 function BookTables({ tables }: { tables: RollTable[] }) {
   const t = useTranslations("tools");
-  const [tableId, setTableId] = useState(tables[0].id);
+  const [tableId, setTableId] = useStoredState("tools.bookTable", tables[0].id);
   const [mode, setMode] = useState<"normal" | "favoured" | "ill-favoured">("normal");
   const [count, setCount] = useState(1);
   const [results, setResults] = useState<{ value: number; name: string; text: string }[]>([]);
@@ -91,7 +92,7 @@ function BookTables({ tables }: { tables: RollTable[] }) {
           {results.map((r, i) => (
             <li key={i} className="rounded-md border border-blood/40 bg-blood/5 p-2">
               <p className="flex items-center gap-2 font-semibold">
-                {table.die === "feat" ? <FeatDie face={r.value as FeatFace} className="h-8 w-8" /> : <SuccessDie face={r.value} className="h-8 w-8" />}
+                {table.die === "feat" ? <FeatDie face={r.value as FeatFace} compact className="h-8 w-8" /> : <SuccessDie face={r.value} compact className="h-8 w-8" />}
                 {r.name}
               </p>
               {r.text && <p>{r.text}</p>}
@@ -198,7 +199,7 @@ function NameGenerator({ cultures, features }: { cultures: Culture[]; features: 
 
 function EncounterTables({ tables }: { tables: Tables }) {
   const t = useTranslations("tools");
-  const [tableId, setTableId] = useState(tables.encounters[0]?.id ?? "");
+  const [tableId, setTableId] = useStoredState("tools.encounterTable", tables.encounters[0]?.id ?? "");
   const [face, setFace] = useState<FeatFace | null>(null);
   const table = tables.encounters.find((x) => x.id === tableId) ?? tables.encounters[0];
   const entry = table && face ? featEntry(table, face) : null;
@@ -228,7 +229,7 @@ function EncounterTables({ tables }: { tables: Tables }) {
       {entry && face && (
         <div className="mt-2 rounded-md border border-blood/40 bg-blood/5 p-2 text-sm" role="status">
           <p className="flex items-center gap-2 font-semibold">
-            <FeatDie face={face} className="h-8 w-8" />
+            <FeatDie face={face} compact className="h-8 w-8" />
             {entry.name}
           </p>
           <p>{entry.text}</p>

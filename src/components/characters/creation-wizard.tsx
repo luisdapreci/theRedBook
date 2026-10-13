@@ -27,6 +27,8 @@ import { MAJOR_EVENTS, SKILLS } from "@/rules/constants";
 import { heirContext } from "@/rules/heir";
 import { localName, localText } from "@/lib/localize";
 import { Chip, OptionCard, Section } from "@/components/ui/choice";
+import { RankPips } from "@/components/ui/rank-pips";
+import { FavouredMark } from "@/components/ui/favoured-mark";
 import { createCharacterAction } from "@/app/characters/actions";
 
 const STEPS = ["culture", "attributes", "skills", "calling", "experience", "gear", "virtues", "review"] as const;
@@ -192,7 +194,7 @@ export function CreationWizard({ content, parent }: { content: CoreContent; pare
         <>
           {parent && heir && <HeirStep content={content} parent={parent.character} heir={heir} draft={draft} update={update} />}
           <MajorEventSection content={content} draft={draft} update={update} heir={heir} />
-          <ExperienceStep culture={culture} draft={draft} update={update} points={previousExperiencePoints(draft, heir)} />
+          <ExperienceStep culture={culture} draft={draft} update={update} heir={heir} points={previousExperiencePoints(draft, heir)} />
         </>
       )}
       {draft && culture && step === "gear" && <GearStep content={content} culture={culture} draft={draft} update={update} heir={heir} />}
@@ -409,6 +411,7 @@ function SkillsStep({ content, culture, draft, update }: StepProps & { content: 
         <div className="flex flex-wrap gap-2">
           {culture.favouredSkillOptions.map((s) => (
             <Chip key={s} selected={draft.cultureFavouredSkill === s} onClick={() => update({ cultureFavouredSkill: s })}>
+              <FavouredMark on={draft.cultureFavouredSkill === s} className="mr-1.5" />
               {t(`terms.skills.${s}`)} ({skills[s]})
             </Chip>
           ))}
@@ -489,6 +492,7 @@ function CallingStep({ content, draft, update }: StepProps & { content: CoreCont
           <div className="flex flex-wrap gap-2">
             {calling.favouredSkills.map((s) => (
               <Chip key={s} selected={draft.callingFavouredSkills.includes(s)} onClick={() => toggle(s)}>
+                <FavouredMark on={draft.callingFavouredSkills.includes(s)} className="mr-1.5" />
                 {t(`terms.skills.${s}`)}
               </Chip>
             ))}
@@ -534,6 +538,7 @@ function HeirStep({ content, parent, heir, draft, update }: StepProps & { conten
         <div className="flex flex-wrap gap-2">
           {heir.favouredSkills.map((s) => (
             <Chip key={s} selected={choice.heritageSkill === s} onClick={() => update({ heir: { ...choice, heritageSkill: s } })}>
+              <FavouredMark on={choice.heritageSkill === s} className="mr-1.5" />
               {t(`terms.skills.${s}`)}
             </Chip>
           ))}
@@ -556,9 +561,10 @@ function HeirStep({ content, parent, heir, draft, update }: StepProps & { conten
   );
 }
 
-function ExperienceStep({ culture, draft, update, points }: StepProps & { culture: Culture; points: number }) {
+function ExperienceStep({ culture, draft, update, points, heir }: StepProps & { culture: Culture; points: number; heir?: HeirContext }) {
   const t = useTranslations();
   const skills = baseSkills(culture);
+  const favoured = startingFavoured(draft, heir);
   const profs = baseProficiencies(draft);
   const spent = previousExperienceSpent(culture, draft);
   const left = points - spent;
@@ -581,6 +587,7 @@ function ExperienceStep({ culture, draft, update, points }: StepProps & { cultur
               <RatingRow
                 key={s}
                 label={t(`terms.skills.${s}`)}
+                favoured={favoured.has(s)}
                 value={skillValue(s)}
                 min={skills[s]}
                 max={Math.max(skills[s], MAX_PE_SKILL)}
@@ -607,18 +614,36 @@ function ExperienceStep({ culture, draft, update, points }: StepProps & { cultur
   );
 }
 
-function RatingRow({ label, value, min, max, onChange }: { label: string; value: number; min: number; max: number; onChange: (v: number) => void }) {
+function RatingRow({
+  label,
+  favoured,
+  value,
+  min,
+  max,
+  onChange,
+}: {
+  label: string;
+  favoured?: boolean;
+  value: number;
+  min: number;
+  max: number;
+  onChange: (v: number) => void;
+}) {
+  const t = useTranslations("dice");
   const btn = "h-8 w-8 rounded border border-ink/30 disabled:opacity-25";
   return (
     <div className="flex items-center justify-between gap-2 border-b border-ink/10 py-1 text-sm">
-      <span>{label}</span>
+      <span>
+        {favoured !== undefined && <FavouredMark on={favoured} className={`mr-2 ${favoured ? "text-rubric" : "text-rubric/40"}`} />}
+        {favoured && <span className="sr-only">{t("favoured")}: </span>}
+        {label}
+      </span>
       <span className="flex items-center gap-2">
         <button type="button" className={btn} disabled={value <= min} onClick={() => onChange(value - 1)} aria-label={`− ${label}`}>
           −
         </button>
-        <span className="w-14 text-center tracking-widest" aria-label={String(value)}>
-          {"◆".repeat(value)}
-          <span className="text-ink/20">{"◇".repeat(Math.max(0, 6 - value))}</span>
+        <span className="flex w-16 justify-center">
+          <RankPips value={value} />
         </span>
         <button type="button" className={btn} disabled={value >= max} onClick={() => onChange(value + 1)} aria-label={`+ ${label}`}>
           +

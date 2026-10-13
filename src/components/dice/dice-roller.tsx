@@ -139,23 +139,23 @@ export function ResultCard({ entry, t, large = false }: { entry: RollEntry; t: T
       className={`rounded-lg border bg-parchment-light p-3 ${large ? "border-blood shadow-md" : "border-gold/40"}`}
       aria-live={large ? "polite" : undefined}
     >
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-baseline gap-x-3 text-sm">
+        {verdict && (
+          <span className={`font-display ${large ? "text-2xl" : "text-base"} ${r.passed ? "text-green-800" : "text-blood"}`}>{verdict}</span>
+        )}
+        <span className={large && !verdict ? "font-display text-2xl" : "font-semibold"}>
+          {t("total")}: {r.total}
+          {r.tn !== undefined && <span className="text-ink/60"> / {r.tn}</span>}
+        </span>
+        <span className="text-ink/70">{t("icons", { count: r.icons })}</span>
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
         {r.featDice.map((f, i) => (
           <FeatDie key={`f${i}`} face={f} kept={i === keptIndex} />
         ))}
         {r.successDice.map((d, i) => (
           <SuccessDie key={`s${i}`} face={d} dimmed={r.successValues[i] === 0} />
         ))}
-      </div>
-      <div className="mt-2 flex flex-wrap items-baseline gap-x-3 text-sm">
-        <span className={large ? "font-display text-2xl" : "font-semibold"}>
-          {t("total")}: {r.total}
-          {r.tn !== undefined && <span className="text-ink/60"> / {r.tn}</span>}
-        </span>
-        {verdict && (
-          <span className={`font-semibold ${r.passed ? "text-green-800" : "text-blood"}`}>{verdict}</span>
-        )}
-        <span className="text-ink/70">{t("icons", { count: r.icons })}</span>
       </div>
     </article>
   );

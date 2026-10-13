@@ -29,11 +29,14 @@ import { GearPanel } from "./gear-panel";
 import { HeirPanel, TreasurePanel } from "./treasure-panel";
 import { StriderPanel } from "./strider-panel";
 import { AttributeDiamond } from "./attribute-diamond";
+import { FavouredMark } from "@/components/ui/favoured-mark";
+import { SprigRule, ThornRule } from "@/components/ornaments";
+import { RankPips } from "@/components/ui/rank-pips";
 
 type State = Character["state"];
 
 // The stat printed in each attribute's lower diamond on the official sheet.
-const SHEET_DERIVED = { strength: "endurance", heart: "hope", wits: "parry" } as const;
+const SHEET_DERIVED = { strength: "maxEndurance", heart: "maxHope", wits: "parry" } as const;
 
 export function CharacterSheet({
   id,
@@ -53,6 +56,8 @@ export function CharacterSheet({
   const [intent, setIntent] = useState<RollIntent | null>(null);
   const [events, setEvents] = useState<OperationEvent[]>([]);
   const [saveError, setSaveError] = useState(false);
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [lastChange, setLastChange] = useState<{ field: TrackerField; label: string; from: number } | null>(null);
   const [busy, startOperation] = useTransition();
   const [, startSaving] = useTransition();
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -74,19 +79,37 @@ export function CharacterSheet({
     if (Object.keys(toSave).length) await updateCharacterState(id, toSave);
   };
 
+  const savePending = () => {
+    const toSave = pending.current;
+    pending.current = {};
+    startSaving(async () => {
+      const res = await updateCharacterState(id, toSave);
+      // Keep the failed patch so Retry (or the next change) resends it.
+      if (!res.ok) pending.current = { ...toSave, ...pending.current };
+      setSaveError(!res.ok);
+      setSaveState(res.ok ? "saved" : "error");
+    });
+  };
+
   const patchState = (patch: Partial<State>) => {
     setCharacter((c) => ({ ...c, state: { ...c.state, ...patch } }));
     pending.current = { ...pending.current, ...patch };
+    setSaveState("saving");
     if (saveTimer.current) clearTimeout(saveTimer.current);
     // Debounced so rapid +/- taps become one write.
-    saveTimer.current = setTimeout(() => {
-      const toSave = pending.current;
-      pending.current = {};
-      startSaving(async () => {
-        const res = await updateCharacterState(id, toSave);
-        setSaveError(!res.ok);
-      });
-    }, 600);
+    saveTimer.current = setTimeout(savePending, 600);
+  };
+
+  const changeTracker = (field: TrackerField, label: string, value: number) => {
+    // Consecutive taps on one tracker undo as a single change.
+    setLastChange((l) => (l?.field === field ? l : { field, label, from: character.state[field] }));
+    patchState({ [field]: value });
+  };
+
+  const undoTracker = () => {
+    if (!lastChange) return;
+    patchState({ [lastChange.field]: lastChange.from });
+    setLastChange(null);
   };
 
   // p. 170: outside combat, an Eye on a roll or Shadow gained raises the Company's Eye Awareness.
@@ -100,7 +123,10 @@ export function CharacterSheet({
       await flushPending();
       const res = await runCharacterOperation(id, op);
       setSaveError(!res.ok && !res.error);
-      if (res.character) setCharacter(res.character);
+      if (res.character) {
+        setCharacter(res.character);
+        setLastChange(null);
+      }
       setEvents(res.error ? [{ code: `error.${res.error}` }] : (res.events ?? []));
       raiseEye((res.events ?? []).reduce((n, e) => n + (e.code === "shadowGained" ? Number(e.params?.points ?? 0) : 0), 0));
     });
@@ -139,7 +165,10 @@ export function CharacterSheet({
       await flushPending();
       const res = await awardPoints(id, { skill, adventure });
       setSaveError(!res.ok);
-      if (res.character) setCharacter(res.character);
+      if (res.character) {
+        setCharacter(res.character);
+        setLastChange(null);
+      }
       setEvents([{ code: "pointsAwarded", params: { skill, adventure } }]);
     });
 
@@ -157,7 +186,16 @@ export function CharacterSheet({
             {character.age && ` · ${t("characters.ageValue", { age: character.age })}`}
           </p>
         </div>
-        <div className="flex flex-wrap gap-1 text-xs">
+        <div className="flex flex-wrap items-center gap-1 text-xs">
+          <span aria-live="polite" className="mr-1 text-ink/60">
+            {saveState === "saving" && t("characters.saving")}
+            {saveState === "saved" && t("characters.saved")}
+            {saveState === "error" && (
+              <button type="button" onClick={savePending} className="rounded border border-blood px-2 py-1 font-semibold text-blood">
+                {t("characters.retrySave")}
+              </button>
+            )}
+          </span>
           {d.weary && <Badge>{t("characters.weary")}</Badge>}
           {d.miserable && <Badge>{t("characters.miserable")}</Badge>}
           {d.illFavoured && <Badge>{ts("illFavoured")}</Badge>}
@@ -176,6 +214,7 @@ export function CharacterSheet({
           {character.retired && <Badge>{ts("retired")}</Badge>}
         </div>
       </header>
+      <SprigRule className="-mt-3" />
 
       {(saveError || events.length > 0) && (
         <div role="status" aria-live="polite" className="rounded-md border border-gold/60 bg-parchment-light p-3 text-sm">
@@ -197,16 +236,21 @@ export function CharacterSheet({
               label: t(`characters.${SHEET_DERIVED[a]}`),
               value: a === "strength" ? d.maxEndurance : a === "heart" ? d.maxHope : d.parry,
             }}
-            labels={{ tn: t("characters.tn"), rating: t("characters.rating") }}
+            labels={{ tn: t("characters.tn"), targetNumber: t("dice.tn"), rating: t("characters.rating") }}
           />
         ))}
       </section>
 
       <section className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <Tracker label={t("characters.endurance")} value={character.state.endurance} max={d.maxEndurance} onChange={(v) => patchState({ endurance: v })} />
-        <Tracker label={t("characters.hope")} value={character.state.hope} max={d.maxHope} onChange={(v) => patchState({ hope: v })} />
-        <Tracker label={t("characters.shadow")} value={character.state.shadow} max={Math.max(0, d.maxHope - character.state.shadowScars)} onChange={(v) => patchState({ shadow: v })} />
-        <Tracker label={t("characters.fatigue")} value={character.state.fatigue} max={30} onChange={(v) => patchState({ fatigue: v })} />
+        <Tracker label={t("characters.endurance")} value={character.state.endurance} max={d.maxEndurance} onChange={(v) => changeTracker("endurance", t("characters.endurance"), v)} />
+        <Tracker label={t("characters.hope")} value={character.state.hope} max={d.maxHope} onChange={(v) => changeTracker("hope", t("characters.hope"), v)} />
+        <Tracker label={t("characters.shadow")} value={character.state.shadow} max={Math.max(0, d.maxHope - character.state.shadowScars)} onChange={(v) => changeTracker("shadow", t("characters.shadow"), v)} />
+        <Tracker label={t("characters.fatigue")} value={character.state.fatigue} max={30} onChange={(v) => changeTracker("fatigue", t("characters.fatigue"), v)} />
+        {lastChange && (
+          <button type="button" onClick={undoTracker} className="col-span-2 min-h-11 justify-self-start rounded-md px-2 text-sm text-rubric underline underline-offset-2 sm:col-span-4">
+            {t("characters.undoTracker", { label: lastChange.label, value: lastChange.from })}
+          </button>
+        )}
       </section>
 
       <section className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-gold/40 bg-parchment-light p-3 text-sm">
@@ -239,8 +283,11 @@ export function CharacterSheet({
       </section>
 
       <section>
+        <ThornRule className="mb-2" />
         <h2 className="mb-1 font-display text-xl">{t("characters.skills")}</h2>
-        <p className="mb-2 text-xs text-ink/60">{t("characters.tapToRoll")}</p>
+        <p className="mb-2 text-xs text-ink/60">
+          {t.rich("characters.tapToRoll", { box: () => <FavouredMark on className="text-rubric" /> })}
+        </p>
         <div className="grid grid-cols-1 gap-x-6 sm:grid-cols-3">
           {ATTRIBUTES.map((a) => (
             <ul key={a}>
@@ -249,10 +296,11 @@ export function CharacterSheet({
                   <button
                     type="button"
                     onClick={() => openSkill(s)}
-                    className="flex w-full items-center justify-between gap-2 border-b border-ink/10 py-1.5 text-left text-sm hover:bg-gold/10"
+                    className="row-rule flex min-h-11 w-full items-center justify-between gap-2 px-1 py-2 text-left text-sm hover:bg-gold/10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-rubric active:bg-gold/20"
                   >
-                    <span className={character.favouredSkills.includes(s) ? "font-semibold text-blood" : ""}>
-                      {character.favouredSkills.includes(s) && "★ "}
+                    <span>
+                      <FavouredMark on={character.favouredSkills.includes(s)} className={`mr-2 ${character.favouredSkills.includes(s) ? "text-rubric" : "text-rubric/40"}`} />
+                      {character.favouredSkills.includes(s) && <span className="sr-only">{t("dice.favoured")}: </span>}
                       {t(`terms.skills.${s}`)}
                       {spellSkills.has(s) && (
                         <span className="ml-1 text-gold" title={t("characters.brokenSpellsMark")}>
@@ -265,10 +313,7 @@ export function CharacterSheet({
                         </span>
                       )}
                     </span>
-                    <span className="tracking-widest">
-                      {"◆".repeat(character.skills[s])}
-                      <span className="text-ink/20">{"◇".repeat(Math.max(0, 6 - character.skills[s]))}</span>
-                    </span>
+                    <RankPips value={character.skills[s]} />
                   </button>
                 </li>
               ))}
@@ -299,13 +344,14 @@ export function CharacterSheet({
         )}
       </div>
 
+      <ThornRule />
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <h2 className="mb-2 font-display text-xl">{t("characters.combatProficiencies")}</h2>
           <ul className="text-sm">
             {COMBAT_PROFICIENCIES.filter((p) => character.proficiencies[p] > 0).map((p) => (
-              <li key={p} className="flex justify-between border-b border-ink/10 py-1">
-                {t(`terms.proficiencies.${p}`)} <span className="tracking-widest">{"◆".repeat(character.proficiencies[p])}</span>
+              <li key={p} className="row-rule flex items-center justify-between py-1">
+                {t(`terms.proficiencies.${p}`)} <RankPips value={character.proficiencies[p]} />
               </li>
             ))}
           </ul>
@@ -475,6 +521,8 @@ export function CharacterSheet({
 function Badge({ children }: { children: React.ReactNode }) {
   return <span className="rounded-full bg-blood px-2 py-0.5 font-semibold text-parchment">{children}</span>;
 }
+
+type TrackerField = "endurance" | "hope" | "shadow" | "fatigue";
 
 function Tracker({ label, value, max, onChange }: { label: string; value: number; max: number; onChange: (v: number) => void }) {
   const t = useTranslations("dice");
