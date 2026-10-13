@@ -24,6 +24,8 @@ export type RollOptions = {
   miserable?: boolean;
   /** Magical success: auto-pass, roll Success dice only for icons. */
   magical?: boolean;
+  /** Flat bonus to the total, e.g. Close-fitting (+2 on PROTECTION). */
+  modifier?: number;
 };
 
 export type Degree = "success" | "great" | "extraordinary";
@@ -105,7 +107,7 @@ export function rollTest(o: RollOptions, rng: Rng = cryptoRng): RollResult {
   const successValues = successDice.map((d) => (o.weary && d <= 3 ? 0 : d));
   const icons = successDice.filter((d) => d === SUCCESS_ICON).length;
   const fv = featKept === null ? 0 : featValue(featKept, side);
-  const total = fv + successValues.reduce((a, b) => a + b, 0);
+  const total = fv + successValues.reduce((a, b) => a + b, 0) + (o.modifier ?? 0);
 
   let automatic: RollResult["automatic"];
   if (o.magical) automatic = "success";

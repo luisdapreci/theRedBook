@@ -51,6 +51,8 @@ export const callingSchema = z.object({
   favouredSkills: z.tuple([skillId, skillId, skillId]),
   feature: namedText,
   shadowPath: namedText,
+  /** Flaws gained in order, one per bout of madness (p. 140). */
+  flaws: z.array(namedText).length(4),
 });
 
 export const distinctiveFeatureSchema = namedText.extend({ source: sourceRef });

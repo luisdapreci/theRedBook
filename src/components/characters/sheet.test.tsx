@@ -1,0 +1,111 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { renderToStaticMarkup } from "react-dom/server";
+import { NextIntlClientProvider } from "next-intl";
+import en from "../../../messages/en.json";
+import es from "../../../messages/es.json";
+import { getCoreContent } from "@/content";
+import { createCharacter } from "@/rules/character";
+import type { RollRequest } from "@/rules/rolls";
+import { RollDialog } from "./roll-dialog";
+import { CharacterSheet } from "./character-sheet";
+
+const content = getCoreContent();
+const messages = { en, es } as const;
+
+function lookup(obj: unknown, path: string): unknown {
+  return path.split(".").reduce<unknown>((o, k) => (o && typeof o === "object" ? (o as Record<string, unknown>)[k] : undefined), obj);
+}
+
+function codesIn(file: string, pattern: RegExp): string[] {
+  const src = readFileSync(new URL(file, import.meta.url), "utf8");
+  return [...src.matchAll(pattern)].map((m) => m[1]);
+}
+
+describe("every rules code has a translation", () => {
+  const noteCodes = [
+    ...codesIn("../../rules/rolls.ts", /code: [`"]([a-zA-Z.]+)[`"]/g),
+    ...codesIn("../../rules/rolls.ts", /favour(?:With)?\("([a-zA-Z]+)"\)/g).map((c) => `favoured.${c}`),
+    ...codesIn("../../rules/rolls.ts", /addDie\("([a-zA-Z]+)"\)/g).map((c) => `bonus.${c}`),
+    ...["elvenSkill", "brokenSpells", "waysOfTheWild"].map((c) => `magical.${c}`),
+  ].filter((c) => !c.endsWith("."));
+  const eventCodes = codesIn("../../rules/operations.ts", /code: "([a-zA-Z]+)"/g);
+  const errorCodes = codesIn("../../rules/operations.ts", /error: "([a-zA-Z]+)"/g);
+
+  it.each(["en", "es"] as const)("%s", (locale) => {
+    const m = messages[locale];
+    const missing = [
+      ...noteCodes.map((c) => `sheet.notes.${c}`),
+      ...eventCodes.map((c) => `sheet.events.${c}`),
+      ...errorCodes.map((c) => `sheet.events.error.${c}`),
+    ].filter((k) => typeof lookup(m, k) !== "string");
+    expect(missing).toEqual([]);
+  });
+});
+
+const hero = createCharacter(content, {
+  name: "Gimra",
+  cultureId: "dwarves",
+  attributeSet: 0,
+  cultureFavouredSkill: "craft",
+  cultureProficiency: "axes",
+  extraProficiency: "bows",
+  distinctiveFeatures: ["proud", "stern"],
+  callingId: "treasure-hunter",
+  callingFavouredSkills: ["scan", "stealth"],
+  skillRaises: {},
+  proficiencyRaises: {},
+  weapons: ["long-hafted-axe", "bow"],
+  armour: "coat-of-mail",
+  helm: true,
+  shield: null,
+  usefulItems: [{ name: "Lantern", skill: "scan" }],
+  virtue: { id: "mastery", skills: ["awe", "lore"] },
+  reward: { id: "close-fitting", target: "armour" },
+});
+hero.virtues.push({ id: "broken-spells", skills: ["craft", "travel", "lore"] }, { id: "stone-hard" });
+
+const requests: RollRequest[] = [
+  { kind: "skill", skill: "scan" },
+  { kind: "skill", skill: "lore" },
+  { kind: "valour" },
+  { kind: "wisdom" },
+  { kind: "shadow", source: "dread", spirit: true },
+  { kind: "shadow", source: "greed" },
+  { kind: "protection", injury: 16 },
+  { kind: "attack", weaponId: "long-hafted-axe", parry: 2, twoHanded: true, targetMight: 2 },
+  { kind: "attack", weaponId: "dagger", parry: 0 },
+];
+
+describe.each(["en", "es"] as const)("RollDialog renders without missing messages (%s)", (locale) => {
+  const errors: string[] = [];
+  const render = (node: React.ReactNode) => {
+    errors.length = 0;
+    const html = renderToStaticMarkup(
+      <NextIntlClientProvider locale={locale} messages={messages[locale]} timeZone="UTC" onError={(e) => errors.push(e.message)}>
+        {node}
+      </NextIntlClientProvider>,
+    );
+    expect(errors).toEqual([]);
+    return html;
+  };
+
+  it.each(requests.map((r, i) => [`${i}:${r.kind}`, r] as const))("%s", (_, request) => {
+    const html = render(
+      <RollDialog
+        intent={{ request, purpose: { kind: "plain" }, label: "Test" }}
+        character={hero}
+        content={content}
+        onClose={() => {}}
+        onRolled={() => {}}
+        onOperation={() => {}}
+        onWound={() => {}}
+      />,
+    );
+    expect(html).toContain("Test");
+  });
+
+  it("renders the full sheet", () => {
+    expect(render(<CharacterSheet id="00000000-0000-0000-0000-000000000000" initial={hero} content={content} />)).toContain("Gimra");
+  });
+});

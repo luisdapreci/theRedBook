@@ -1,0 +1,308 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import type { CoreContent } from "@/content/schemas";
+import type { Character } from "@/rules/character";
+import { EYE, rollTest, successDiceCount, type RollResult } from "@/rules/dice";
+import { analyzeAttack, buildRoll, firstAidDays, shadowReduction, type RollChoices, type RollRequest } from "@/rules/rolls";
+import { localName } from "@/lib/localize";
+import { ResultCard, type DiceT } from "@/components/dice/dice-roller";
+import { Chip } from "@/components/ui/choice";
+import type { Operation } from "@/rules/operations";
+
+export type RollPurpose =
+  | { kind: "plain" }
+  | { kind: "shadowTest"; points: number }
+  | { kind: "firstAid" }
+  | { kind: "saveDying" }
+  | { kind: "arrival" };
+
+export type RollIntent = { request: RollRequest; purpose: RollPurpose; label: string };
+
+type Props = {
+  intent: RollIntent;
+  character: Character;
+  content: CoreContent;
+  onClose: () => void;
+  /** Called once per roll with Hope/Shadow spent and the shareable label. */
+  onRolled: (r: { result: RollResult; options: ReturnType<typeof buildRoll>["options"]; label: string; spend: Operation | null }) => void;
+  onOperation: (op: Operation) => void;
+  onWound: () => void;
+};
+
+export function RollDialog({ intent, character, content, onClose, onRolled, onOperation, onWound }: Props) {
+  const t = useTranslations("sheet");
+  const td = useTranslations("dice");
+  const locale = useLocale();
+  const [choices, setChoices] = useState<RollChoices>({});
+  const [rolled, setRolled] = useState<{ id: number; options: ReturnType<typeof buildRoll>["options"]; result: RollResult } | null>(null);
+  const result = rolled?.result ?? null;
+  const [applied, setApplied] = useState(false);
+  const counter = useRef(0);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  const built = useMemo(() => buildRoll(content, character, intent.request, choices), [content, character, intent.request, choices]);
+  const set = (patch: Partial<RollChoices>) => setChoices((c) => ({ ...c, ...patch }));
+  const hopeLeft = character.state.hope;
+  const canSpendHope = hopeLeft - (choices.magical ? 1 : 0) > 0;
+
+  useEffect(() => {
+    dialogRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const roll = () => {
+    if (built.hopeCost > hopeLeft) return;
+    const r = rollTest(built.options);
+    counter.current += 1;
+    setRolled({ id: counter.current, options: built.options, result: r });
+    setApplied(false);
+    const spend: Operation | null = built.hopeCost || built.shadowCost ? { type: "spendRoll", hope: built.hopeCost, shadow: built.shadowCost } : null;
+    onRolled({ result: r, options: built.options, label: intent.label, spend });
+  };
+
+  const attack = intent.request.kind === "attack" ? intent.request : null;
+  const outcome = attack && result ? analyzeAttack(content, character, attack.weaponId, Boolean(attack.twoHanded), result) : null;
+  const usefulItems = built.usefulItems;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50 sm:items-center" onClick={onClose}>
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={intent.label}
+        tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}
+        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-parchment p-4 shadow-xl outline-none sm:rounded-2xl"
+      >
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <h2 className="font-display text-xl text-blood">{intent.label}</h2>
+            <p className="text-sm text-ink/70">
+              {t("rollSummary", {
+                feat: built.options.magical ? 0 : built.options.favoured !== built.options.illFavoured ? 2 : 1,
+                success: successDiceCount(built.options),
+                tn: built.options.tn ?? "—",
+              })}
+            </p>
+          </div>
+          <button type="button" onClick={onClose} className="rounded-md px-2 text-2xl leading-none" aria-label={t("close")}>
+            ×
+          </button>
+        </div>
+
+        {built.notes.length > 0 && (
+          <ul className="mt-2 flex flex-wrap gap-1 text-xs" aria-label={t("explain")}>
+            {built.notes.map((n, i) => (
+              <li key={i} className="rounded-full border border-gold/60 bg-parchment-light px-2 py-0.5">
+                {t(`notes.${n.code}` as never, (n.params ?? {}) as never)}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Chip selected={Boolean(choices.spendHope)} disabled={!canSpendHope && !choices.spendHope} onClick={() => set({ spendHope: !choices.spendHope })}>
+            {td("spendHope")} ({hopeLeft})
+          </Chip>
+          <Chip selected={Boolean(choices.inspired)} onClick={() => set({ inspired: !choices.inspired })}>
+            {t("inspiredByFeature")}
+          </Chip>
+          <Chip selected={Boolean(choices.supported)} onClick={() => set({ supported: !choices.supported })}>
+            {td("supported")}
+          </Chip>
+          {built.magicalSource && (
+            <Chip selected={Boolean(choices.magical)} disabled={hopeLeft === 0 && !choices.magical} onClick={() => set({ magical: !choices.magical })}>
+              {td("magical")} (−1 {t("hopeShort")})
+            </Chip>
+          )}
+          {character.virtues.some((v) => v.id === "desperate-courage") && choices.spendHope && (
+            <Chip selected={Boolean(choices.desperateCourage)} onClick={() => set({ desperateCourage: !choices.desperateCourage })}>
+              {t("desperateCourage")}
+            </Chip>
+          )}
+          <Chip selected={Boolean(choices.favoured)} onClick={() => set({ favoured: !choices.favoured })}>
+            {td("favoured")}
+          </Chip>
+          <Chip selected={Boolean(choices.illFavoured)} onClick={() => set({ illFavoured: !choices.illFavoured })}>
+            {td("illFavoured")}
+          </Chip>
+        </div>
+
+        {usefulItems.length > 0 && (
+          <label className="mt-3 flex items-center gap-2 text-sm">
+            {t("usefulItem")}
+            <select
+              className="h-9 flex-1 rounded-md border border-ink/30 bg-white/70 px-2"
+              value={choices.usefulItem ?? ""}
+              onChange={(e) => set({ usefulItem: e.target.value === "" ? undefined : Number(e.target.value) })}
+            >
+              <option value="">{t("none")}</option>
+              {usefulItems.map((i) => (
+                <option key={i} value={i}>
+                  {character.usefulItems[i].name} (+1d)
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+
+        <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+          <Stepper label={td("bonusDice")} value={choices.bonusDice ?? 0} onChange={(v) => set({ bonusDice: v })} />
+          <Stepper label={td("penaltyDice")} value={choices.penaltyDice ?? 0} onChange={(v) => set({ penaltyDice: v })} />
+          <label className="flex items-center gap-1">
+            {td("tn")}
+            <input
+              inputMode="numeric"
+              className="h-9 w-14 rounded-md border border-ink/30 bg-white/70 px-2 text-center"
+              placeholder={String(built.options.tn ?? "")}
+              value={choices.tn ?? ""}
+              onChange={(e) => {
+                const n = Number.parseInt(e.target.value.replace(/\D/g, ""), 10);
+                set({ tn: Number.isFinite(n) ? Math.min(n, 40) : undefined });
+              }}
+            />
+          </label>
+        </div>
+
+        <button
+          type="button"
+          onClick={roll}
+          disabled={built.hopeCost > hopeLeft}
+          className="mt-4 h-12 w-full rounded-md bg-blood font-display text-lg text-parchment disabled:opacity-50"
+        >
+          {td("roll")}
+        </button>
+
+        {rolled && result && (
+          <div className="mt-4 flex flex-col gap-2">
+            <ResultCard entry={rolled} t={td as DiceT} large />
+
+            {outcome && (
+              <div className="rounded-md border border-gold/50 bg-parchment-light p-3 text-sm">
+                {outcome.hit ? (
+                  <>
+                    <p>
+                      <strong>{t("attack.hit", { damage: outcome.damage })}</strong>
+                      {outcome.piercingBlow && <strong className="ml-2 text-blood">{t("attack.piercing", { injury: outcome.injury ?? "—" })}</strong>}
+                    </p>
+                    {result.icons > 0 && (
+                      <ul className="mt-1 list-disc pl-5">
+                        <li>{t("attack.heavyBlow", { value: outcome.heavyBlow })}</li>
+                        {outcome.fendOff > 0 && <li>{t("attack.fendOff", { value: outcome.fendOff })}</li>}
+                        {outcome.pierceStep > 0 && !outcome.piercingBlow && (
+                          <li>
+                            {t("attack.pierce", { step: outcome.pierceStep, at: outcome.piercingAt })}
+                            {result.featValue + outcome.pierceStep * result.icons >= outcome.piercingAt && result.featKept !== EYE && (
+                              <strong className="ml-1 text-blood">{t("attack.pierceReaches")}</strong>
+                            )}
+                          </li>
+                        )}
+                        {character.gear.shield && <li>{t("attack.shieldThrust")}</li>}
+                      </ul>
+                    )}
+                  </>
+                ) : (
+                  <p>{t("attack.miss")}</p>
+                )}
+              </div>
+            )}
+
+            {intent.purpose.kind === "shadowTest" && !applied && (
+              <ApplyBox
+                text={t("shadow.result", { gained: Math.max(0, intent.purpose.points - shadowReduction(result)), cancelled: Math.min(intent.purpose.points, shadowReduction(result)) })}
+                action={t("shadow.apply")}
+                onApply={() => {
+                  if (intent.purpose.kind !== "shadowTest") return;
+                  onOperation({ type: "gainShadow", points: Math.max(0, intent.purpose.points - shadowReduction(result)), scars: 0 });
+                  setApplied(true);
+                }}
+              />
+            )}
+
+            {intent.request.kind === "protection" && !result.passed && !applied && (
+              <ApplyBox
+                text={t("protection.failed")}
+                action={t("wounds.take")}
+                onApply={() => {
+                  onWound();
+                  setApplied(true);
+                }}
+              />
+            )}
+
+            {intent.purpose.kind === "firstAid" && result.passed && !applied && (
+              <ApplyBox
+                text={t("wounds.firstAidResult", { days: firstAidDays(result) })}
+                action={t("apply")}
+                onApply={() => {
+                  onOperation({ type: "firstAid", days: firstAidDays(result) });
+                  setApplied(true);
+                }}
+              />
+            )}
+
+            {intent.purpose.kind === "saveDying" && result.passed && !applied && (
+              <ApplyBox
+                text={t("wounds.saved")}
+                action={t("apply")}
+                onApply={() => {
+                  onOperation({ type: "saveFromDying" });
+                  setApplied(true);
+                }}
+              />
+            )}
+
+            {intent.purpose.kind === "arrival" && !applied && (
+              <ApplyBox
+                text={t("arrival.result", { points: shadowReduction(result) })}
+                action={t("apply")}
+                onApply={() => {
+                  onOperation({ type: "arrival", travelReduction: shadowReduction(result) });
+                  setApplied(true);
+                }}
+              />
+            )}
+          </div>
+        )}
+
+        {attack && (
+          <p className="mt-3 text-xs text-ink/60">
+            {localName(content.weapons.find((w) => w.id === attack.weaponId) ?? { name: attack.weaponId }, locale)}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ApplyBox({ text, action, onApply }: { text: string; action: string; onApply: () => void }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-blood/40 bg-blood/5 p-3 text-sm">
+      <span>{text}</span>
+      <button type="button" onClick={onApply} className="rounded-md bg-blood px-3 py-1.5 font-display text-parchment">
+        {action}
+      </button>
+    </div>
+  );
+}
+
+function Stepper({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
+  const btn = "h-8 w-8 rounded border border-ink/30 disabled:opacity-30";
+  return (
+    <span className="flex items-center gap-1">
+      {label}
+      <button type="button" className={btn} disabled={value <= 0} onClick={() => onChange(value - 1)} aria-label={`− ${label}`}>
+        −
+      </button>
+      <span className="w-5 text-center">{value}</span>
+      <button type="button" className={btn} disabled={value >= 6} onClick={() => onChange(value + 1)} aria-label={`+ ${label}`}>
+        +
+      </button>
+    </span>
+  );
+}

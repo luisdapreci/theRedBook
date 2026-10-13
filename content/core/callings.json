@@ -7,7 +7,13 @@
     "text": "You have chosen to put your judgement to the service of others, to guide them in this dark hour.",
     "favouredSkills": ["battle", "enhearten", "persuade"],
     "feature": { "id": "leadership", "name": "Leadership", "text": "You possess the ability to direct others to action. When under pressure, other people naturally turn to you for guidance." },
-    "shadowPath": { "id": "lure-of-power", "name": "Lure of Power", "text": "Power is the quintessential temptation, and provides the Shadow with an easy way to win the hearts of those who desire it." }
+    "shadowPath": { "id": "lure-of-power", "name": "Lure of Power", "text": "Power is the quintessential temptation, and provides the Shadow with an easy way to win the hearts of those who desire it." },
+    "flaws": [
+      { "id": "resentful", "name": "Resentful", "text": "You risk becoming bitter and angry with the people you ought to lead." },
+      { "id": "arrogant", "name": "Arrogant", "text": "You don't miss an opportunity to underline your own importance, often belittling your peers and companions." },
+      { "id": "overconfident", "name": "Overconfident", "text": "Overweening pride blinds you to your own limits and weaknesses." },
+      { "id": "tyrannical", "name": "Tyrannical", "text": "You go to any lengths to achieve your ends, regardless of the cost; any dissent is betrayal." }
+    ]
   },
   {
     "id": "champion",
@@ -17,7 +23,13 @@
     "text": "You deem that there is but one way to oppose the return of the Shadow, and that it is to conquer it by strength of arms.",
     "favouredSkills": ["athletics", "awe", "hunting"],
     "feature": { "id": "enemy-lore", "name": "Enemy-lore", "text": "Choose the type of enemies it applies to: Evil Men, Orcs, Spiders, Trolls, Wargs, or Undead. You know their characteristics, habits, strengths, and weaknesses." },
-    "shadowPath": { "id": "curse-of-vengeance", "name": "Curse of Vengeance", "text": "Those who live by the sword are ever tempted to draw it when their will is thwarted or their honour impugned." }
+    "shadowPath": { "id": "curse-of-vengeance", "name": "Curse of Vengeance", "text": "Those who live by the sword are ever tempted to draw it when their will is thwarted or their honour impugned." },
+    "flaws": [
+      { "id": "spiteful", "name": "Spiteful", "text": "You often repay real or imagined wrongs with vicious rudeness." },
+      { "id": "brutal", "name": "Brutal", "text": "You react violently to provocations and show little restraint." },
+      { "id": "cruel", "name": "Cruel", "text": "You don't care if your actions cause pain and suffering, and are needlessly savage with your enemies." },
+      { "id": "murderous", "name": "Murderous", "text": "You consider killing a perfectly natural way to achieve a goal." }
+    ]
   },
   {
     "id": "messenger",
@@ -27,7 +39,13 @@
     "text": "You have decided that it is your duty to travel to distant lands, carrying tidings and warning people of the coming danger.",
     "favouredSkills": ["courtesy", "song", "travel"],
     "feature": { "id": "folk-lore", "name": "Folk-lore", "text": "You possess some knowledge of the traditional customs, beliefs, and stories of the various communities of the Free Peoples." },
-    "shadowPath": { "id": "wandering-madness", "name": "Wandering-madness", "text": "Travelling afar carries the risk of never finding a place to fight for." }
+    "shadowPath": { "id": "wandering-madness", "name": "Wandering-madness", "text": "Travelling afar carries the risk of never finding a place to fight for." },
+    "flaws": [
+      { "id": "idle", "name": "Idle", "text": "You are easily distracted, and must be cajoled to fully participate in endeavours." },
+      { "id": "forgetful", "name": "Forgetful", "text": "You are often daydreaming and absent-minded, and find it difficult to remember even important things." },
+      { "id": "uncaring", "name": "Uncaring", "text": "You can't bring yourself to feel compassion, and lose interest in matters that do not concern you." },
+      { "id": "cowardly", "name": "Cowardly", "text": "You care only for your own safety and will go to any lengths to save yourself." }
+    ]
   },
   {
     "id": "scholar",
@@ -37,7 +55,13 @@
     "text": "For you, knowledge makes the wild world a less threatening place.",
     "favouredSkills": ["craft", "lore", "riddle"],
     "feature": { "id": "rhymes-of-lore", "name": "Rhymes of Lore", "text": "Short verses created by many Cultures to help them remember significant facts from ancient history." },
-    "shadowPath": { "id": "lure-of-secrets", "name": "Lure of Secrets", "text": "Secrets are dangerous, as the very desire of uncovering them may corrupt the heart." }
+    "shadowPath": { "id": "lure-of-secrets", "name": "Lure of Secrets", "text": "Secrets are dangerous, as the very desire of uncovering them may corrupt the heart." },
+    "flaws": [
+      { "id": "haughty", "name": "Haughty", "text": "You don't easily recognise the wisdom of others, and turn aside advice and offers of help." },
+      { "id": "scornful", "name": "Scornful", "text": "You treat the propositions of others with disdain and mock their presumed inadequacy." },
+      { "id": "scheming", "name": "Scheming", "text": "You keep your intentions to yourself, heeding only your own judgement." },
+      { "id": "traitorous", "name": "Traitorous", "text": "You cannot be trusted to keep your word, and will betray friends if it turns to your advantage." }
+    ]
   },
   {
     "id": "treasure-hunter",
@@ -47,7 +71,13 @@
     "text": "You seek to recover what is lost, even when it means braving unspeakable dangers.",
     "favouredSkills": ["explore", "scan", "stealth"],
     "feature": { "id": "burglary", "name": "Burglary", "text": "Pickpocketing, lock picking and, in general, any shadowy way to get hold of the possessions of others or access protected areas." },
-    "shadowPath": { "id": "dragon-sickness", "name": "Dragon-sickness", "text": "As the Shadow tightens its grip, the world shrinks around them and their closely guarded possessions." }
+    "shadowPath": { "id": "dragon-sickness", "name": "Dragon-sickness", "text": "As the Shadow tightens its grip, the world shrinks around them and their closely guarded possessions." },
+    "flaws": [
+      { "id": "grasping", "name": "Grasping", "text": "You seek to accumulate gold and precious items above all else." },
+      { "id": "mistrustful", "name": "Mistrustful", "text": "Even the good advice of friends appears to mask dubious intentions." },
+      { "id": "deceitful", "name": "Deceitful", "text": "You feel no shame in misleading others with lies and stratagems." },
+      { "id": "thieving", "name": "Thieving", "text": "Anything you desire can be yours; you just have to take it." }
+    ]
   },
   {
     "id": "warden",
@@ -57,6 +87,12 @@
     "text": "You have sworn to defend all who cannot defend themselves.",
     "favouredSkills": ["awareness", "healing", "insight"],
     "feature": { "id": "shadow-lore", "name": "Shadow-lore", "text": "You have recognised the hidden thread unifying most of what is malicious, dark, and terrible in Middle-earth." },
-    "shadowPath": { "id": "path-of-despair", "name": "Path of Despair", "text": "Self-doubt is often the way that the Shadow chooses to reach the heart of those who oppose it." }
+    "shadowPath": { "id": "path-of-despair", "name": "Path of Despair", "text": "Self-doubt is often the way that the Shadow chooses to reach the heart of those who oppose it." },
+    "flaws": [
+      { "id": "troubled", "name": "Troubled", "text": "A sense of disquiet makes it hard for you to read a situation clearly and offer counsel." },
+      { "id": "wavering", "name": "Wavering", "text": "You cannot set your mind upon a choice quickly and effectively." },
+      { "id": "guilt-ridden", "name": "Guilt-ridden", "text": "Remorse when your actions go amiss pushes you to refuse any daring course of action." },
+      { "id": "fearful", "name": "Fearful", "text": "You cannot force yourself to risk anything that might endanger yourself or those you care for." }
+    ]
   }
 ]

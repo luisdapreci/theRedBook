@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { characterSchema, createCharacter, type Character } from "@/rules/character";
 import { creationSchema, validateCreation, type CreationIssue } from "@/rules/creation";
 import { advancementSchema, applyAdvancement, validateAdvancement, type AdvancementIssue } from "@/rules/advancement";
+import { applyOperation, operationSchema } from "@/rules/operations";
 
 export type CreateResult = { issues: CreationIssue[] };
 
@@ -68,6 +69,26 @@ export async function awardPoints(id: string, delta: unknown) {
     adventurePoints: Math.max(0, c.adventurePoints + parsed.data.adventure),
   }));
   return { ok: res.ok, character: res.ok ? res.character : undefined };
+}
+
+export type OperationEvent = { code: string; params?: Record<string, string | number> };
+
+export async function runCharacterOperation(id: string, input: unknown) {
+  const parsed = operationSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+  const content = getCoreContent();
+  let events: OperationEvent[] = [];
+  let error: string | undefined;
+  const res = await mutateCharacter(id, (c) => {
+    const out = applyOperation(content, c, parsed.data);
+    if ("error" in out) {
+      error = out.error;
+      return { error: out.error };
+    }
+    events = out.events;
+    return out.character;
+  });
+  return { ok: res.ok, error, events, character: res.ok ? res.character : undefined };
 }
 
 export async function advanceCharacter(id: string, input: unknown) {

@@ -3,15 +3,18 @@
 import { useRef, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent } from "@/content/schemas";
-import { ATTRIBUTES, COMBAT_PROFICIENCIES, SKILLS_BY_ATTRIBUTE, skillAttribute, type SkillId } from "@/rules/constants";
+import { ATTRIBUTES, COMBAT_PROFICIENCIES, SKILLS_BY_ATTRIBUTE, type SkillId } from "@/rules/constants";
 import { deriveStats, type Character } from "@/rules/character";
 import { rollTest } from "@/rules/dice";
+import { woundSeverity } from "@/rules/rolls";
+import type { Operation } from "@/rules/operations";
 import { localName, localText } from "@/lib/localize";
-import { ResultCard, type DiceT, type RollEntry } from "@/components/dice/dice-roller";
-import { deleteCharacter, updateCharacterState } from "@/app/characters/actions";
+import { deleteCharacter, runCharacterOperation, updateCharacterState, type OperationEvent } from "@/app/characters/actions";
 import { createClient } from "@/lib/supabase/client";
 import { postRoll } from "@/lib/roll-log";
 import { AdvancementPanel } from "./advancement-panel";
+import { RollDialog, type RollIntent } from "./roll-dialog";
+import { CombatPanel, DetailsPanel, RecoveryPanel, ShadowPanel, WoundsPanel } from "./sheet-panels";
 
 type State = Character["state"];
 
@@ -27,21 +30,28 @@ export function CharacterSheet({
   campaignIds?: string[];
 }) {
   const t = useTranslations();
-  const td = useTranslations("dice");
+  const ts = useTranslations("sheet");
   const locale = useLocale();
   const [character, setCharacter] = useState(initial);
-  const [lastRoll, setLastRoll] = useState<RollEntry | null>(null);
-  const [spendHope, setSpendHope] = useState(false);
+  const [intent, setIntent] = useState<RollIntent | null>(null);
+  const [events, setEvents] = useState<OperationEvent[]>([]);
   const [saveError, setSaveError] = useState(false);
+  const [busy, startOperation] = useTransition();
   const [, startSaving] = useTransition();
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pending = useRef<Partial<State>>({});
-  const rollCount = useRef(0);
 
   const d = deriveStats(content, character);
   const spellSkills = new Set(character.virtues.filter((v) => v.id === "broken-spells").flatMap((v) => v.skills ?? []));
   const culture = content.cultures.find((c) => c.id === character.cultureId)!;
   const calling = content.callings.find((c) => c.id === character.callingId);
+
+  const flushPending = async () => {
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    const toSave = pending.current;
+    pending.current = {};
+    if (Object.keys(toSave).length) await updateCharacterState(id, toSave);
+  };
 
   const patchState = (patch: Partial<State>) => {
     setCharacter((c) => ({ ...c, state: { ...c.state, ...patch } }));
@@ -58,29 +68,24 @@ export function CharacterSheet({
     }, 600);
   };
 
-  const rollSkill = (skill: SkillId) => {
-    const hopeSpent = spendHope && character.state.hope > 0;
-    const options = {
-      rating: character.skills[skill],
-      tn: d.tn[skillAttribute(skill)],
-      favoured: character.favouredSkills.includes(skill),
-      spendHope: hopeSpent,
-      weary: d.weary,
-      miserable: d.miserable,
-    };
-    rollCount.current += 1;
-    const result = rollTest(options);
-    setLastRoll({ id: rollCount.current, options, result });
-    if (campaignIds.length > 0) {
-      const supabase = createClient();
-      const label = t(`terms.skills.${skill}`) + (hopeSpent ? ` (+${td("spendHope")})` : "");
-      for (const campaignId of campaignIds) void postRoll(supabase, { campaignId, characterId: id, label, options, result });
-    }
-    if (hopeSpent) {
-      patchState({ hope: character.state.hope - 1 });
-      setSpendHope(false);
-    }
+  const run = (op: Operation) =>
+    startOperation(async () => {
+      await flushPending();
+      const res = await runCharacterOperation(id, op);
+      setSaveError(!res.ok && !res.error);
+      if (res.character) setCharacter(res.character);
+      setEvents(res.error ? [{ code: `error.${res.error}` }] : (res.events ?? []));
+    });
+
+  const takeWound = () => {
+    // Tough as Old Tree-roots: roll two Feat dice for severity and keep the better (p. 86).
+    const tough = character.virtues.some((v) => v.id === "tough-as-old-tree-roots");
+    const severityRoll = rollTest({ rating: 0, favoured: tough });
+    run({ type: "wound", severity: woundSeverity(severityRoll.featKept!) });
   };
+
+  const openSkill = (skill: SkillId) =>
+    setIntent({ request: { kind: "skill", skill }, purpose: { kind: "plain" }, label: t(`terms.skills.${skill}`) });
 
   return (
     <div className="flex flex-col gap-4">
@@ -96,14 +101,25 @@ export function CharacterSheet({
         <div className="flex flex-wrap gap-1 text-xs">
           {d.weary && <Badge>{t("characters.weary")}</Badge>}
           {d.miserable && <Badge>{t("characters.miserable")}</Badge>}
-          {character.state.wounded && <Badge>{t("characters.wounded")}</Badge>}
+          {d.illFavoured && <Badge>{ts("illFavoured")}</Badge>}
+          {character.state.wounded && (
+            <Badge>
+              {t("characters.wounded")}
+              {character.state.injuryDays > 0 && ` (${character.state.injuryDays}d)`}
+            </Badge>
+          )}
+          {character.state.dying && <Badge>{ts("dying")}</Badge>}
+          {character.succumbed && <Badge>{ts("succumbed")}</Badge>}
         </div>
       </header>
 
-      {saveError && (
-        <p role="alert" className="text-sm text-blood">
-          {t("characters.saveError")}
-        </p>
+      {(saveError || events.length > 0) && (
+        <div role="status" aria-live="polite" className="rounded-md border border-gold/60 bg-parchment-light p-3 text-sm">
+          {saveError && <p className="text-blood">{t("characters.saveError")}</p>}
+          {events.map((e, i) => (
+            <p key={i}>{ts(`events.${e.code}` as never, (e.params ?? {}) as never)}</p>
+          ))}
+        </div>
       )}
 
       <section className="grid grid-cols-3 gap-2 text-center">
@@ -117,10 +133,10 @@ export function CharacterSheet({
       </section>
 
       <section className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <Tracker label={t("characters.endurance")} value={character.state.endurance} max={d.maxEndurance} onChange={(v) => patchState({ endurance: v })} t={td} />
-        <Tracker label={t("characters.hope")} value={character.state.hope} max={d.maxHope} onChange={(v) => patchState({ hope: v })} t={td} />
-        <Tracker label={t("characters.shadow")} value={character.state.shadow} max={d.maxHope} onChange={(v) => patchState({ shadow: v })} t={td} />
-        <Tracker label={t("characters.fatigue")} value={character.state.fatigue} max={30} onChange={(v) => patchState({ fatigue: v })} t={td} />
+        <Tracker label={t("characters.endurance")} value={character.state.endurance} max={d.maxEndurance} onChange={(v) => patchState({ endurance: v })} />
+        <Tracker label={t("characters.hope")} value={character.state.hope} max={d.maxHope} onChange={(v) => patchState({ hope: v })} />
+        <Tracker label={t("characters.shadow")} value={character.state.shadow} max={Math.max(0, d.maxHope - character.state.shadowScars)} onChange={(v) => patchState({ shadow: v })} />
+        <Tracker label={t("characters.fatigue")} value={character.state.fatigue} max={30} onChange={(v) => patchState({ fatigue: v })} />
       </section>
 
       <section className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-gold/40 bg-parchment-light p-3 text-sm">
@@ -131,31 +147,29 @@ export function CharacterSheet({
           {t("characters.protection")} <strong>{d.protection}d</strong>
         </span>
         <span>
-          {t("characters.load")} <strong>{d.load + character.state.fatigue}</strong>
+          {t("characters.load")} <strong>{d.load}{character.state.fatigue ? ` + ${character.state.fatigue}` : ""}</strong>
         </span>
         <span>
           {t("characters.shadowScars")} <strong>{character.state.shadowScars}</strong>
         </span>
-        <label className="flex items-center gap-2">
-          <input type="checkbox" className="h-5 w-5" checked={character.state.wounded} onChange={(e) => patchState({ wounded: e.target.checked })} />
-          {t("characters.wounded")}
-        </label>
-        <span>
-          {t("characters.valour")} <strong>{character.valour}</strong> · {t("characters.wisdom")} <strong>{character.wisdom}</strong>
-        </span>
-        <span>
-          {t("characters.treasure")} <strong>{character.treasure}</strong>
-        </span>
+        <button
+          type="button"
+          className="rounded-md border border-ink/30 px-2 py-1 hover:border-blood"
+          onClick={() => setIntent({ request: { kind: "valour" }, purpose: { kind: "plain" }, label: t("characters.valour") })}
+        >
+          {t("characters.valour")} <strong>{character.valour}</strong> ⚄
+        </button>
+        <button
+          type="button"
+          className="rounded-md border border-ink/30 px-2 py-1 hover:border-blood"
+          onClick={() => setIntent({ request: { kind: "wisdom" }, purpose: { kind: "plain" }, label: t("characters.wisdom") })}
+        >
+          {t("characters.wisdom")} <strong>{character.wisdom}</strong> ⚄
+        </button>
       </section>
 
       <section>
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <h2 className="font-display text-xl">{t("characters.skills")}</h2>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" className="h-5 w-5" checked={spendHope} disabled={character.state.hope === 0} onChange={(e) => setSpendHope(e.target.checked)} />
-            {td("spendHope")}
-          </label>
-        </div>
+        <h2 className="mb-1 font-display text-xl">{t("characters.skills")}</h2>
         <p className="mb-2 text-xs text-ink/60">{t("characters.tapToRoll")}</p>
         <div className="grid grid-cols-1 gap-x-6 sm:grid-cols-3">
           {ATTRIBUTES.map((a) => (
@@ -164,7 +178,7 @@ export function CharacterSheet({
                 <li key={s}>
                   <button
                     type="button"
-                    onClick={() => rollSkill(s)}
+                    onClick={() => openSkill(s)}
                     className="flex w-full items-center justify-between gap-2 border-b border-ink/10 py-1.5 text-left text-sm hover:bg-gold/10"
                   >
                     <span className={character.favouredSkills.includes(s) ? "font-semibold text-blood" : ""}>
@@ -173,6 +187,11 @@ export function CharacterSheet({
                       {spellSkills.has(s) && (
                         <span className="ml-1 text-gold" title={t("characters.brokenSpellsMark")}>
                           ᛝ
+                        </span>
+                      )}
+                      {character.usefulItems.some((u) => u.skill === s) && (
+                        <span className="ml-1 text-xs text-ink/50" title={ts("hasUsefulItem")}>
+                          +1d
                         </span>
                       )}
                     </span>
@@ -188,11 +207,12 @@ export function CharacterSheet({
         </div>
       </section>
 
-      {lastRoll && (
-        <div className="sticky bottom-2 z-10">
-          <ResultCard entry={lastRoll} t={td} large />
-        </div>
-      )}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <CombatPanel character={character} derived={d} content={content} busy={busy} run={run} openRoll={setIntent} />
+        <ShadowPanel character={character} derived={d} content={content} busy={busy} run={run} openRoll={setIntent} />
+        <WoundsPanel character={character} derived={d} content={content} busy={busy} run={run} openRoll={setIntent} onTakeWound={takeWound} />
+        <RecoveryPanel character={character} derived={d} content={content} busy={busy} run={run} openRoll={setIntent} />
+      </div>
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
@@ -223,11 +243,22 @@ export function CharacterSheet({
               );
             })}
             {character.gear.armour && (
-              <li className="border-b border-ink/10 py-1">{localName(content.armour.find((a) => a.id === character.gear.armour)!, locale)}</li>
+              <li className="border-b border-ink/10 py-1">
+                {localName(content.armour.find((a) => a.id === character.gear.armour)!, locale)}
+                <RewardTags character={character} target="armour" content={content} locale={locale} />
+              </li>
             )}
-            {character.gear.helm && <li className="border-b border-ink/10 py-1">{t("characters.wizard.helm")}</li>}
+            {character.gear.helm && (
+              <li className="border-b border-ink/10 py-1">
+                {t("characters.wizard.helm")}
+                <RewardTags character={character} target="helm" content={content} locale={locale} />
+              </li>
+            )}
             {character.gear.shield && (
-              <li className="border-b border-ink/10 py-1">{localName(content.shields.find((s) => s.id === character.gear.shield)!, locale)}</li>
+              <li className="border-b border-ink/10 py-1">
+                {localName(content.shields.find((s) => s.id === character.gear.shield)!, locale)}
+                <RewardTags character={character} target="shield" content={content} locale={locale} />
+              </li>
             )}
           </ul>
         </div>
@@ -263,10 +294,16 @@ export function CharacterSheet({
                 {character.enemyLore && ` (${t(`terms.enemies.${character.enemyLore}` as never)})`}
               </dd>
             </div>
-            {calling && (
+            {character.flaws.length > 0 && calling && (
               <div>
-                <dt className="font-semibold">{t("characters.shadowPath")}</dt>
-                <dd>{localName(calling.shadowPath, locale)}</dd>
+                <dt className="font-semibold text-blood">{ts("flaws")}</dt>
+                <dd>
+                  {character.flaws
+                    .map((f) => calling.flaws.find((x) => x.id === f))
+                    .filter((x) => x !== undefined)
+                    .map((x) => localName(x, locale))
+                    .join(", ")}
+                </dd>
               </div>
             )}
             {character.usefulItems.length > 0 && (
@@ -278,6 +315,8 @@ export function CharacterSheet({
           </dl>
         </div>
       </section>
+
+      <DetailsPanel key={JSON.stringify([character.name, character.notes, character.treasure, character.usefulItems])} character={character} derived={d} content={content} busy={busy} run={run} openRoll={setIntent} />
 
       <AdvancementPanel id={id} character={character} content={content} onChange={setCharacter} />
 
@@ -292,27 +331,46 @@ export function CharacterSheet({
           {t("characters.delete")}
         </button>
       </form>
+
+      {intent && (
+        <RollDialog
+          intent={intent}
+          character={character}
+          content={content}
+          onClose={() => setIntent(null)}
+          onRolled={({ result, options, label, spend }) => {
+            if (spend?.type === "spendRoll") {
+              setCharacter((c) => ({
+                ...c,
+                state: { ...c.state, hope: Math.max(0, c.state.hope - spend.hope), shadow: c.state.shadow + spend.shadow },
+              }));
+              run(spend);
+            }
+            if (campaignIds.length > 0) {
+              const supabase = createClient();
+              for (const campaignId of campaignIds) void postRoll(supabase, { campaignId, characterId: id, label, options, result });
+            }
+          }}
+          onOperation={run}
+          onWound={takeWound}
+        />
+      )}
     </div>
   );
+}
+
+function RewardTags({ character, target, content, locale }: { character: Character; target: string; content: CoreContent; locale: string }) {
+  const rewards = character.rewards.filter((r) => r.target === target);
+  if (!rewards.length) return null;
+  return <span className="text-gold"> · {rewards.map((r) => localName(content.rewards.find((x) => x.id === r.id)!, locale)).join(", ")}</span>;
 }
 
 function Badge({ children }: { children: React.ReactNode }) {
   return <span className="rounded-full bg-blood px-2 py-0.5 font-semibold text-parchment">{children}</span>;
 }
 
-function Tracker({
-  label,
-  value,
-  max,
-  onChange,
-  t,
-}: {
-  label: string;
-  value: number;
-  max: number;
-  onChange: (v: number) => void;
-  t: DiceT;
-}) {
+function Tracker({ label, value, max, onChange }: { label: string; value: number; max: number; onChange: (v: number) => void }) {
+  const t = useTranslations("dice");
   const btn = "h-10 w-10 rounded-md border border-ink/30 text-xl disabled:opacity-25";
   return (
     <div className="rounded-lg border border-gold/50 bg-parchment-light p-2 text-center">

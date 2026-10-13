@@ -1,0 +1,437 @@
+"use client";
+
+import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import type { CoreContent } from "@/content/schemas";
+import type { Character, Derived } from "@/rules/character";
+import type { Operation } from "@/rules/operations";
+import type { ShadowSource } from "@/rules/rolls";
+import { localName, localText } from "@/lib/localize";
+import { Chip } from "@/components/ui/choice";
+import type { RollIntent } from "./roll-dialog";
+
+const panel = "rounded-lg border border-gold/50 bg-parchment-light p-3";
+const btn = "rounded-md border border-ink/30 px-3 py-1.5 text-sm hover:border-blood disabled:opacity-40";
+const primary = "rounded-md bg-blood px-3 py-1.5 text-sm font-display text-parchment disabled:opacity-40";
+const input = "h-9 rounded-md border border-ink/30 bg-white/70 px-2";
+
+type PanelProps = {
+  character: Character;
+  derived: Derived;
+  content: CoreContent;
+  busy: boolean;
+  run: (op: Operation) => void;
+  openRoll: (intent: RollIntent) => void;
+};
+
+export function CombatPanel({ character, derived, content, openRoll }: PanelProps) {
+  const t = useTranslations("sheet");
+  const locale = useLocale();
+  const [weaponId, setWeaponId] = useState(character.gear.weapons[0] ?? "dagger");
+  const [parry, setParry] = useState(0);
+  const [might, setMight] = useState(1);
+  const [twoHanded, setTwoHanded] = useState(false);
+  const [injury, setInjury] = useState(14);
+  const weapons = [...character.gear.weapons, "dagger", "unarmed"].filter((w, i, a) => a.indexOf(w) === i);
+  const weapon = content.weapons.find((w) => w.id === weaponId);
+
+  return (
+    <section className={panel}>
+      <h2 className="font-display text-xl">{t("combat.title")}</h2>
+      <div className="mt-2 flex flex-wrap items-end gap-2 text-sm">
+        <label className="flex flex-col">
+          {t("combat.weapon")}
+          <select className={input} value={weaponId} onChange={(e) => setWeaponId(e.target.value)}>
+            {weapons.map((w) => {
+              const def = content.weapons.find((x) => x.id === w);
+              return def ? (
+                <option key={w} value={w}>
+                  {localName(def, locale)}
+                </option>
+              ) : null;
+            })}
+          </select>
+        </label>
+        <NumberField label={t("combat.targetParry")} value={parry} onChange={setParry} />
+        <NumberField label={t("combat.targetMight")} value={might} onChange={setMight} min={1} />
+        {weapon?.grip === "versatile" && (
+          <label className="flex items-center gap-1 pb-2">
+            <input type="checkbox" className="h-4 w-4" checked={twoHanded} onChange={(e) => setTwoHanded(e.target.checked)} />
+            {t("combat.twoHanded")}
+          </label>
+        )}
+        <button
+          type="button"
+          className={primary}
+          onClick={() =>
+            openRoll({
+              request: { kind: "attack", weaponId, parry, targetMight: might, twoHanded },
+              purpose: { kind: "plain" },
+              label: t("combat.attackWith", { weapon: weapon ? localName(weapon, locale) : weaponId }),
+            })
+          }
+        >
+          {t("combat.attack")}
+        </button>
+      </div>
+      <div className="mt-3 flex flex-wrap items-end gap-2 text-sm">
+        <NumberField label={t("combat.injuryTn")} value={injury} onChange={setInjury} />
+        <button
+          type="button"
+          className={btn}
+          onClick={() =>
+            openRoll({
+              request: { kind: "protection", injury },
+              purpose: { kind: "plain" },
+              label: t("combat.protection", { dice: derived.protection }),
+            })
+          }
+        >
+          {t("combat.protection", { dice: derived.protection })}
+        </button>
+      </div>
+      <p className="mt-2 text-xs text-ink/60">{t("combat.help")}</p>
+    </section>
+  );
+}
+
+export function ShadowPanel({ character, derived, content, busy, run, openRoll }: PanelProps) {
+  const t = useTranslations("sheet");
+  const locale = useLocale();
+  const [source, setSource] = useState<ShadowSource>("dread");
+  const [points, setPoints] = useState(1);
+  const [spirit, setSpirit] = useState(false);
+  const calling = content.callings.find((c) => c.id === character.callingId);
+
+  return (
+    <section className={panel}>
+      <h2 className="font-display text-xl">{t("shadow.title")}</h2>
+      <p className="text-sm">
+        {t("shadow.status", { shadow: character.state.shadow, scars: character.state.shadowScars, max: derived.maxHope })}
+      </p>
+      <div className="mt-2 flex flex-wrap items-end gap-2 text-sm">
+        <label className="flex flex-col">
+          {t("shadow.source")}
+          <select className={input} value={source} onChange={(e) => setSource(e.target.value as ShadowSource)}>
+            {(["dread", "greed", "sorcery", "misdeed"] as const).map((s) => (
+              <option key={s} value={s}>
+                {t(`shadow.sources.${s}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <NumberField label={t("shadow.points")} value={points} onChange={setPoints} min={1} />
+        {source === "dread" && (
+          <label className="flex items-center gap-1 pb-2">
+            <input type="checkbox" className="h-4 w-4" checked={spirit} onChange={(e) => setSpirit(e.target.checked)} />
+            {t("shadow.spirit")}
+          </label>
+        )}
+        <button
+          type="button"
+          className={primary}
+          onClick={() =>
+            openRoll({
+              request: { kind: "shadow", source, spirit },
+              purpose: { kind: "shadowTest", points },
+              label: t("shadow.testLabel", { source: t(`shadow.sources.${source}`) }),
+            })
+          }
+        >
+          {t("shadow.test")}
+        </button>
+        <button type="button" className={btn} disabled={busy} onClick={() => run({ type: "gainShadow", points, scars: 0 })}>
+          {t("shadow.gainNoTest")}
+        </button>
+      </div>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button
+          type="button"
+          className={btn}
+          disabled={busy || character.state.shadow === 0 || derived.illFavoured}
+          onClick={() => confirm(t("shadow.confirmHarden")) && run({ type: "hardenWill" })}
+        >
+          {t("shadow.hardenWill")}
+        </button>
+        <button type="button" className={btn} disabled={busy || !derived.illFavoured} onClick={() => confirm(t("shadow.confirmMadness")) && run({ type: "boutOfMadness" })}>
+          {t("shadow.boutOfMadness")}
+        </button>
+      </div>
+      {calling && (
+        <div className="mt-3 text-sm">
+          <p>
+            <strong>{t("shadow.path")}:</strong> {localName(calling.shadowPath, locale)}
+          </p>
+          <ol className="mt-1 flex flex-wrap gap-1">
+            {calling.flaws.map((f, i) => (
+              <li
+                key={f.id}
+                title={localText(f, locale)}
+                className={`rounded-full border px-2 py-0.5 text-xs ${character.flaws.includes(f.id) ? "border-blood bg-blood text-parchment" : "border-ink/20 text-ink/40"}`}
+              >
+                {i + 1}. {localName(f, locale)}
+              </li>
+            ))}
+          </ol>
+          {character.flaws.length > 0 && <p className="mt-1 text-xs text-ink/60">{t("shadow.flawRule")}</p>}
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function WoundsPanel({ character, busy, run, openRoll, onTakeWound }: PanelProps & { onTakeWound: () => void }) {
+  const t = useTranslations("sheet");
+  const s = character.state;
+  return (
+    <section className={panel}>
+      <h2 className="font-display text-xl">{t("wounds.title")}</h2>
+      <p className="text-sm">
+        {s.dying
+          ? t("wounds.dyingStatus")
+          : s.wounded
+            ? s.injuryDays > 0
+              ? t("wounds.severeStatus", { days: s.injuryDays })
+              : t("wounds.moderateStatus")
+            : t("wounds.unhurt")}
+      </p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <button type="button" className={primary} disabled={busy} onClick={onTakeWound}>
+          {t("wounds.take")}
+        </button>
+        <button
+          type="button"
+          className={btn}
+          disabled={!s.wounded || s.injuryDays === 0 || s.firstAidUsed || s.dying}
+          onClick={() => openRoll({ request: { kind: "skill", skill: "healing" }, purpose: { kind: "firstAid" }, label: t("wounds.firstAid") })}
+        >
+          {t("wounds.firstAid")}
+        </button>
+        {s.dying && (
+          <>
+            <button
+              type="button"
+              className={btn}
+              onClick={() => openRoll({ request: { kind: "skill", skill: "healing" }, purpose: { kind: "saveDying" }, label: t("wounds.saveRoll") })}
+            >
+              {t("wounds.saveRoll")}
+            </button>
+            <button type="button" className={btn} disabled={busy} onClick={() => run({ type: "saveFromDying" })}>
+              {t("wounds.savedByOther")}
+            </button>
+          </>
+        )}
+        <button type="button" className={btn} disabled={busy || !s.wounded} onClick={() => run({ type: "healWound" })}>
+          {t("wounds.heal")}
+        </button>
+      </div>
+      <p className="mt-2 text-xs text-ink/60">{t("wounds.help")}</p>
+    </section>
+  );
+}
+
+export function RecoveryPanel({ derived, busy, run, openRoll, character }: PanelProps) {
+  const t = useTranslations("sheet");
+  const [safe, setSafe] = useState(false);
+  const [shadowRemoved, setShadowRemoved] = useState(0);
+  const [yule, setYule] = useState(false);
+  return (
+    <section className={panel}>
+      <h2 className="font-display text-xl">{t("recovery.title")}</h2>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <button type="button" className={btn} disabled={busy} onClick={() => run({ type: "shortRest" })}>
+          {t("recovery.shortRest")}
+        </button>
+        <button type="button" className={btn} disabled={busy} onClick={() => run({ type: "prolongedRest", safe })}>
+          {t("recovery.prolongedRest")}
+        </button>
+        <label className="flex items-center gap-1 text-sm">
+          <input type="checkbox" className="h-4 w-4" checked={safe} onChange={(e) => setSafe(e.target.checked)} />
+          {t("recovery.safe")}
+        </label>
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+        <button
+          type="button"
+          className={btn}
+          disabled={busy || character.state.fatigue === 0}
+          onClick={() => openRoll({ request: { kind: "skill", skill: "travel" }, purpose: { kind: "arrival" }, label: t("arrival.label", { vigour: derived.mountVigour }) })}
+        >
+          {t("arrival.label", { vigour: derived.mountVigour })}
+        </button>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-ink/10 pt-3 text-sm">
+        <span className="font-semibold">{t("recovery.fellowshipPhase")}</span>
+        <span>{t("recovery.shadowRemoved")}</span>
+        {[0, 1, 2, 3].map((n) => (
+          <Chip key={n} selected={shadowRemoved === n} onClick={() => setShadowRemoved(n)}>
+            {n}
+          </Chip>
+        ))}
+        <label className="flex items-center gap-1">
+          <input type="checkbox" className="h-4 w-4" checked={yule} onChange={(e) => setYule(e.target.checked)} />
+          Yule
+        </label>
+        <button type="button" className={primary} disabled={busy} onClick={() => confirm(t("recovery.confirmPhase")) && run({ type: "fellowshipPhase", shadowRemoved, yule })}>
+          {t("recovery.apply")}
+        </button>
+      </div>
+      <p className="mt-2 text-xs text-ink/60">{t("recovery.help")}</p>
+    </section>
+  );
+}
+
+export function DetailsPanel({ character, derived, content, busy, run }: PanelProps) {
+  const t = useTranslations("sheet");
+  const tt = useTranslations("terms");
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(() => ({
+    name: character.name,
+    age: character.age ?? null,
+    treasure: character.treasure,
+    journeyRole: character.journeyRole,
+    fellowshipFocus: character.fellowshipFocus,
+    travellingGear: character.travellingGear,
+    notes: character.notes,
+    usefulItems: character.usefulItems,
+  }));
+  const sol = content.standardsOfLiving.find((s) => s.id === derived.standardOfLiving);
+
+  if (!editing) {
+    return (
+      <section className={panel}>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-display text-xl">{t("details.title")}</h2>
+          <button type="button" className={btn} onClick={() => setEditing(true)}>
+            {t("details.edit")}
+          </button>
+        </div>
+        <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-3">
+          <Item label={t("details.treasure")} value={`${character.treasure}`} />
+          <Item label={t("details.standard")} value={sol ? tt(`standards.${sol.id}`) : "—"} />
+          <Item label={t("details.mount")} value={derived.mountVigour ? t("details.vigour", { vigour: derived.mountVigour }) : "—"} />
+          <Item label={t("details.journeyRole")} value={character.journeyRole ? t(`roles.${character.journeyRole}`) : "—"} />
+          <Item label={t("details.fellowshipFocus")} value={character.fellowshipFocus || "—"} />
+        </dl>
+        {character.travellingGear && <p className="mt-2 whitespace-pre-wrap text-sm"><strong>{t("details.travellingGear")}:</strong> {character.travellingGear}</p>}
+        {character.notes && <p className="mt-2 whitespace-pre-wrap text-sm"><strong>{t("details.notes")}:</strong> {character.notes}</p>}
+      </section>
+    );
+  }
+
+  return (
+    <section className={panel}>
+      <h2 className="font-display text-xl">{t("details.title")}</h2>
+      <div className="mt-2 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
+        <label className="flex flex-col">
+          {t("details.name")}
+          <input className={input} maxLength={60} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+        </label>
+        <NumberField label={t("details.age")} value={draft.age ?? 0} onChange={(v) => setDraft({ ...draft, age: v || null })} max={999} />
+        <NumberField label={t("details.treasure")} value={draft.treasure} onChange={(v) => setDraft({ ...draft, treasure: v })} max={100000} />
+        <label className="flex flex-col">
+          {t("details.journeyRole")}
+          <select className={input} value={draft.journeyRole} onChange={(e) => setDraft({ ...draft, journeyRole: e.target.value as Character["journeyRole"] })}>
+            <option value="">—</option>
+            {(["guide", "hunter", "look-out", "scout"] as const).map((r) => (
+              <option key={r} value={r}>
+                {t(`roles.${r}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col sm:col-span-2">
+          {t("details.fellowshipFocus")}
+          <input className={input} maxLength={80} value={draft.fellowshipFocus} onChange={(e) => setDraft({ ...draft, fellowshipFocus: e.target.value })} />
+        </label>
+        <label className="flex flex-col sm:col-span-2">
+          {t("details.travellingGear")}
+          <textarea className="rounded-md border border-ink/30 bg-white/70 p-2" rows={2} maxLength={2000} value={draft.travellingGear} onChange={(e) => setDraft({ ...draft, travellingGear: e.target.value })} />
+        </label>
+        <label className="flex flex-col sm:col-span-2">
+          {t("details.notes")}
+          <textarea className="rounded-md border border-ink/30 bg-white/70 p-2" rows={4} maxLength={5000} value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} />
+        </label>
+        <div className="sm:col-span-2">
+          <p className="font-semibold">{t("details.usefulItems")}</p>
+          {draft.usefulItems.map((u, i) => (
+            <div key={i} className="mt-1 flex gap-2">
+              <input
+                className={`${input} flex-1`}
+                maxLength={80}
+                value={u.name}
+                onChange={(e) => setDraft({ ...draft, usefulItems: draft.usefulItems.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)) })}
+              />
+              <select
+                className={input}
+                value={u.skill}
+                onChange={(e) =>
+                  setDraft({ ...draft, usefulItems: draft.usefulItems.map((x, j) => (j === i ? { ...x, skill: e.target.value as typeof u.skill } : x)) })
+                }
+              >
+                {Object.keys(character.skills).map((s) => (
+                  <option key={s} value={s}>
+                    {tt(`skills.${s}` as never)}
+                  </option>
+                ))}
+              </select>
+              <button type="button" className={btn} onClick={() => setDraft({ ...draft, usefulItems: draft.usefulItems.filter((_, j) => j !== i) })} aria-label={t("details.remove")}>
+                ×
+              </button>
+            </div>
+          ))}
+          <button
+            type="button"
+            className={`${btn} mt-1`}
+            disabled={draft.usefulItems.length >= 12}
+            onClick={() => setDraft({ ...draft, usefulItems: [...draft.usefulItems, { name: "", skill: "craft" }] })}
+          >
+            {t("details.addItem")}
+          </button>
+        </div>
+      </div>
+      <div className="mt-3 flex gap-2">
+        <button
+          type="button"
+          className={primary}
+          disabled={busy || !draft.name.trim()}
+          onClick={() => {
+            run({ type: "details", patch: { ...draft, usefulItems: draft.usefulItems.filter((u) => u.name.trim()) } });
+            setEditing(false);
+          }}
+        >
+          {t("details.save")}
+        </button>
+        <button type="button" className={btn} onClick={() => setEditing(false)}>
+          {t("details.cancel")}
+        </button>
+      </div>
+    </section>
+  );
+}
+
+function Item({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="text-xs uppercase tracking-wide text-ink/60">{label}</dt>
+      <dd>{value}</dd>
+    </div>
+  );
+}
+
+function NumberField({ label, value, onChange, min = 0, max = 40 }: { label: string; value: number; onChange: (v: number) => void; min?: number; max?: number }) {
+  return (
+    <label className="flex flex-col text-sm">
+      {label}
+      <input
+        inputMode="numeric"
+        className="h-9 w-20 rounded-md border border-ink/30 bg-white/70 px-2 text-center"
+        value={value}
+        onChange={(e) => {
+          const n = Number.parseInt(e.target.value.replace(/\D/g, ""), 10);
+          onChange(Number.isFinite(n) ? Math.max(min, Math.min(n, max)) : min);
+        }}
+      />
+    </label>
+  );
+}

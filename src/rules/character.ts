@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ATTRIBUTES, COMBAT_PROFICIENCIES, SKILLS, type Attribute, type SkillId } from "./constants";
+import { ATTRIBUTES, COMBAT_PROFICIENCIES, SKILLS, STANDARDS_OF_LIVING, type Attribute, type SkillId, type StandardOfLiving } from "./constants";
 import type { CoreContent } from "@/content/schemas";
 import {
   baseAttributes,
@@ -52,8 +52,16 @@ export const characterSchema = z.object({
     fatigue: count,
     wounded: z.boolean(),
     injury: z.string().max(80).default(""),
+    /** Days left for a Severe Injury to mend (p. 101). */
+    injuryDays: count.default(0),
+    dying: z.boolean().default(false),
+    firstAidUsed: z.boolean().default(false),
   }),
   notes: z.string().max(5000).default(""),
+  travellingGear: z.string().max(2000).default(""),
+  fellowshipFocus: z.string().max(80).default(""),
+  journeyRole: z.enum(["", "guide", "hunter", "look-out", "scout"]).default(""),
+  succumbed: z.boolean().default(false),
 });
 
 export type Character = z.infer<typeof characterSchema>;
@@ -68,6 +76,11 @@ export type Derived = {
   load: number;
   weary: boolean;
   miserable: boolean;
+  /** p. 137: Shadow reaching maximum Hope makes every roll Ill-favoured until a bout of madness. */
+  illFavoured: boolean;
+  totalShadow: number;
+  standardOfLiving: StandardOfLiving;
+  mountVigour: number;
 };
 
 const sumVirtueEffect = (content: CoreContent, c: Pick<Character, "virtues">, key: "maxHope" | "maxEndurance" | "parry") =>
@@ -116,6 +129,10 @@ export function deriveStats(content: CoreContent, c: Character): Derived {
   const maxHope = c.attributes.heart + culture.derived.hope + sumVirtueEffect(content, c, "maxHope");
   const parry = c.attributes.wits + culture.derived.parry + sumVirtueEffect(content, c, "parry");
   const totalLoad = load + c.state.fatigue;
+  const totalShadow = c.state.shadow + c.state.shadowScars;
+  const standardOfLiving = currentStandard(content, culture.standardOfLiving, c.treasure);
+  const sol = content.standardsOfLiving.find((s) => s.id === standardOfLiving);
+  const mountVigour = c.virtues.some((v) => v.id === "bree-pony") ? 4 : (sol?.mountVigour ?? 0);
 
   return {
     tn,
@@ -128,8 +145,22 @@ export function deriveStats(content: CoreContent, c: Character): Derived {
     // p. 71: Weary when current Endurance <= Load (Fatigue counts toward Load).
     // p. 22/137: Miserable when Shadow (points + Scars) >= current Hope.
     weary: c.state.endurance <= totalLoad,
-    miserable: c.state.shadow + c.state.shadowScars >= c.state.hope,
+    miserable: totalShadow >= c.state.hope,
+    illFavoured: totalShadow >= maxHope,
+    totalShadow,
+    standardOfLiving,
+    mountVigour,
   };
+}
+
+/** p. 73: rise to a higher Standard when Treasure reaches its threshold; never below the culture's. */
+export function currentStandard(content: CoreContent, base: StandardOfLiving, treasure: number): StandardOfLiving {
+  let best = base;
+  for (const s of content.standardsOfLiving) {
+    const higher = STANDARDS_OF_LIVING.indexOf(s.id) > STANDARDS_OF_LIVING.indexOf(best);
+    if (higher && s.treasure > 0 && treasure >= s.treasure) best = s.id;
+  }
+  return best;
 }
 
 export function createCharacter(content: CoreContent, creation: Creation): Character {
@@ -162,8 +193,12 @@ export function createCharacter(content: CoreContent, creation: Creation): Chara
     treasure: sol?.treasure ?? 0,
     skillPoints: 0,
     adventurePoints: 0,
-    state: { endurance: 0, hope: 0, shadow: 0, shadowScars: 0, fatigue: 0, wounded: false, injury: "" },
+    state: { endurance: 0, hope: 0, shadow: 0, shadowScars: 0, fatigue: 0, wounded: false, injury: "", injuryDays: 0, dying: false, firstAidUsed: false },
     notes: "",
+    travellingGear: "",
+    fellowshipFocus: "",
+    journeyRole: "",
+    succumbed: false,
   };
   const d = deriveStats(content, draft);
   draft.state.endurance = d.maxEndurance;
