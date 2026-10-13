@@ -1185,6 +1185,7 @@
     "stances": { "forward": "Forward", "open": "Open", "defensive": "Defensive", "rearward": "Rearward", "skirmish": "Skirmish" },
     "spendHate": "Spend 1 {kind} (+1d)",
     "fierce": "Fierce Folk (+1d, Favoured)",
+    "fierceFavoured": "Fierce Folk (Favoured)",
     "hit": "Hit {name}: {damage} damage",
     "piercing": "Piercing Blow (Injury {injury})",
     "iconsLeft": "Icons left: {icons}",

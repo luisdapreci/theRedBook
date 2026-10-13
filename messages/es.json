@@ -1185,6 +1185,7 @@
     "stances": { "forward": "Adelantada", "open": "Abierta", "defensive": "Defensiva", "rearward": "Retrasada", "skirmish": "Escaramuza" },
     "spendHate": "Gastar 1 de {kind} (+1d)",
     "fierce": "Pueblo fiero (+1d, Favorecida)",
+    "fierceFavoured": "Pueblo fiero (Favorecida)",
     "hit": "Impacto a {name}: {damage} de daño",
     "piercing": "Golpe perforante (Herida {injury})",
     "iconsLeft": "Iconos libres: {icons}",

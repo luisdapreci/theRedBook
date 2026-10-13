@@ -211,7 +211,8 @@ export function foeAttackRoll(
     notes.push({ code: "foe.hate" });
   }
   if (opt.fierce && hasAbility(adv, "fierce-folk")) {
-    bonus += 1;
+    // Hobbit Tales p. 21: value "favoured" makes the roll Favoured without the (1d).
+    if (abilityValue(adv, "fierce-folk") !== "favoured") bonus += 1;
     hateCost += 1;
     o.favoured = true;
     notes.push({ code: "foe.fierce" });

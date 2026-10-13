@@ -10,6 +10,7 @@ import {
   analyzeFoeAttack,
   foeAttackRoll,
   foeProtectionRoll,
+  abilityValue,
   hasAbility,
   heroHasRuneShield,
   injuryOperation,
@@ -497,7 +498,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, logR
           {hasAbility(adv, "fierce-folk") && canSpend && (
             <label className="flex items-center gap-1">
               <input type="checkbox" className="h-4 w-4" checked={fierce} onChange={(e) => setFierce(e.target.checked)} />
-              {t("fierce")}
+              {abilityValue(adv, "fierce-folk") === "favoured" ? t("fierceFavoured") : t("fierce")}
             </label>
           )}
           <button type="button" className={primary} disabled={busy} onClick={rollAttack}>

@@ -25,7 +25,13 @@ let cachedLore: LoreEntry[] | undefined;
 
 /** Server-only: book content never ships in public JS chunks, only as props on authenticated pages. */
 export function getCoreContent(): CoreContent {
-  cached ??= coreContentSchema.parse(merged);
+  if (!cached) {
+    const content = coreContentSchema.parse(merged);
+    for (const f of content.distinctiveFeatures) {
+      for (const c of content.cultures) if (f.cultures.includes(c.id) && !c.distinctiveFeatures.includes(f.id)) c.distinctiveFeatures.push(f.id);
+    }
+    cached = content;
+  }
   return cached;
 }
 

@@ -43,6 +43,10 @@ import loneLandsAdversaries from "../../content/lone-lands/adversaries.json";
 import loneLandsTreasures from "../../content/lone-lands/treasures.json";
 import loneLandsTables from "../../content/lone-lands/tables.json";
 import loneLandsLore from "../../content/lone-lands/lore.json";
+import hobbitTalesFeatures from "../../content/hobbit-tales/distinctive-features.json";
+import hobbitTalesAdversaries from "../../content/hobbit-tales/adversaries.json";
+import hobbitTalesTables from "../../content/hobbit-tales/tables.json";
+import hobbitTalesLore from "../../content/hobbit-tales/lore.json";
 
 /** Content of one book, keyed like CoreContent (plus `tables` and `lore`); arrays from all books are concatenated. */
 export type BookPart = Record<string, unknown>;
@@ -101,5 +105,13 @@ const ruins: BookPart = { adversaries: ruinsAdversaries, treasures: ruinsTreasur
 
 const loneLands: BookPart = { adversaries: loneLandsAdversaries, treasures: loneLandsTreasures, tables: loneLandsTables, lore: loneLandsLore };
 
+// The pre-generated heroes (with their TN 18 rule) are left for the pregens import.
+const hobbitTales: BookPart = {
+  distinctiveFeatures: hobbitTalesFeatures,
+  adversaries: hobbitTalesAdversaries,
+  tables: hobbitTalesTables,
+  lore: hobbitTalesLore,
+};
+
 /** Books in load order; supplements are appended here as they are added. */
-export const BOOK_PARTS: BookPart[] = [core, rivendell, moria, threeRings, wilderland, whiteWizard, ruins, loneLands];
+export const BOOK_PARTS: BookPart[] = [core, rivendell, moria, threeRings, wilderland, whiteWizard, ruins, loneLands, hobbitTales];

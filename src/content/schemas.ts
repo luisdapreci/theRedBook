@@ -30,7 +30,8 @@ export const cultureSchema = z.object({
   skills: z.record(skillId, rating),
   favouredSkillOptions: z.tuple([skillId, skillId]),
   combatProficiencyOptions: z.tuple([proficiency, proficiency]),
-  distinctiveFeatures: z.array(id).length(8),
+  /** Eight in the core lists; supplements may add more (see `distinctiveFeatureSchema.cultures`). */
+  distinctiveFeatures: z.array(id).min(8),
   /** Weapon ids this culture cannot use, or the exhaustive list it can. */
   weaponsForbidden: z.array(id).default([]),
   weaponsAllowed: z.array(id).optional(),
@@ -60,7 +61,11 @@ export const callingSchema = z.object({
   flaws: z.array(namedText).length(4),
 });
 
-export const distinctiveFeatureSchema = namedText.extend({ source: sourceRef });
+export const distinctiveFeatureSchema = namedText.extend({
+  source: sourceRef,
+  /** Cultures whose list a supplement's new feature joins (Fairy-blood: Hobbits, Hobbit Tales p. 21). */
+  cultures: z.array(id).default([]),
+});
 
 export const weaponSchema = z.object({
   id,

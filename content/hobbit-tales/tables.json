@@ -1,0 +1,196 @@
+{
+  "rolls": [
+    {
+      "id": "shire-journey-events", "name": "Shire Journey Events", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 16 },
+      "rows": [
+        { "roll": "eye", "name": "Trouble!", "text": "Chased by dogs, wading through hedgerows. Fatigue 4 (spring/summer) or 5 (autumn/winter)." },
+        { "roll": "1-4", "name": "Delay", "text": "Too long at the inn, a wrong turn, bad weather. Fatigue 3 or 4." },
+        { "roll": "5-8", "name": "A Quiet Walk", "text": "A pleasant stroll. Fatigue 2 or 3." },
+        { "roll": "9-10", "name": "Short Cut", "text": "The journey took less time than expected. Fatigue 1 or 2." },
+        { "roll": "gandalf", "name": "Chance-meeting", "text": "Wandering Elves, travelling Dwarves, a Wizard... Fatigue 0 or 1." }
+      ]
+    },
+    {
+      "id": "inn-gossip", "name": "Inn Gossip (Green Dragon, Ivy Bush)", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 20 },
+      "rows": [
+        { "roll": "eye", "name": "Bree Bullies", "text": "Two tipsy Bree-hobbit merchants pick a fight unless calmed with PERSUADE or COURTESY." },
+        { "roll": "1", "name": "Spell-bound Seedsman", "text": "Old Holman is retiring from Bag End's garden; Gandalf passed his gift to Hamfast Gamgee, they say." },
+        { "roll": "2", "name": "Mismanaged Mushrooms", "text": "Gerda Boffin's secret mushrooms have run dry: is Boffin's Crock doomed?" },
+        { "roll": "3", "name": "Trouble North and South", "text": "Strangers in brown cloaks spying on farmers near Longbottom and the North Moors." },
+        { "roll": "4", "name": "Ruthie's Ramblings", "text": "Ruthie Overwater retells, ever more embellished, how Bilbo was carried off." },
+        { "roll": "5", "name": "Hamfast's Harvest", "text": "Potato and bacon stew from Hamfast Gamgee's bumper crop; he is here, bashful." },
+        { "roll": "6", "name": "Beleaguered Bounder", "text": "A drunk Bounder rambles about impossible things seen beating the bounds." },
+        { "roll": "7", "name": "Took Tales", "text": "Everyone swaps stories of the Old Took and his Midsummer-eve parties." },
+        { "roll": "8", "name": "Celebrating Childhood", "text": "A father-to-be is toasted; childhood tales are mandatory." },
+        { "roll": "9", "name": "Fairy Phantasms", "text": "Talk of Elves crossing the Shire, seen by the Bywater Pool." },
+        { "roll": "10", "name": "Unexpected Party", "text": "A local birthday: dancing, feasting, and perhaps a mathom for the heroes." },
+        { "roll": "gandalf", "name": "'Mad Baggins'", "text": "Bilbo himself drops in; keep up with him (RIDDLE) for an invitation to tea at Bag End." }
+      ]
+    },
+    {
+      "id": "gandalf-gossip", "name": "Gandalf Gossip", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 25 },
+      "rows": [
+        { "roll": "eye", "name": "Accused!", "text": "Bounders or a sour gossip accuse the heroes of conspiring with the Wizard: PERSUADE or RIDDLE to clear their names." },
+        { "roll": "1", "name": "Tunnels under the Hill", "text": "Bilbo digs on Gandalf's orders; the Hill will collapse!" },
+        { "roll": "2", "name": "Wizard-enchanted mushrooms", "text": "Gandalf is in league with Gerda Boffin." },
+        { "roll": "3", "name": "Paladin's bargain", "text": "Paladin Took traded blessed farmland for some strange promise." },
+        { "roll": "4", "name": "Giants on the North Moors", "text": "Lightning strikes the northern hills where the Wizard chases giants." },
+        { "roll": "5", "name": "Another Dragon", "text": "He seeks a new Hobbit to drag off now that Baggins has gone cracked." },
+        { "roll": "6", "name": "Arguing with Lalia", "text": "Gandalf quarrelled with Lalia Clayhanger in Tuckborough over the Old Took." },
+        { "roll": "7", "name": "A dirty traveller", "text": "Seen coming from Sarn Ford with a fierce-looking stranger." },
+        { "roll": "8", "name": "Talking to birds", "text": "He chatted with a bird on the Stock Road." },
+        { "roll": "9", "name": "Conjuring the dead", "text": "Knee-deep in the Overbourn Marshes, raising the dead!" },
+        { "roll": "10", "name": "At Brandy Hall", "text": "He dined with the Master of Buckland, then walked into the Old Forest." },
+        { "roll": "gandalf", "name": "Gandalf himself", "text": "Asking about the Wizard draws his attention: he turns up with an errand." }
+      ]
+    },
+    {
+      "id": "waymeet-journeys", "name": "A Day in Waymeet", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 29 },
+      "rows": [
+        { "roll": "eye", "name": "Robbed!", "text": "Fail an AWARENESS roll and a cherished item has been pickpocketed." },
+        { "roll": "1", "name": "Mistaken Identity", "text": "A local mistakes a hero for a long-absent relation." },
+        { "roll": "2", "name": "A New Friend", "text": "A pleasant visitor invites the heroes to tea." },
+        { "roll": "3-4", "name": "A Foolish Trade", "text": "A bad bargain: coins lost or a valuable swapped for junk." },
+        { "roll": "5-7", "name": "A Peach of a Deal", "text": "A good bargain: a new tool or item that may prove useful." },
+        { "roll": "8", "name": "Rumours", "text": "A clue about an upcoming adventure." },
+        { "roll": "9", "name": "Idle Words", "text": "Credible but false news about someone or somewhere in the Shire." },
+        { "roll": "10", "name": "Tales from Beyond the Brandywine", "text": "News from beyond the Shire at the Walking Party Tavern." },
+        { "roll": "gandalf", "name": "Chance Encounter", "text": "Bilbo, Gandalf, Balin, or a glimpse of an Elf heading west." }
+      ]
+    },
+    {
+      "id": "sparrows-rest-gossip", "name": "Sparrow's Rest Gossip", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 31 },
+      "rows": [
+        { "roll": "eye", "name": "Bloodthirsty Beast!", "text": "A Bounder came home wounded, raving about the Black Wolf of Woody End." },
+        { "roll": "1", "name": "Mole Mischief", "text": "Mole tunnels in curious geometric patterns in the Yale." },
+        { "roll": "2", "name": "Raucous Rooks", "text": "Black birds from Dunland nest at Sarn Ford and watch travellers." },
+        { "roll": "3", "name": "Pine Peaks", "text": "Hobbit-high piles of pine cones by the Bindbole Wood, no tracks." },
+        { "roll": "4", "name": "Missing Merchants", "text": "A grocer stepped into the Woody End and woke on the Stock Road three days later." },
+        { "roll": "5", "name": "Southern Strangers", "text": "Sallow-faced big folk drew knives on a lone Hobbit." },
+        { "roll": "6", "name": "Mysterious Minstrel", "text": "Gilly Brownlock plays a sad tune she says fairies taught her." },
+        { "roll": "7", "name": "Finches Flock", "text": "Finches follow woodgatherers near Pincup, singing soothingly." },
+        { "roll": "8", "name": "Garden Gifts", "text": "Squirrels pick strawberries and lay them at a Hobbit's feet." },
+        { "roll": "9", "name": "Murmuring Melody", "text": "A song on the north wind in Deephallow after nightfall." },
+        { "roll": "10", "name": "Bosco's Badger", "text": "A hooded Man with fierce eyes sent a badger away with strange words." },
+        { "roll": "gandalf", "name": "Elvish Encounter", "text": "A lost child was led home from the Woody End by an Elf who then vanished." }
+      ]
+    },
+    {
+      "id": "north-moors-encounters", "name": "North Moors Encounters", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 35 },
+      "rows": [
+        { "roll": "eye", "name": "Wrathful Spirit", "text": "A ghastly spirit hissing 'Angmar' passes through the heroes; dark dreams for days." },
+        { "roll": "1", "name": "Moaning Trees", "text": "An eerie moan from a grove as a cold wind blows." },
+        { "roll": "2", "name": "A Fissure in the Ground", "text": "A huge skeleton (bear or Orc?) and a club thrice a Hobbit's height." },
+        { "roll": "3", "name": "A Crash and a Laugh", "text": "A stony crash and booming laughter from the north." },
+        { "roll": "4-7", "name": "Ancient Relics", "text": "A rusted blade, a brooch, a broken pot: a perfect mathom." },
+        { "roll": "8", "name": "Followed from the Shadows", "text": "A cloaked figure lingers behind a tree, then vanishes." },
+        { "roll": "9", "name": "Wolf Carcass", "text": "A dead wolf shot with arrows too large for Hobbit bows." },
+        { "roll": "10", "name": "Uprooted Tree", "text": "A tree torn out by the roots, with great prints leading north-west." },
+        { "roll": "gandalf", "name": "A Wanderer's Campsite", "text": "A rugged but kindly Man shares his fire and tales of Arnor." }
+      ]
+    },
+    {
+      "id": "east-road-dwarves", "name": "East Road Encounters (Dwarves on the Road)", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 38 },
+      "rows": [
+        { "roll": "eye", "name": "Appalling Accusations", "text": "A cantankerous Dwarf accuses a hero of theft; fast talking needed." },
+        { "roll": "1-3", "name": "No Encounter", "text": "" },
+        { "roll": "4", "name": "Boasting Brewers", "text": "Two Dwarf brewers claim the secret of the Shire's best beer, having sampled too much." },
+        { "roll": "5", "name": "Renowned Relatives", "text": "A kinsman of Thorin's Company asks the way to Bag End." },
+        { "roll": "6", "name": "Sullen Smith", "text": "An angry smith hauling ore from Scary over a 'cross deal'." },
+        { "roll": "7", "name": "Bent Blades", "text": "A woodcutter whose axe was dulled by groaning trees in the Old Forest." },
+        { "roll": "8", "name": "A Song for a Song", "text": "Trade songs with a harping Dwarf for a rune-engraved silver tin whistle." },
+        { "roll": "9", "name": "A Nice Nap", "text": "A sleeping Dwarf with a sausage in his fist asks for the nearest inn." },
+        { "roll": "10", "name": "Beleaguered Beards", "text": "Hobbit children flee with a tuft of an angry Dwarf's beard." },
+        { "roll": "gandalf", "name": "Merry Merchant", "text": "A jovial Dwarf celebrating his birthday gives each hero a magical toy from Dale." }
+      ]
+    },
+    {
+      "id": "woody-end-encounters", "name": "Woody End Encounters (Wandering Elves)", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 42 },
+      "rows": [
+        { "roll": "eye", "name": "Wounded by Sorrow", "text": "A sad, lonely Elf smiles without mirth and vanishes: each hero loses 1 Hope." },
+        { "roll": "1-7", "name": "No Encounter", "text": "" },
+        { "roll": "8", "name": "Sleeping Fairy", "text": "A fox leads to an unconscious Elf-maiden; HEALING wakes her, and the heroes never meet bad weather in the Woody End again." },
+        { "roll": "9", "name": "Dancing Stars", "text": "Darting lights, laughter, bells and the scent of flowers." },
+        { "roll": "10", "name": "Tales from the Trees", "text": "Hidden Elves trade news of the Shire for a tale of their people." },
+        { "roll": "gandalf", "name": "An Unexpected Guest", "text": "A merry Elven feast: each hero recovers 1 Hope." }
+      ]
+    },
+    {
+      "id": "brandy-hall-talk", "name": "Brandy Hall Talk", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 46 },
+      "rows": [
+        { "roll": "eye", "name": "Daisy May", "text": "An old Hobbit's betrothed vanished twenty years ago under the biggest tree of the wood." },
+        { "roll": "1", "name": "A black dog", "text": "A black dog prowling a garden after leaving the High Hay." },
+        { "roll": "2", "name": "A dancing Dwarf", "text": "A Dwarf seen singing nonsense in the forest." },
+        { "roll": "3", "name": "Bilbo was lost in the Forest", "text": "His treasure tales are fairy stories; he was lost in the Old Forest for a year." },
+        { "roll": "4", "name": "Forest Hobbits", "text": "Merry Hobbits living on the banks of the Withywindle." },
+        { "roll": "5", "name": "Gandalf's tower", "text": "A secret Wizard's tower leaking magic twists the forest." },
+        { "roll": "6", "name": "The root", "text": "A root gripped an ankle and recoiled from the axe like a serpent." },
+        { "roll": "7", "name": "Paths that close", "text": "No path in that wood stays open behind you." },
+        { "roll": "8", "name": "It told me to leave", "text": "A leafy branch spoke." },
+        { "roll": "9", "name": "The badger guide", "text": "A badger led a lost Hobbit home." },
+        { "roll": "10", "name": "Over the Hedge", "text": "A branch reached over the Hedge to snatch a Hobbit." },
+        { "roll": "gandalf", "name": "The water lilies", "text": "Tea of lilies an Elf-maiden walked on lets you speak the fairy tongue." }
+      ]
+    },
+    {
+      "id": "breredon-songs", "name": "Breredon Tales (Strange Songs)", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 47 },
+      "rows": [
+        { "roll": "eye", "name": "Trees remember", "text": "A warning that the trees will burn the first." },
+        { "roll": "1", "name": "Dancing lights", "text": "Spirits of Northern Kings from Rushey to Cardolan." },
+        { "roll": "2", "name": "Old Man Willow", "text": "Threaten him not unless your jacket is blue and your boots yellow." },
+        { "roll": "3", "name": "Badger-brock", "text": "A friend; treat him kind." },
+        { "roll": "4", "name": "Wandering dog", "text": "A blackened beast burned in a bonfire." },
+        { "roll": "5", "name": "The Master and his River-wife", "text": "Take his gifted lilies or take strife." },
+        { "roll": "6", "name": "Trespass", "text": "Raise no axe, tell no secrets, or be felled." },
+        { "roll": "7", "name": "The house of the Master", "text": "Greet him kindly; stay awake until you sit at Orald's table." },
+        { "roll": "8", "name": "Golden berry", "text": "Dancing upon the lilies, fairest among the free." },
+        { "roll": "9", "name": "Old songs", "text": "Foolish, but powerful when the world was new." },
+        { "roll": "10", "name": "Blades in barrows", "text": "Deathless kings entombed; an Elf-lord spoke the Black Captain's doom." },
+        { "roll": "gandalf", "name": "The golden lady", "text": "Seen walking upon the Withywindle, a River and her daughter." }
+      ]
+    },
+    {
+      "id": "newbury-tales", "name": "Newbury Tales (Hugo's Gruff)", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 49 },
+      "rows": [
+        { "roll": "eye", "name": "A sorcerous master", "text": "Everything in the Forest can talk, and its master turns Hobbits into critters with a song." },
+        { "roll": "1", "name": "Birds were Hobbits", "text": "Go too deep and you are transformed forever." },
+        { "roll": "2", "name": "A bearded Hobbit", "text": "He took a fairy wife; they dance at midsummer." },
+        { "roll": "3", "name": "Thorns", "text": "Prick a finger and the trees get a taste for your blood." },
+        { "roll": "4", "name": "Brandybuck origins", "text": "They came out of the Old Forest and are not real Hobbits." },
+        { "roll": "5", "name": "Giant bees", "text": "Bees as big as sparrows carry you away." },
+        { "roll": "6", "name": "Forgotten", "text": "Die under the eaves and even your memory is lost." },
+        { "roll": "7", "name": "Runes on the North Gate", "text": "Gandalf's invisible runes hold the Forest back." },
+        { "roll": "8", "name": "Bonfire Glade pact", "text": "Hedge guards must pact with dark spirits." },
+        { "roll": "9", "name": "A Dwarf mine", "text": "Dwarves dig for gold in the Forest's heart: Baggins' real treasure." },
+        { "roll": "10", "name": "Trolls by the Withywindle", "text": "A family of Trolls who want to be left alone." },
+        { "roll": "gandalf", "name": "The Withywindle's water", "text": "Drink it and age a hundred years in a day." }
+      ]
+    },
+    {
+      "id": "old-forest-encounters", "name": "Old Forest Encounters", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 51 },
+      "rows": [
+        { "roll": "eye", "name": "Hunted by a Forest Predator", "text": "A pack of wolves (one per hero) — or the Burnt Beast — hunts the lost Company." },
+        { "roll": "1-2", "name": "Clawing and Falling Branches", "text": "ATHLETICS or lose 3 Endurance." },
+        { "roll": "3", "name": "Dazzling Leaves", "text": "Each hero rolls WISDOM to shake off the haunting images." },
+        { "roll": "4", "name": "Irritating Flies", "text": "Each hero loses 1 Endurance and 1 Hope." },
+        { "roll": "5", "name": "Mad Eyes Upon You", "text": "Unless they pass WISDOM, each hero loses 2 Hope." },
+        { "roll": "6", "name": "Tangling Roots", "text": "ATHLETICS or lose 2 Endurance and limp (−1d ATHLETICS) until a Prolonged Rest." },
+        { "roll": "7-8", "name": "Twisting Paths", "text": "The trees have moved; the path closes behind." },
+        { "roll": "9", "name": "Ivy Most Unkind", "text": "Each hero loses 2 Endurance unless they pass HEALING." },
+        { "roll": "10", "name": "Caught in a Thorny Garden", "text": "Lose 3 Endurance tearing free, or ask the badgers' help with COURTESY." },
+        { "roll": "gandalf", "name": "A Song in from the Rushes", "text": "A lady sings to the south: every hero regains 1 Hope." }
+      ]
+    },
+    {
+      "id": "scary-mine-search", "name": "Searching the 'Treasure Mine' of Scary", "group": "hobbit-tales", "use": "", "die": "success", "source": { "book": "hobbit-tales", "page": 72 },
+      "rows": [
+        { "roll": "1", "name": "Forgotten Supplies", "text": "A crude map of the mine: +1 to the next roll." },
+        { "roll": "2", "name": "A Narrow Squeeze", "text": "The guide loses 1 Endurance." },
+        { "roll": "3", "name": "An Ill Wind", "text": "Lanterns blown out: everyone rolls VALOUR or loses 1 Hope." },
+        { "roll": "4", "name": "Sorrowful Songs Beneath the Stone", "text": "An ominous lament echoes and fades." },
+        { "roll": "5", "name": "A Horrible End", "text": "A broken pickaxe and a smear of blood." },
+        { "roll": "6", "name": "Found!", "text": "Otho Sackville-Baggins, at bay before an Orc." }
+      ]
+    }
+  ]
+}
