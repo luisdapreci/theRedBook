@@ -52,7 +52,45 @@
       "soundboard": {
         "title": "Soundboard",
         "description": "Music and ambience cues for the Loremaster."
+      },
+      "tools": {
+        "title": "Tools",
+        "description": "Roll odds, names, encounter tables and Nameless Things."
       }
+    }
+  },
+  "tools": {
+    "title": "Tools",
+    "odds": {
+      "title": "Roll odds",
+      "dice": "Success dice",
+      "tn": "TN",
+      "favoured": "Favoured",
+      "illFavoured": "Ill-favoured",
+      "weary": "Weary",
+      "miserable": "Miserable",
+      "success": "Success",
+      "result": "Success {success} · great or better {great} · extraordinary {extraordinary}"
+    },
+    "names": {
+      "title": "Names and features",
+      "culture": "Culture",
+      "male": "Male name",
+      "female": "Female name",
+      "help": "A typical name for the culture, with two of its Distinctive Features."
+    },
+    "encounters": {
+      "title": "Encounter tables",
+      "table": "Table",
+      "roll": "Roll the Feat die"
+    },
+    "thing": {
+      "title": "Nameless Thing",
+      "generate": "Create a Nameless Thing",
+      "before": "Before you see it, you {before}; what you see first is {first}.",
+      "stats": "Attribute Level {level} · Hate {level} · Endurance {endurance} · Might {might} · Armour {armour}d",
+      "abilities": "Fell abilities",
+      "help": "Rumour and where it is remembered: tables 4 and 5 (p. {page}+). Add a Parry modifier if it suits the creature."
     }
   },
   "dice": {

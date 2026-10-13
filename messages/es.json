@@ -52,7 +52,45 @@
       "soundboard": {
         "title": "Música",
         "description": "Música y ambientación para el Maestro del Saber."
+      },
+      "tools": {
+        "title": "Herramientas",
+        "description": "Probabilidades, nombres, tablas de encuentros y Cosas sin Nombre."
       }
+    }
+  },
+  "tools": {
+    "title": "Herramientas",
+    "odds": {
+      "title": "Probabilidades de una tirada",
+      "dice": "Dados de Éxito",
+      "tn": "NO",
+      "favoured": "Favorecida",
+      "illFavoured": "Desfavorecida",
+      "weary": "Agotado",
+      "miserable": "Abatido",
+      "success": "Éxito",
+      "result": "Éxito {success} · gran éxito o mejor {great} · extraordinario {extraordinary}"
+    },
+    "names": {
+      "title": "Nombres y rasgos",
+      "culture": "Cultura",
+      "male": "Nombre masculino",
+      "female": "Nombre femenino",
+      "help": "Un nombre típico de la cultura, con dos de sus Rasgos distintivos."
+    },
+    "encounters": {
+      "title": "Tablas de encuentros",
+      "table": "Tabla",
+      "roll": "Tirar el dado de Proeza"
+    },
+    "thing": {
+      "title": "Cosa sin Nombre",
+      "generate": "Crear una Cosa sin Nombre",
+      "before": "Antes de verla, {before}; lo primero que ves es {first}.",
+      "stats": "Nivel de atributo {level} · Odio {level} · Aguante {endurance} · Poder {might} · Armadura {armour}d",
+      "abilities": "Habilidades terribles",
+      "help": "Rumor y dónde se la recuerda: tablas 4 y 5 (p. {page}+). Añade un modificador de Parada si le encaja a la criatura."
     }
   },
   "dice": {

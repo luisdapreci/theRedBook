@@ -1,0 +1,117 @@
+{
+  "encounters": [
+    {
+      "id": "chetwood",
+      "name": "Travelling in the Chetwood",
+      "source": { "book": "core", "page": 189 },
+      "gandalf": { "name": "Fitch Talltree", "text": "The Forester of Archet himself. Depending on their errand he may aid them, share what goes on in the Chetwood, or guide them back to Archet." },
+      "rows": [
+        { "name": "Mistaken for Orcs", "text": "A hidden Chetwood hunter shoots an arrow at the heroes, taking them for Orcs in the gloom of the forest." },
+        { "name": "Mistaken for Orcs", "text": "A hidden Chetwood hunter shoots an arrow at the heroes, taking them for Orcs in the gloom of the forest." },
+        { "name": "Abandoned Homestead", "text": "An abandoned cabin, ransacked by Goblins, with signs of a bloody struggle." },
+        { "name": "Abandoned Homestead", "text": "An abandoned cabin, ransacked by Goblins, with signs of a bloody struggle." },
+        { "name": "Hunted by Wolves", "text": "A small wolf pack tracks the heroes. Without a successful HUNTING roll to throw them off, they attack in the coming hours." },
+        { "name": "Hunted by Wolves", "text": "A small wolf pack tracks the heroes. Without a successful HUNTING roll to throw them off, they attack in the coming hours." },
+        { "name": "Sinkhole", "text": "A morass hidden under leaves traps the heroes: an ATHLETICS roll frees them; the struggle costs 3 Fatigue and a day of travel." },
+        { "name": "Sinkhole", "text": "A morass hidden under leaves traps the heroes: an ATHLETICS roll frees them; the struggle costs 3 Fatigue and a day of travel." },
+        { "name": "Goblin Scouts", "text": "Goblins from the Weather Hills scouting the Chetwood spot the heroes and try to ambush them." },
+        { "name": "Goblin Scouts", "text": "Goblins from the Weather Hills scouting the Chetwood spot the heroes and try to ambush them." }
+      ],
+      "eye": { "name": "Troll of the Weather Hills", "text": "A Troll crashes through the Chetwood looking for a fresh meal, spots the heroes and attacks." }
+    },
+    {
+      "id": "east-road",
+      "name": "Encounters on the East Road",
+      "source": { "book": "core", "page": 191 },
+      "gandalf": { "name": "Rangers", "text": "Pursuers reveal themselves as Rangers of the North and guide the heroes for a while: gain (1d) on the next TRAVEL roll on the East Road." },
+      "rows": [
+        { "name": "Mournful Stones", "text": "An unnaturally cold wind howls through a nearby ruin; its melancholy sinks into the heroes' bones." },
+        { "name": "Fallen King", "text": "A fallen statue of an ancient king, with a wreath of flowers at its feet. A HUNTING roll identifies Kingsfoil: a sprig gives (1d) on one HEALING roll." },
+        { "name": "Carrion Eyes", "text": "A flock of crows follows the heroes for a mile, then flies north towards the mountains. Spies of Mount Gram, or of Angmar?" },
+        { "name": "Predators in the Firelight", "text": "Wild Wolves stalk the heroes at night. Without an AWE roll to drive them off they attack, fleeing if the heroes prove no easy prey." },
+        { "name": "Sun Upon the Stone", "text": "Sunlight on an unblemished wall of a crumbling tower reveals, for an instant, its ancient greatness." },
+        { "name": "Lost Merchant", "text": "An injured Dwarf merchant asks to be guided to the nearest farmstead; if helped he pays 1 Treasure in silver pennies." },
+        { "name": "Highway Robbers", "text": "A Highway Robber posing as a lost traveller tries to lead the heroes off the road into an ambush." },
+        { "name": "Strange Stars in High Towers", "text": "A cold light in a distant broken tower seems to follow the heroes at dusk before vanishing into the night." },
+        { "name": "Goblin Scouts", "text": "A Goblin Archer tracks the heroes. Unless spotted with AWARENESS or HUNTING, his allies ambush them that night." },
+        { "name": "Song of Kings", "text": "By a river, a beautiful maiden sings a sad Sindarin song of the Elder Days, smiles, and fades away while the song lingers." }
+      ],
+      "eye": { "name": "Troll-hole", "text": "The heroes stumble too close to a lair and wake a Cave-troll, who lumbers out looking for a meal." }
+    },
+    {
+      "id": "greenway-ruins",
+      "name": "Ruins along the Greenway",
+      "source": { "book": "core", "page": 193 },
+      "gandalf": { "name": "Ancient Hospitality", "text": "A lordly old man in a small keep offers hospitality. With a COURTESY roll the heroes dream of Annúminas and wake with 1 less Shadow; keep and host are gone at dawn." },
+      "rows": [
+        { "name": "Abandoned Stable", "text": "A wild steed grazes by a ruined stable. HUNTING or ENHEARTEN calms it; three rolls with a Success icon within a week train it for riding." },
+        { "name": "The Watch Ends", "text": "On a crescent-moon night, a lone soldier stands watch atop a battered tower. If relieved, he bows, goes downstairs and vanishes." },
+        { "name": "Ring of Petals and Stone", "text": "A ring of white stones overgrown with wildflowers: no natural predator will cross it." },
+        { "name": "Elven Minstrel", "text": "An Elf composing songs walks with the heroes. If they are patient, a night of song gives each hero 1 Hope; if rude, she leaves." },
+        { "name": "Southerner Ambush", "text": "A Southerner Raider posing as an injured farmer leads the heroes to a barn where her allies ambush them." },
+        { "name": "Orc Stragglers", "text": "Orcs crouch under a stone wall by the road. AWARENESS spots them; they stay hidden from a larger party but may ambush a small one." },
+        { "name": "Collapsed Cairn", "text": "A dug-out barrow (SCAN) has become the lair of a Barrow-wight that attacks intruders." },
+        { "name": "Burnt Homestead", "text": "A burnt farmhouse. A SCAN roll shows the occupants died in the fire, several slain first by Orc arrows." },
+        { "name": "Displaced Southerner", "text": "A weary Southerner asks to share food and fire; treated kindly, he tells many stories of his distant land." },
+        { "name": "Slain Wanderer", "text": "A Man slain days ago by blades and Orc arrows, with a rayed-star brooch. LORE identifies a Ranger; returning the brooch may earn a favour." }
+      ],
+      "eye": { "name": "Corrupted Tomb", "text": "The tomb of a great captain of old, now home to Fell Wraiths of Angmar who harass and delay the Company." }
+    }
+  ],
+  "namelessThing": {
+    "source": { "book": "core", "page": 232 },
+    "names": {
+      "gandalf": "The Bane",
+      "rows": ["The Scourge", "The Horror", "The Terror", "The Defiler", "The Devourer", "The Stalker", "The Hunter", "The Watcher", "The Crawler", "The Lurker"],
+      "eye": "The Flame"
+    },
+    "where": ["in the Dark", "of the Abyss", "in the Deep", "of the Pit", "of Udûn", "in the Water"],
+    "by": ["by Men", "by Elves", "by Dwarves", "by Orcs", "by the Wise", "in ancient lore"],
+    "shapes": {
+      "gandalf": "Bat-like",
+      "rows": ["Spider-like", "Fish-like", "Slug-like", "Worm-like", "Centipede-like", "Insect-like", "Crustacean-like", "Octopus-like", "Man-like", "Toad-like"],
+      "eye": "Troll-like"
+    },
+    "details": ["with remorseless eyes", "with great horns", "with luminous skin", "with a huge head", "with a swollen body", "yet greater"],
+    "before": {
+      "gandalf": "notice a deadly silence",
+      "rows": ["hear a sinister hissing", "hear a low growl", "see the bones of its victims", "feel your skin crawl", "hear a deafening sound or scream", "notice its tracks", "hear a terrifying scream", "smell a hideous stench", "feel a violent gust of air", "hear a piping sound"],
+      "eye": "feel a terrible cold"
+    },
+    "first": {
+      "gandalf": "a great shadow, with a dark form in its midst",
+      "rows": ["its great claws", "its eyes, glowing in the dark", "its flaccid, translucent body", "its gaping mouth, opening and closing as if gasping", "a large maw with fangs like human teeth", "swarms of vermin crawling before it", "a long, sinuous tentacle slithering towards you", "fangs so long it cannot close its mouth", "its wide, blind eyes", "many twisted horns of stained ivory"],
+      "eye": "a beautiful creature, a phantom of the mind"
+    },
+    "stats": {
+      "gandalf": { "level": 12, "armour": 5, "endurance": 120, "might": 3, "proficiency": 4, "abilities": 5 },
+      "rows": [
+        { "level": 11, "armour": 4, "endurance": 110, "might": 3, "proficiency": 3, "abilities": 4 },
+        { "level": 11, "armour": 4, "endurance": 110, "might": 3, "proficiency": 3, "abilities": 4 },
+        { "level": 10, "armour": 4, "endurance": 100, "might": 3, "proficiency": 3, "abilities": 4 },
+        { "level": 10, "armour": 4, "endurance": 100, "might": 3, "proficiency": 3, "abilities": 4 },
+        { "level": 9, "armour": 3, "endurance": 90, "might": 2, "proficiency": 3, "abilities": 3 },
+        { "level": 9, "armour": 3, "endurance": 90, "might": 2, "proficiency": 3, "abilities": 3 },
+        { "level": 8, "armour": 3, "endurance": 80, "might": 2, "proficiency": 3, "abilities": 3 },
+        { "level": 8, "armour": 3, "endurance": 80, "might": 2, "proficiency": 3, "abilities": 3 },
+        { "level": 7, "armour": 3, "endurance": 70, "might": 2, "proficiency": 3, "abilities": 2 },
+        { "level": 7, "armour": 3, "endurance": 70, "might": 2, "proficiency": 3, "abilities": 2 }
+      ],
+      "eye": { "level": 6, "armour": 2, "endurance": 60, "might": 2, "proficiency": 2, "abilities": 2 }
+    },
+    "attacks": [
+      { "name": "Crush (hooves, paws)", "damage": 0, "injury": 12, "special": "Break Shield" },
+      { "name": "Crush (hooves, paws)", "damage": 0, "injury": 12, "special": "Break Shield" },
+      { "name": "Bite (bite, beak)", "damage": -2, "injury": 14, "special": "Pierce" },
+      { "name": "Bite (bite, beak)", "damage": -2, "injury": 14, "special": "Pierce" },
+      { "name": "Rend (fangs, claws)", "damage": -2, "injury": 16, "special": "Seize" },
+      { "name": "Rend (fangs, claws)", "damage": -2, "injury": 16, "special": "Seize" }
+    ],
+    "abilities": {
+      "gandalf": "Thing of Terror",
+      "rows": ["Deadly Wound", "Denizen of the Dark", "Great Leap", "Horrible Strength", "Poison", "Heartless", "Thick Hide", "Strike Fear", "Snake-like Speed", "Foul Reek"],
+      "eye": "Fear of Fire"
+    },
+    "always": ["Fear of Fire", "Hate Sunlight"]
+  }
+}

@@ -68,7 +68,7 @@
     "id": "great-orc-bodyguard", "name": "Great Orc Bodyguard", "family": "orcs", "features": ["Fierce", "Wary"],
     "attributeLevel": 6, "endurance": 24, "might": 2, "hate": 6, "hateType": "hate", "parry": 2, "armour": 3,
     "attacks": [
-      { "name": "Orc-axe", "rating": 3, "damage": 3, "injury": 18, "special": ["break-shield"] },
+      { "name": "Orc-axe", "rating": 3, "damage": 5, "injury": 18, "special": ["break-shield"] },
       { "name": "Broad-headed Spear", "rating": 3, "damage": 5, "injury": 16, "special": ["pierce"] }
     ],
     "abilities": [
@@ -204,7 +204,7 @@
       { "id": "hate-sunlight", "name": "Hate Sunlight", "text": "The creature loses 1 Hate at the start of each round it is exposed to the full light of the sun." },
       { "id": "deathless", "name": "Deathless", "text": "Spend 1 Hate to cancel a Wound. When an attack would take the creature to zero Endurance, spend 1 Hate to bring it back to full Endurance instead. Ineffective against a magical weapon that is a Bane of the Undead." },
       { "id": "heartless", "name": "Heartless", "text": "Not affected by the Intimidate Foe combat task, unless a Magical success is obtained." },
-      { "id": "strike-fear", "name": "Strike Fear", "value": 3, "text": "Spend 1 Hate to make all Player-heroes in sight gain 3 Shadow points (Dread). Those who fail their Shadow test are daunted and cannot spend Hope for the rest of the fight." }
+      { "id": "thing-of-terror", "name": "Thing of Terror", "value": 3, "text": "At the start of the first round of the battle all Player-heroes in sight gain 3 Shadow points (Dread). Those who fail their Shadow test are daunted and cannot spend Hope for the rest of the fight." }
     ],
     "source": { "book": "core", "page": 154 }
   },
@@ -220,7 +220,7 @@
       { "id": "fear-of-fire", "name": "Fear of Fire", "text": "The creature loses 1 Hate at the start of each round it is engaged in close combat with an adversary wielding a torch or other burning item." },
       { "id": "deathless", "name": "Deathless", "text": "Spend 1 Hate to cancel a Wound. When an attack would take the creature to zero Endurance, spend 1 Hate to bring it back to full Endurance instead. Ineffective against a magical weapon that is a Bane of the Undead." },
       { "id": "heartless", "name": "Heartless", "text": "Not affected by the Intimidate Foe combat task, unless a Magical success is obtained." },
-      { "id": "strike-fear", "name": "Strike Fear", "value": 3, "text": "Spend 1 Hate to make all Player-heroes in sight gain 3 Shadow points (Dread). Those who fail their Shadow test are daunted and cannot spend Hope for the rest of the fight." }
+      { "id": "thing-of-terror", "name": "Thing of Terror", "value": 3, "text": "At the start of the first round of the battle all Player-heroes in sight gain 3 Shadow points (Dread). Those who fail their Shadow test are daunted and cannot spend Hope for the rest of the fight." }
     ],
     "source": { "book": "core", "page": 155 }
   },
@@ -236,7 +236,7 @@
       { "id": "hate-sunlight", "name": "Hate Sunlight", "text": "The creature loses 1 Hate at the start of each round it is exposed to the full light of the sun." },
       { "id": "deathless", "name": "Deathless", "text": "Spend 1 Hate to cancel a Wound. When an attack would take the creature to zero Endurance, spend 1 Hate to bring it back to full Endurance instead. Ineffective against a magical weapon that is a Bane of the Undead." },
       { "id": "heartless", "name": "Heartless", "text": "Not affected by the Intimidate Foe combat task, unless a Magical success is obtained." },
-      { "id": "strike-fear", "name": "Strike Fear", "value": 3, "text": "Spend 1 Hate to make all Player-heroes in sight gain 3 Shadow points (Dread). Those who fail their Shadow test are daunted and cannot spend Hope for the rest of the fight." }
+      { "id": "thing-of-terror", "name": "Thing of Terror", "value": 3, "text": "At the start of the first round of the battle all Player-heroes in sight gain 3 Shadow points (Dread). Those who fail their Shadow test are daunted and cannot spend Hope for the rest of the fight." }
     ],
     "source": { "book": "core", "page": 155 }
   },

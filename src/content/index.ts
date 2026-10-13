@@ -12,6 +12,7 @@ import strider from "../../content/strider/tables.json";
 import adversaries from "../../content/core/adversaries.json";
 import patrons from "../../content/core/patrons.json";
 import revelations from "../../content/core/revelations.json";
+import tables from "../../content/core/tables.json";
 
 export const rawCoreContent = {
   cultures,
@@ -24,6 +25,7 @@ export const rawCoreContent = {
   adversaries,
   patrons,
   revelations,
+  tables,
   ...gear,
   ...abilities,
 };

@@ -3,16 +3,16 @@ import { cryptoRng, type Rng } from "./dice";
 
 // The Eye of Mordor (p. 169-173).
 
-/** Highest entry only (p. 170): Dwarves 1, Elves or Dúnedain 2, otherwise 0. */
-const CULTURE_EYE: Record<string, number> = { dwarves: 1, elves: 2, rangers: 2 };
+/** Highest entry only (p. 170, as corrected by the errata): Dwarves 1, Dúnedain or Elves 2, High Elves 3, otherwise 0. */
+const CULTURE_EYE: Record<string, number> = { dwarves: 1, elves: 2, rangers: 2, "high-elves": 3 };
 
 export function startingEye(heroes: Character[]) {
   const active = heroes.filter((c) => !c.retired && !c.succumbed);
   const parts = {
     culture: Math.max(0, ...active.map((c) => CULTURE_EYE[c.cultureId] ?? 0)),
     valour: active.filter((c) => c.valour >= 4).length,
-    // +2 per Famous Weapon or Armour carried (equipped).
-    famous: 2 * active.reduce((n, c) => n + c.magicalItems.filter((i) => i.kind === "famous" && i.equipped).length, 0),
+    // Errata: +1 per Famous Weapon or Armour carried (equipped), not +2.
+    famous: active.reduce((n, c) => n + c.magicalItems.filter((i) => i.kind === "famous" && i.equipped).length, 0),
   };
   return { total: parts.culture + parts.valour + parts.famous, parts };
 }

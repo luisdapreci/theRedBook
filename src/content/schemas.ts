@@ -206,6 +206,38 @@ export const revelationSchema = namedText.extend({
   source: sourceRef,
 });
 
+/** A Feat-die table: rune, results 1-10, Eye. */
+const featColumn = <T extends z.ZodType>(entry: T) => z.object({ gandalf: entry, rows: z.array(entry).length(10), eye: entry });
+const tableEntry = z.object({ name: z.string(), text: z.string() });
+const sixOf = <T extends z.ZodType>(entry: T) => z.array(entry).length(6);
+const thingStats = z.object({
+  level: z.number().int(),
+  armour: z.number().int(),
+  endurance: z.number().int(),
+  might: z.number().int(),
+  proficiency: z.number().int(),
+  abilities: z.number().int(),
+});
+
+/** Regional encounter tables (p. 189-193) and the Nameless Thing generator (p. 232-237, with errata). */
+export const tablesSchema = z.object({
+  encounters: z.array(featColumn(tableEntry).extend({ id, name: z.string(), source: sourceRef })),
+  namelessThing: z.object({
+    source: sourceRef,
+    names: featColumn(z.string()),
+    where: sixOf(z.string()),
+    by: sixOf(z.string()),
+    shapes: featColumn(z.string()),
+    details: sixOf(z.string()),
+    before: featColumn(z.string()),
+    first: featColumn(z.string()),
+    stats: featColumn(thingStats),
+    attacks: sixOf(z.object({ name: z.string(), damage: z.number().int(), injury: z.number().int(), special: z.string() })),
+    abilities: featColumn(z.string()),
+    always: z.array(z.string()),
+  }),
+});
+
 export const coreContentSchema = z.object({
   cultures: z.array(cultureSchema),
   callings: z.array(callingSchema),
@@ -222,6 +254,7 @@ export const coreContentSchema = z.object({
   adversaries: z.array(adversarySchema),
   patrons: z.array(patronSchema),
   revelations: z.array(revelationSchema).length(10),
+  tables: tablesSchema,
 });
 
 export type CoreContent = z.infer<typeof coreContentSchema>;
@@ -240,4 +273,5 @@ export type StriderTables = z.infer<typeof striderTablesSchema>;
 export type Adversary = z.infer<typeof adversarySchema>;
 export type Patron = z.infer<typeof patronSchema>;
 export type Revelation = z.infer<typeof revelationSchema>;
+export type Tables = z.infer<typeof tablesSchema>;
 export type AdversaryAttack = Adversary["attacks"][number];

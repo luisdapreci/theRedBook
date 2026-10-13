@@ -311,9 +311,9 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOp, logRo
     setRolled(null);
   };
 
-  const queueOnHeroes = (heroes: PartyHero[], points: number, source: "dread" | "sorcery", onFail: "daunted" | "unconscious") => {
+  const queueOnHeroes = (heroes: PartyHero[], points: number, source: "dread" | "sorcery", onFail: "daunted" | "unconscious", spendHate = true) => {
     for (const h of heroes) heroOp(h.id, { type: "queueTest", test: { kind: "shadow", source, points, onFail, from: foe.name } });
-    act({ type: "spendHate", uid: foe.uid, points: 1 });
+    if (spendHate) act({ type: "spendHate", uid: foe.uid, points: 1 });
   };
 
   return (
@@ -471,7 +471,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOp, logRo
                   act({ type: "spendHate", uid: foe.uid, points: 1 });
                 }}
                 onLoseHate={() => act({ type: "spendHate", uid: foe.uid, points: 1 })}
-                onStrikeFear={() => queueOnHeroes(party, Number(a.value ?? 3), "dread", "daunted")}
+                onStrikeFear={() => queueOnHeroes(party, Number(a.value ?? 3), "dread", "daunted", a.id !== "thing-of-terror")}
                 onSpell={(hero) => queueOnHeroes([hero], Number(a.value ?? 3), "sorcery", "unconscious")}
               />
             </li>
@@ -518,6 +518,13 @@ function AbilityButton(props: {
       return b(t("loseOne"), props.onLoseHate);
     case "strike-fear":
       return b(t("use"), props.onStrikeFear);
+    // Errata (p. 154): at the start of the first round, no Hate spent.
+    case "thing-of-terror":
+      return (
+        <button type="button" className={`${btn} ml-2`} disabled={busy} onClick={props.onStrikeFear}>
+          {t("use")}
+        </button>
+      );
     case "dreadful-spells": {
       const hero = party.find((p) => p.id === props.spellTarget) ?? party[0];
       if (!hero) return null;
