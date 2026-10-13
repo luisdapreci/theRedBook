@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { safeNextPath } from "@/lib/safe-redirect";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { LoginForm } from "./login-form";
+import { HashSessionHandler } from "./hash-session-handler";
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const params = await searchParams;
@@ -23,6 +24,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             {t("login.linkError")}
           </p>
         )}
+        <HashSessionHandler next={next} />
         <LoginForm next={next} />
       </section>
       <LocaleSwitcher />

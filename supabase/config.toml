@@ -224,8 +224,8 @@ web3 = 30
 # secret = ""
 
 [auth.email]
-# Allow/disallow new user signups via email to your project.
-enable_signup = false
+# Enables the email provider itself (magic links); sign-ups are blocked by [auth] enable_signup.
+enable_signup = true
 # If enabled, a user will be required to confirm any email change on both the old, and new email
 # addresses. If disabled, only the new email is required to confirm.
 double_confirm_changes = true
@@ -250,10 +250,15 @@ otp_expiry = 3600
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
-# Uncomment to customize email template
+# token_hash links are verified server-side by /auth/callback and work across devices.
+# Free tier only allows custom templates once custom SMTP is configured; enable both together.
 # [auth.email.template.invite]
-# subject = "You have been invited"
+# subject = "You are invited to The Red Book Companion"
 # content_path = "./supabase/templates/invite.html"
+
+# [auth.email.template.magic_link]
+# subject = "Your Red Book sign-in link"
+# content_path = "./supabase/templates/magic_link.html"
 
 # Uncomment to customize notification email template
 # [auth.email.notification.password_changed]
