@@ -23,6 +23,7 @@ import moriaAdversaries from "../../content/moria/adversaries.json";
 import moriaEnchanted from "../../content/moria/enchanted-rewards.json";
 import moriaTreasures from "../../content/moria/treasures.json";
 import moriaTables from "../../content/moria/tables.json";
+import moriaLore from "../../content/moria/lore.json";
 
 /** Content of one book, keyed like CoreContent (plus `tables` and `lore`); arrays from all books are concatenated. */
 export type BookPart = Record<string, unknown>;
@@ -53,6 +54,7 @@ const moria: BookPart = {
   enchantedRewards: moriaEnchanted,
   treasures: moriaTreasures,
   tables: moriaTables,
+  lore: moriaLore,
 };
 
 /** Books in load order; supplements are appended here as they are added. */
