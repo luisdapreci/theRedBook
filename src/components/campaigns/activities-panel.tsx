@@ -46,11 +46,12 @@ type Props = {
   onChange: <K extends ActivityKind>(kind: K, data: ActivityData[K] | null) => void;
   party: PartyHero[];
   season: CampaignState["season"];
-  pondered?: boolean;
+  /** Bonus to journey event Feat rolls (pondered maps, Elrond's counsel). */
+  pondered?: number;
 };
 
 /** Journeys (p. 108-118), councils (p. 104-108) and skill endeavours (p. 131-133), run by the Loremaster. */
-export function ActivitiesPanel({ campaignId, isLm, activities, onChange, party, season, pondered = false }: Props) {
+export function ActivitiesPanel({ campaignId, isLm, activities, onChange, party, season, pondered = 0 }: Props) {
   const t = useTranslations("activities");
   const [pending, startTransition] = useTransition();
   const [messages, setMessages] = useState<string[]>([]);
@@ -113,7 +114,7 @@ type Ctx = {
   party: PartyHero[];
   nameOf: (id: string) => string;
   season: CampaignState["season"];
-  pondered: boolean;
+  pondered: number;
   setMessages: (m: string[]) => void;
 };
 
@@ -398,11 +399,15 @@ function Adjust({ ctx, kind }: { ctx: Ctx; kind: "council" | "endeavour" }) {
 
 function CouncilCard({ ctx, council }: { ctx: Ctx; council?: Council }) {
   const { t, pending, isLm, act, start, end, party, nameOf } = ctx;
-  const [form, setForm] = useState({ goal: "", resistance: 3 as 3 | 6 | 9, attitude: "open" as Council["attitude"], dwarves: false });
+  const [form, setForm] = useState({ goal: "", resistance: 3 as 3 | 6 | 9, attitude: "open" as Council["attitude"], dwarves: false, stars: false });
 
   if (!council) {
     // Friendly and Familiar: each such hero raises the number of rolls by 1 (p. 88).
-    const extraTime = party.filter((h) => h.character.virtues.some((v) => v.id === "friendly-and-familiar")).length;
+    const familiar = party.filter((h) => h.character.virtues.some((v) => v.id === "friendly-and-familiar")).length;
+    // Beauty of the Stars (Rivendell p. 12): a spokesperson with it raises the time limit by 1.
+    const starsHero = party.some((h) => h.character.virtues.some((v) => v.id === "beauty-of-the-stars"));
+    const { stars, ...settings } = form;
+    const extraTime = familiar + (starsHero && stars ? 1 : 0);
     return (
       <div className="pt-2 text-sm first:pt-0">
         <h3 className="font-display text-lg">{t("council.title")}</h3>
@@ -434,7 +439,12 @@ function CouncilCard({ ctx, council }: { ctx: Ctx; council?: Council }) {
           <Chip selected={form.dwarves} onClick={() => setForm({ ...form, dwarves: !form.dwarves })}>
             {t("council.dwarves")}
           </Chip>
-          <button type="button" className={primary} disabled={pending} onClick={() => start("council", councilSchema.parse({ ...form, extraTime }))}>
+          {starsHero && (
+            <Chip selected={stars} onClick={() => setForm({ ...form, stars: !stars })}>
+              {t("council.beautyOfTheStars")}
+            </Chip>
+          )}
+          <button type="button" className={primary} disabled={pending} onClick={() => start("council", councilSchema.parse({ ...settings, extraTime }))}>
             {t("start")}
           </button>
         </div>

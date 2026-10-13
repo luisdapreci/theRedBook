@@ -156,6 +156,11 @@ export function WoundsPanel({ character, busy, run, openRoll, onTakeWound }: Pan
         >
           {t("wounds.firstAid")}
         </button>
+        {s.wounded && s.injuryDays > 1 && (
+          <button type="button" className={btn} disabled={busy} title={t("wounds.tonicHelp")} onClick={() => run({ type: "medicinalTonic" })}>
+            {t("wounds.tonic")}
+          </button>
+        )}
         {s.dying && (
           <>
             <button

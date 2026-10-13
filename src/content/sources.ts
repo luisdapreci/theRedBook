@@ -12,6 +12,10 @@ import adversaries from "../../content/core/adversaries.json";
 import patrons from "../../content/core/patrons.json";
 import revelations from "../../content/core/revelations.json";
 import tables from "../../content/core/tables.json";
+import rivendellCultures from "../../content/rivendell/cultures.json";
+import rivendellVirtues from "../../content/rivendell/virtues.json";
+import rivendellPatrons from "../../content/rivendell/patrons.json";
+import rivendellLore from "../../content/rivendell/lore.json";
 
 /** Content of one book, keyed like CoreContent (plus `tables` and `lore`); arrays from all books are concatenated. */
 export type BookPart = Record<string, unknown>;
@@ -32,5 +36,7 @@ const core: BookPart = {
   ...abilities,
 };
 
+const rivendell: BookPart = { cultures: rivendellCultures, virtues: rivendellVirtues, patrons: rivendellPatrons, lore: rivendellLore };
+
 /** Books in load order; supplements are appended here as they are added. */
-export const BOOK_PARTS: BookPart[] = [core];
+export const BOOK_PARTS: BookPart[] = [core, rivendell];

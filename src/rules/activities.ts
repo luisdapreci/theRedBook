@@ -51,13 +51,13 @@ export function rollEvent(
   region: Region,
   memoryOfAncientDays: (role: EventRole) => boolean = () => false,
   rng: Rng = cryptoRng,
-  pondered = false,
+  pondered: boolean | number = false,
 ): { role: EventRole; face: FeatFace; event: JourneyEvent; targetDie: number; region: Region } {
   const targetDie = Math.floor(rng() * 6) + 1;
   const role = eventRole(targetDie);
   const effective = memoryOfAncientDays(role) ? (region === "dark" ? "wild" : "border") : region;
   const rolled = rollTest({ rating: 0, favoured: effective === "border", illFavoured: effective === "dark" }, rng).featKept!;
-  const face = pondered ? ponderFace(rolled) : rolled;
+  const face = ponderFace(rolled, Number(pondered));
   return { role, face, event: journeyEvent(face), targetDie, region: effective };
 }
 

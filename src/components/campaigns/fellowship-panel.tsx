@@ -78,6 +78,7 @@ export function FellowshipPanel({ campaignId, isLm, state, patchState, onState, 
       <Songs isLm={isLm} songs={state.songs} onSongs={(songs) => patchState({ songs })} />
       {isLm && <PhaseWizard pending={pending} party={party} content={content} onRun={(plan) => call(() => runFellowshipPhase(campaignId, plan))} />}
       {state.pondered && <p className="mt-2 text-sm text-ink/70">{t("ponderedNote")}</p>}
+      {state.counselled && <p className="mt-2 text-sm text-ink/70">{t("counselledNote")}</p>}
 
       {state.phases.length > 0 && (
         <details className="mt-3 text-sm">

@@ -6,6 +6,7 @@ import type { CoreContent, Culture } from "@/content/schemas";
 import { ATTRIBUTES, COMBAT_PROFICIENCIES, SKILLS_BY_ATTRIBUTE, type CombatProficiency, type SkillId } from "@/rules/constants";
 import {
   baseAttributes,
+  blessingAddsAttribute,
   baseProficiencies,
   baseSkills,
   heirloomAllowance,
@@ -220,6 +221,7 @@ type StepProps = { draft: Creation; update: (p: Partial<Creation>) => void };
 
 function AttributesStep({ culture, draft, update }: StepProps & { culture: Culture }) {
   const t = useTranslations();
+  const locale = useLocale();
   const rollSet = () => {
     const buf = new Uint32Array(1);
     crypto.getRandomValues(buf);
@@ -249,8 +251,8 @@ function AttributesStep({ culture, draft, update }: StepProps & { culture: Cultu
           {t("characters.wizard.rollAttributes")}
         </button>
       </Section>
-      {culture.blessing.id === "kings-of-men" && (
-        <Section title={t("characters.wizard.kingsOfMen")}>
+      {blessingAddsAttribute(culture) && (
+        <Section title={t("characters.wizard.blessingAttribute", { blessing: localName(culture.blessing, locale) })}>
           <div className="flex flex-wrap gap-2">
             {ATTRIBUTES.map((a) => (
               <Chip key={a} selected={draft.kingsOfMenAttribute === a} onClick={() => update({ kingsOfMenAttribute: a })}>

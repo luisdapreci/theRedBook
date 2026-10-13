@@ -2,6 +2,7 @@ import type { StriderTables } from "@/content/schemas";
 import { cryptoRng, EYE, GANDALF, type FeatFace, type Rng, type RollResult } from "./dice";
 import { equippedFamous } from "./treasure";
 import type { Character } from "./character";
+import { CULTURE_EYE } from "./eye";
 
 // The One Ring: Strider Mode (solo play).
 
@@ -43,8 +44,7 @@ export function fortuneFor(r: RollResult): "fortune" | "illFortune" | null {
 export function striderStartingEye(c: Pick<Character, "valour" | "cultureId" | "magicalItems">): number {
   let eye = 0;
   if (c.valour >= 4) eye += 1;
-  if (c.cultureId === "dwarves") eye += 1;
-  if (c.cultureId === "elves" || c.cultureId === "rangers") eye += 2;
+  eye += CULTURE_EYE[c.cultureId] ?? 0;
   eye += (["weapon", "armour", "helm", "shield"] as const).reduce((n, slot) => n + equippedFamous(c, slot).length, 0);
   return eye;
 }

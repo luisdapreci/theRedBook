@@ -35,7 +35,9 @@ export const cultureSchema = z.object({
   weaponsForbidden: z.array(id).default([]),
   weaponsAllowed: z.array(id).optional(),
   shieldsForbidden: z.array(id).default([]),
-  adventuringAge: z.string(),
+  /** Other cultures whose cultural Virtues this one may also take (High Elves: Elves of Lindon). */
+  virtuesFrom: z.array(id).default([]),
+  adventuringAge: z.string().optional(),
   names: z.object({
     male: z.array(z.string()),
     female: z.array(z.string()),
@@ -190,7 +192,7 @@ export const adversarySchema = z.object({
   source: sourceRef,
 });
 
-export const PATRON_ADVANTAGES = ["favouredCombat", "meetBonus", "rerollAll", "favouredShadow", "arnorBorder", "intervention"] as const;
+export const PATRON_ADVANTAGES = ["favouredCombat", "meetBonus", "rerollAll", "favouredShadow", "arnorBorder", "intervention", "journeyFeat"] as const;
 
 /** Starting Patrons (p. 52). */
 export const patronSchema = namedText.extend({

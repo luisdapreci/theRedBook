@@ -93,11 +93,21 @@ export function phaseEffects(plan: PhasePlan, patrons: Patron[]) {
     if (p.id === "write-song" && p.song) songs.push({ uid: newUid(), title: p.song.title, kind: p.song.kind, used: false });
     if (p.id === "heal-scars" && p.by) heroOps.push({ characterId: p.by, op: { type: "healScars" } });
   }
-  return { bonus, pondered: plan.picks.some((p) => p.id === "ponder-maps"), songs, heroOps };
+  return {
+    bonus,
+    pondered: plan.picks.some((p) => p.id === "ponder-maps"),
+    // Elrond (Rivendell p. 7): visiting him adds +1 to journey event Feat rolls.
+    counselled: plan.picks.some((p) => p.id === "meet-patron" && patrons.find((x) => x.id === p.patron)?.advantage === "journeyFeat"),
+    songs,
+    heroOps,
+  };
 }
 
-/** Ponder Storied and Figured Maps (p. 122): +1 to the event Feat roll; an Eye counts as 0. */
-export function ponderFace(face: FeatFace): FeatFace {
-  if (face === GANDALF) return face;
-  return Math.min(10, (face === EYE ? 0 : face) + 1) as FeatFace;
+/**
+ * +1 per source (Ponder Storied and Figured Maps p. 122, Elrond's counsel) to the event Feat roll; an Eye counts as 0
+ * once modified.
+ */
+export function ponderFace(face: FeatFace, bonus = 1): FeatFace {
+  if (face === GANDALF || bonus === 0) return face;
+  return Math.min(10, (face === EYE ? 0 : face) + bonus) as FeatFace;
 }

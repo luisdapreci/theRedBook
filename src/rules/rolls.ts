@@ -304,6 +304,8 @@ export function buildRoll(content: CoreContent, c: Character, req: RollRequest, 
     const blessing = content.cultures.find((x) => x.id === c.cultureId)?.blessing.id;
     // Errata (p. 36): Elven-skill needs at least one rank in the Skill.
     if (blessing === "elven-skill" && !d.miserable && c.skills[req.skill] > 0) magicalSource = "elvenSkill";
+    // Rivendell p. 10 (as revised in Realms of the Three Rings p. 124): any Skill roll.
+    else if (blessing === "elven-wise") magicalSource = "elvenWise";
     else if (c.virtues.some((v) => v.id === "broken-spells" && v.skills?.includes(req.skill))) magicalSource = "brokenSpells";
     else if (has(c, "ways-of-the-wild") && ["explore", "hunting", "travel"].includes(req.skill)) magicalSource = "waysOfTheWild";
     // p. 161: a Blessing also allows a Magical success.
@@ -311,6 +313,9 @@ export function buildRoll(content: CoreContent, c: Character, req: RollRequest, 
   }
   const magical = Boolean(choices.magical && magicalSource);
   if (magical) notes.push({ code: `magical.${magicalSource}` });
+  // Skill of the Eldar (Rivendell p. 12): a 10 or a Gandalf rune on a Skill roll is a Magical success, for free.
+  const eldar = req.kind === "skill" && !magical && has(c, "skill-of-the-eldar");
+  if (eldar) notes.push({ code: "magical.skillOfTheEldar" });
 
   // Malice (p. 169): no Hope for bonus dice on rolls concerning the item; Daunted heroes (Strike Fear) neither.
   const malice = ctx.item?.curse?.active === true && ctx.item.curse.id === "malice";
@@ -398,7 +403,7 @@ export function buildRoll(content: CoreContent, c: Character, req: RollRequest, 
   }
 
   return {
-    options: { ...o, bonusDice: bonus, penaltyDice: penalty, spendHope, inspired, supported, magical },
+    options: { ...o, bonusDice: bonus, penaltyDice: penalty, spendHope, inspired, supported, magical, eldar },
     notes,
     magicalSource,
     usefulItems,

@@ -44,6 +44,7 @@ export async function runFellowshipPhase(campaignId: string, input: unknown): Pr
     fellowshipMax: rating,
     fellowshipBonus: effects.bonus,
     pondered: effects.pondered,
+    counselled: effects.counselled,
     // Songs can be sung again in the next Adventuring Phase (p. 123).
     songs: [...state.songs.map((s) => ({ ...s, used: false })), ...effects.songs].slice(-40),
     year: plan.data.yule ? state.year + 1 : state.year,

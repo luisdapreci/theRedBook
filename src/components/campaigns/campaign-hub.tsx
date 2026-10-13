@@ -237,7 +237,7 @@ export function CampaignHub({ campaign, me, members, initialRolls, myCharacters,
             : [];
         })}
         season={state.season}
-        pondered={state.pondered}
+        pondered={Number(state.pondered) + Number(state.counselled)}
       />
 
       <CombatTracker

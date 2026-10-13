@@ -24,6 +24,8 @@ export type RollOptions = {
   miserable?: boolean;
   /** Magical success: auto-pass, roll Success dice only for icons. */
   magical?: boolean;
+  /** Skill of the Eldar: a 10 on the Feat die also passes automatically, like a Gandalf rune. */
+  eldar?: boolean;
   /** Flat bonus to the total, e.g. Close-fitting (+2 on PROTECTION). */
   modifier?: number;
 };
@@ -112,6 +114,7 @@ export function rollTest(o: RollOptions, rng: Rng = cryptoRng): RollResult {
   let automatic: RollResult["automatic"];
   if (o.magical) automatic = "success";
   else if (featKept !== null && isAutoSuccessFace(featKept, side)) automatic = "success";
+  else if (o.eldar && side === "hero" && featKept === 10) automatic = "success";
   else if (o.miserable && side === "hero" && featKept === EYE) automatic = "failure";
 
   let passed: boolean | undefined;

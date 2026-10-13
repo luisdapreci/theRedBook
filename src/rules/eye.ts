@@ -4,7 +4,7 @@ import { cryptoRng, type Rng } from "./dice";
 // The Eye of Mordor (p. 169-173).
 
 /** Highest entry only (p. 170, as corrected by the errata): Dwarves 1, Dúnedain or Elves 2, High Elves 3, otherwise 0. */
-const CULTURE_EYE: Record<string, number> = { dwarves: 1, elves: 2, rangers: 2, "high-elves": 3 };
+export const CULTURE_EYE: Record<string, number> = { dwarves: 1, elves: 2, rangers: 2, "high-elves": 3 };
 
 export function startingEye(heroes: Character[]) {
   const active = heroes.filter((c) => !c.retired && !c.succumbed);

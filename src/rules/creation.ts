@@ -98,9 +98,12 @@ export function startingStandard(culture: Culture, c: Pick<Creation, "heir">, he
   return c.heir && heir ? heir.standard : culture.standardOfLiving;
 }
 
+/** Blessings that add 1 to an Attribute of the player's choice: Kings of Men (p. 42), Elven-wise (Rivendell p. 10). */
+export const blessingAddsAttribute = (culture: Culture) => ["kings-of-men", "elven-wise"].includes(culture.blessing.id);
+
 export function baseAttributes(culture: Culture, c: Pick<Creation, "attributeSet" | "kingsOfMenAttribute">) {
   const attrs = { ...culture.attributeSets[c.attributeSet] };
-  if (culture.blessing.id === "kings-of-men" && c.kingsOfMenAttribute) attrs[c.kingsOfMenAttribute] += 1;
+  if (blessingAddsAttribute(culture) && c.kingsOfMenAttribute) attrs[c.kingsOfMenAttribute] += 1;
   return attrs as Record<Attribute, number>;
 }
 
@@ -178,7 +181,7 @@ export function validateCreation(content: CoreContent, c: Creation, heir?: HeirC
     }
   }
 
-  if (culture.blessing.id === "kings-of-men" && !c.kingsOfMenAttribute) {
+  if (blessingAddsAttribute(culture) && !c.kingsOfMenAttribute) {
     issues.push({ field: "kingsOfMenAttribute", code: "required" });
   }
   if (!culture.favouredSkillOptions.includes(c.cultureFavouredSkill)) {

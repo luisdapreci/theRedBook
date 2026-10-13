@@ -34,6 +34,8 @@ export const campaignStateSchema = z.object({
   fellowshipBonus: z.number().int().min(0).max(9).catch(0),
   /** Ponder Storied and Figured Maps: +1 to journey event Feat rolls until the next Fellowship Phase (p. 122). */
   pondered: z.boolean().catch(false),
+  /** Met Elrond as Patron (Rivendell p. 7): another +1 to journey event Feat rolls until the next Fellowship Phase. */
+  counselled: z.boolean().catch(false),
   songs: z.array(songSchema).max(40).catch([]),
   phases: z.array(phaseRecordSchema).max(20).catch([]),
   /** The Eye of Mordor rules are optional (p. 169): heroes' Eyes and Shadow raise Eye Awareness only when on. */

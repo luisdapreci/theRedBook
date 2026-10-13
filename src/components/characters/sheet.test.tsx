@@ -27,7 +27,7 @@ describe("every rules code has a translation", () => {
     ...codesIn("../../rules/rolls.ts", /code: [`"]([a-zA-Z.]+)[`"]/g),
     ...codesIn("../../rules/rolls.ts", /favour(?:With)?\("([a-zA-Z]+)"\)/g).map((c) => `favoured.${c}`),
     ...codesIn("../../rules/rolls.ts", /addDie\("([a-zA-Z]+)"\)/g).map((c) => `bonus.${c}`),
-    ...["elvenSkill", "brokenSpells", "waysOfTheWild", "blessing"].map((c) => `magical.${c}`),
+    ...["elvenSkill", "elvenWise", "skillOfTheEldar", "brokenSpells", "waysOfTheWild", "blessing"].map((c) => `magical.${c}`),
   ].filter((c) => !c.endsWith("."));
   const eventCodes = [...codesIn("../../rules/operations.ts", /code: "([a-zA-Z]+)"/g), ...codesIn("./character-sheet.tsx", /code: "([a-zA-Z]+)"/g)];
   const errorCodes = codesIn("../../rules/operations.ts", /error: "([a-zA-Z]+)"/g);

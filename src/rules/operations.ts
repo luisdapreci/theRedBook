@@ -39,6 +39,8 @@ export const operationSchema = z.discriminatedUnion("type", [
     severity: severitySchema,
   }),
   z.object({ type: z.literal("firstAid"), days: small }),
+  // Miruvor Medicinal Tonic (Rivendell p. 8): halve the days a Wound needs to heal, rounding up.
+  z.object({ type: z.literal("medicinalTonic") }),
   z.object({ type: z.literal("saveFromDying") }),
   z.object({ type: z.literal("healWound") }),
   z.object({ type: z.literal("spendRoll"), hope: small, shadow: small }),
@@ -203,8 +205,9 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
         const heart = c.attributes.heart;
         gainHope(culture?.limitations.some((l) => l.id === "allegiance-of-the-dunedain") ? Math.ceil(heart / 2) : heart);
       }
-      // Elves remove at most 1 Shadow (The Long Defeat, p. 36).
-      const cap = culture?.limitations.some((l) => l.id === "the-long-defeat") ? 1 : 3;
+      // Elves remove at most 1 Shadow (The Long Defeat, p. 36); High Elves only at Yule (Beset by Woe, Rivendell p. 10).
+      const limits = culture?.limitations ?? [];
+      const cap = limits.some((l) => l.id === "beset-by-woe") && !op.yule ? 0 : limits.some((l) => l.id === "the-long-defeat") ? 1 : 3;
       const removed = Math.min(c.state.shadow, op.shadowRemoved, cap);
       c.state.shadow -= removed;
       if (removed) events.push({ code: "shadowRemoved", params: { points: removed } });
@@ -276,6 +279,12 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
         c.state.firstAidUsed = true;
         events.push({ code: "firstAid", params: { days: c.state.injuryDays } });
       }
+      break;
+    }
+    case "medicinalTonic": {
+      if (!c.state.wounded || c.state.injuryDays === 0) return { error: "notWounded" };
+      c.state.injuryDays = Math.ceil(c.state.injuryDays / 2);
+      events.push({ code: "tonic", params: { days: c.state.injuryDays } });
       break;
     }
     case "saveFromDying": {

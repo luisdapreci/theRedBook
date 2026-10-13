@@ -257,6 +257,15 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOp, logRo
   const [breakShield, setBreakShield] = useState(false);
   const [seize, setSeize] = useState(false);
   const [horrible, setHorrible] = useState(false);
+  // Might of the Firstborn (Rivendell p. 12): a hero spends 1 Hope to cancel a Fell Ability paid with Hate or Resolve.
+  const [cancelBy, setCancelBy] = useState("");
+  const firstborn = party.filter((p) => p.character.virtues.some((v) => v.id === "might-of-the-firstborn") && p.character.state.hope > 0);
+  const fell = (apply: () => void) => () => {
+    if (!cancelBy) return apply();
+    act({ type: "spendHate", uid: foe.uid, points: 1 });
+    heroOp(cancelBy, { type: "spendRoll", hope: 1, shadow: 0 });
+    setCancelBy("");
+  };
 
   const hateLabel = t(adv.hateType === "hate" ? "hate" : "resolve");
   // Errata (p. 143): at most Might points of Hate or Resolve spent per round.
@@ -460,6 +469,19 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOp, logRo
 
       <details className="mt-2 text-xs">
         <summary className="cursor-pointer">{t("abilities", { count: adv.abilities.length })}</summary>
+        {firstborn.length > 0 && canSpend && (
+          <label className="mt-1 flex flex-wrap items-center gap-1">
+            {t("firstborn")}
+            <select className="h-7 rounded border border-ink/30" value={cancelBy} onChange={(e) => setCancelBy(e.target.value)}>
+              <option value="">{t("firstbornNone")}</option>
+              {firstborn.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <ul className="mt-1 flex flex-col gap-1">
           {adv.abilities.map((a) => (
             <li key={a.id}>
@@ -472,15 +494,19 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOp, logRo
                 party={party}
                 spellTarget={spellTarget}
                 setSpellTarget={setSpellTarget}
-                onYell={() => act({ type: "yell", uid: foe.uid })}
-                onDeathless={() => act({ type: "deathless", uid: foe.uid })}
-                onSnake={() => {
+                onYell={fell(() => act({ type: "yell", uid: foe.uid }))}
+                onDeathless={fell(() => act({ type: "deathless", uid: foe.uid }))}
+                onSnake={fell(() => {
                   set({ snakeLike: true });
                   act({ type: "spendHate", uid: foe.uid, points: 1 });
-                }}
+                })}
                 onLoseHate={() => act({ type: "spendHate", uid: foe.uid, points: 1, loss: true })}
-                onStrikeFear={() => queueOnHeroes(party, Number(a.value ?? 3), "dread", "daunted", a.id !== "thing-of-terror")}
-                onSpell={(hero) => queueOnHeroes([hero], Number(a.value ?? 3), "sorcery", "unconscious")}
+                onStrikeFear={
+                  a.id === "thing-of-terror"
+                    ? () => queueOnHeroes(party, Number(a.value ?? 3), "dread", "daunted", false)
+                    : fell(() => queueOnHeroes(party, Number(a.value ?? 3), "dread", "daunted"))
+                }
+                onSpell={(hero) => fell(() => queueOnHeroes([hero], Number(a.value ?? 3), "sorcery", "unconscious"))()}
               />
             </li>
           ))}
