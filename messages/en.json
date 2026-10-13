@@ -59,6 +59,30 @@
       }
     }
   },
+  "compendium": {
+    "title": "Compendium",
+    "search": "Search",
+    "placeholder": "A name, a rule, a place…",
+    "kind": "Type",
+    "book": "Book",
+    "allBooks": "All books",
+    "go": "Search",
+    "results": "{count, plural, =0 {Nothing found.} one {# result} other {# results}}{more, select, yes { (first {shown})} other {}}",
+    "kinds": {
+      "all": "Everything",
+      "culture": "Culture",
+      "calling": "Calling",
+      "virtue": "Virtue",
+      "reward": "Reward",
+      "feature": "Distinctive Feature",
+      "patron": "Patron",
+      "adversary": "Adversary",
+      "gear": "War gear",
+      "item": "Magical item",
+      "table": "Table",
+      "lore": "Lore"
+    }
+  },
   "tools": {
     "title": "Tools",
     "odds": {

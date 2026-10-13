@@ -59,6 +59,30 @@
       }
     }
   },
+  "compendium": {
+    "title": "Compendio",
+    "search": "Buscar",
+    "placeholder": "Un nombre, una regla, un lugar…",
+    "kind": "Tipo",
+    "book": "Libro",
+    "allBooks": "Todos los libros",
+    "go": "Buscar",
+    "results": "{count, plural, =0 {No se encontró nada.} one {# resultado} other {# resultados}}{more, select, yes { (los primeros {shown})} other {}}",
+    "kinds": {
+      "all": "Todo",
+      "culture": "Cultura",
+      "calling": "Vocación",
+      "virtue": "Virtud",
+      "reward": "Recompensa",
+      "feature": "Rasgo distintivo",
+      "patron": "Patrón",
+      "adversary": "Adversario",
+      "gear": "Equipo de guerra",
+      "item": "Objeto mágico",
+      "table": "Tabla",
+      "lore": "Saber"
+    }
+  },
   "tools": {
     "title": "Herramientas",
     "odds": {

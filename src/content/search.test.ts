@@ -1,0 +1,26 @@
+import { describe, expect, it } from "vitest";
+import { getCoreContent, getLore, getTables } from "./index";
+import { compendiumEntries, searchCompendium } from "./search";
+
+const entries = compendiumEntries(getCoreContent(), getTables(), getLore());
+
+describe("compendium search", () => {
+  it("indexes every kind of content once", () => {
+    expect(new Set(entries.map((e) => e.key)).size).toBe(entries.length);
+    expect(entries.some((e) => e.kind === "adversary" && e.title === "Barrow-wight")).toBe(true);
+    expect(entries.some((e) => e.kind === "table" && e.title === "Travelling in the Chetwood")).toBe(true);
+  });
+
+  it("matches every word, ignores accents and case, ranks title matches first", () => {
+    const { results } = searchCompendium(entries, "troll");
+    expect(results[0].title.toLowerCase()).toContain("troll");
+    expect(searchCompendium(entries, "CIRDAN").results.map((e) => e.title)).toContain("Círdan the Shipwright");
+    expect(searchCompendium(entries, "barrow wight").results.map((e) => e.title)).toContain("Barrow-wight");
+  });
+
+  it("filters by kind and book", () => {
+    const virtues = searchCompendium(entries, "", { kind: "virtue" });
+    expect(virtues.total).toBe(getCoreContent().virtues.length);
+    expect(searchCompendium(entries, "", { book: "strider" }).results.every((e) => e.source.book === "strider")).toBe(true);
+  });
+});
