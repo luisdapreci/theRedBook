@@ -6,7 +6,7 @@ import type { CoreContent, RollTable } from "@/content/schemas";
 import type { CampaignState } from "@/lib/campaign";
 import { localName, localText } from "@/lib/localize";
 import type { Character } from "@/rules/character";
-import { HUNT_MODIFIERS, HUNT_REGIONS, huntThreshold, isRevealed, rollRevelation, startingEye, type HuntModifier, type HuntRegion } from "@/rules/eye";
+import { HUNT_MODIFIERS, HUNT_REGIONS, huntThreshold, isRevealed, rollRevelation, sarumanWard, startingEye, type HuntModifier, type HuntRegion } from "@/rules/eye";
 import { rollTable } from "@/rules/tools";
 import { runCharacterOperation } from "@/app/characters/actions";
 import { Chip } from "@/components/ui/choice";
@@ -41,7 +41,7 @@ export function EyePanel({
   const [bookMode, setBookMode] = useState<"normal" | "favoured" | "ill-favoured">("normal");
   const [bookEpisode, setBookEpisode] = useState<{ table: string; name: string; text: string } | null>(null);
   const start = startingEye(party.map((h) => h.character));
-  const threshold = huntThreshold(state.huntRegion, state.huntModifiers);
+  const threshold = huntThreshold(state.huntRegion, state.huntModifiers, state.sarumanWard ? state.sarumanShadow : undefined);
   const revealed = isRevealed(state.eyeAwareness, threshold);
   const revelation = episode === null ? null : content.revelations[episode];
   const target = party.find((h) => h.id === heroId) ?? party[0];
@@ -94,6 +94,11 @@ export function EyePanel({
             {t(`modifiers.${m}`, { value: HUNT_MODIFIERS[m] > 0 ? `+${HUNT_MODIFIERS[m]}` : String(HUNT_MODIFIERS[m]) })}
           </Chip>
         ))}
+        {(state.sarumanPace > 0 || state.sarumanWard) && (
+          <Chip selected={state.sarumanWard} onClick={() => patchState({ sarumanWard: !state.sarumanWard })}>
+            {t("modifiers.saruman", { value: `+${sarumanWard(state.sarumanShadow)}` })}
+          </Chip>
+        )}
       </div>
 
       <div className="mt-3 border-t border-ink/10 pt-2 text-sm">

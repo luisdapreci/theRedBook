@@ -150,6 +150,17 @@ export function WoundsPanel({ character, derived, busy, run, openRoll, onTakeWou
               : t("wounds.moderateStatus")
             : t("wounds.unhurt")}
       </p>
+      {s.blackShadow > 0 && (
+        <div className="mt-1 flex flex-wrap items-center gap-2 rounded-md border border-blood/40 bg-blood/5 p-2 text-sm">
+          <span className="text-blood">{t("blackShadow.status", { days: s.blackShadow })}</span>
+          <button type="button" className={btn} disabled={busy} onClick={() => run({ type: "blackShadowDay" })}>
+            {t("blackShadow.day")}
+          </button>
+          <button type="button" className={btn} disabled={busy} title={t("blackShadow.cureHelp")} onClick={() => run({ type: "blackShadowCured" })}>
+            {t("blackShadow.cured")}
+          </button>
+        </div>
+      )}
       <div className="mt-2 flex flex-wrap gap-2">
         <button type="button" className={primary} disabled={busy} onClick={onTakeWound}>
           {t("wounds.take")}

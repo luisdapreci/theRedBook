@@ -270,6 +270,7 @@
     "darkened": "Objeto maldito a la vista (Oscurecer −1d)",
     "council": "En un Consejo (Mal agüero −1d)",
     "patronFavoured": "{name}: Favorecida (1 de Comunidad, quedan {pool})",
+    "voiceOfWisdom": "La voz de la sabiduría de {name}: éxito mágico (1 de Comunidad, quedan {pool})",
     "patronReroll": "{name}: repetir la tirada (1 de Comunidad, quedan {pool})",
     "songLifted": "Animado por una canción (ignora Agotado)",
     "special": {
@@ -409,7 +410,7 @@
       "modifier": { "closeFitting": "Ajustada: +{value}" },
       "attackTn": "NO = NO de FUERZA {strength} + Parada {parry}",
       "condition": { "weary": "Agotado: 1–3 cuentan 0", "miserable": "Abatido: el Ojo falla", "seized": "Agarrado: solo ataques de Pelea", "daunted": "Amedrentado: sin Esperanza", "songLifted": "Canción: se ignora Agotado" },
-      "illFavoured": { "shadow": "Sombra al máximo de Esperanza: Desfavorecida", "manual": "Desfavorecida (manual)", "snakeLike": "Velocidad de serpiente: Desfavorecida", "horribleStrength": "Fuerza horrible: Desfavorecida" },
+      "illFavoured": { "shadow": "Sombra al máximo de Esperanza: Desfavorecida", "manual": "Desfavorecida (manual)", "snakeLike": "Velocidad de serpiente: Desfavorecida", "horribleStrength": "Fuerza horrible: Desfavorecida", "fellAbility": "Habilidad terrible: Desfavorecida" },
       "inspired": { "shotsInTheDark": "Disparos en la oscuridad: Inspirado", "feature": "Rasgo distintivo: Inspirado", "braveAtAPinch": "Valiente en apuros: Inspirado", "desperateCourage": "Valor desesperado: Inspirado", "strider": "Montaraz, de viaje: Inspirado", "elbereth": "¡Elbereth Gilthoniel!: Inspirado", "languageOfBirds": "El lenguaje de los pájaros: Inspirado", "royaltyRevealed": "Realeza revelada: Inspirado", "darkForDarkBusiness": "Oscuridad para asuntos oscuros: Inspirado" },
       "magical": {
         "elvenSkill": "Habilidad élfica: éxito mágico",
@@ -419,6 +420,7 @@
         "naturalWatchfulness": "Vigilancia natural: éxito mágico",
         "waysOfTheWild": "Caminos de lo salvaje: éxito mágico",
         "elvenWise": "Sabiduría élfica: éxito mágico",
+        "voiceOfWisdom": "La voz de la sabiduría: éxito mágico",
         "treePeople": "Pueblo de los árboles: éxito mágico",
         "bowOfTheGaladhrim": "Arco de los Galadhrim: éxito mágico",
         "mirrorRune": "Espejo de Galadriel: runa de Gandalf automática",
@@ -435,6 +437,9 @@
       "fatigueRecovered": "Eliminas {points} de Fatiga.",
       "elvishDreams": "Sueños élficos: el descanso corto cuenta como prolongado.",
       "shadowRemoved": "Eliminas {points} de Sombra.",
+      "blackShadow": "Alcanzado por la Sombra Negra: inconsciente durante una semana.",
+      "blackShadowFatal": "La Sombra alcanza la Esperanza máxima: el héroe se hunde en sueños cada vez más profundos, moribundo.",
+      "blackShadowOvercome": "La Sombra Negra pasa; el héroe despierta.",
       "houndWounded": "El sabueso recibe el Golpe perforante y queda fuera del combate.",
       "houndReturned": "El sabueso vuelve a tu lado.",
       "yuleSkillPoints": "Yule: +{points} puntos de Habilidad.",
@@ -629,6 +634,12 @@
       "help": "La gravedad se tira con un dado de Proeza: runa = moderada, 1–10 = días, Ojo = moribundo. Una segunda herida deja Moribundo.",
       "firstAidResult": "Los primeros auxilios quitan {days} días.",
       "saved": "Le salvas la vida."
+    },
+    "blackShadow": {
+      "status": "La Sombra Negra: inconsciente, quedan {days} días. Cada día: 3 de Sombra (2 para Enanos y Elfos), sin poder Endurecer la voluntad.",
+      "day": "Pasa un día",
+      "cured": "Reanimado",
+      "cureHelp": "Un éxito mágico en CURAR, o un éxito normal con athelas."
     },
     "arrival": { "herbal": "Remedios de hierbas (CURAR)", "label": "Fin del viaje (Vigor de la montura {vigour} + VIAJAR)", "result": "Fatiga reducida en {points} más el Vigor de la montura." },
     "recovery": {
@@ -842,7 +853,8 @@
       "hunted": "Perseguidos ({value})",
       "fortified": "Sala fortificada ({value})",
       "followed": "Seguidos ({value})",
-      "stalked": "Acechados ({value})"
+      "stalked": "Acechados ({value})",
+      "saruman": "Protección de Saruman ({value})"
     },
     "rollRevelation": "Tirar un episodio de Revelación",
     "bookTable": "Tabla de Revelación",
@@ -854,6 +866,29 @@
     "shadowQueued": "{name} debe hacer una prueba de Sombra (3, Codicia).",
     "failed": "No se pudo guardar el cambio.",
     "played": "Episodio jugado: reiniciar la Atención del Ojo"
+  },
+  "saruman": {
+    "title": "Saruman (Las manos del Mago Blanco)",
+    "voice": "La voz de la sabiduría: Habilidades de esta Fase de Aventura",
+    "voiceHelp": "Elige tres Habilidades; los héroes pueden gastar Comunidad para un éxito mágico con ellas. Se borran en cada Fase de Comunidad.",
+    "pace": "El destino de Saruman",
+    "paces": {
+      "0": "Sin seguimiento",
+      "1": "Ni el más sabio puede ver todos los finales (+1)",
+      "2": "En el filo de un cuchillo (+2)",
+      "3": "Tu vara está rota (+3 por aventura)"
+    },
+    "paceHelp": "La Sombra de Saruman sube la cantidad fija tras cada aventura, más lo que indique cada aventura.",
+    "shadow": "Sombra {shadow}",
+    "minus": "Bajar la Sombra de Saruman",
+    "plus": "Subir la Sombra de Saruman",
+    "adventureEnds": "Fin de la aventura (+{pace})",
+    "ruin": "La ruina de Isengard",
+    "noneYet": "Isengard sigue como estaba.",
+    "next": "Siguiente en {at}: {name}",
+    "endings": "Sombra final de 15 o menos: Saruman se salva. 21 o más: intenta eliminar a los héroes.",
+    "tallies": "Sombra ganada por aventura",
+    "source": "Las manos del Mago Blanco p. {page}"
   },
   "company": {
     "title": "Acciones de la Compañía",
@@ -1054,6 +1089,7 @@
       "attitudes": { "reluctant": "Reacia (−1d)", "open": "Abierta", "friendly": "Amistosa (+1d)" },
       "dwarves": "La audiencia son Enanos",
       "requests": { "3": "Petición razonable (3)", "6": "Petición audaz (6)", "9": "Petición escandalosa (9)" },
+      "voiceOfWisdom": "La voz de la sabiduría: +1 éxito (1 de Comunidad, quedan {pool})",
       "extraTime": "+{n} tiradas (Virtudes)",
       "beautyOfTheStars": "El portavoz tiene Belleza de las estrellas (+1 tirada)",
       "needsIntroduction": "Primero, un héroe hace la presentación.",
@@ -1114,7 +1150,7 @@
     "end": "Terminar combate",
     "confirmEnd": "¿Terminar el combate? Se quitan los enemigos y se borran posturas y condiciones de los héroes.",
     "adversary": "Adversario",
-    "families": { "evil-men": "Hombres malvados", "orcs": "Orcos", "trolls": "Trolls", "undead": "No muertos", "wolves": "Lobos salvajes", "dwarves": "Enanos", "elves": "Elfos", "beasts": "Bestias inmundas", "spirits": "Espíritus y demonios" },
+    "families": { "evil-men": "Hombres malvados", "men": "Pueblos libres", "orcs": "Orcos", "trolls": "Trolls", "undead": "No muertos", "wolves": "Lobos salvajes", "dwarves": "Enanos", "elves": "Elfos", "beasts": "Bestias inmundas", "spirits": "Espíritus y demonios" },
     "level": "nivel {level}",
     "count": "Cuántos",
     "addFoes": "Añadir",

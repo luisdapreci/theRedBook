@@ -161,7 +161,20 @@ export const striderTablesSchema = z.object({
   huntThresholds: z.object({ border: z.number(), wild: z.number(), dark: z.number() }),
 });
 
-export const ADVERSARY_FAMILIES = ["evil-men", "orcs", "trolls", "undead", "wolves", "dwarves", "elves", "beasts", "spirits"] as const;
+export const ADVERSARY_FAMILIES = ["evil-men", "men", "orcs", "trolls", "undead", "wolves", "dwarves", "elves", "beasts", "spirits"] as const;
+
+/** A Fell Ability that makes heroes take a Shadow test, for the tracker to queue. */
+const shadowAttack = z.object({
+  points: z.number().int().min(1).max(10),
+  source: z.enum(["dread", "sorcery"]),
+  targets: z.enum(["one", "all"]),
+  onFail: z.enum(["", "daunted", "unconscious"]).default(""),
+  /** At the start of the first round, without spending Hate. */
+  free: z.boolean().default(false),
+  illFavoured: z.enum(["", "dark", "always"]).default(""),
+  /** Failing on an Eye brings the Black Shadow (Hands of the White Wizard p. 136). */
+  blackBreath: z.boolean().default(false),
+});
 
 /** Adversary stat block (p. 143-157). `hate` holds Hate or Resolve depending on `hateType`. */
 export const adversarySchema = z.object({
@@ -191,7 +204,9 @@ export const adversarySchema = z.object({
         fire: z.enum(["moderate", "severe", "grievous"]).optional(),
       }),
     ),
-  abilities: z.array(z.object({ id, name: z.string(), text: z.string(), value: z.union([z.number(), z.string()]).optional() })),
+  abilities: z.array(
+    z.object({ id, name: z.string(), text: z.string(), value: z.union([z.number(), z.string()]).optional(), shadow: shadowAttack.optional() }),
+  ),
   source: sourceRef,
 });
 
@@ -208,6 +223,7 @@ export const PATRON_ADVANTAGES = [
   "illFavouredProtection",
   "meetRewards",
   "meetMirror",
+  "voiceOfWisdom",
 ] as const;
 
 /** Starting Patrons (p. 52). */
@@ -251,9 +267,17 @@ export const rollTableSchema = z.object({
   source: sourceRef,
 });
 
+/** Saruman's Shadow track (Hands of the White Wizard p. 17-18, 143): the Ruin of Isengard and each adventure's gains. */
+export const sarumanSchema = z.object({
+  source: sourceRef,
+  stages: z.array(z.object({ at: z.number().int().min(1), name: z.string(), text: z.string() })),
+  tallies: z.array(z.object({ adventure: z.string(), items: z.array(z.object({ text: z.string(), points: z.number().int() })) })),
+});
+
 /** Regional encounter tables (p. 189-193) and the Nameless Thing generator (p. 232-237, with errata). */
 export const tablesSchema = z.object({
   rolls: z.array(rollTableSchema).default([]),
+  saruman: sarumanSchema.optional(),
   encounters: z.array(featColumn(tableEntry).extend({ id, name: z.string(), source: sourceRef })),
   namelessThing: z.object({
     source: sourceRef,
@@ -332,6 +356,7 @@ export type Adversary = z.infer<typeof adversarySchema>;
 export type Patron = z.infer<typeof patronSchema>;
 export type Revelation = z.infer<typeof revelationSchema>;
 export type Tables = z.infer<typeof tablesSchema>;
+export type Saruman = z.infer<typeof sarumanSchema>;
 export type RollTable = z.infer<typeof rollTableSchema>;
 export type LoreEntry = z.infer<typeof loreEntrySchema>;
 export type Treasure = z.infer<typeof treasureSchema>;

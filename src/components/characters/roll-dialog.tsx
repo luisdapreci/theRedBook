@@ -53,8 +53,8 @@ type Props = {
   onEncounter?: (action: EncounterAction) => void;
   /** Record a Marching, journey event, council or endeavour roll. */
   onActivity?: (step: ActivityStep, r: { passed: boolean; icons: number }) => void;
-  /** The Company's Patrons and Fellowship pool (p. 52). */
-  patrons?: { list: Patron[]; pool: number; spend: (points: number) => void };
+  /** The Company's Patrons and Fellowship pool (p. 52); `voiceSkills` for Saruman's Voice of Wisdom. */
+  patrons?: { list: Patron[]; pool: number; spend: (points: number) => void; voiceSkills?: string[] };
   /** Share a short note about this roll (e.g. Special Successes) with the Company. */
   onAnnounce?: (label: string, note: string) => void;
 };
@@ -95,6 +95,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
     const spend: Operation | null = built.hopeCost || built.shadowCost ? { type: "spendRoll", hope: built.hopeCost, shadow: built.shadowCost } : null;
     onRolled({ result: r, options: built.options, label: intent.label, spend });
     if (choices.patron) patrons?.spend(1);
+    if (choices.voiceOfWisdom && built.options.magical) patrons?.spend(1);
     if (choices.barukKhazad && built.options.favoured) onOperation({ type: "useVirtue", id: "baruk-khazad" });
     if (choices.inspiredBy && built.options.inspired) onOperation({ type: "useVirtue", id: choices.inspiredBy });
     if (built.options.forceFeat) onOperation({ type: "useMirror" });
@@ -108,6 +109,8 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
     (p) => (p.advantage === "favouredCombat" && (kind === "attack" || kind === "protection")) || (p.advantage === "favouredShadow" && kind === "shadow"),
   );
   const rerollPatron = patrons?.list.find((p) => p.advantage === "rerollAll");
+  const voicePatron = patrons?.list.find((p) => p.advantage === "voiceOfWisdom");
+  const voiceSkill = voicePatron && intent.request.kind === "skill" && patrons?.voiceSkills?.includes(intent.request.skill);
   const virtue = (id: string) => character.virtues.some((v) => v.id === id);
   const blessingId = content.cultures.find((x) => x.id === character.cultureId)?.blessing.id;
   const treePeople = blessingId === "tree-people" && intent.request.kind === "skill";
@@ -226,6 +229,11 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
               onClick={() => set({ patron: choices.patron ? undefined : localName(favouredPatron, locale) })}
             >
               {t("patronFavoured", { name: localName(favouredPatron, locale), pool })}
+            </Chip>
+          )}
+          {voicePatron && voiceSkill && !choices.magical && (
+            <Chip selected={Boolean(choices.voiceOfWisdom)} disabled={pool < 1 && !choices.voiceOfWisdom} onClick={() => set({ voiceOfWisdom: !choices.voiceOfWisdom })}>
+              {t("voiceOfWisdom", { name: localName(voicePatron, locale), pool })}
             </Chip>
           )}
           {(built.options.weary || choices.songLifted) && (
@@ -406,7 +414,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
                     const severity = woundSeverity(rollTest({ rating: 0, favoured: tough, illFavoured: test.deadly }).featKept!);
                     onOperation({ type: "resolveTest", index, passed: Boolean(result.passed), severity: result.passed ? undefined : severity });
                   } else {
-                    onOperation({ type: "resolveTest", index, passed: Boolean(result.passed), shadow: Math.max(0, test.points - shadowReduction(result)) });
+                    onOperation({ type: "resolveTest", index, passed: Boolean(result.passed), shadow: Math.max(0, test.points - shadowReduction(result)), eye: result.featKept === EYE });
                   }
                   setApplied(true);
                 }}

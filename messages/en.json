@@ -270,6 +270,7 @@
     "darkened": "Cursed item revealed (Darken −1d)",
     "council": "In a Council (Ill-omen −1d)",
     "patronFavoured": "{name}: Favoured (1 Fellowship, {pool} left)",
+    "voiceOfWisdom": "{name}'s Voice of Wisdom: Magical success (1 Fellowship, {pool} left)",
     "patronReroll": "{name}: roll again (1 Fellowship, {pool} left)",
     "songLifted": "Lifted by a song (ignore Weary)",
     "special": {
@@ -409,7 +410,7 @@
       "modifier": { "closeFitting": "Close-fitting: +{value}" },
       "attackTn": "TN = STRENGTH TN {strength} + Parry {parry}",
       "condition": { "weary": "Weary: 1–3 count as 0", "miserable": "Miserable: Eye fails", "seized": "Seized: only Brawling attacks", "daunted": "Daunted: no Hope", "songLifted": "Song: Weary ignored" },
-      "illFavoured": { "shadow": "Shadow at maximum Hope: Ill-favoured", "manual": "Ill-favoured (manual)", "snakeLike": "Snake-like Speed: Ill-favoured", "horribleStrength": "Horrible Strength: Ill-favoured" },
+      "illFavoured": { "shadow": "Shadow at maximum Hope: Ill-favoured", "manual": "Ill-favoured (manual)", "snakeLike": "Snake-like Speed: Ill-favoured", "horribleStrength": "Horrible Strength: Ill-favoured", "fellAbility": "Fell ability: Ill-favoured" },
       "inspired": { "shotsInTheDark": "Shots in the Dark: Inspired", "feature": "Distinctive Feature: Inspired", "braveAtAPinch": "Brave at a Pinch: Inspired", "desperateCourage": "Desperate Courage: Inspired", "strider": "Strider, journeying: Inspired", "elbereth": "Elbereth Gilthoniel!: Inspired", "languageOfBirds": "The Language of Birds: Inspired", "royaltyRevealed": "Royalty Revealed: Inspired", "darkForDarkBusiness": "Dark for Dark Business: Inspired" },
       "magical": {
         "elvenSkill": "Elven-skill: Magical success",
@@ -419,6 +420,7 @@
         "naturalWatchfulness": "Natural Watchfulness: Magical success",
         "waysOfTheWild": "Ways of the Wild: Magical success",
         "elvenWise": "Elven-wise: Magical success",
+        "voiceOfWisdom": "Voice of Wisdom: Magical success",
         "treePeople": "Tree-people: Magical success",
         "bowOfTheGaladhrim": "Bow of the Galadhrim: Magical success",
         "mirrorRune": "Mirror of Galadriel: an automatic Gandalf rune",
@@ -435,6 +437,9 @@
       "fatigueRecovered": "Removed {points} Fatigue.",
       "elvishDreams": "Elvish Dreams: the short rest counts as a prolonged rest.",
       "shadowRemoved": "Removed {points} Shadow.",
+      "blackShadow": "Stricken by the Black Shadow: unconscious for a week.",
+      "blackShadowFatal": "Shadow reaches maximum Hope: the hero slips into ever deeper dreams, dying.",
+      "blackShadowOvercome": "The Black Shadow passes; the hero wakes.",
       "houndWounded": "The hound takes the Piercing Blow and is out of the fight.",
       "houndReturned": "The hound is back at your side.",
       "yuleSkillPoints": "Yule: +{points} Skill points.",
@@ -629,6 +634,12 @@
       "help": "Wound severity is rolled with a Feat die: rune = moderate, 1–10 = days, Eye = dying. A second Wound means Dying.",
       "firstAidResult": "First aid removes {days} days.",
       "saved": "Their life is saved."
+    },
+    "blackShadow": {
+      "status": "The Black Shadow: unconscious, {days} days left. Each day: 3 Shadow (2 for Dwarves and Elves), no Hardening Will.",
+      "day": "A day passes",
+      "cured": "Revived",
+      "cureHelp": "A Magical success on HEALING, or a plain success with athelas."
     },
     "arrival": { "herbal": "Herbal Remedies (HEALING)", "label": "Journey's end (mount Vigour {vigour} + TRAVEL)", "result": "Fatigue reduced by {points} plus mount Vigour." },
     "recovery": {
@@ -842,7 +853,8 @@
       "hunted": "Hunted ({value})",
       "fortified": "Fortified hall ({value})",
       "followed": "Followed ({value})",
-      "stalked": "Stalked ({value})"
+      "stalked": "Stalked ({value})",
+      "saruman": "Saruman's protection ({value})"
     },
     "rollRevelation": "Roll a Revelation episode",
     "bookTable": "Revelation table",
@@ -854,6 +866,29 @@
     "shadowQueued": "{name} must make a Shadow test (3, Greed).",
     "failed": "Could not save the change.",
     "played": "Episode played: reset Eye Awareness"
+  },
+  "saruman": {
+    "title": "Saruman (Hands of the White Wizard)",
+    "voice": "The Voice of Wisdom: Skills for this Adventuring Phase",
+    "voiceHelp": "Choose three Skills; heroes may spend Fellowship for a Magical success with them. Cleared at each Fellowship Phase.",
+    "pace": "Saruman's fate",
+    "paces": {
+      "0": "Not tracked",
+      "1": "Even the very wise cannot see all ends (+1)",
+      "2": "Upon the edge of a knife (+2)",
+      "3": "Your staff is broken (+3 per adventure)"
+    },
+    "paceHelp": "Saruman's Shadow rises by the fixed amount after each adventure, plus the gains listed in each adventure.",
+    "shadow": "Shadow {shadow}",
+    "minus": "Lower Saruman's Shadow",
+    "plus": "Raise Saruman's Shadow",
+    "adventureEnds": "Adventure ends (+{pace})",
+    "ruin": "The Ruin of Isengard",
+    "noneYet": "Isengard is still as it was.",
+    "next": "Next at {at}: {name}",
+    "endings": "Final Shadow 15 or less: Saruman is saved. 21 or more: he moves to eliminate the heroes.",
+    "tallies": "Shadow gains by adventure",
+    "source": "Hands of the White Wizard p. {page}"
   },
   "company": {
     "title": "Company actions",
@@ -1054,6 +1089,7 @@
       "attitudes": { "reluctant": "Reluctant (−1d)", "open": "Open", "friendly": "Friendly (+1d)" },
       "dwarves": "The audience are Dwarves",
       "requests": { "3": "Reasonable request (3)", "6": "Bold request (6)", "9": "Outrageous request (9)" },
+      "voiceOfWisdom": "Voice of Wisdom: +1 success (1 Fellowship, {pool} left)",
       "extraTime": "+{n} rolls (Virtues)",
       "beautyOfTheStars": "Spokesperson has Beauty of the Stars (+1 roll)",
       "needsIntroduction": "First, a hero makes the introduction.",
@@ -1114,7 +1150,7 @@
     "end": "End combat",
     "confirmEnd": "End the fight? Foes are removed and the heroes' stances and combat conditions are cleared.",
     "adversary": "Adversary",
-    "families": { "evil-men": "Evil Men", "orcs": "Orcs", "trolls": "Trolls", "undead": "Undead", "wolves": "Wolves of the Wild", "dwarves": "Dwarves", "elves": "Elves", "beasts": "Foul Beasts", "spirits": "Spirits and Demons" },
+    "families": { "evil-men": "Evil Men", "men": "Free Peoples", "orcs": "Orcs", "trolls": "Trolls", "undead": "Undead", "wolves": "Wolves of the Wild", "dwarves": "Dwarves", "elves": "Elves", "beasts": "Foul Beasts", "spirits": "Spirits and Demons" },
     "level": "level {level}",
     "count": "How many",
     "addFoes": "Add",

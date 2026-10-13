@@ -136,7 +136,7 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
                 className={primary}
                 onClick={() =>
                   openRoll({
-                    request: test.kind === "protection" ? { kind: "protection", injury: test.injury, illFavoured: test.illFavoured } : { kind: "shadow", source: test.source },
+                    request: test.kind === "protection" ? { kind: "protection", injury: test.injury, illFavoured: test.illFavoured } : { kind: "shadow", source: test.source, illFavoured: test.illFavoured },
                     purpose: { kind: "pending", index, test },
                     label: test.kind === "protection" ? t("combat.protection", { dice: derived.protection }) : t("shadow.testLabel", { source: t(`shadow.sources.${test.source}`) }),
                     defaults: situation && { royalty: situation.royalty, inDark: situation.inDark },

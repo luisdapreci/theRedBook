@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { CoreContent } from "@/content/schemas";
-import { ATTRIBUTES, SKILLS, STANDARDS_OF_LIVING, type SkillId } from "./constants";
+import { ATTRIBUTES, kinOf, SKILLS, STANDARDS_OF_LIVING, type SkillId } from "./constants";
 import { deriveStats, type Character } from "./character";
 import { HEIR_MAX_RESERVE, HEIR_READY, weaponAllowed } from "./creation";
 import { awaken, CURSE_IDS, equippedFamous, magicalItemSchema, validateFamousItem, type FamousItem } from "./treasure";
@@ -76,6 +76,9 @@ export const operationSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("huntersResolve") }),
   z.object({ type: z.literal("houndTakesBlow"), index: z.number().int().min(0) }),
   z.object({ type: z.literal("houndRecovered") }),
+  // The Black Shadow (Hands of the White Wizard p. 136): a day passes, or a cure.
+  z.object({ type: z.literal("blackShadowDay") }),
+  z.object({ type: z.literal("blackShadowCured") }),
   z.object({
     type: z.literal("details"),
     patch: z
@@ -147,6 +150,8 @@ export const operationSchema = z.discriminatedUnion("type", [
     severity: severitySchema.optional(),
     /** Shadow points left after the Shadow test. */
     shadow: small.optional(),
+    /** The Shadow test failed on an Eye. */
+    eye: z.boolean().optional(),
   }),
   z.object({ type: z.literal("knockback") }),
   z.object({ type: z.literal("endCombat") }),
@@ -289,7 +294,7 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
       break;
     }
     case "hardenWill": {
-      if (c.state.shadow === 0 || d.illFavoured) return { error: "cannotHardenWill" };
+      if (c.state.shadow === 0 || d.illFavoured || c.state.blackShadow > 0) return { error: "cannotHardenWill" };
       c.state.shadow = 0;
       c.state.shadowScars += 1;
       events.push({ code: "willHardened" });
@@ -419,6 +424,30 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
     case "houndRecovered":
       c.state.houndWounded = false;
       events.push({ code: "houndReturned" });
+      break;
+    case "blackShadowDay": {
+      if (c.state.blackShadow === 0) return { error: "invalid" };
+      // 3 Shadow (Dread) a day, 2 for Dwarves and Elves; reaching maximum Hope is death.
+      const points = ["dwarves", "elves"].includes(kinOf(c.cultureId)) ? 2 : 3;
+      const gained = Math.min(points, Math.max(0, d.maxHope - d.totalShadow));
+      c.state.shadow += gained;
+      events.push({ code: "shadowGained", params: { points: gained } });
+      c.state.blackShadow -= 1;
+      if (d.totalShadow + gained >= d.maxHope) {
+        c.state.blackShadow = 0;
+        c.state.dying = true;
+        events.push({ code: "blackShadowFatal" });
+      } else if (c.state.blackShadow === 0) {
+        c.state.conditions = c.state.conditions.filter((x) => x !== "unconscious");
+        events.push({ code: "blackShadowOvercome" });
+      }
+      break;
+    }
+    case "blackShadowCured":
+      if (c.state.blackShadow === 0) return { error: "invalid" };
+      c.state.blackShadow = 0;
+      c.state.conditions = c.state.conditions.filter((x) => x !== "unconscious");
+      events.push({ code: "blackShadowOvercome" });
       break;
     case "details": {
       const { age, ...rest } = op.patch;
@@ -621,6 +650,11 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
         if (!op.passed && test.onFail) {
           addConditions(c, [test.onFail]);
           events.push({ code: test.onFail === "daunted" ? "becameDaunted" : "fellUnconscious" });
+        }
+        if (!op.passed && op.eye && test.blackBreath) {
+          c.state.blackShadow = 7;
+          addConditions(c, ["unconscious"]);
+          events.push({ code: "blackShadow" });
         }
       }
       break;

@@ -54,10 +54,12 @@ type Props = {
   onEye?: (points: number) => void;
   /** Random Chamber Generator tables (Moria p. 44-48). */
   chambers?: RollTable[];
+  /** Saruman's Voice of Wisdom: Fellowship spent for council successes (Hands of the White Wizard p. 10). */
+  voice?: { pool: number; spend: () => void };
 };
 
 /** Journeys (p. 108-118), councils (p. 104-108) and skill endeavours (p. 131-133), run by the Loremaster. */
-export function ActivitiesPanel({ campaignId, isLm, activities, onChange, party, season, pondered = 0, onEye, chambers = [] }: Props) {
+export function ActivitiesPanel({ campaignId, isLm, activities, onChange, party, season, pondered = 0, onEye, chambers = [], voice }: Props) {
   const t = useTranslations("activities");
   const [pending, startTransition] = useTransition();
   const [messages, setMessages] = useState<string[]>([]);
@@ -89,7 +91,7 @@ export function ActivitiesPanel({ campaignId, isLm, activities, onChange, party,
     });
 
   const nameOf = (id: string) => party.find((h) => h.id === id)?.name ?? "";
-  const ctx = { t, pending, isLm, act, start, end, party, nameOf, season, pondered, setMessages, onEye, chambers };
+  const ctx = { t, pending, isLm, act, start, end, party, nameOf, season, pondered, setMessages, onEye, chambers, voice };
 
   return (
     <section className={panel} aria-label={t("title")}>
@@ -124,6 +126,7 @@ type Ctx = {
   setMessages: (m: string[]) => void;
   onEye?: (points: number) => void;
   chambers: RollTable[];
+  voice?: Props["voice"];
 };
 
 function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
@@ -552,6 +555,19 @@ function CouncilCard({ ctx, council }: { ctx: Ctx; council?: Council }) {
             </Chip>
           </div>
           {council.introduction && <Adjust ctx={ctx} kind="council" />}
+          {council.introduction && ctx.voice && (
+            <button
+              type="button"
+              className={`${btn} mt-1`}
+              disabled={pending || ctx.voice.pool < 1}
+              onClick={() => {
+                ctx.voice!.spend();
+                act("council", { type: "adjust", successes: 1, attempts: 0 });
+              }}
+            >
+              {t("council.voiceOfWisdom", { pool: ctx.voice.pool })}
+            </button>
+          )}
         </>
       )}
     </div>

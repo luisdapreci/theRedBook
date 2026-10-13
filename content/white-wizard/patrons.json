@@ -1,0 +1,3 @@
+[
+  { "id": "saruman", "name": "Saruman the White", "callings": ["scholar", "treasure-hunter"], "fellowship": 0, "advantage": "voiceOfWisdom", "text": "The Voice of Wisdom: at the start of each Adventuring Phase the Company chooses three Skills; spend Fellowship to obtain a Magical success with them. At the end of a Council, spend Fellowship to add as many successes to its outcome.", "agenda": "Study the arts of the Enemy, research Ring-lore, defeat the Dark Lord.", "source": { "book": "white-wizard", "page": 10 } }
+]

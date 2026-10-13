@@ -100,6 +100,7 @@ export default async function CampaignPage({ params }: PageProps<"/campaigns/[id
           myCharacters={data.myCharacters}
           content={getCoreContent()}
           rollTables={data.me.role === "loremaster" ? getTables().rolls.filter((r) => r.use !== "") : []}
+          saruman={data.me.role === "loremaster" ? (getTables().saruman ?? null) : null}
           initialEncounter={data.encounter}
           initialActivities={data.activities}
         />

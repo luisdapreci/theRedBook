@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import type { CoreContent, RollTable } from "@/content/schemas";
+import type { CoreContent, RollTable, Saruman } from "@/content/schemas";
 import { createClient } from "@/lib/supabase/client";
 import { campaignStateSchema, SEASONS, type CampaignRole, type CampaignState } from "@/lib/campaign";
 import type { RollLogRow } from "@/lib/roll-log";
@@ -19,6 +19,7 @@ import { ActivitiesPanel } from "./activities-panel";
 import { FellowshipPanel } from "./fellowship-panel";
 import { CompanyPanel } from "./company-panel";
 import { EyePanel } from "./eye-panel";
+import { SarumanPanel } from "./saruman-panel";
 
 export type HubMember = {
   userId: string;
@@ -37,11 +38,13 @@ type Props = {
   content: CoreContent;
   /** Revelation and chamber tables from the books (Loremaster only). */
   rollTables?: RollTable[];
+  /** Saruman's Shadow track (Loremaster only). */
+  saruman?: Saruman | null;
   initialEncounter?: Encounter | null;
   initialActivities?: Partial<ActivityData>;
 };
 
-export function CampaignHub({ campaign, me, members, initialRolls, myCharacters, content, rollTables = [], initialEncounter = null, initialActivities = {} }: Props) {
+export function CampaignHub({ campaign, me, members, initialRolls, myCharacters, content, rollTables = [], saruman = null, initialEncounter = null, initialActivities = {} }: Props) {
   const t = useTranslations("campaigns");
   const tc = useTranslations("characters");
   const locale = useLocale();
@@ -221,6 +224,8 @@ export function CampaignHub({ campaign, me, members, initialRolls, myCharacters,
         />
       )}
 
+      {isLm && saruman && <SarumanPanel state={state} patchState={patchState} saruman={saruman} />}
+
       <ActivitiesPanel
         campaignId={campaign.id}
         isLm={isLm}
@@ -243,6 +248,11 @@ export function CampaignHub({ campaign, me, members, initialRolls, myCharacters,
         pondered={Number(state.pondered) + Number(state.counselled)}
         onEye={isLm ? (n) => patchState({ eyeAwareness: Math.min(99, state.eyeAwareness + n) }) : undefined}
         chambers={rollTables.filter((r) => r.use === "chamber")}
+        voice={
+          isLm && content.patrons.some((p) => p.advantage === "voiceOfWisdom" && state.patrons.includes(p.id))
+            ? { pool: state.fellowship, spend: () => patchState({ fellowship: Math.max(0, state.fellowship - 1) }) }
+            : undefined
+        }
       />
 
       <CombatTracker

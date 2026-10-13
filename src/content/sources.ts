@@ -30,6 +30,11 @@ import moriaLore from "../../content/moria/lore.json";
 import wilderlandCultures from "../../content/wilderland/cultures.json";
 import wilderlandVirtues from "../../content/wilderland/virtues.json";
 import wilderlandLore from "../../content/wilderland/lore.json";
+import whiteWizardPatrons from "../../content/white-wizard/patrons.json";
+import whiteWizardAdversaries from "../../content/white-wizard/adversaries.json";
+import whiteWizardTreasures from "../../content/white-wizard/treasures.json";
+import whiteWizardTables from "../../content/white-wizard/tables.json";
+import whiteWizardLore from "../../content/white-wizard/lore.json";
 
 /** Content of one book, keyed like CoreContent (plus `tables` and `lore`); arrays from all books are concatenated. */
 export type BookPart = Record<string, unknown>;
@@ -75,5 +80,13 @@ const moria: BookPart = {
 
 const wilderland: BookPart = { cultures: wilderlandCultures, virtues: wilderlandVirtues, lore: wilderlandLore };
 
+const whiteWizard: BookPart = {
+  patrons: whiteWizardPatrons,
+  adversaries: whiteWizardAdversaries,
+  treasures: whiteWizardTreasures,
+  tables: whiteWizardTables,
+  lore: whiteWizardLore,
+};
+
 /** Books in load order; supplements are appended here as they are added. */
-export const BOOK_PARTS: BookPart[] = [core, rivendell, moria, threeRings, wilderland];
+export const BOOK_PARTS: BookPart[] = [core, rivendell, moria, threeRings, wilderland, whiteWizard];

@@ -1,0 +1,186 @@
+{
+  "rolls": [
+    {
+      "id": "wonders-of-enedwaith", "name": "Wonders of Enedwaith", "group": "white-wizard", "use": "", "die": "success", "source": { "book": "white-wizard", "page": 44 },
+      "rows": [
+        { "roll": "1", "name": "Glimpse of Giants", "text": "A tall, leafless 'tree' in the distance turns and lopes away into the mist." },
+        { "roll": "2", "name": "Laughing Spirits of the Mire", "text": "Unseen merry voices in archaic Elvish and footprints in the mud; mischievous, they flee if threatened." },
+        { "roll": "3", "name": "Dancing Stones", "text": "A stone circle and Púkel-like statues that shift places at night when no one watches." },
+        { "roll": "4", "name": "Field of Butterflies", "text": "A field of flowers that takes flight as countless butterflies." },
+        { "roll": "5", "name": "Ghost Forest", "text": "Spectral trees of mist surround the camp at dawn, driven off by wind or an iron axe." },
+        { "roll": "6", "name": "Huge Snail", "text": "A hill-sized snail with an abandoned cottage on its shell slithers by, harmless." }
+      ]
+    },
+    {
+      "id": "moria-locations", "name": "Moria Locations", "group": "white-wizard", "use": "chamber", "die": "feat", "source": { "book": "white-wizard", "page": 72 },
+      "rows": [
+        { "roll": "eye", "name": "An unstable place", "text": "A narrow bridge over a chasm, a hall about to collapse, a passage of choking smoke or foul air." },
+        { "roll": "1", "name": "The mischief of Orcs", "text": "Every trace of the Dwarves replaced by Orc-filth, carcasses and looted wreckage." },
+        { "roll": "2", "name": "A narrow passageway", "text": "Single file through a low-roofed crawl." },
+        { "roll": "3", "name": "A natural cavern", "text": "An unworked hollow with veins of ore gleaming in the walls." },
+        { "roll": "4", "name": "An old mine", "text": "Shafts plunging deep and tunnels worming towards the roots of the Redhorn." },
+        { "roll": "5", "name": "Storerooms", "text": "A labyrinth of granaries and cellars, long since emptied." },
+        { "roll": "6", "name": "A once-great hall", "text": "Where a Dwarf-lord ruled long ago, with smaller chambers adjoining." },
+        { "roll": "7", "name": "A ruined workshop", "text": "A foundry or smithy abandoned in haste, tools lying where they fell." },
+        { "roll": "8", "name": "A family mansion", "text": "The underground home of a Dwarf clan: barricaded with its dead inside, or long since defiled." },
+        { "roll": "9", "name": "A wide passageway", "text": "One of the main streets of the underground city." },
+        { "roll": "10", "name": "A holy place", "text": "A king's tomb, a palace, a library or a hall raised by Durin himself." },
+        { "roll": "gandalf", "name": "A refuge", "text": "An easily fortified chamber, a well of good water or a light-shaft: the Company can rest here safely." }
+      ]
+    },
+    {
+      "id": "moria-hazards", "name": "Moria Hazards", "group": "white-wizard", "use": "", "die": "feat", "source": { "book": "white-wizard", "page": 73 },
+      "rows": [
+        { "roll": "eye", "name": "Fires burn in the deep!", "text": "One hero suffers a grievous Endurance loss from fire. Fatigue 3." },
+        { "roll": "1", "name": "Something stalks the Company", "text": "A looming presence that does not attack: each hero gains 2 Shadow (Dread). Fatigue 2." },
+        { "roll": "2", "name": "The mountain quakes", "text": "One hero rolls CRAFT; on a failure each hero suffers a severe Endurance loss from falling. Fatigue 2." },
+        { "roll": "3", "name": "Oppressive darkness", "text": "One hero gains 2 Shadow (Dread). Fatigue 2." },
+        { "roll": "4", "name": "A Cave-troll Slinker", "text": "Each hero rolls STEALTH to stay unnoticed. Fatigue 2." },
+        { "roll": "5", "name": "An Orc-snare", "text": "The Look-out rolls AWARENESS or the trap sounds the alarm or deals a severe poison loss to one hero. Fatigue 2." },
+        { "roll": "6", "name": "Orc sentries", "text": "How does the Company get past or silence them without an alarm? Fatigue 2." },
+        { "roll": "7", "name": "A dangerous obstacle", "text": "Everyone rolls ATHLETICS; failures gain 1 more Fatigue. Fatigue 2." },
+        { "roll": "8", "name": "An Orc patrol", "text": "Hide and let it pass, or follow it. Fatigue 2." },
+        { "roll": "9", "name": "The way is blocked", "text": "Find another route (TRAVEL) or clear it (CRAFT or ATHLETICS). Fatigue 2." },
+        { "roll": "10", "name": "Lost in the depths", "text": "The Scout rolls EXPLORE or the Company is delayed. Fatigue 1." },
+        { "roll": "gandalf", "name": "A stroke of luck", "text": "Distracted Orcs, a shortcut, a shelter or a glimpse of old glory: everyone regains 1 Hope. No Fatigue." }
+      ]
+    },
+    {
+      "id": "battle-outcome", "name": "Battle Outcome (the Company's Host)", "group": "white-wizard", "use": "", "die": "feat", "source": { "book": "white-wizard", "page": 81 },
+      "rows": [
+        { "roll": "eye", "name": "Death Take Us All!", "text": "The Host breaks and flees; each hero faces double the number of foes." },
+        { "roll": "1-2", "name": "Their Last Hope Left Them", "text": "The Host is slain or grievously wounded to a man, but holds until the end." },
+        { "roll": "3-4", "name": "Bloody Slaughter", "text": "The Host must disband afterwards; each hero gains (1d) on combat rolls in the first round." },
+        { "roll": "5-6", "name": "Knife-Work Up Here!", "text": "The Host survives, but each hero faces double the number of foes." },
+        { "roll": "7-8", "name": "Weary Beyond Joy or Sorrow", "text": "The Host holds its ground but gives no advantage." },
+        { "roll": "9-10", "name": "Victory Seemed At Hand", "text": "The Host holds, and each hero gains (1d) on combat rolls in the first round." },
+        { "roll": "gandalf", "name": "Hope Unlooked-for", "text": "As above, and a member of the Host performs a heroic deed: a Wound on a key foe, shielding a fallen hero, a timely distraction." }
+      ]
+    },
+    {
+      "id": "white-wizard-revelations-west", "name": "Revelation Episodes West of the Anduin", "group": "white-wizard", "use": "revelation", "die": "success", "source": { "book": "white-wizard", "page": 116 },
+      "rows": [
+        { "roll": "1", "name": "Unstable Cask", "text": "A cask of blasting powder grows hot and fumes: jarred or dropped, it explodes." },
+        { "roll": "2", "name": "Wheeling Bats", "text": "Bats from the Misty Mountains circle overhead and may betray the Company to Orcs." },
+        { "roll": "3", "name": "Wargs on the Wold", "text": "Wargs attack, or stalk the boat from the bank, their howls denying sleep." },
+        { "roll": "4", "name": "Premonitions of Fire", "text": "One hero dreams of dying in fire or under an avalanche: 3 Shadow (Dread)." },
+        { "roll": "5", "name": "A Misfortune on the Journey", "text": "The boat runs aground or sinks, or bandits waylay the Company." },
+        { "roll": "6", "name": "Vengeful Foes", "text": "An old enemy from the campaign crosses the Company's path, or wandering monsters." }
+      ]
+    },
+    {
+      "id": "open-river-encounters", "name": "Encounters on the Open River", "group": "white-wizard", "use": "", "die": "feat", "source": { "book": "white-wizard", "page": 121 },
+      "rows": [
+        { "roll": "eye", "name": "A Strange Encounter", "text": "A thin, half-high creature muttering 'gollum' sneaks aboard at night to steal food and useful items, unless the Look-out spots it (AWARENESS)." },
+        { "roll": "1", "name": "Eerie Willows", "text": "An island of twisted willows: each hero gains 1 Shadow (Dread); it is gone by morning." },
+        { "roll": "2", "name": "Fierce Storms", "text": "Each hero rolls ATHLETICS or suffers a moderate Endurance loss from cold." },
+        { "roll": "3", "name": "Tangling Roots", "text": "Roots grab the boat: an Ent-friend is let go, others hew free, losing a day and gaining 1 Fatigue each." },
+        { "roll": "4", "name": "Miserable Weather", "text": "Rain, cold and sameness: each hero gains 1 Fatigue." },
+        { "roll": "5", "name": "Leaking Timbers", "text": "A CRAFT roll fixes the leak, or the boat must be abandoned before the end." },
+        { "roll": "6", "name": "Herdsmen Watering Their Flocks", "text": "Rohirrim herdsmen hail the boat: RIDDLE to allay suspicion, or Eye Awareness +1." },
+        { "roll": "7", "name": "A Body in the Water", "text": "A corpse floats by; a Success die tells whether it was too rotten to tell, a Dunlending, a Rohan peasant or a Rider." },
+        { "roll": "8", "name": "Fair Weather", "text": "Sun and fair winds; the urgency of the mission fades." },
+        { "roll": "9", "name": "Traders on the River", "text": "A merchant boat: each hero may buy 1 useful item with coin to spare." },
+        { "roll": "10", "name": "Spears in the Sun", "text": "A distant company of young Riders of Rohan, a sign of hope for the Age of Men." },
+        { "roll": "gandalf", "name": "A Dream of Better Days", "text": "A shared dream of a bright country beyond the dark: everyone regains 1 Hope." }
+      ]
+    },
+    {
+      "id": "wetwang-encounters", "name": "Encounters in the Wetwang", "group": "white-wizard", "use": "", "die": "feat", "source": { "book": "white-wizard", "page": 122 },
+      "rows": [
+        { "roll": "eye", "name": "Unseen Shambler", "text": "Something huge wades through the mud and bumps the boat, threatening to capsize it." },
+        { "roll": "1", "name": "Ghostly Miasmas", "text": "Mist from the east with ghostly figures: each hero gains 2 Shadow (Dread)." },
+        { "roll": "2", "name": "Marsh Gas", "text": "Each hero suffers a moderate Endurance loss from poison; press on or find another way." },
+        { "roll": "3", "name": "Changing Terrain", "text": "Streams choke overnight; backtracking costs each hero 1 Fatigue." },
+        { "roll": "4", "name": "Tormented by Insects", "text": "Unless driven off, all tasks lose (1d)." },
+        { "roll": "5", "name": "Giant Leeches", "text": "Each hero rolls AWARENESS or suffers a moderate Endurance loss from poison." },
+        { "roll": "6", "name": "Marshlights", "text": "Will-o'-wisps said (LORE) to lead to buried treasure." },
+        { "roll": "7", "name": "Unearthly Ruin", "text": "A half-sunk structure of Gondor, of exiled Dwarves, or something older." },
+        { "roll": "8", "name": "A Strange Tree", "text": "A dead tree like a crouching woman reaching for the river." },
+        { "roll": "9", "name": "Friendly Folk", "text": "Marsh-folk who give shelter and aid with ENHEARTEN or PERSUADE." },
+        { "roll": "10", "name": "Clear Waters", "text": "An open channel: all journey rolls gain (1d) until the Company disembarks." },
+        { "roll": "gandalf", "name": "Hidden from Sight", "text": "Thick mists hide the Company: Eye Awareness −1." }
+      ]
+    },
+    {
+      "id": "white-wizard-revelations-east", "name": "Revelation Episodes East of the Anduin", "group": "white-wizard", "use": "revelation", "die": "success", "source": { "book": "white-wizard", "page": 126 },
+      "rows": [
+        { "roll": "1", "name": "Unstable Cask", "text": "A cask of blasting powder grows hot and fumes: jarred or dropped, it explodes." },
+        { "roll": "2", "name": "Guided by Sinister Purpose", "text": "Foes find the Company's trail: STEALTH rolls are Ill-favoured in Ithilien." },
+        { "roll": "3", "name": "The Malice of the Enemy", "text": "A place of horror and a malign presence: each hero gains 2 Shadow (Dread)." },
+        { "roll": "4", "name": "Patrol from Minas Ithil", "text": "Orcs of the swollen moon search the forest for intruders." },
+        { "roll": "5", "name": "Strife Among Friends", "text": "Each hero gains 2 Shadow (Sorcery), loses the benefits of their Fellowship Focus for the adventure, or blames Saruman (his Shadow +1)." },
+        { "roll": "6", "name": "The Probing Eye", "text": "Each hero gains 1 Shadow (Dread); Hunt Threshold −1 in Ithilien and the Morgul Vale." }
+      ]
+    },
+    {
+      "id": "ithilien-encounters", "name": "Encounters in Ithilien", "group": "white-wizard", "use": "", "die": "feat", "source": { "book": "white-wizard", "page": 128 },
+      "rows": [
+        { "roll": "eye", "name": "Trap", "text": "A spiked pit: AWARENESS avoids it, otherwise the hero is Wounded." },
+        { "roll": "1", "name": "Shower of Ash and Sparks", "text": "Burning cinders rain down: each hero suffers a moderate Endurance loss from fire." },
+        { "roll": "2", "name": "Orc Scavengers", "text": "One Black Uruk Soldier per hero." },
+        { "roll": "3", "name": "Treacherous Terrain", "text": "ATHLETICS to avoid jarring or dropping a cask of powder." },
+        { "roll": "4", "name": "Exposed Region", "text": "Crossing open ground raises Eye Awareness by 2." },
+        { "roll": "5", "name": "Impassable Terrain", "text": "EXPLORE to find a way, or each hero gains 2 Fatigue." },
+        { "roll": "6", "name": "Ruined Watchtower", "text": "Success die: Orcs (1-3), empty (4-5) or a Ranger-cache (6)." },
+        { "roll": "7", "name": "Old Road", "text": "A clear road towards the Morgul Vale: follow it or stay hidden?" },
+        { "roll": "8", "name": "Wild Beasts", "text": "Feral hounds stalk the Company, but hate Orcs above all." },
+        { "roll": "9", "name": "Ruined Village", "text": "Overgrown and empty, with maybe some supplies or tools left." },
+        { "roll": "10", "name": "Inhabited Farmstead", "text": "Old Egeth's fortified house, watched over by her daughter, the Ranger Heledirien." },
+        { "roll": "gandalf", "name": "A Moment of Kindness", "text": "A player narrates a kindness: that hero regains 1 Hope, or watching Rangers grow better disposed." }
+      ]
+    },
+    {
+      "id": "morgul-vale-encounters", "name": "Morgul Vale Encounters", "group": "white-wizard", "use": "", "die": "success", "source": { "book": "white-wizard", "page": 134 },
+      "rows": [
+        { "roll": "1", "name": "A Hill-troll", "text": "See the Hill-troll stat block." },
+        { "roll": "2-3", "name": "Morgul-wight", "text": "Use the Barrow-wight stat block." },
+        { "roll": "4-6", "name": "Orc Patrol", "text": "One Black Uruk Soldier per hero." }
+      ]
+    }
+  ],
+  "saruman": {
+    "source": { "book": "white-wizard", "page": 17 },
+    "stages": [
+      { "at": 1, "name": "Expanding the Caves", "text": "New mine-shafts and foundries; the Ring rings with hammers." },
+      { "at": 2, "name": "Excavations Below", "text": "Digging goes on, as if for new cellars and dungeons." },
+      { "at": 3, "name": "Saruman the Tempter", "text": "He plays on the heroes' ambitions and Shadow Flaws." },
+      { "at": 4, "name": "Wolves in the Stables", "text": "Empty stables now keep wolves that lick his hands." },
+      { "at": 5, "name": "Mead-hall Closed", "text": "'The days are too dark for song': the hall is shut, then torn down." },
+      { "at": 6, "name": "The Lake Is Drained", "text": "Overnight the lake becomes a fetid marsh; its stream drives some wheel below." },
+      { "at": 7, "name": "Saruman the Architect", "text": "He talks of remaking Middle-earth, with the heroes as its wiser rulers." },
+      { "at": 8, "name": "Unfriendly Faces", "text": "More insular Dunlendings, and strangers with an orcish look." },
+      { "at": 9, "name": "The Burning of the Bones", "text": "If the House of Chimneys bones came to Isengard, he burns them; Edlenneth asks the heroes to bury them in secret (if not, his Shadow +1 after the next adventure)." },
+      { "at": 10, "name": "Heads on Spikes", "text": "A purge: Edlenneth and Neb are executed as 'traitors'; Tabarn becomes Captain." },
+      { "at": 11, "name": "Saruman the Rancorous", "text": "Sarcastic and cruel; he savages any hero who contradicts him." },
+      { "at": 12, "name": "Smoke and Fire", "text": "Sulphurous smoke and flames burst from vents; the Ring shakes." },
+      { "at": 13, "name": "Further Excavations", "text": "Spoil heaps become new earthworks outside the Ring." },
+      { "at": 14, "name": "Cutting the Elms", "text": "The ancient elms are burnt; the road is paved over hidden traps." },
+      { "at": 15, "name": "Saruman the Conspirator", "text": "He divides the Company with private missions and old secrets." },
+      { "at": 16, "name": "Orcs in Isengard", "text": "Uruk-hai walk openly under the White Hand." }
+    ],
+    "tallies": [
+      { "adventure": "The Beast of Dunland", "items": [
+        { "text": "Misdeeds worth 4+ Shadow", "points": 1 }, { "text": "Vila is not sent to Isengard", "points": 1 }, { "text": "Scepa is killed", "points": 1 },
+        { "text": "Saruman loses influence over Crow Hall", "points": 2 }
+      ] },
+      { "adventure": "The Sea-prince of the Shore", "items": [
+        { "text": "Misdeeds worth 4+ Shadow", "points": 1 }, { "text": "The Sea-prince's origin stays hidden", "points": 1 },
+        { "text": "Gildor falls into Númenórean hands", "points": 2 }, { "text": "The Sea-prince's blue ring goes to Saruman", "points": 1 }
+      ] },
+      { "adventure": "The Disaster of the Gladden Fields", "items": [
+        { "text": "Misdeeds worth 4+ Shadow", "points": 1 }, { "text": "Arcinyas is left behind", "points": 1 },
+        { "text": "The Elendilmir is not recovered", "points": 2 }, { "text": "The House of Chimneys is accepted as a boon", "points": 1 }
+      ] },
+      { "adventure": "There Let Them Lie Until the End", "items": [
+        { "text": "Misdeeds worth 4+ Shadow", "points": 1 }, { "text": "Usapthon or Zoril survives", "points": 1 },
+        { "text": "The Kathuphazgân survives", "points": 2 }, { "text": "The Ents learn of the blasting powder", "points": 1 }
+      ] },
+      { "adventure": "The Quest of Moria", "items": [
+        { "text": "Misdeeds worth 4+ Shadow", "points": 1 }, { "text": "None of Balin's company survive", "points": 1 },
+        { "text": "Finir is slain", "points": 1 }, { "text": "The Ring of the Smith goes to Saruman", "points": 2 }
+      ] },
+      { "adventure": "The Ithil-stone", "items": [{ "text": "The heroes refuse the quest", "points": 10 }] }
+    ]
+  }
+}

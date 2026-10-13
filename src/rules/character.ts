@@ -89,6 +89,8 @@ export const characterSchema = z.object({
     mirror: z.enum(["", "reroll", "rune"]).default(""),
     /** The Hound of Mirkwood took a Piercing Blow and is away (Peoples of Wilderland p. 10). */
     houndWounded: z.boolean().default(false),
+    /** Days left of the Black Shadow (Hands of the White Wizard p. 136). */
+    blackShadow: z.number().int().min(0).max(7).default(0),
   }),
   notes: z.string().max(5000).default(""),
   travellingGear: z.string().max(2000).default(""),
@@ -339,6 +341,7 @@ export function createCharacter(content: CoreContent, creation: Creation, heir?:
       virtueUses: {},
       mirror: "",
       houndWounded: false,
+      blackShadow: 0,
     },
     notes: "",
     travellingGear: "",

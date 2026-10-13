@@ -65,7 +65,7 @@ describe("Moria content", () => {
     expect(content.adversaries.filter((a) => a.source.book === "moria")).toHaveLength(32);
     expect(content.patrons.filter((p) => p.source.book === "moria").map((p) => p.id)).toEqual(["frora", "mjolin", "daza", "nal"]);
     expect(content.enchantedRewards.some((e) => e.id === "mithril-weapon")).toBe(true);
-    expect(content.treasures).toHaveLength(10);
+    expect(content.treasures.filter((t) => t.source.book === "moria")).toHaveLength(10);
     expect(flameOf(adv("durins-bane"))).toBe("severe");
     expect(flameOf(adv("ash-wraith"))).toBe("moderate");
   });

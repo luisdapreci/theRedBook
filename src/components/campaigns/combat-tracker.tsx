@@ -357,10 +357,33 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, logR
     setRolled(null);
   };
 
-  const queueOnHeroes = (heroes: PartyHero[], points: number, source: "dread" | "sorcery", onFail: "daunted" | "unconscious" | "", spendHate = true) => {
-    for (const h of heroes) heroOp(h.id, { type: "queueTest", test: { kind: "shadow", source, points, onFail, from: foe.name } });
+  const queueOnHeroes = (
+    heroes: PartyHero[],
+    points: number,
+    source: "dread" | "sorcery",
+    onFail: "daunted" | "unconscious" | "",
+    spendHate = true,
+    extra: { illFavoured?: boolean; blackBreath?: boolean } = {},
+  ) => {
+    for (const h of heroes) heroOp(h.id, { type: "queueTest", test: { kind: "shadow", source, points, onFail, from: foe.name, ...extra } });
     if (spendHate) act({ type: "spendHate", uid: foe.uid, points: 1 });
   };
+
+  // Fell abilities that force Shadow tests, described by their stat block (Hands of the White Wizard).
+  const shadowAbility = (a: Adversary["abilities"][number], hero: PartyHero) => {
+    const s = a.shadow!;
+    const illFavoured = s.illFavoured === "always" || (s.illFavoured === "dark" && encounter.light === "darkness");
+    const run = () => queueOnHeroes(s.targets === "all" ? party : [hero], s.points, s.source, s.onFail, !s.free, { illFavoured, blackBreath: s.blackBreath });
+    return s.free ? run() : fell(run)();
+  };
+
+  // Devilry of Saruman: grievous fire to one engaged hero, severe to the others in close combat.
+  const devilry = (hero: PartyHero) =>
+    fell(() => {
+      heroOp(hero.id, injuryOperation(hero.character, "fire", "grievous"));
+      for (const h of closeCombat.filter((p) => p.id !== hero.id)) heroOp(h.id, injuryOperation(h.character, "fire", "severe"));
+      act({ type: "spendHate", uid: foe.uid, points: 1 });
+    })();
 
   // Frost Breath, Foul Dust, Breath of Smoke (Moria p. 109, Realms p. 101, 114): Endurance loss from a source of injury.
   const breathe = (heroes: PartyHero[], source: "cold" | "fire" | "poison", level: "moderate" | "severe" | "grievous") => {
@@ -549,7 +572,8 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, logR
             <li key={a.id}>
               <strong>{a.name}.</strong> {a.text}
               <AbilityButton
-                id={a.id}
+                id={a.shadow ? (a.shadow.targets === "all" ? "shadow-all" : "shadow-one") : a.id}
+                free={a.shadow?.free}
                 foe={foe}
                 busy={busy}
                 canSpend={canSpend}
@@ -571,6 +595,8 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, logR
                 onSpell={(hero) => fell(() => queueOnHeroes([hero], Number(a.value ?? 3), "sorcery", a.id === "dreadful-spells" ? "unconscious" : ""))()}
                 onFrost={(hero) => fell(() => breathe([hero], "cold", levelOf(a.value)))()}
                 onBreath={fell(() => breathe(closeCombat, a.id === "foul-dust" ? "poison" : "fire", levelOf(a.value)))}
+                onShadow={(hero) => shadowAbility(a, hero)}
+                onDevilry={devilry}
               />
             </li>
           ))}
@@ -583,6 +609,8 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, logR
 
 function AbilityButton(props: {
   id: string;
+  /** Used at the start of the first round, without Hate. */
+  free?: boolean;
   foe: Foe;
   busy: boolean;
   canSpend: boolean;
@@ -597,6 +625,8 @@ function AbilityButton(props: {
   onSpell: (hero: PartyHero) => void;
   onFrost: (hero: PartyHero) => void;
   onBreath: () => void;
+  onShadow: (hero: PartyHero) => void;
+  onDevilry: (hero: PartyHero) => void;
 }) {
   const t = useTranslations("combat");
   const { id, foe, busy, party } = props;
@@ -613,6 +643,7 @@ function AbilityButton(props: {
     case "deathless":
       return foe.wounds > 0 || foe.out ? b(t("use"), props.onDeathless) : null;
     case "snake-like-speed":
+    case "wind-like-speed":
       return foe.snakeLike ? null : b(t("ready"), props.onSnake);
     case "hate-sunlight":
     case "fear-of-fire":
@@ -633,6 +664,14 @@ function AbilityButton(props: {
     case "foul-dust":
     case "breath-of-smoke":
       return b(t("use"), props.onBreath);
+    case "shadow-all":
+      return (
+        <button type="button" className={`${btn} ml-2`} disabled={busy || (!props.free && !props.canSpend) || party.length === 0} onClick={() => props.onShadow(party[0])}>
+          {t("use")}
+        </button>
+      );
+    case "shadow-one":
+    case "devilry-of-saruman":
     case "dreadful-spells":
     case "dreadful-spells-torment":
     case "dreadful-spells-poison":
@@ -651,7 +690,7 @@ function AbilityButton(props: {
               </option>
             ))}
           </select>
-          {b(t("use"), () => (id === "frost-breath" ? props.onFrost(hero) : props.onSpell(hero)))}
+          {b(t("use"), () => (id === "frost-breath" ? props.onFrost(hero) : id === "shadow-one" ? props.onShadow(hero) : id === "devilry-of-saruman" ? props.onDevilry(hero) : props.onSpell(hero)))}
         </span>
       );
     }

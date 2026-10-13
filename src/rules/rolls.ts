@@ -10,7 +10,7 @@ export type RollRequest =
   | { kind: "skill"; skill: SkillId; task?: string }
   | { kind: "valour" }
   | { kind: "wisdom" }
-  | { kind: "shadow"; source: ShadowSource; spirit?: boolean }
+  | { kind: "shadow"; source: ShadowSource; spirit?: boolean; illFavoured?: boolean }
   | { kind: "protection"; injury: number; illFavoured?: boolean }
   | {
       kind: "attack";
@@ -76,6 +76,8 @@ export type RollChoices = {
   atNight?: boolean;
   /** Use a Mirror of Galadriel vision of the Gandalf rune (Realms p. 51). */
   mirrorRune?: boolean;
+  /** Saruman's Voice of Wisdom: a Magical success bought with Fellowship on one of the Company's chosen Skills. */
+  voiceOfWisdom?: boolean;
   favoured?: boolean;
   /** A Patron's advantage paid with Fellowship makes the roll Favoured (p. 52); holds the Patron's name. */
   patron?: string;
@@ -173,6 +175,10 @@ function base(content: CoreContent, c: Character, d: Derived, req: RollRequest, 
       }
       if (req.source === "dread" && has(c, "strength-of-will")) addDie("strengthOfWill");
       if (req.source === "sorcery" && has(c, "untameable-spirit")) addDie("untameableSpirit");
+      if (req.illFavoured) {
+        o.illFavoured = true;
+        notes.push({ code: "illFavoured.fellAbility" });
+      }
       o.bonusDice = bonus;
       return o;
     }
@@ -374,6 +380,9 @@ export function buildRoll(content: CoreContent, c: Character, req: RollRequest, 
   }
   const magical = Boolean(choices.magical && magicalSource);
   if (magical) notes.push({ code: `magical.${magicalSource}` });
+  // Saruman's Voice of Wisdom (Hands of the White Wizard p. 10): paid with Fellowship, not Hope.
+  const voice = req.kind === "skill" && Boolean(choices.voiceOfWisdom) && !magical;
+  if (voice) notes.push({ code: "magical.voiceOfWisdom" });
   const mirrorRune = Boolean(choices.mirrorRune && c.state.mirror === "rune") && !magical;
   if (mirrorRune) notes.push({ code: "magical.mirrorRune" });
   // Skill of the Eldar (Rivendell p. 12): a 10 or a Gandalf rune on a Skill roll is a Magical success, for free.
@@ -466,7 +475,7 @@ export function buildRoll(content: CoreContent, c: Character, req: RollRequest, 
   }
 
   return {
-    options: { ...o, bonusDice: bonus, penaltyDice: penalty, spendHope, inspired, supported, magical, eldar, forceFeat: mirrorRune ? GANDALF : undefined },
+    options: { ...o, bonusDice: bonus, penaltyDice: penalty, spendHope, inspired, supported, magical: magical || voice, eldar, forceFeat: mirrorRune ? GANDALF : undefined },
     notes,
     magicalSource,
     usefulItems,

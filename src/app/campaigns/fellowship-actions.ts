@@ -46,6 +46,8 @@ export async function runFellowshipPhase(campaignId: string, input: unknown): Pr
     fellowshipBonus: effects.bonus,
     pondered: effects.pondered,
     counselled: effects.counselled,
+    // The Voice of Wisdom Skills are chosen again for each Adventuring Phase.
+    voiceSkills: [],
     // Songs can be sung again in the next Adventuring Phase (p. 123).
     songs: [...state.songs.map((s) => ({ ...s, used: false })), ...effects.songs].slice(-40),
     year: plan.data.yule ? state.year + 1 : state.year,

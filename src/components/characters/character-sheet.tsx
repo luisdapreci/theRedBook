@@ -428,6 +428,7 @@ export function CharacterSheet({
               ? {
                   list: patrons,
                   pool: campaign.state.fellowship,
+                  voiceSkills: campaign.state.voiceSkills,
                   spend: (points) =>
                     startOperation(async () => {
                       const res = await spendFellowship(campaign.id, points);

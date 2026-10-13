@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SKILLS, type SkillId } from "@/rules/constants";
 
 export const SEASONS = ["spring", "summer", "autumn", "winter"] as const;
 export const SONG_KINDS = ["lay", "victory", "walking"] as const;
@@ -42,6 +43,13 @@ export const campaignStateSchema = z.object({
   eyeTracking: z.boolean().catch(false),
   huntRegion: z.enum(["border", "wild", "dark"]).catch("wild"),
   huntModifiers: z.array(z.enum(["blessing", "discreet", "renown", "hunted", "fortified", "followed", "stalked"])).max(7).catch([]),
+  /** Saruman's Voice of Wisdom (Hands of the White Wizard p. 10): Skills chosen for this Adventuring Phase. */
+  voiceSkills: z.array(z.enum(SKILLS as [SkillId, ...SkillId[]])).max(3).catch([]),
+  /** Saruman's Shadow and its fixed rise per adventure, 0 when not tracked (Hands of the White Wizard p. 17). */
+  sarumanShadow: z.number().int().min(0).max(99).catch(0),
+  sarumanPace: z.number().int().min(0).max(3).catch(0),
+  /** Saruman shields the Company from the Eye (p. 116). */
+  sarumanWard: z.boolean().catch(false),
 });
 
 export type CampaignState = z.infer<typeof campaignStateSchema>;

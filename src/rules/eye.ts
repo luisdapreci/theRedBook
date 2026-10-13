@@ -25,8 +25,11 @@ export type HuntRegion = keyof typeof HUNT_REGIONS;
 export const HUNT_MODIFIERS = { blessing: 4, discreet: 2, renown: -2, hunted: -4, fortified: 4, followed: -2, stalked: -4 } as const;
 export type HuntModifier = keyof typeof HUNT_MODIFIERS;
 
-export const huntThreshold = (region: HuntRegion, modifiers: HuntModifier[]) =>
-  HUNT_REGIONS[region] + modifiers.reduce((n, m) => n + HUNT_MODIFIERS[m], 0);
+/** Saruman shields the Company while his Shadow is below 16 (Hands of the White Wizard p. 116). */
+export const sarumanWard = (shadow: number) => (shadow < 10 ? 4 : shadow < 16 ? 2 : 0);
+
+export const huntThreshold = (region: HuntRegion, modifiers: HuntModifier[], sarumanShadow?: number) =>
+  HUNT_REGIONS[region] + modifiers.reduce((n, m) => n + HUNT_MODIFIERS[m], 0) + (sarumanShadow === undefined ? 0 : sarumanWard(sarumanShadow));
 
 /** Revealed when Eye Awareness matches or exceeds the Hunt threshold (p. 172). */
 export const isRevealed = (eye: number, threshold: number) => eye >= threshold;

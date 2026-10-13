@@ -1,0 +1,3 @@
+[
+  { "id": "ring-of-the-smith", "name": "The Ring of the Smith", "kind": "wondrous", "blessings": ["craft", "lore"], "text": "Kinir's heavy ring of solid Mithril set with three blazing sapphires; it gives the knowledge and power to forge more magic rings.", "source": { "book": "white-wizard", "page": 112 } }
+]

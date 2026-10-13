@@ -29,6 +29,9 @@ export const pendingTestSchema = z.discriminatedUnion("kind", [
     source: z.enum(SHADOW_SOURCES),
     points: z.number().int().min(1).max(10),
     onFail: z.enum(["", "daunted", "unconscious"]).default(""),
+    illFavoured: z.boolean().optional(),
+    /** The Black Breath: failing on an Eye brings the Black Shadow (Hands of the White Wizard p. 136). */
+    blackBreath: z.boolean().optional(),
     from: z.string().max(80).default(""),
   }),
 ]);
