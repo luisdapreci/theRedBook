@@ -34,7 +34,7 @@ const hero = createCharacter(content, {
 describe.each([
   ["en", en],
   ["es", es],
-])("render smoke test (%s)", (locale, messages) => {
+] as const)("render smoke test (%s)", (locale, messages) => {
   const wrap = (node: React.ReactNode) =>
     renderToStaticMarkup(
       <NextIntlClientProvider locale={locale} messages={messages}>
