@@ -1,0 +1,35 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { z } from "zod";
+import { AppHeader } from "@/components/app-header";
+import { CharacterSheet } from "@/components/characters/character-sheet";
+import { getCoreContent } from "@/content";
+import { createClient } from "@/lib/supabase/server";
+import { characterSchema } from "@/rules/character";
+
+async function load(id: string) {
+  if (!z.uuid().safeParse(id).success) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.from("characters").select("id, data").eq("id", id).maybeSingle();
+  const parsed = characterSchema.safeParse(data?.data);
+  return parsed.success ? { id: data!.id as string, character: parsed.data } : null;
+}
+
+export async function generateMetadata({ params }: PageProps<"/characters/[id]">): Promise<Metadata> {
+  const row = await load((await params).id);
+  return { title: row?.character.name ?? (await getTranslations("characters"))("title") };
+}
+
+export default async function CharacterPage({ params }: PageProps<"/characters/[id]">) {
+  const row = await load((await params).id);
+  if (!row) notFound();
+  return (
+    <>
+      <AppHeader />
+      <main className="mx-auto w-full max-w-4xl flex-1 p-4">
+        <CharacterSheet id={row.id} initial={row.character} content={getCoreContent()} />
+      </main>
+    </>
+  );
+}

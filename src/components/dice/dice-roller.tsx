@@ -5,7 +5,8 @@ import { useTranslations } from "next-intl";
 import { rollTest, successDiceCount, type RollOptions, type RollResult } from "@/rules/dice";
 import { FeatDie, SuccessDie } from "./die-face";
 
-type Entry = { id: number; options: RollOptions; result: RollResult };
+export type RollEntry = { id: number; options: RollOptions; result: RollResult };
+type Entry = RollEntry;
 
 const TOGGLES = [
   "favoured",
@@ -97,9 +98,10 @@ export function DiceRoller() {
   );
 }
 
-type T = ReturnType<typeof useTranslations<"dice">>;
+export type DiceT = ReturnType<typeof useTranslations<"dice">>;
+type T = DiceT;
 
-function ResultCard({ entry, t, large = false }: { entry: Entry; t: T; large?: boolean }) {
+export function ResultCard({ entry, t, large = false }: { entry: RollEntry; t: T; large?: boolean }) {
   const { result: r } = entry;
   const keptIndex = r.featKept === null ? -1 : r.featDice.indexOf(r.featKept);
   const verdict =

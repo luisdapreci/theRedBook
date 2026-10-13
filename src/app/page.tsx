@@ -4,7 +4,7 @@ import { AppHeader } from "@/components/app-header";
 import { getCurrentUser } from "@/lib/auth";
 
 const MODULES = [
-  { key: "characters" },
+  { key: "characters", href: "/characters" },
   { key: "dice", href: "/dice" },
   { key: "compendium" },
   { key: "combat" },

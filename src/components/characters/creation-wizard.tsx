@@ -1,0 +1,678 @@
+"use client";
+
+import { useMemo, useState, useTransition } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import type { CoreContent, Culture } from "@/content/schemas";
+import { ATTRIBUTES, COMBAT_PROFICIENCIES, SKILLS_BY_ATTRIBUTE, type CombatProficiency, type SkillId } from "@/rules/constants";
+import {
+  baseAttributes,
+  baseProficiencies,
+  baseSkills,
+  PREVIOUS_EXPERIENCE_POINTS,
+  previousExperienceSpent,
+  validateCreation,
+  weaponAllowed,
+  type Creation,
+  type CreationIssue,
+} from "@/rules/creation";
+import { createCharacter, deriveStats } from "@/rules/character";
+import { localName, localText } from "@/lib/localize";
+import { Chip, OptionCard, Section } from "@/components/ui/choice";
+import { createCharacterAction } from "@/app/characters/actions";
+
+const STEPS = ["culture", "attributes", "skills", "calling", "experience", "gear", "virtues", "review"] as const;
+type Step = (typeof STEPS)[number];
+
+const STEP_FIELDS: Record<Step, string[]> = {
+  culture: ["cultureId"],
+  attributes: ["kingsOfMenAttribute"],
+  skills: ["cultureFavouredSkill", "cultureProficiency", "extraProficiency", "distinctiveFeatures"],
+  calling: ["callingId", "callingFavouredSkills", "enemyLore"],
+  experience: ["previousExperience"],
+  gear: ["weapons", "armour", "shield", "usefulItems"],
+  virtues: ["virtue", "reward"],
+  review: ["name"],
+};
+
+const ENEMY_LORE = ["evil-men", "orcs", "spiders", "trolls", "wargs", "undead"] as const;
+const MAX_PE_SKILL = 4;
+const MAX_PE_PROFICIENCY = 3;
+
+function defaultsFor(culture: Culture): Creation {
+  const [first] = culture.combatProficiencyOptions;
+  return {
+    name: "",
+    cultureId: culture.id,
+    attributeSet: 0,
+    cultureFavouredSkill: culture.favouredSkillOptions[0],
+    cultureProficiency: first,
+    extraProficiency: COMBAT_PROFICIENCIES.find((p) => !culture.combatProficiencyOptions.includes(p))!,
+    distinctiveFeatures: [],
+    callingId: "",
+    callingFavouredSkills: [],
+    skillRaises: {},
+    proficiencyRaises: {},
+    weapons: [],
+    armour: null,
+    helm: false,
+    shield: null,
+    usefulItems: [],
+    virtue: { id: "" },
+    reward: { id: "", target: "" },
+  };
+}
+
+export function CreationWizard({ content }: { content: CoreContent }) {
+  const t = useTranslations();
+  const locale = useLocale();
+  const [step, setStep] = useState<Step>("culture");
+  const [draft, setDraft] = useState<Creation | null>(null);
+  const [serverIssues, setServerIssues] = useState<CreationIssue[]>([]);
+  const [saving, startSaving] = useTransition();
+
+  const culture = draft ? content.cultures.find((c) => c.id === draft.cultureId) : undefined;
+  const issues = useMemo(() => {
+    if (!draft) return [{ field: "cultureId", code: "required" }] as CreationIssue[];
+    const list = validateCreation(content, draft);
+    if (!draft.name.trim()) list.push({ field: "name", code: "required" });
+    if (draft.distinctiveFeatures.length < 2) list.push({ field: "distinctiveFeatures", code: "required" });
+    return list;
+  }, [content, draft]);
+
+  const stepIssues = (s: Step) => issues.filter((i) => STEP_FIELDS[s].includes(i.field));
+  const index = STEPS.indexOf(step);
+  const canAdvance = stepIssues(step).length === 0;
+
+  const update = (patch: Partial<Creation>) => setDraft((d) => (d ? { ...d, ...patch } : d));
+
+  const save = () =>
+    startSaving(async () => {
+      if (!draft) return;
+      const result = await createCharacterAction(draft);
+      setServerIssues(result?.issues ?? []);
+    });
+
+  return (
+    <div className="flex flex-col gap-4">
+      <ol className="flex gap-1 overflow-x-auto pb-1 text-xs" aria-label={t("characters.wizard.progress")}>
+        {STEPS.map((s, i) => (
+          <li key={s}>
+            <button
+              type="button"
+              disabled={!draft || i > index}
+              onClick={() => setStep(s)}
+              aria-current={s === step ? "step" : undefined}
+              className={`whitespace-nowrap rounded-full border px-2 py-1 ${
+                s === step ? "border-blood bg-blood text-parchment" : i < index ? "border-blood/50" : "border-ink/20 text-ink/50"
+              }`}
+            >
+              {i + 1}. {t(`characters.wizard.steps.${s}`)}
+            </button>
+          </li>
+        ))}
+      </ol>
+
+      {step === "culture" && (
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {content.cultures.map((c) => (
+            <OptionCard
+              key={c.id}
+              selected={draft?.cultureId === c.id}
+              onClick={() => setDraft(defaultsFor(c))}
+              title={localName(c, locale)}
+            >
+              <strong>{localName(c.blessing, locale)}:</strong> {localText(c.blessing, locale)}
+              <div className="mt-1 text-xs text-ink/60">
+                {t(`terms.standards.${c.standardOfLiving}`)} · {t("characters.sourcePage", { page: c.source.page })}
+              </div>
+            </OptionCard>
+          ))}
+        </div>
+      )}
+
+      {draft && culture && step === "attributes" && (
+        <AttributesStep culture={culture} draft={draft} update={update} />
+      )}
+      {draft && culture && step === "skills" && (
+        <SkillsStep content={content} culture={culture} draft={draft} update={update} />
+      )}
+      {draft && step === "calling" && <CallingStep content={content} draft={draft} update={update} />}
+      {draft && culture && step === "experience" && <ExperienceStep culture={culture} draft={draft} update={update} />}
+      {draft && culture && step === "gear" && <GearStep content={content} culture={culture} draft={draft} update={update} />}
+      {draft && step === "virtues" && <VirtuesStep content={content} draft={draft} update={update} />}
+      {draft && culture && step === "review" && (
+        <ReviewStep content={content} culture={culture} draft={draft} update={update} />
+      )}
+
+      {[...stepIssues(step), ...serverIssues].length > 0 && draft && (
+        <ul role="alert" className="rounded-md border border-blood/40 bg-blood/5 p-3 text-sm text-blood">
+          {[...stepIssues(step), ...serverIssues].map((i, n) => (
+            <li key={n}>{t(`characters.issues.${i.code}` as never, (i.params ?? {}) as never)}</li>
+          ))}
+        </ul>
+      )}
+
+      <div className="sticky bottom-0 flex justify-between gap-2 border-t border-gold/40 bg-parchment/95 py-3">
+        <button
+          type="button"
+          disabled={index === 0}
+          onClick={() => setStep(STEPS[index - 1])}
+          className="h-11 rounded-md border border-ink/30 px-4 disabled:opacity-30"
+        >
+          {t("characters.wizard.back")}
+        </button>
+        {step === "review" ? (
+          <button
+            type="button"
+            disabled={saving || issues.length > 0}
+            onClick={save}
+            className="h-11 rounded-md bg-blood px-6 font-display text-parchment disabled:opacity-50"
+          >
+            {saving ? t("characters.wizard.saving") : t("characters.wizard.save")}
+          </button>
+        ) : (
+          <button
+            type="button"
+            disabled={!draft || !canAdvance}
+            onClick={() => setStep(STEPS[index + 1])}
+            className="h-11 rounded-md bg-blood px-6 font-display text-parchment disabled:opacity-50"
+          >
+            {t("characters.wizard.next")}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+type StepProps = { draft: Creation; update: (p: Partial<Creation>) => void };
+
+function AttributesStep({ culture, draft, update }: StepProps & { culture: Culture }) {
+  const t = useTranslations();
+  const rollSet = () => {
+    const buf = new Uint32Array(1);
+    crypto.getRandomValues(buf);
+    update({ attributeSet: buf[0] % 6 });
+  };
+  const attrs = baseAttributes(culture, draft);
+  return (
+    <div className="flex flex-col gap-4">
+      <Section title={t("characters.wizard.chooseAttributes")}>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {culture.attributeSets.map((set, i) => (
+            <OptionCard
+              key={i}
+              selected={draft.attributeSet === i}
+              onClick={() => update({ attributeSet: i })}
+              title={`${i + 1}`}
+            >
+              {ATTRIBUTES.map((a) => (
+                <span key={a} className="mr-2 inline-block">
+                  {t(`terms.attributesShort.${a}`)} {set[a]}
+                </span>
+              ))}
+            </OptionCard>
+          ))}
+        </div>
+        <button type="button" onClick={rollSet} className="self-start text-sm underline">
+          {t("characters.wizard.rollAttributes")}
+        </button>
+      </Section>
+      {culture.blessing.id === "kings-of-men" && (
+        <Section title={t("characters.wizard.kingsOfMen")}>
+          <div className="flex flex-wrap gap-2">
+            {ATTRIBUTES.map((a) => (
+              <Chip key={a} selected={draft.kingsOfMenAttribute === a} onClick={() => update({ kingsOfMenAttribute: a })}>
+                {t(`terms.attributes.${a}`)} +1
+              </Chip>
+            ))}
+          </div>
+        </Section>
+      )}
+      <p className="text-sm">
+        {ATTRIBUTES.map((a) => (
+          <span key={a} className="mr-3">
+            {t(`terms.attributes.${a}`)} <strong>{attrs[a]}</strong> (TN {20 - attrs[a]})
+          </span>
+        ))}
+      </p>
+    </div>
+  );
+}
+
+function SkillsStep({ content, culture, draft, update }: StepProps & { content: CoreContent; culture: Culture }) {
+  const t = useTranslations();
+  const locale = useLocale();
+  const skills = baseSkills(culture);
+  const toggleFeature = (id: string) => {
+    const has = draft.distinctiveFeatures.includes(id);
+    if (has) update({ distinctiveFeatures: draft.distinctiveFeatures.filter((f) => f !== id) });
+    else if (draft.distinctiveFeatures.length < 2) update({ distinctiveFeatures: [...draft.distinctiveFeatures, id] });
+  };
+  return (
+    <div className="flex flex-col gap-4">
+      <Section title={t("characters.wizard.cultureFavoured")}>
+        <div className="flex flex-wrap gap-2">
+          {culture.favouredSkillOptions.map((s) => (
+            <Chip key={s} selected={draft.cultureFavouredSkill === s} onClick={() => update({ cultureFavouredSkill: s })}>
+              {t(`terms.skills.${s}`)} ({skills[s]})
+            </Chip>
+          ))}
+        </div>
+      </Section>
+      <Section title={t("characters.wizard.cultureProficiency")}>
+        <div className="flex flex-wrap gap-2">
+          {culture.combatProficiencyOptions.map((p) => (
+            <Chip
+              key={p}
+              selected={draft.cultureProficiency === p}
+              onClick={() =>
+                update({
+                  cultureProficiency: p,
+                  extraProficiency: draft.extraProficiency === p ? COMBAT_PROFICIENCIES.find((x) => x !== p)! : draft.extraProficiency,
+                  weapons: [],
+                })
+              }
+            >
+              {t(`terms.proficiencies.${p}`)} 2
+            </Chip>
+          ))}
+        </div>
+      </Section>
+      <Section title={t("characters.wizard.extraProficiency")}>
+        <div className="flex flex-wrap gap-2">
+          {COMBAT_PROFICIENCIES.filter((p) => p !== draft.cultureProficiency).map((p) => (
+            <Chip key={p} selected={draft.extraProficiency === p} onClick={() => update({ extraProficiency: p, weapons: [] })}>
+              {t(`terms.proficiencies.${p}`)} 1
+            </Chip>
+          ))}
+        </div>
+      </Section>
+      <Section title={t("characters.wizard.distinctiveFeatures", { count: draft.distinctiveFeatures.length })}>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {culture.distinctiveFeatures.map((id) => {
+            const f = content.distinctiveFeatures.find((x) => x.id === id)!;
+            return (
+              <OptionCard key={id} selected={draft.distinctiveFeatures.includes(id)} onClick={() => toggleFeature(id)} title={localName(f, locale)}>
+                {localText(f, locale)}
+              </OptionCard>
+            );
+          })}
+        </div>
+      </Section>
+    </div>
+  );
+}
+
+function CallingStep({ content, draft, update }: StepProps & { content: CoreContent }) {
+  const t = useTranslations();
+  const locale = useLocale();
+  const calling = content.callings.find((c) => c.id === draft.callingId);
+  const toggle = (s: SkillId) => {
+    const has = draft.callingFavouredSkills.includes(s);
+    if (has) update({ callingFavouredSkills: draft.callingFavouredSkills.filter((x) => x !== s) });
+    else if (draft.callingFavouredSkills.length < 2) update({ callingFavouredSkills: [...draft.callingFavouredSkills, s] });
+  };
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        {content.callings.map((c) => (
+          <OptionCard
+            key={c.id}
+            selected={draft.callingId === c.id}
+            onClick={() => update({ callingId: c.id, callingFavouredSkills: [], enemyLore: undefined })}
+            title={localName(c, locale)}
+          >
+            {localText(c, locale)}
+            <div className="mt-1 text-xs">
+              {localName(c.feature, locale)} · {t("characters.shadowPath")}: {localName(c.shadowPath, locale)}
+            </div>
+          </OptionCard>
+        ))}
+      </div>
+      {calling && (
+        <Section title={t("characters.wizard.callingFavoured")}>
+          <div className="flex flex-wrap gap-2">
+            {calling.favouredSkills.map((s) => (
+              <Chip key={s} selected={draft.callingFavouredSkills.includes(s)} onClick={() => toggle(s)}>
+                {t(`terms.skills.${s}`)}
+              </Chip>
+            ))}
+          </div>
+        </Section>
+      )}
+      {calling?.feature.id === "enemy-lore" && (
+        <Section title={t("characters.wizard.enemyLore")}>
+          <div className="flex flex-wrap gap-2">
+            {ENEMY_LORE.map((e) => (
+              <Chip key={e} selected={draft.enemyLore === e} onClick={() => update({ enemyLore: e })}>
+                {t(`terms.enemies.${e}`)}
+              </Chip>
+            ))}
+          </div>
+        </Section>
+      )}
+    </div>
+  );
+}
+
+function ExperienceStep({ culture, draft, update }: StepProps & { culture: Culture }) {
+  const t = useTranslations();
+  const skills = baseSkills(culture);
+  const profs = baseProficiencies(draft);
+  const spent = previousExperienceSpent(culture, draft);
+  const left = PREVIOUS_EXPERIENCE_POINTS - spent;
+
+  const skillValue = (s: SkillId) => Math.max(skills[s], draft.skillRaises[s] ?? 0);
+  const profValue = (p: CombatProficiency) => Math.max(profs[p], draft.proficiencyRaises[p] ?? 0);
+  const setSkill = (s: SkillId, v: number) => update({ skillRaises: { ...draft.skillRaises, [s]: v } });
+  const setProf = (p: CombatProficiency, v: number) => update({ proficiencyRaises: { ...draft.proficiencyRaises, [p]: v } });
+
+  return (
+    <div className="flex flex-col gap-4">
+      <p className={`font-display text-lg ${left < 0 ? "text-blood" : ""}`}>
+        {t("characters.wizard.pointsLeft", { left, max: PREVIOUS_EXPERIENCE_POINTS })}
+      </p>
+      <div className="grid grid-cols-1 gap-x-6 sm:grid-cols-3">
+        {ATTRIBUTES.map((a) => (
+          <div key={a}>
+            <h3 className="mb-1 font-display">{t(`terms.attributes.${a}`)}</h3>
+            {SKILLS_BY_ATTRIBUTE[a].map((s) => (
+              <RatingRow
+                key={s}
+                label={t(`terms.skills.${s}`)}
+                value={skillValue(s)}
+                min={skills[s]}
+                max={Math.max(skills[s], MAX_PE_SKILL)}
+                onChange={(v) => setSkill(s, v)}
+              />
+            ))}
+          </div>
+        ))}
+      </div>
+      <div>
+        <h3 className="mb-1 font-display">{t("characters.combatProficiencies")}</h3>
+        {COMBAT_PROFICIENCIES.map((p) => (
+          <RatingRow
+            key={p}
+            label={t(`terms.proficiencies.${p}`)}
+            value={profValue(p)}
+            min={profs[p]}
+            max={Math.max(profs[p], MAX_PE_PROFICIENCY)}
+            onChange={(v) => setProf(p, v)}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function RatingRow({ label, value, min, max, onChange }: { label: string; value: number; min: number; max: number; onChange: (v: number) => void }) {
+  const btn = "h-8 w-8 rounded border border-ink/30 disabled:opacity-25";
+  return (
+    <div className="flex items-center justify-between gap-2 border-b border-ink/10 py-1 text-sm">
+      <span>{label}</span>
+      <span className="flex items-center gap-2">
+        <button type="button" className={btn} disabled={value <= min} onClick={() => onChange(value - 1)} aria-label={`− ${label}`}>
+          −
+        </button>
+        <span className="w-14 text-center tracking-widest" aria-label={String(value)}>
+          {"◆".repeat(value)}
+          <span className="text-ink/20">{"◇".repeat(Math.max(0, 6 - value))}</span>
+        </span>
+        <button type="button" className={btn} disabled={value >= max} onClick={() => onChange(value + 1)} aria-label={`+ ${label}`}>
+          +
+        </button>
+      </span>
+    </div>
+  );
+}
+
+function GearStep({ content, culture, draft, update }: StepProps & { content: CoreContent; culture: Culture }) {
+  const t = useTranslations();
+  const locale = useLocale();
+  const profs = { ...baseProficiencies(draft) };
+  for (const [p, v] of Object.entries(draft.proficiencyRaises) as [CombatProficiency, number][]) profs[p] = Math.max(profs[p], v);
+  const sol = content.standardsOfLiving.find((s) => s.id === culture.standardOfLiving)!;
+
+  const weaponFor = (p: CombatProficiency) =>
+    draft.weapons.find((id) => content.weapons.find((w) => w.id === id)?.proficiency === p) ?? "";
+  const setWeapon = (p: CombatProficiency, id: string) => {
+    const others = draft.weapons.filter((w) => content.weapons.find((x) => x.id === w)?.proficiency !== p);
+    update({ weapons: id ? [...others, id] : others, reward: draft.reward.target === weaponFor(p) ? { id: draft.reward.id, target: "" } : draft.reward });
+  };
+  const select = "h-10 w-full rounded-md border border-ink/30 bg-white/70 px-2";
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Section title={t("characters.wizard.weapons")}>
+        {COMBAT_PROFICIENCIES.filter((p) => profs[p] > 0).map((p) => (
+          <label key={p} className="flex flex-col gap-1 text-sm">
+            {t(`terms.proficiencies.${p}`)} ({profs[p]})
+            <select className={select} value={weaponFor(p)} onChange={(e) => setWeapon(p, e.target.value)}>
+              <option value="">{t("characters.wizard.none")}</option>
+              {content.weapons
+                .filter((w) => w.proficiency === p && weaponAllowed(culture, w.id))
+                .map((w) => (
+                  <option key={w.id} value={w.id}>
+                    {localName(w, locale)} — {t("characters.weaponStats", { damage: w.damage, injury: w.injury2h ? `${w.injury}/${w.injury2h}` : String(w.injury ?? "—"), load: w.load })}
+                  </option>
+                ))}
+            </select>
+          </label>
+        ))}
+      </Section>
+      <Section title={t("characters.wizard.armour")}>
+        <select className={select} value={draft.armour ?? ""} onChange={(e) => update({ armour: e.target.value || null })}>
+          <option value="">{t("characters.wizard.none")}</option>
+          {content.armour
+            .filter((a) => a.kind === "armour")
+            .map((a) => (
+              <option key={a.id} value={a.id}>
+                {localName(a, locale)} — {t("characters.armourStats", { protection: a.protection, load: a.load })}
+              </option>
+            ))}
+        </select>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={draft.helm} onChange={(e) => update({ helm: e.target.checked })} className="h-5 w-5" />
+          {t("characters.wizard.helm")}
+        </label>
+        <select className={select} value={draft.shield ?? ""} onChange={(e) => update({ shield: e.target.value || null })}>
+          <option value="">{t("characters.wizard.noShield")}</option>
+          {content.shields
+            .filter((s) => !culture.shieldsForbidden.includes(s.id))
+            .map((s) => (
+              <option key={s.id} value={s.id}>
+                {localName(s, locale)} — {t("characters.shieldStats", { parry: s.parry, load: s.load })}
+              </option>
+            ))}
+        </select>
+      </Section>
+      <Section title={t("characters.wizard.usefulItems", { count: sol.usefulItems })}>
+        {Array.from({ length: sol.usefulItems }, (_, i) => {
+          const item = draft.usefulItems[i] ?? { name: "", skill: "craft" as SkillId };
+          const setItem = (patch: Partial<typeof item>) => {
+            const items = [...draft.usefulItems];
+            items[i] = { ...item, ...patch };
+            update({ usefulItems: items.filter((x) => x && x.name.trim()) });
+          };
+          return (
+            <div key={i} className="flex gap-2">
+              <input
+                className="h-10 flex-1 rounded-md border border-ink/30 bg-white/70 px-2"
+                placeholder={t("characters.wizard.usefulItemPlaceholder")}
+                maxLength={80}
+                value={item.name}
+                onChange={(e) => setItem({ name: e.target.value })}
+              />
+              <select className="h-10 rounded-md border border-ink/30 bg-white/70 px-2" value={item.skill} onChange={(e) => setItem({ skill: e.target.value as SkillId })}>
+                {ATTRIBUTES.flatMap((a) => SKILLS_BY_ATTRIBUTE[a]).map((s) => (
+                  <option key={s} value={s}>
+                    {t(`terms.skills.${s}`)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          );
+        })}
+      </Section>
+    </div>
+  );
+}
+
+function VirtuesStep({ content, draft, update }: StepProps & { content: CoreContent }) {
+  const t = useTranslations();
+  const locale = useLocale();
+  const reward = content.rewards.find((r) => r.id === draft.reward.id);
+  const targets: { value: string; label: string }[] = [];
+  if (reward) {
+    if (reward.appliesTo.includes("weapon"))
+      for (const id of draft.weapons) targets.push({ value: id, label: localName(content.weapons.find((w) => w.id === id)!, locale) });
+    if (reward.appliesTo.includes("armour") && draft.armour)
+      targets.push({ value: "armour", label: localName(content.armour.find((a) => a.id === draft.armour)!, locale) });
+    if (reward.appliesTo.includes("helm") && draft.helm) targets.push({ value: "helm", label: t("characters.wizard.helm") });
+    if (reward.appliesTo.includes("shield") && draft.shield)
+      targets.push({ value: "shield", label: localName(content.shields.find((s) => s.id === draft.shield)!, locale) });
+  }
+  const masterySkills = draft.virtue.skills ?? [];
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Section title={t("characters.wizard.virtue")}>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {content.virtues
+            .filter((v) => v.culture === null)
+            .map((v) => (
+              <OptionCard key={v.id} selected={draft.virtue.id === v.id} onClick={() => update({ virtue: { id: v.id } })} title={localName(v, locale)}>
+                {localText(v, locale)}
+              </OptionCard>
+            ))}
+        </div>
+        {draft.virtue.id === "mastery" && (
+          <div className="flex flex-wrap gap-2">
+            {ATTRIBUTES.flatMap((a) => SKILLS_BY_ATTRIBUTE[a]).map((s) => (
+              <Chip
+                key={s}
+                selected={masterySkills.includes(s)}
+                disabled={!masterySkills.includes(s) && masterySkills.length >= 2}
+                onClick={() =>
+                  update({
+                    virtue: { id: "mastery", skills: masterySkills.includes(s) ? masterySkills.filter((x) => x !== s) : [...masterySkills, s] },
+                  })
+                }
+              >
+                {t(`terms.skills.${s}`)}
+              </Chip>
+            ))}
+          </div>
+        )}
+        {draft.virtue.id === "prowess" && (
+          <div className="flex flex-wrap gap-2">
+            {ATTRIBUTES.map((a) => (
+              <Chip key={a} selected={draft.virtue.attribute === a} onClick={() => update({ virtue: { id: "prowess", attribute: a } })}>
+                {t(`terms.attributes.${a}`)} TN −1
+              </Chip>
+            ))}
+          </div>
+        )}
+      </Section>
+      <Section title={t("characters.wizard.reward")}>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {content.rewards.map((r) => (
+            <OptionCard key={r.id} selected={draft.reward.id === r.id} onClick={() => update({ reward: { id: r.id, target: "" } })} title={localName(r, locale)}>
+              {localText(r, locale)}
+            </OptionCard>
+          ))}
+        </div>
+        {reward && (
+          <select
+            className="h-10 rounded-md border border-ink/30 bg-white/70 px-2"
+            value={draft.reward.target}
+            onChange={(e) => update({ reward: { id: reward.id, target: e.target.value } })}
+          >
+            <option value="">{t("characters.wizard.rewardTarget")}</option>
+            {targets.map((x) => (
+              <option key={x.value} value={x.value}>
+                {x.label}
+              </option>
+            ))}
+          </select>
+        )}
+      </Section>
+    </div>
+  );
+}
+
+function ReviewStep({ content, culture, draft, update }: StepProps & { content: CoreContent; culture: Culture }) {
+  const t = useTranslations();
+  const preview = useMemo(() => {
+    try {
+      const c = createCharacter(content, draft);
+      return { c, d: deriveStats(content, c) };
+    } catch {
+      return null;
+    }
+  }, [content, draft]);
+  const names = culture.names;
+  const suggest = () => {
+    const pool = [...names.male, ...names.female];
+    const buf = new Uint32Array(2);
+    crypto.getRandomValues(buf);
+    const first = pool[buf[0] % pool.length];
+    const family = names.family ? ` ${names.family[buf[1] % names.family.length]}` : "";
+    update({ name: first + family });
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <label className="flex flex-1 flex-col gap-1 text-sm font-semibold">
+          {t("characters.wizard.name")}
+          <input
+            className="h-11 rounded-md border border-ink/30 bg-white/70 px-3 text-lg"
+            maxLength={60}
+            value={draft.name}
+            onChange={(e) => update({ name: e.target.value })}
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm font-semibold sm:w-28">
+          {t("characters.wizard.age")}
+          <input
+            className="h-11 rounded-md border border-ink/30 bg-white/70 px-3 text-lg"
+            inputMode="numeric"
+            value={draft.age ?? ""}
+            onChange={(e) => {
+              const n = Number.parseInt(e.target.value.replace(/\D/g, ""), 10);
+              update({ age: Number.isFinite(n) ? Math.min(n, 999) : undefined });
+            }}
+          />
+        </label>
+      </div>
+      <button type="button" onClick={suggest} className="self-start text-sm underline">
+        {t("characters.wizard.suggestName")}
+      </button>
+      {preview && (
+        <dl className="grid grid-cols-3 gap-2 rounded-lg border border-gold/50 bg-parchment-light p-3 text-center sm:grid-cols-6">
+          {ATTRIBUTES.map((a) => (
+            <Stat key={a} label={`${t(`terms.attributes.${a}`)} TN`} value={`${preview.c.attributes[a]} / ${preview.d.tn[a]}`} />
+          ))}
+          <Stat label={t("characters.endurance")} value={preview.d.maxEndurance} />
+          <Stat label={t("characters.hope")} value={preview.d.maxHope} />
+          <Stat label={t("characters.parry")} value={preview.d.shieldParry ? `${preview.d.parry}+${preview.d.shieldParry}` : preview.d.parry} />
+          <Stat label={t("characters.protection")} value={`${preview.d.protection}d`} />
+          <Stat label={t("characters.load")} value={preview.d.load} />
+          <Stat label={t("characters.treasure")} value={preview.c.treasure} />
+        </dl>
+      )}
+    </div>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string | number }) {
+  return (
+    <div>
+      <dt className="text-xs uppercase tracking-wide text-ink/60">{label}</dt>
+      <dd className="font-display text-xl">{value}</dd>
+    </div>
+  );
+}

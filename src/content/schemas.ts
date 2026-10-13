@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { COMBAT_PROFICIENCIES, SKILLS, STANDARDS_OF_LIVING } from "@/rules/constants";
+import { COMBAT_PROFICIENCIES, SKILLS, STANDARDS_OF_LIVING, type SkillId } from "@/rules/constants";
 
-const skillId = z.enum(SKILLS as [string, ...string[]]);
+const skillId = z.enum(SKILLS as [SkillId, ...SkillId[]]);
 const proficiency = z.enum(COMBAT_PROFICIENCIES);
 const standard = z.enum(STANDARDS_OF_LIVING);
 const id = z.string().regex(/^[a-z0-9-]+$/);
@@ -26,7 +26,7 @@ export const cultureSchema = z.object({
     .array(z.object({ strength: rating, heart: rating, wits: rating }))
     .length(6),
   derived: z.object({ endurance: z.number().int(), hope: z.number().int(), parry: z.number().int() }),
-  skills: z.record(skillId, rating).refine((s) => Object.keys(s).length === SKILLS.length, "all 18 skills"),
+  skills: z.record(skillId, rating),
   favouredSkillOptions: z.tuple([skillId, skillId]),
   combatProficiencyOptions: z.tuple([proficiency, proficiency]),
   distinctiveFeatures: z.array(id).length(8),
