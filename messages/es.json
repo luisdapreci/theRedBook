@@ -50,5 +50,41 @@
         "description": "Música y ambientación para el Maestro del Saber."
       }
     }
+  },
+  "dice": {
+    "title": "Dados",
+    "rating": "Dados de Éxito (valor)",
+    "tn": "Número Objetivo",
+    "tnPlaceholder": "ninguno",
+    "decrease": "Reducir",
+    "increase": "Aumentar",
+    "options": "Modificadores",
+    "favoured": "Favorecida",
+    "illFavoured": "Desfavorecida",
+    "spendHope": "Gastar Esperanza",
+    "inspired": "Inspirado",
+    "supported": "Con apoyo",
+    "weary": "Agotado",
+    "miserable": "Abatido",
+    "magical": "Éxito mágico",
+    "shadow": "Lado de la Sombra (Maestro del Saber)",
+    "bonusDice": "Dados de bonificación",
+    "penaltyDice": "Dados de penalización",
+    "roll": "Tirar",
+    "total": "Total",
+    "eye": "Ojo de Sauron",
+    "gandalf": "Runa de Gandalf",
+    "icons": "{count, plural, =0 {sin iconos de Éxito} one {# icono de Éxito} other {# iconos de Éxito}}",
+    "passed": "Éxito",
+    "failed": "Fallo",
+    "autoSuccess": "Éxito automático",
+    "autoFailure": "Fallo automático (Abatido)",
+    "degree": {
+      "success": "Éxito",
+      "great": "Gran éxito",
+      "extraordinary": "Éxito extraordinario"
+    },
+    "history": "Tiradas recientes",
+    "clear": "Borrar"
   }
 }

@@ -1,0 +1,152 @@
+import { describe, expect, it } from "vitest";
+import { attributeTn, EYE, GANDALF, rollTest, successDiceCount, type Rng } from "./dice";
+
+/** Feeds exact faces: d12 faces first (Feat), then d6 faces (Success), in roll order. */
+function fixed(feat: number[], success: number[] = []): Rng {
+  const values = [...feat.map((f) => (f - 0.5) / 12), ...success.map((s) => (s - 0.5) / 6)];
+  let i = 0;
+  return () => {
+    if (i >= values.length) throw new Error("rng exhausted");
+    return values[i++];
+  };
+}
+
+describe("attributeTn (p. 18)", () => {
+  it("is 20 minus the attribute, or 18 for short campaigns", () => {
+    expect(attributeTn(7)).toBe(13);
+    expect(attributeTn(7, 18)).toBe(11);
+  });
+});
+
+describe("rollTest basics (p. 17-18)", () => {
+  it("adds Feat and Success dice and compares to TN", () => {
+    // Hanar's example: Awareness 2, Feat 8, Success 4 and 5 vs TN 13.
+    const r = rollTest({ rating: 2, tn: 13 }, fixed([8], [4, 5]));
+    expect(r.total).toBe(17);
+    expect(r.passed).toBe(true);
+    expect(r.degree).toBe("success");
+  });
+
+  it("rolls only the Feat die when the rating is zero", () => {
+    const r = rollTest({ rating: 0, tn: 14 }, fixed([9]));
+    expect(r.successDice).toEqual([]);
+    expect(r.passed).toBe(false);
+  });
+
+  it("counts the Eye as zero for heroes", () => {
+    const r = rollTest({ rating: 1, tn: 4 }, fixed([EYE], [5]));
+    expect(r.featValue).toBe(0);
+    expect(r.total).toBe(5);
+    expect(r.passed).toBe(true);
+  });
+
+  it("Gandalf rune is an automatic success regardless of TN", () => {
+    const r = rollTest({ rating: 1, tn: 30 }, fixed([GANDALF], [1]));
+    expect(r.automatic).toBe("success");
+    expect(r.passed).toBe(true);
+  });
+
+  it("leaves pass/fail undefined without a TN", () => {
+    expect(rollTest({ rating: 1 }, fixed([5], [5])).passed).toBeUndefined();
+  });
+});
+
+describe("degree of success (p. 18)", () => {
+  it.each([
+    [[5, 5], "success"],
+    [[6, 5], "great"],
+    [[6, 6], "extraordinary"],
+  ] as const)("%j -> %s", (dice, degree) => {
+    expect(rollTest({ rating: 2, tn: 10 }, fixed([10], [...dice])).degree).toBe(degree);
+  });
+
+  it("has no degree on failure even with icons", () => {
+    const r = rollTest({ rating: 1, tn: 20 }, fixed([1], [6]));
+    expect(r.passed).toBe(false);
+    expect(r.icons).toBe(1);
+    expect(r.degree).toBeUndefined();
+  });
+});
+
+describe("Favoured / Ill-favoured (p. 20)", () => {
+  it("Favoured keeps the best Feat die, rune beats 10", () => {
+    expect(rollTest({ rating: 0, favoured: true }, fixed([10, GANDALF])).featKept).toBe(GANDALF);
+    expect(rollTest({ rating: 0, favoured: true }, fixed([EYE, 2])).featKept).toBe(2);
+  });
+
+  it("Ill-favoured keeps the worst Feat die, Eye is worst", () => {
+    expect(rollTest({ rating: 0, illFavoured: true }, fixed([3, EYE])).featKept).toBe(EYE);
+    expect(rollTest({ rating: 0, illFavoured: true }, fixed([GANDALF, 7])).featKept).toBe(7);
+  });
+
+  it("both at once roll a single Feat die", () => {
+    const r = rollTest({ rating: 0, favoured: true, illFavoured: true }, fixed([4]));
+    expect(r.featDice).toHaveLength(1);
+    expect(r.featMode).toBe("normal");
+  });
+});
+
+describe("bonus and penalty dice (p. 20-21)", () => {
+  it("Hope gives 1d, 2d when Inspired", () => {
+    expect(successDiceCount({ rating: 2, spendHope: true })).toBe(3);
+    expect(successDiceCount({ rating: 2, spendHope: true, inspired: true })).toBe(4);
+  });
+
+  it("Inspired alone gives nothing without spending Hope", () => {
+    expect(successDiceCount({ rating: 2, inspired: true })).toBe(2);
+  });
+
+  it("matches the book example: support 1d + inspired Hope 2d - penalty 1d = +2d", () => {
+    expect(
+      successDiceCount({ rating: 1, supported: true, spendHope: true, inspired: true, penaltyDice: 1 }),
+    ).toBe(3);
+  });
+
+  it("cannot go below zero Success dice", () => {
+    expect(successDiceCount({ rating: 1, penaltyDice: 3 })).toBe(0);
+  });
+});
+
+describe("conditions (p. 22)", () => {
+  it("Weary zeroes outlined results 1-3 but keeps icons", () => {
+    const r = rollTest({ rating: 3, tn: 14, weary: true }, fixed([8], [3, 4, 6]));
+    expect(r.successValues).toEqual([0, 4, 6]);
+    expect(r.total).toBe(18);
+    expect(r.icons).toBe(1);
+  });
+
+  it("Miserable fails automatically on an Eye", () => {
+    const r = rollTest({ rating: 3, tn: 5, miserable: true }, fixed([EYE], [6, 6, 6]));
+    expect(r.automatic).toBe("failure");
+    expect(r.passed).toBe(false);
+  });
+
+  it("Miserable does not affect other Feat results", () => {
+    expect(rollTest({ rating: 1, tn: 5, miserable: true }, fixed([5], [1])).passed).toBe(true);
+  });
+});
+
+describe("Magical success (p. 21)", () => {
+  it("passes automatically and rolls only Success dice", () => {
+    const r = rollTest({ rating: 2, tn: 30, magical: true }, fixed([], [6, 2]));
+    expect(r.featDice).toEqual([]);
+    expect(r.passed).toBe(true);
+    expect(r.degree).toBe("great");
+  });
+});
+
+describe("Shadow side Feat die (p. 144)", () => {
+  it("Eye is highest and an automatic success; rune is 0", () => {
+    const eye = rollTest({ rating: 0, tn: 30, side: "shadow" }, fixed([EYE]));
+    expect(eye.featValue).toBe(10);
+    expect(eye.automatic).toBe("success");
+
+    const rune = rollTest({ rating: 1, tn: 30, side: "shadow" }, fixed([GANDALF], [4]));
+    expect(rune.featValue).toBe(0);
+    expect(rune.passed).toBe(false);
+  });
+
+  it("Favoured adversary prefers the Eye over the rune", () => {
+    expect(rollTest({ rating: 0, side: "shadow", favoured: true }, fixed([GANDALF, EYE])).featKept).toBe(EYE);
+  });
+});

@@ -1,16 +1,17 @@
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { AppHeader } from "@/components/app-header";
 import { getCurrentUser } from "@/lib/auth";
 
 const MODULES = [
-  "characters",
-  "dice",
-  "compendium",
-  "combat",
-  "journeys",
-  "fellowship",
-  "soundboard",
-] as const;
+  { key: "characters" },
+  { key: "dice", href: "/dice" },
+  { key: "compendium" },
+  { key: "combat" },
+  { key: "journeys" },
+  { key: "fellowship" },
+  { key: "soundboard" },
+] as const satisfies readonly { key: string; href?: string }[];
 
 export default async function HomePage() {
   const [user, t] = await Promise.all([getCurrentUser(), getTranslations("home")]);
@@ -21,18 +22,31 @@ export default async function HomePage() {
       <main className="mx-auto w-full max-w-4xl flex-1 p-4">
         <h1 className="mb-4 font-display text-2xl">{t("welcome", { name: user.displayName })}</h1>
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {MODULES.map((key) => (
-            <li
-              key={key}
-              className="rounded-lg border border-gold/50 bg-parchment-light p-4 shadow-sm"
-            >
-              <div className="flex items-baseline justify-between gap-2">
-                <h2 className="font-display text-lg text-blood">{t(`modules.${key}.title`)}</h2>
-                <span className="text-xs uppercase tracking-wide text-ink/50">{t("comingSoon")}</span>
-              </div>
-              <p className="mt-1 text-sm text-ink/80">{t(`modules.${key}.description`)}</p>
-            </li>
-          ))}
+          {MODULES.map((m) => {
+            const card = (
+              <>
+                <div className="flex items-baseline justify-between gap-2">
+                  <h2 className="font-display text-lg text-blood">{t(`modules.${m.key}.title`)}</h2>
+                  {!("href" in m) && (
+                    <span className="text-xs uppercase tracking-wide text-ink/50">{t("comingSoon")}</span>
+                  )}
+                </div>
+                <p className="mt-1 text-sm text-ink/80">{t(`modules.${m.key}.description`)}</p>
+              </>
+            );
+            const cls = "block rounded-lg border border-gold/50 bg-parchment-light p-4 shadow-sm";
+            return (
+              <li key={m.key}>
+                {"href" in m ? (
+                  <Link href={m.href} className={`${cls} transition hover:border-blood hover:shadow-md`}>
+                    {card}
+                  </Link>
+                ) : (
+                  <div className={`${cls} opacity-70`}>{card}</div>
+                )}
+              </li>
+            );
+          })}
         </ul>
       </main>
     </>

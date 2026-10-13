@@ -50,5 +50,41 @@
         "description": "Music and ambience cues for the Loremaster."
       }
     }
+  },
+  "dice": {
+    "title": "Dice",
+    "rating": "Success dice (rating)",
+    "tn": "Target Number",
+    "tnPlaceholder": "none",
+    "decrease": "Decrease",
+    "increase": "Increase",
+    "options": "Modifiers",
+    "favoured": "Favoured",
+    "illFavoured": "Ill-favoured",
+    "spendHope": "Spend Hope",
+    "inspired": "Inspired",
+    "supported": "Supported",
+    "weary": "Weary",
+    "miserable": "Miserable",
+    "magical": "Magical success",
+    "shadow": "Shadow side (Loremaster)",
+    "bonusDice": "Bonus dice",
+    "penaltyDice": "Penalty dice",
+    "roll": "Roll",
+    "total": "Total",
+    "eye": "Eye of Sauron",
+    "gandalf": "Gandalf rune",
+    "icons": "{count, plural, =0 {no Success icons} one {# Success icon} other {# Success icons}}",
+    "passed": "Success",
+    "failed": "Failure",
+    "autoSuccess": "Automatic success",
+    "autoFailure": "Automatic failure (Miserable)",
+    "degree": {
+      "success": "Success",
+      "great": "Great success",
+      "extraordinary": "Extraordinary success"
+    },
+    "history": "Recent rolls",
+    "clear": "Clear"
   }
 }
