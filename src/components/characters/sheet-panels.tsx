@@ -136,6 +136,8 @@ export function WoundsPanel({ character, derived, busy, run, openRoll, onTakeWou
   const [source, setSource] = useState<InjurySource>("falling");
   const [level, setLevel] = useState<InjuryLevel>("moderate");
   const sufferInjury = (src: InjurySource, lvl: InjuryLevel) => run(injuryOperation(character, src, lvl));
+  // Staunching Song (Peoples of Wilderland p. 10): SONG for First Aid and saving the Dying, besides HEALING.
+  const careSkills = character.virtues.some((v) => v.id === "staunching-song") ? (["healing", "song"] as const) : (["healing"] as const);
   return (
     <section className={panel}>
       <h2 className="font-display text-xl">{t("wounds.title")}</h2>
@@ -152,14 +154,18 @@ export function WoundsPanel({ character, derived, busy, run, openRoll, onTakeWou
         <button type="button" className={primary} disabled={busy} onClick={onTakeWound}>
           {t("wounds.take")}
         </button>
-        <button
-          type="button"
-          className={btn}
-          disabled={!s.wounded || s.injuryDays === 0 || s.firstAidUsed || s.dying}
-          onClick={() => openRoll({ request: { kind: "skill", skill: "healing" }, purpose: { kind: "firstAid" }, label: t("wounds.firstAid") })}
-        >
-          {t("wounds.firstAid")}
-        </button>
+        {careSkills.map((skill) => (
+          <button
+            key={skill}
+            type="button"
+            className={btn}
+            disabled={!s.wounded || s.injuryDays === 0 || s.firstAidUsed || s.dying}
+            onClick={() => openRoll({ request: { kind: "skill", skill }, purpose: { kind: "firstAid" }, label: t("wounds.firstAid") })}
+          >
+            {t("wounds.firstAid")}
+            {skill === "song" && ` (${t("wounds.withSong")})`}
+          </button>
+        ))}
         {(s.wounded || s.endurance < derived.maxEndurance) && !s.dying && (
           <button type="button" className={btn} disabled={busy} title={t("wounds.tonicHelp")} onClick={() => run({ type: "medicinalTonic" })}>
             {t("wounds.tonic")}
@@ -167,13 +173,17 @@ export function WoundsPanel({ character, derived, busy, run, openRoll, onTakeWou
         )}
         {s.dying && (
           <>
-            <button
-              type="button"
-              className={btn}
-              onClick={() => openRoll({ request: { kind: "skill", skill: "healing" }, purpose: { kind: "saveDying" }, label: t("wounds.saveRoll") })}
-            >
-              {t("wounds.saveRoll")}
-            </button>
+            {careSkills.map((skill) => (
+              <button
+                key={skill}
+                type="button"
+                className={btn}
+                onClick={() => openRoll({ request: { kind: "skill", skill }, purpose: { kind: "saveDying" }, label: t("wounds.saveRoll") })}
+              >
+                {t("wounds.saveRoll")}
+                {skill === "song" && ` (${t("wounds.withSong")})`}
+              </button>
+            ))}
             <button type="button" className={btn} disabled={busy} onClick={() => run({ type: "saveFromDying" })}>
               {t("wounds.savedByOther")}
             </button>
@@ -266,6 +276,27 @@ export function RecoveryPanel({ derived, content, busy, run, openRoll, character
         >
           {t("arrival.label", { vigour: derived.mountVigour })}
         </button>
+        {has("herbal-remedies") && (
+          <button
+            type="button"
+            className={btn}
+            disabled={busy || character.state.fatigue === 0}
+            onClick={() => openRoll({ request: { kind: "skill", skill: "healing" }, purpose: { kind: "arrival", herbal: true }, label: t("arrival.herbal") })}
+          >
+            {t("arrival.herbal")}
+          </button>
+        )}
+        {has("a-hunters-resolve") && (
+          <button
+            type="button"
+            className={btn}
+            disabled={busy || character.state.wounded || derived.miserable || character.state.hope < 1 || character.state.endurance >= derived.maxEndurance}
+            title={t("recovery.huntersResolveHelp")}
+            onClick={() => run({ type: "huntersResolve" })}
+          >
+            {t("recovery.huntersResolve", { points: Math.max(character.attributes.heart, character.valour) })}
+          </button>
+        )}
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-ink/10 pt-3 text-sm">
         <span className="font-semibold">{t("recovery.fellowshipPhase")}</span>

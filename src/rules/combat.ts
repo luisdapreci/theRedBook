@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Adversary, AdversaryAttack, CoreContent } from "@/content/schemas";
+import { kinOf } from "./constants";
 import { cryptoRng, EYE, featValue, GANDALF, rollTest, type FeatFace, type Rng, type RollOptions, type RollResult } from "./dice";
 import { resolveShield, type Character, type Derived } from "./character";
 import { STANCES, type InjuryLevel, type Stance } from "./combat-state";
@@ -80,6 +81,10 @@ export const encounterSchema = z.object({
   light: z.enum(["normal", "darkness", "sunlight"]).default("normal"),
   /** Underground or cramped quarters (Durin's Way, p. 83). */
   cramped: z.boolean().default(false),
+  /** Fighting in a forest (Wood-goer, Folk of the Dusk, Shots in the Dark). */
+  forest: z.boolean().default(false),
+  /** Heroes whose Hound of Mirkwood already blunted a close combat attack this round. */
+  hounds: z.array(z.string()).max(12).default([]),
   /** Surprised enemies lose (1d) on combat rolls in the first Close Quarters round (errata p. 95). */
   surprised: z.boolean().default(false),
   /** Round in which the whole Company is Inspired (Royalty Revealed, p. 89). */
@@ -94,9 +99,6 @@ export type Encounter = z.infer<typeof encounterSchema>;
 
 export const hasAbility = (adv: Adversary, id: string) => adv.abilities.some((a) => a.id === id);
 export const abilityValue = (adv: Adversary, id: string) => adv.abilities.find((a) => a.id === id)?.value;
-
-/** Supplement cultures that count as a core folk for an adversary's Hatred. */
-const CULTURE_KIN: Record<string, string> = { "high-elves": "elves", "nogrod-belegost": "dwarves" };
 
 /** Thick Hide and its variants: (2d) on Protection unless the stat block says otherwise (Vestri's Thick Armour is 1d). */
 export const thickHideDice = (adv: Adversary) => {
@@ -123,7 +125,7 @@ export type FoeAttackOptions = {
   penaltyDice?: number;
 };
 
-export type FoeAttackRoll = { options: RollOptions; notes: { code: string; params?: Record<string, string | number> }[]; hateCost: number; reaches: boolean };
+export type FoeAttackRoll = { options: RollOptions; notes: { code: string; params?: Record<string, string | number> }[]; hateCost: number; reaches: boolean; hound: boolean };
 
 /** Attack by an adversary against a hero (p. 98, 143-144): TN = the hero's Parry plus shield. */
 export function foeAttackRoll(
@@ -131,7 +133,7 @@ export function foeAttackRoll(
   foe: Foe,
   attack: AdversaryAttack,
   target: { characterId: string; character: Character; derived: Derived; runeShield: boolean },
-  encounter: Pick<Encounter, "round" | "light" | "protect"> & { cramped?: boolean; surprised?: boolean },
+  encounter: Pick<Encounter, "round" | "light" | "protect"> & { cramped?: boolean; surprised?: boolean; forest?: boolean; hounds?: string[] },
   opt: FoeAttackOptions = {},
 ): FoeAttackRoll {
   const notes: FoeAttackRoll["notes"] = [];
@@ -151,6 +153,11 @@ export function foeAttackRoll(
   if (encounter.cramped && virtue("durins-way")) {
     o.tn = (o.tn ?? 0) + 2;
     notes.push({ code: "foe.durinsWay" });
+  }
+  // Wood-goer (Peoples of Wilderland p. 8): +2 Parry in a forest.
+  if (encounter.forest && hero.cultureId === "woodmen") {
+    o.tn = (o.tn ?? 0) + 2;
+    notes.push({ code: "foe.woodGoer" });
   }
   let bonus = opt.bonusDice ?? 0;
   let penalty = opt.penaltyDice ?? 0;
@@ -190,6 +197,12 @@ export function foeAttackRoll(
     penalty += 1;
     notes.push({ code: "foe.surprised" });
   }
+  // Hound of Mirkwood (Peoples of Wilderland p. 10): the first close combat attack at its master each round loses (1d).
+  const hound = reaches && !attack.ranged && virtue("hound-of-mirkwood") && !hero.state.houndWounded && !(encounter.hounds ?? []).includes(target.characterId);
+  if (hound) {
+    penalty += 1;
+    notes.push({ code: "foe.hound" });
+  }
   if (opt.spendHate) {
     bonus += 1;
     hateCost += 1;
@@ -202,7 +215,7 @@ export function foeAttackRoll(
     notes.push({ code: "foe.fierce" });
   }
   const hatred = abilityValue(adv, "hatred");
-  if (typeof hatred === "string" && hatred.split(",").some((h) => h === hero.cultureId || h === CULTURE_KIN[hero.cultureId])) {
+  if (typeof hatred === "string" && hatred.split(",").some((h) => h === hero.cultureId || h === kinOf(hero.cultureId))) {
     o.favoured = true;
     notes.push({ code: "foe.hatred" });
   }
@@ -217,7 +230,7 @@ export function foeAttackRoll(
   }
   o.bonusDice = bonus;
   o.penaltyDice = penalty;
-  return { options: o, notes, hateCost, reaches };
+  return { options: o, notes, hateCost, reaches, hound };
 }
 
 export const heroHasRuneShield = (content: CoreContent, c: Character) => Boolean(resolveShield(content, c)?.enchanted.includes("rune-scored-shield"));
@@ -328,8 +341,9 @@ export const encounterActionSchema = z.discriminatedUnion("type", [
     uid: z.string(),
     patch: foeSchema.pick({ name: true, endurance: true, hate: true, wounds: true, out: true, engaged: true, weary: true, snakeLike: true, notes: true }).partial(),
   }),
-  z.object({ type: z.literal("settings"), patch: encounterSchema.pick({ name: true, light: true, modifier: true, cramped: true, surprised: true }).partial() }),
+  z.object({ type: z.literal("settings"), patch: encounterSchema.pick({ name: true, light: true, modifier: true, cramped: true, surprised: true, forest: true }).partial() }),
   z.object({ type: z.literal("nextRound") }),
+  z.object({ type: z.literal("hound"), characterId: z.string() }),
   z.object({ type: z.literal("foeProtection"), uid: z.string(), index: z.number().int().min(0), passed: z.boolean() }),
   z.object({ type: z.literal("deathless"), uid: z.string() }),
   z.object({ type: z.literal("yell"), uid: z.string() }),
@@ -358,7 +372,7 @@ export const encounterActionSchema = z.discriminatedUnion("type", [
 ]);
 /** What callers build; optional fields get their schema defaults inside the reducer. */
 export type EncounterAction = z.input<typeof encounterActionSchema>;
-export const LM_ACTIONS = new Set(["addFoes", "removeFoe", "setFoe", "settings", "nextRound", "foeProtection", "deathless", "yell", "spendHate"]);
+export const LM_ACTIONS = new Set(["addFoes", "removeFoe", "setFoe", "settings", "nextRound", "hound", "foeProtection", "deathless", "yell", "spendHate"]);
 
 export type EncounterEvent = { code: string; params?: Record<string, string | number> };
 export type EncounterResult = { encounter: Encounter; events: EncounterEvent[] } | { error: string };
@@ -401,9 +415,13 @@ export function applyEncounterAction(content: CoreContent, input: Encounter, raw
     case "settings":
       Object.assign(enc, action.patch);
       break;
+    case "hound":
+      if (!enc.hounds.includes(action.characterId)) enc.hounds.push(action.characterId);
+      break;
     case "nextRound": {
       enc.round += 1;
       enc.protect = [];
+      enc.hounds = [];
       for (const foe of enc.foes) {
         foe.weary = false;
         foe.snakeLike = false;

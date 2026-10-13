@@ -244,6 +244,7 @@
       "masteryNeedsTwoSkills": "Elige dos Habilidades para Maestría.",
       "prowessNeedsAttribute": "Elige un Atributo para Destreza.",
       "brokenSpellsNeedsSkills": "Elige tres Habilidades en las que tengas al menos un rango para Hechizos rotos.",
+      "strengthSkillsNeeded": "Elige tres Habilidades de FUERZA para El encantamiento de Beorn.",
       "invalidTarget": "Elige una pieza de equipo para la Recompensa.",
       "rewardAlreadyApplied": "Esa Recompensa ya está en ese objeto."
     }
@@ -316,6 +317,12 @@
       "skirmish": "Modo Montaraz: solo ataques a distancia, con −1d; los ataques cuerpo a cuerpo contra ti pierden (1d). Tarea: Ganar terreno."
     },
     "conditions": { "daunted": "Amedrentado", "seized": "Agarrado", "shield-smashed": "Escudo destrozado", "knocked-back": "Derribado", "unconscious": "Inconsciente" },
+    "hound": {
+      "withYou": "Sabueso del Bosque Negro: a tu lado.",
+      "away": "Sabueso del Bosque Negro: herido y ausente.",
+      "recovered": "El sabueso ha vuelto",
+      "takeBlow": "El sabueso recibe el golpe"
+    },
     "pending": {
       "title": "Tiradas pendientes",
       "protection": "PROTECCIÓN contra Herida {injury}",
@@ -364,6 +371,8 @@
         "hobbitSense": "Sentido hobbit: Favorecida",
         "againstTheUnseen": "Contra lo invisible: Favorecida",
         "stoneHard": "Duro como la piedra: Favorecida",
+        "furious": "Furioso (Herido): Favorecida",
+        "forestHarrier": "Hostigador del bosque: Favorecida",
         "dragonSlayer": "Matadragones: Favorecida",
         "sureAtTheMark": "Certero: Favorecida",
         "manual": "Favorecida (manual)",
@@ -376,6 +385,9 @@
         "strengthOfWill": "Fuerza de voluntad: +1d",
         "untameableSpirit": "Espíritu indomable: +1d",
         "usefulItem": "{name}: +1d",
+        "hound": "Sabueso del Bosque Negro: +1d",
+        "herbalRemedies": "Remedios de hierbas: +1d",
+        "skinCoat": "Piel de oso: +1d",
         "hope": "Esperanza: +1d",
         "hopeInspired": "Esperanza estando Inspirado: +2d",
         "supported": "Con apoyo: +1d",
@@ -402,6 +414,9 @@
       "magical": {
         "elvenSkill": "Habilidad élfica: éxito mágico",
         "brokenSpells": "Hechizos rotos: éxito mágico",
+        "folkOfTheDusk": "Pueblo del crepúsculo: éxito mágico",
+        "beornsEnchantment": "El encantamiento de Beorn: éxito mágico",
+        "naturalWatchfulness": "Vigilancia natural: éxito mágico",
         "waysOfTheWild": "Caminos de lo salvaje: éxito mágico",
         "elvenWise": "Sabiduría élfica: éxito mágico",
         "treePeople": "Pueblo de los árboles: éxito mágico",
@@ -420,6 +435,8 @@
       "fatigueRecovered": "Eliminas {points} de Fatiga.",
       "elvishDreams": "Sueños élficos: el descanso corto cuenta como prolongado.",
       "shadowRemoved": "Eliminas {points} de Sombra.",
+      "houndWounded": "El sabueso recibe el Golpe perforante y queda fuera del combate.",
+      "houndReturned": "El sabueso vuelve a tu lado.",
       "yuleSkillPoints": "Yule: +{points} puntos de Habilidad.",
       "shadowGained": "Ganas {points} de Sombra.",
       "boutOfMadnessLooms": "La Sombra alcanza tu Esperanza máxima: todas las tiradas son Desfavorecidas hasta un ataque de locura.",
@@ -533,6 +550,7 @@
         "noMadness": "El ataque de locura solo ocurre cuando la Sombra alcanza tu Esperanza máxima.",
         "firstAidNotPossible": "Los primeros auxilios solo se aplican una vez a una herida grave.",
         "notWounded": "El héroe no tiene una herida con días por sanar.",
+        "huntersResolveNotNow": "La determinación del cazador requiere 1 de Esperanza y no estar Herido ni Abatido.",
         "notDying": "El héroe no está moribundo.",
         "notEnoughHope": "No tienes suficiente Esperanza."
       }
@@ -604,6 +622,7 @@
       "firstAid": "Primeros auxilios (CURAR)",
       "tonic": "Tónico de miruvor",
       "tonicHelp": "Tónico medicinal (Reinos de los Tres Anillos p. 39): recuperas todo el Aguante; una Herida necesita 1 día menos para sanar.",
+      "withSong": "CANCIÓN",
       "saveRoll": "Salvar de la muerte (CURAR)",
       "savedByOther": "Salvado por un compañero",
       "heal": "Herida curada",
@@ -611,8 +630,10 @@
       "firstAidResult": "Los primeros auxilios quitan {days} días.",
       "saved": "Le salvas la vida."
     },
-    "arrival": { "label": "Fin del viaje (Vigor de la montura {vigour} + VIAJAR)", "result": "Fatiga reducida en {points} más el Vigor de la montura." },
+    "arrival": { "herbal": "Remedios de hierbas (CURAR)", "label": "Fin del viaje (Vigor de la montura {vigour} + VIAJAR)", "result": "Fatiga reducida en {points} más el Vigor de la montura." },
     "recovery": {
+      "huntersResolve": "La determinación del cazador (−1 Esperanza, +{points} Aguante)",
+      "huntersResolveHelp": "Si no estás Herido ni Abatido: gasta 1 de Esperanza para recuperar Aguante igual a tu CORAZÓN o VALOR, el mayor.",
       "title": "Descanso y recuperación",
       "shortRest": "Descanso corto",
       "prolongedRest": "Descanso prolongado",
@@ -861,7 +882,7 @@
   "fellowship": {
     "title": "Comunidad",
     "rating": "Puntuación de Comunidad: {total}",
-    "parts": "{heroes} héroes + {breeBlood} Sangre de Bree + {threeIsCompany} Tres son compañía + {patron} Patrón + {bonus} empresas",
+    "parts": "{heroes} héroes + {breeBlood} Sangre de Bree + {threeIsCompany} Tres son compañía + {honeyCakes} Tortas de miel + {patron} Patrón + {bonus} empresas",
     "refresh": "Rellenar la reserva (fin de sesión)",
     "done": "Hecho.",
     "ponderedNote": "Mapas estudiados: +1 a las tiradas de eventos de viaje hasta la próxima Fase de Comunidad.",
@@ -1117,6 +1138,7 @@
     "thickHide": "Piel gruesa (+2d, −1)",
     "fierceShot": "Disparo feroz: Desfavorecida",
     "cramped": "Bajo tierra o en espacio estrecho",
+    "forest": "En un bosque",
     "surprised": "Enemigos sorprendidos (−1d en el asalto 1)",
     "spent": "{kind} gastado {spent}/{might}",
     "rollProtection": "Tirar {dice}d",

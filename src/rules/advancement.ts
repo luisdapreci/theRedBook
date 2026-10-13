@@ -70,6 +70,10 @@ export function validateVirtueChoice(content: CoreContent, choice: { id: string;
     const picked = choice.skills ?? [];
     if (new Set(picked).size !== 3 || (c && picked.some((s) => c.skills[s] < 1))) return "brokenSpellsNeedsSkills";
   }
+  if (virtue.choice === "strengthSkills") {
+    const picked = choice.skills ?? [];
+    if (new Set(picked).size !== 3 || picked.some((s) => skillAttribute(s) !== "strength")) return "strengthSkillsNeeded";
+  }
   return null;
 }
 

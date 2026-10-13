@@ -70,7 +70,12 @@ export const operationSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("saveFromDying") }),
   z.object({ type: z.literal("healWound") }),
   z.object({ type: z.literal("spendRoll"), hope: small, shadow: small }),
-  z.object({ type: z.literal("arrival"), travelReduction: small }),
+  /** `herbal`: the Herbal Remedies HEALING roll, made in addition to TRAVEL (Peoples of Wilderland p. 10). */
+  z.object({ type: z.literal("arrival"), travelReduction: small, herbal: z.boolean().optional() }),
+  // Peoples of Wilderland p. 10: A Hunter's Resolve, Hound of Mirkwood.
+  z.object({ type: z.literal("huntersResolve") }),
+  z.object({ type: z.literal("houndTakesBlow"), index: z.number().int().min(0) }),
+  z.object({ type: z.literal("houndRecovered") }),
   z.object({
     type: z.literal("details"),
     patch: z
@@ -240,6 +245,7 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
       else gainHope(usualHope(op.elfLand === "lorien") + (op.elfLand === "lorien" ? c.lorienVisits : 0));
       if (op.elfLand === "lorien") c.lorienVisits += 1;
       c.state.mirror = "";
+      c.state.houndWounded = false;
       // Elves remove at most 1 Shadow (The Long Defeat, p. 36); High Elves only at Yule (Beset by Woe, Rivendell p. 10).
       const limits = culture?.limitations ?? [];
       const cap = limits.some((l) => l.id === "beset-by-woe") && !op.yule ? 0 : limits.some((l) => l.id === "the-long-defeat") ? 1 : 3;
@@ -390,10 +396,30 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
     case "arrival": {
       // p. 246: mount Vigour, then a TRAVEL roll (1 + icons) reduce Fatigue.
       const before = c.state.fatigue;
-      c.state.fatigue = Math.max(0, c.state.fatigue - d.mountVigour - op.travelReduction);
+      c.state.fatigue = Math.max(0, c.state.fatigue - (op.herbal ? 0 : d.mountVigour) - op.travelReduction);
       events.push({ code: "fatigueRecovered", params: { points: before - c.state.fatigue } });
       break;
     }
+    case "huntersResolve": {
+      if (!has(c, "a-hunters-resolve") || c.state.wounded || d.miserable || c.state.hope < 1) return { error: "huntersResolveNotNow" };
+      c.state.hope -= 1;
+      const before = c.state.endurance;
+      c.state.endurance = Math.min(d.maxEndurance, c.state.endurance + Math.max(c.attributes.heart, c.valour));
+      events.push({ code: "enduranceRecovered", params: { points: c.state.endurance - before } });
+      break;
+    }
+    case "houndTakesBlow": {
+      const test = c.state.pending[op.index];
+      if (!has(c, "hound-of-mirkwood") || c.state.houndWounded || test?.kind !== "protection") return { error: "invalid" };
+      c.state.pending.splice(op.index, 1);
+      c.state.houndWounded = true;
+      events.push({ code: "houndWounded" });
+      break;
+    }
+    case "houndRecovered":
+      c.state.houndWounded = false;
+      events.push({ code: "houndReturned" });
+      break;
     case "details": {
       const { age, ...rest } = op.patch;
       Object.assign(c, rest);

@@ -1,0 +1,96 @@
+[
+  {
+    "id": "beornings",
+    "name": "Beornings",
+    "es": { "name": "Beórnidas" },
+    "source": { "book": "wilderland", "page": 2 },
+    "blessing": { "id": "furious", "name": "Furious", "text": "When you are Wounded, all your Attack rolls and PROTECTION rolls are Favoured." },
+    "limitations": [],
+    "standardOfLiving": "common",
+    "attributeSets": [
+      { "strength": 5, "heart": 7, "wits": 2 },
+      { "strength": 4, "heart": 7, "wits": 3 },
+      { "strength": 5, "heart": 6, "wits": 3 },
+      { "strength": 4, "heart": 6, "wits": 4 },
+      { "strength": 5, "heart": 5, "wits": 4 },
+      { "strength": 6, "heart": 6, "wits": 2 }
+    ],
+    "derived": { "endurance": 22, "hope": 6, "parry": 12 },
+    "skills": {
+      "awe": 3, "athletics": 2, "awareness": 2, "hunting": 2, "song": 0, "craft": 1,
+      "enhearten": 1, "travel": 1, "insight": 3, "healing": 1, "courtesy": 0, "battle": 1,
+      "persuade": 0, "stealth": 1, "scan": 1, "explore": 0, "riddle": 1, "lore": 0
+    },
+    "favouredSkillOptions": ["athletics", "scan"],
+    "combatProficiencyOptions": ["axes", "spears"],
+    "distinctiveFeatures": ["bold", "fierce", "generous", "honourable", "rustic", "stern", "tall", "wary"],
+    "adventuringAge": "14–40s",
+    "names": {
+      "male": ["Agilfrid", "Arnulf", "Avagis", "Baldac", "Barald", "Berangar", "Cilderic", "Eberulf", "Eboric", "Evermud", "Frideger", "Garivald", "Geberic", "Gerold", "Grimfast", "Hartmut", "Hathus", "Heriwulf", "Ingund", "Iwald", "Leudast", "Magneric", "Maracar", "Otbert", "Ramnulf", "Rathar", "Rigunth", "Sigeric", "Theodard", "Thorismund", "Walcaud", "Widuven", "Wulferd"],
+      "female": ["Adosinda", "Amalfrida", "Amalina", "Avagisa", "Avina", "Basina", "Beranhild", "Brunihild", "Deuteria", "Gailavira", "Garsendis", "Geleswinta", "Gelvira", "Grimhild", "Gunteuch", "Hermesind", "Heva", "Hilduara", "Ingund", "Radegund", "Sichild", "Verich", "Waldrada", "Wisigard"]
+    }
+  },
+  {
+    "id": "mirkwood",
+    "name": "Elves of Mirkwood",
+    "es": { "name": "Elfos del Bosque Negro" },
+    "source": { "book": "wilderland", "page": 5 },
+    "blessing": { "id": "folk-of-the-dusk", "name": "Folk of the Dusk", "text": "When you are in a forest, or at night, you can spend 1 point of Hope to achieve a Magical success on a Skill roll." },
+    "limitations": [],
+    "standardOfLiving": "frugal",
+    "attributeSets": [
+      { "strength": 5, "heart": 2, "wits": 7 },
+      { "strength": 4, "heart": 3, "wits": 7 },
+      { "strength": 5, "heart": 3, "wits": 6 },
+      { "strength": 4, "heart": 4, "wits": 6 },
+      { "strength": 5, "heart": 4, "wits": 5 },
+      { "strength": 6, "heart": 2, "wits": 6 }
+    ],
+    "derived": { "endurance": 18, "hope": 8, "parry": 14 },
+    "skills": {
+      "awe": 1, "athletics": 2, "awareness": 2, "hunting": 2, "song": 2, "craft": 1,
+      "enhearten": 0, "travel": 0, "insight": 0, "healing": 1, "courtesy": 0, "battle": 1,
+      "persuade": 0, "stealth": 3, "scan": 2, "explore": 1, "riddle": 0, "lore": 2
+    },
+    "favouredSkillOptions": ["awareness", "stealth"],
+    "combatProficiencyOptions": ["bows", "spears"],
+    "distinctiveFeatures": ["cunning", "fair", "fierce", "keen-eyed", "merry", "proud", "secretive", "swift"],
+    "virtuesFrom": ["elves", "lorien"],
+    "virtuesExcluded": ["elbereth-gilthoniel", "memory-of-ancient-days", "lembas", "favour-of-the-lady", "bow-of-the-galadhrim"],
+    "names": {
+      "male": ["Amras", "Aredhel", "Beleganor", "Belegon", "Calanhir", "Carmagor", "Dagorhir", "Durandir", "Edrahil", "Ellahir", "Fincalan", "Fuindor", "Galdagor", "Galdor", "Hallas", "Hirimlad", "Ithildir", "Lascalan", "Linaith", "Mablin", "Malanor", "Nauros", "Orgalad", "Pelegorn", "Sargon"],
+      "female": ["Anórel", "Aranel", "Arbereth", "Baraniel", "Calanril", "Celebrindal", "Celenneth", "Elanor", "Elwing", "Eraniel", "Fimbrethil", "Gloredhel", "Idril", "Irilde", "Laurelin", "Lôrwend", "Lothíriel", "Meneloth", "Moriel", "Narieth", "Narniel", "Nimloth", "Nimrodel", "Níniel", "Tarandîs"]
+    }
+  },
+  {
+    "id": "woodmen",
+    "name": "Woodmen of Wilderland",
+    "es": { "name": "Hombres del Bosque de las Tierras Ásperas" },
+    "source": { "book": "wilderland", "page": 8 },
+    "blessing": { "id": "wood-goer", "name": "Wood-goer", "text": "Add +2 to your Parry rating when fighting in a forest." },
+    "limitations": [],
+    "standardOfLiving": "frugal",
+    "attributeSets": [
+      { "strength": 2, "heart": 5, "wits": 7 },
+      { "strength": 3, "heart": 4, "wits": 7 },
+      { "strength": 3, "heart": 5, "wits": 6 },
+      { "strength": 4, "heart": 4, "wits": 6 },
+      { "strength": 4, "heart": 5, "wits": 5 },
+      { "strength": 2, "heart": 6, "wits": 6 }
+    ],
+    "derived": { "endurance": 22, "hope": 8, "parry": 10 },
+    "skills": {
+      "awe": 0, "athletics": 2, "awareness": 3, "hunting": 3, "song": 1, "craft": 1,
+      "enhearten": 1, "travel": 0, "insight": 0, "healing": 2, "courtesy": 0, "battle": 1,
+      "persuade": 0, "stealth": 2, "scan": 0, "explore": 2, "riddle": 1, "lore": 0
+    },
+    "favouredSkillOptions": ["hunting", "healing"],
+    "combatProficiencyOptions": ["axes", "bows"],
+    "distinctiveFeatures": ["cunning", "eager", "faithful", "patient", "stern", "swift", "true-hearted", "wary"],
+    "adventuringAge": "16–40s",
+    "names": {
+      "male": ["Amalric", "Ansegisel", "Audovald", "Balderic", "Beranald", "Beormud", "Ebrimuth", "Euric", "Gisalric", "Grimbald", "Gundovald", "Hartgard", "Hartnid", "Imnachar", "Ingelram", "Malaric", "Munderic", "Odo", "Odovacar", "Reginar", "Ricfried", "Sigibert", "Sunnegisil", "Theodebert", "Theodemir", "Theudebald", "Theuderic", "Waleran", "Willicar"],
+      "female": ["Adosinda", "Amalfrida", "Amalina", "Avagisa", "Avina", "Basina", "Beranhild", "Brunihild", "Deuteria", "Gailavira", "Garsendis", "Geleswinta", "Gelvira", "Grimhild", "Gunteuch", "Hermesind", "Heva", "Hilduara", "Ingund", "Radegund", "Sichild", "Verich", "Waldrada", "Wisigard"]
+    }
+  }
+]

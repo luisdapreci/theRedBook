@@ -1,0 +1,109 @@
+[
+  {
+    "id": "beorns-enchantment",
+    "name": "Beorn's Enchantment",
+    "es": { "name": "El encantamiento de Beorn" },
+    "culture": "beornings",
+    "text": "Choose three STRENGTH Skills and mark them. Whenever you use one of the marked Skills, you can spend 1 Hope to achieve a Magical success.",
+    "choice": "strengthSkills",
+    "source": { "book": "wilderland", "page": 4 }
+  },
+  {
+    "id": "brother-to-bears",
+    "name": "Brother to Bears",
+    "es": { "name": "Hermano de los osos" },
+    "culture": "beornings",
+    "text": "Raise your maximum Endurance by 1. You don't lose (1d) on Brawling attacks, and your unarmed attacks produce a Piercing Blow on a Gandalf rune, with an Injury rating of 12. You can also speak with bears, using COURTESY, PERSUADE or SONG to receive tidings or deliver messages.",
+    "effects": { "maxEndurance": 1 },
+    "source": { "book": "wilderland", "page": 4 }
+  },
+  {
+    "id": "great-strength",
+    "name": "Great Strength",
+    "es": { "name": "Gran fuerza" },
+    "culture": "beornings",
+    "text": "When inflicting Special Damage in combat, add +2 to your STRENGTH rating on a Heavy Blow.",
+    "source": { "book": "wilderland", "page": 4 }
+  },
+  {
+    "id": "skin-coat",
+    "name": "Skin-coat",
+    "es": { "name": "Piel de oso" },
+    "culture": "beornings",
+    "text": "If you wear Leather armour or no armour at all, you gain (1d) on your PROTECTION rolls.",
+    "source": { "book": "wilderland", "page": 4 }
+  },
+  {
+    "id": "splitting-blow",
+    "name": "Splitting Blow",
+    "es": { "name": "Golpe hendedor" },
+    "culture": "beornings",
+    "text": "When you score a Piercing Blow on a close combat attack, the PROTECTION roll of the target is Ill-favoured.",
+    "source": { "book": "wilderland", "page": 4 }
+  },
+  {
+    "id": "twice-baked-honey-cakes",
+    "name": "Twice-baked Honey-cakes",
+    "es": { "name": "Tortas de miel cocidas dos veces" },
+    "culture": "beornings",
+    "text": "Each time you gain Fatigue from a Journey Event, you gain 1 point less. Additionally, raise your Company's Fellowship rating by 1.",
+    "source": { "book": "wilderland", "page": 4 }
+  },
+  {
+    "id": "elf-lights",
+    "name": "Elf-lights",
+    "es": { "name": "Luces élficas" },
+    "culture": "mirkwood",
+    "text": "Spend 1 Hope to light a torch or lamp with a magical flame: the Loremaster picks a group of watching creatures whose total MIGHT does not exceed your WISDOM, and they must draw near to it. You control the light at will, even from a distance, to quench it or make it flare. If attacked, enemies by the light are surprised: no opening volleys and no actions in the first Close Quarters round, and they fight as if Weary for the first two rounds.",
+    "source": { "book": "wilderland", "page": 7 }
+  },
+  {
+    "id": "a-hunters-resolve",
+    "name": "A Hunter's Resolve",
+    "es": { "name": "La determinación del cazador" },
+    "culture": "woodmen",
+    "text": "If you are not Wounded or Miserable, you can spend 1 Hope to recover Endurance equal to your HEART or VALOUR, whichever is higher.",
+    "source": { "book": "wilderland", "page": 10 }
+  },
+  {
+    "id": "herbal-remedies",
+    "name": "Herbal Remedies",
+    "es": { "name": "Remedios de hierbas" },
+    "culture": "woodmen",
+    "text": "You gain (1d) on all your HEALING rolls. At the end of a journey you can also roll HEALING to reduce your accumulated Fatigue, in addition to rolling TRAVEL.",
+    "source": { "book": "wilderland", "page": 10 }
+  },
+  {
+    "id": "forest-harrier",
+    "name": "Forest Harrier",
+    "es": { "name": "Hostigador del bosque" },
+    "culture": "woodmen",
+    "text": "Your opening volleys and your close combat attacks in the first round of a battle are Favoured.",
+    "source": { "book": "wilderland", "page": 10 }
+  },
+  {
+    "id": "hound-of-mirkwood",
+    "name": "Hound of Mirkwood",
+    "es": { "name": "Sabueso del Bosque Negro" },
+    "culture": "woodmen",
+    "text": "A wolfhound of Wilderland goes with you: (1d) on AWARENESS and HUNTING rolls while it is with you. In combat it counts as another hero in a Close Combat stance, and the first close combat attack aimed at you each round loses (1d). If you are hit by a Piercing Blow you can cancel it, wounding your hound instead: it is out for the scene, and returns at the start of the next session on a successful HEALING roll, otherwise at the next Adventuring Phase.",
+    "source": { "book": "wilderland", "page": 10 }
+  },
+  {
+    "id": "natural-watchfulness",
+    "name": "Natural Watchfulness",
+    "es": { "name": "Vigilancia natural" },
+    "culture": "woodmen",
+    "text": "Whenever you make an AWARENESS, EXPLORE or SCAN roll, you can spend 1 Hope to achieve a Magical success. You can also cover the Look-out role in addition to any other role on a journey.",
+    "source": { "book": "wilderland", "page": 10 }
+  },
+  {
+    "id": "staunching-song",
+    "name": "Staunching Song",
+    "es": { "name": "Canción restañadora" },
+    "culture": "woodmen",
+    "text": "Raise your maximum Hope by 1. You can also roll SONG to administer First Aid or to save Dying heroes, in addition to HEALING.",
+    "effects": { "maxHope": 1 },
+    "source": { "book": "wilderland", "page": 10 }
+  }
+]

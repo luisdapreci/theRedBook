@@ -246,10 +246,12 @@ export function AdvancementPanel({
                   </OptionCard>
                 ))}
               </div>
-              {(virtueDef?.choice === "twoSkills" || virtueDef?.choice === "threeSkills") && (
+              {(virtueDef?.choice === "twoSkills" || virtueDef?.choice === "threeSkills" || virtueDef?.choice === "strengthSkills") && (
                 <div className="flex flex-wrap gap-2">
                   {ATTRIBUTES.flatMap((a) => SKILLS_BY_ATTRIBUTE[a])
-                    .filter((s) => virtueDef.choice === "twoSkills" || character.skills[s] > 0)
+                    .filter((s) =>
+                      virtueDef.choice === "twoSkills" ? true : virtueDef.choice === "strengthSkills" ? skillAttribute(s) === "strength" : character.skills[s] > 0,
+                    )
                     .map((s) => {
                       const picked = virtue.skills ?? [];
                       const max = virtueDef.choice === "twoSkills" ? 2 : 3;

@@ -244,6 +244,7 @@
       "masteryNeedsTwoSkills": "Choose two Skills for Mastery.",
       "prowessNeedsAttribute": "Choose an Attribute for Prowess.",
       "brokenSpellsNeedsSkills": "Choose three Skills in which you have at least one rank for Broken Spells.",
+      "strengthSkillsNeeded": "Choose three STRENGTH Skills for Beorn's Enchantment.",
       "invalidTarget": "Choose a piece of gear for the Reward.",
       "rewardAlreadyApplied": "That Reward is already on that item."
     }
@@ -316,6 +317,12 @@
       "skirmish": "Strider Mode: ranged attacks only, at −1d; melee attacks against you lose (1d). Task: Gain Ground."
     },
     "conditions": { "daunted": "Daunted", "seized": "Seized", "shield-smashed": "Shield smashed", "knocked-back": "Knocked back", "unconscious": "Unconscious" },
+    "hound": {
+      "withYou": "Hound of Mirkwood: at your side.",
+      "away": "Hound of Mirkwood: wounded and away.",
+      "recovered": "The hound is back",
+      "takeBlow": "The hound takes the blow"
+    },
     "pending": {
       "title": "Pending tests",
       "protection": "PROTECTION vs Injury {injury}",
@@ -364,6 +371,8 @@
         "hobbitSense": "Hobbit-sense: Favoured",
         "againstTheUnseen": "Against the Unseen: Favoured",
         "stoneHard": "Stone-hard: Favoured",
+        "furious": "Furious (Wounded): Favoured",
+        "forestHarrier": "Forest Harrier: Favoured",
         "dragonSlayer": "Dragon-slayer: Favoured",
         "sureAtTheMark": "Sure at the Mark: Favoured",
         "manual": "Favoured (manual)",
@@ -376,6 +385,9 @@
         "strengthOfWill": "Strength of Will: +1d",
         "untameableSpirit": "Untameable Spirit: +1d",
         "usefulItem": "{name}: +1d",
+        "hound": "Hound of Mirkwood: +1d",
+        "herbalRemedies": "Herbal Remedies: +1d",
+        "skinCoat": "Skin-coat: +1d",
         "hope": "Hope: +1d",
         "hopeInspired": "Hope while Inspired: +2d",
         "supported": "Supported: +1d",
@@ -402,6 +414,9 @@
       "magical": {
         "elvenSkill": "Elven-skill: Magical success",
         "brokenSpells": "Broken Spells: Magical success",
+        "folkOfTheDusk": "Folk of the Dusk: Magical success",
+        "beornsEnchantment": "Beorn's Enchantment: Magical success",
+        "naturalWatchfulness": "Natural Watchfulness: Magical success",
         "waysOfTheWild": "Ways of the Wild: Magical success",
         "elvenWise": "Elven-wise: Magical success",
         "treePeople": "Tree-people: Magical success",
@@ -420,6 +435,8 @@
       "fatigueRecovered": "Removed {points} Fatigue.",
       "elvishDreams": "Elvish Dreams: the short rest counts as a prolonged rest.",
       "shadowRemoved": "Removed {points} Shadow.",
+      "houndWounded": "The hound takes the Piercing Blow and is out of the fight.",
+      "houndReturned": "The hound is back at your side.",
       "yuleSkillPoints": "Yule: +{points} Skill points.",
       "shadowGained": "Gained {points} Shadow.",
       "boutOfMadnessLooms": "Shadow has reached maximum Hope: all rolls are Ill-favoured until a bout of madness.",
@@ -533,6 +550,7 @@
         "noMadness": "A bout of madness only happens when Shadow reaches maximum Hope.",
         "firstAidNotPossible": "First aid can only be given once to a Severe injury.",
         "notWounded": "The hero has no Wound with days left to heal.",
+        "huntersResolveNotNow": "A Hunter's Resolve needs 1 Hope and a hero neither Wounded nor Miserable.",
         "notDying": "The hero is not dying.",
         "notEnoughHope": "Not enough Hope."
       }
@@ -604,6 +622,7 @@
       "firstAid": "First aid (HEALING)",
       "tonic": "Miruvor tonic",
       "tonicHelp": "Medicinal Tonic (Realms of the Three Rings p. 39): recover all lost Endurance; a Wound needs 1 day less to heal.",
+      "withSong": "SONG",
       "saveRoll": "Save from dying (HEALING)",
       "savedByOther": "Saved by a companion",
       "heal": "Wound healed",
@@ -611,8 +630,10 @@
       "firstAidResult": "First aid removes {days} days.",
       "saved": "Their life is saved."
     },
-    "arrival": { "label": "Journey's end (mount Vigour {vigour} + TRAVEL)", "result": "Fatigue reduced by {points} plus mount Vigour." },
+    "arrival": { "herbal": "Herbal Remedies (HEALING)", "label": "Journey's end (mount Vigour {vigour} + TRAVEL)", "result": "Fatigue reduced by {points} plus mount Vigour." },
     "recovery": {
+      "huntersResolve": "A Hunter's Resolve (−1 Hope, +{points} Endurance)",
+      "huntersResolveHelp": "If not Wounded or Miserable: spend 1 Hope to recover Endurance equal to HEART or VALOUR, whichever is higher.",
       "title": "Rest & recovery",
       "shortRest": "Short rest",
       "prolongedRest": "Prolonged rest",
@@ -861,7 +882,7 @@
   "fellowship": {
     "title": "Fellowship",
     "rating": "Fellowship rating: {total}",
-    "parts": "{heroes} heroes + {breeBlood} Bree-blood + {threeIsCompany} Three is Company + {patron} Patron + {bonus} undertakings",
+    "parts": "{heroes} heroes + {breeBlood} Bree-blood + {threeIsCompany} Three is Company + {honeyCakes} Honey-cakes + {patron} Patron + {bonus} undertakings",
     "refresh": "Refresh the pool (end of session)",
     "done": "Done.",
     "ponderedNote": "Maps pondered: +1 to journey event rolls until the next Fellowship Phase.",
@@ -1117,6 +1138,7 @@
     "thickHide": "Thick Hide (+2d, −1)",
     "fierceShot": "Fierce Shot: Ill-favoured",
     "cramped": "Underground or cramped",
+    "forest": "In a forest",
     "surprised": "Enemies surprised (−1d in round 1)",
     "spent": "{kind} spent {spent}/{might}",
     "rollProtection": "Roll {dice}d",

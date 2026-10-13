@@ -108,7 +108,7 @@ export const virtueSchema = namedText.extend({
   effects: z
     .object({ maxHope: z.number().int().optional(), maxEndurance: z.number().int().optional(), parry: z.number().int().optional() })
     .optional(),
-  choice: z.enum(["twoSkills", "attribute", "skillPerAttribute", "threeSkills"]).optional(),
+  choice: z.enum(["twoSkills", "attribute", "skillPerAttribute", "threeSkills", "strengthSkills"]).optional(),
 });
 
 export const rewardSchema = namedText.extend({

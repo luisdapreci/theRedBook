@@ -303,9 +303,11 @@ export function rangerExempt(c: Character, armourType: string | null): boolean {
   return c.virtues.some((v) => v.id === "endurance-of-the-ranger") && !c.gear.shield && !c.gear.helm && (armourType === null || armourType === "leather");
 }
 
-/** Heroes who may face an event for a role: Memory of Ancient Days also covers the Scout role (errata p. 85). */
+/** Heroes who may face an event for a role: Memory of Ancient Days also covers Scout (errata p. 85), Natural Watchfulness Look-out. */
 export const coversRole = (c: Pick<Character, "journeyRole" | "virtues">, role: EventRole) =>
-  c.journeyRole === role || (role === "scout" && c.virtues.some((v) => v.id === "memory-of-ancient-days"));
+  c.journeyRole === role ||
+  (role === "scout" && c.virtues.some((v) => v.id === "memory-of-ancient-days")) ||
+  (role === "look-out" && c.virtues.some((v) => v.id === "natural-watchfulness"));
 
 export type PartyHero = { id: string; name: string; character: Character; armourType: string | null };
 
@@ -324,8 +326,8 @@ export function eventConsequences(j: Journey, party: PartyHero[], targetId: stri
   if (event.kind === "chanceMeeting" && passed) base = 0;
   const fatigue: Record<string, number> = {};
   for (const h of party) {
-    // Cram (p. 81) and Lembas (Realms p. 129): 1 less Fatigue each.
-    const less = ["cram", "lembas"].filter((id) => h.character.virtues.some((v) => v.id === id)).length;
+    // Cram (p. 81), Lembas (Realms p. 129) and Twice-baked Honey-cakes (Peoples of Wilderland p. 4): 1 less Fatigue each.
+    const less = ["cram", "lembas", "twice-baked-honey-cakes"].filter((id) => h.character.virtues.some((v) => v.id === id)).length;
     fatigue[h.id] = rangerExempt(h.character, h.armourType) ? 0 : Math.max(0, base - less);
   }
   const shadow = (characterId: string, points: number) =>

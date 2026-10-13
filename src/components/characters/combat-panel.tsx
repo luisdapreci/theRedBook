@@ -59,6 +59,7 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
         situation: enc.modifier || undefined,
         royalty: companyInspired || undefined,
         inDark: (enc.light === "darkness" && has("dark-for-dark-business")) || undefined,
+        inForest: enc.forest || undefined,
       }
     : undefined;
   const label = (ref: string) => {
@@ -144,6 +145,11 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
               >
                 {t("pending.roll")}
               </button>
+              {test.kind === "protection" && has("hound-of-mirkwood") && !character.state.houndWounded && (
+                <button type="button" className={btn} disabled={busy} onClick={() => run({ type: "houndTakesBlow", index })}>
+                  {t("hound.takeBlow")}
+                </button>
+              )}
             </li>
           ))}
         </ul>
@@ -205,6 +211,7 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
                 engagedBy: engagedBy(enc, characterId),
                 rallied: rallied(enc, stance),
                 snakeLike: target?.snakeLike,
+                round: enc?.round,
               },
               purpose: { kind: "plain" },
               label: t("combat.attackWith", { weapon: label(weaponId) }) + (target ? ` → ${target.name}` : ""),
@@ -251,6 +258,16 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
       {stance === "rearward" && has("deadly-archery") && resolved?.def.id === "bow" && <p className="mt-1 text-xs text-blood">{t("virtues.deadlyArchery")}</p>}
       {stance === "forward" && has("baruk-khazad") && <p className="mt-1 text-xs text-blood">{t("virtues.barukHint")}</p>}
       {has("small-folk") && <p className="mt-1 text-xs text-ink/60">{t("virtues.smallFolk")}</p>}
+      {has("hound-of-mirkwood") && (
+        <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink/60">
+          {t(character.state.houndWounded ? "hound.away" : "hound.withYou")}
+          {character.state.houndWounded && (
+            <button type="button" className="underline" disabled={busy} onClick={() => run({ type: "houndRecovered" })}>
+              {t("hound.recovered")}
+            </button>
+          )}
+        </p>
+      )}
 
       <div className="mt-3 flex flex-wrap items-end gap-2 text-sm">
         <NumberField label={t("combat.injuryTn")} value={injury} onChange={setInjury} />

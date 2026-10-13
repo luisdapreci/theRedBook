@@ -22,3 +22,7 @@ export type StandardOfLiving = (typeof STANDARDS_OF_LIVING)[number];
 
 export const MAX_SKILL = 6;
 export const MAX_PROFICIENCY = 6;
+
+/** Supplement cultures that count as a core folk (adversary Hatred, starting Eye Awareness). */
+export const CULTURE_KIN: Record<string, string> = { "high-elves": "elves", lorien: "elves", mirkwood: "elves", "nogrod-belegost": "dwarves" };
+export const kinOf = (cultureId: string) => CULTURE_KIN[cultureId] ?? cultureId;

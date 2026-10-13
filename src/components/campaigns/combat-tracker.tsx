@@ -139,6 +139,10 @@ export function CombatTracker({ campaignId, isLm, encounter, onEncounter, party,
             {t("cramped")}
           </label>
           <label className="flex items-center gap-1">
+            <input type="checkbox" className="h-4 w-4" checked={encounter.forest} onChange={(e) => act({ type: "settings", patch: { forest: e.target.checked } })} />
+            {t("forest")}
+          </label>
+          <label className="flex items-center gap-1">
             <input type="checkbox" className="h-4 w-4" checked={encounter.surprised} onChange={(e) => act({ type: "settings", patch: { surprised: e.target.checked } })} />
             {t("surprised")}
           </label>
@@ -306,6 +310,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, logR
     setSeize(false);
     setHorrible(false);
     if (built.hateCost) act({ type: "spendHate", uid: foe.uid, points: built.hateCost });
+    if (built.hound) act({ type: "hound", characterId: target.id });
     if (encounter.protect.some((p) => p.characterId === target.id)) act({ type: "consumeProtect", characterId: target.id });
     if (!attack.ranged && !foe.engaged.includes(target.id)) set({ engaged: [...foe.engaged, target.id] });
     logRoll(`${foe.name} → ${target.name} (${attack.name})`, built.options, result);

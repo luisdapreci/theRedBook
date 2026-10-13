@@ -29,6 +29,8 @@ export type RollRequest =
       rallied?: boolean;
       /** The target readied Snake-like Speed. */
       snakeLike?: boolean;
+      /** Encounter round: 0 = opening volleys (Forest Harrier). */
+      round?: number;
     };
 
 export type RollChoices = {
@@ -129,6 +131,14 @@ function base(content: CoreContent, c: Character, d: Derived, req: RollRequest, 
         ctx.item = blessed;
         notes.push({ code: "bonus.blessing", params: { name: blessed.name } });
       }
+      // Peoples of Wilderland p. 10: Hound of Mirkwood (AWARENESS, HUNTING) and Herbal Remedies (HEALING).
+      const hound = (req.skill === "awareness" || req.skill === "hunting") && has(c, "hound-of-mirkwood") && !c.state.houndWounded;
+      const herbs = req.skill === "healing" && has(c, "herbal-remedies");
+      for (const [on, code] of [[hound, "hound"], [herbs, "herbalRemedies"]] as const) {
+        if (!on) continue;
+        o.bonusDice = (o.bonusDice ?? 0) + 1;
+        notes.push({ code: `bonus.${code}` });
+      }
       return o;
     }
     case "valour": {
@@ -172,6 +182,16 @@ function base(content: CoreContent, c: Character, d: Derived, req: RollRequest, 
         o.favoured = true;
         favour("stoneHard");
       }
+      // Furious (Peoples of Wilderland p. 2).
+      if (blessing === "furious" && c.state.wounded && !o.favoured) {
+        o.favoured = true;
+        favour("furious");
+      }
+      const armourType = resolveArmour(content, c, "armour")?.def.type;
+      if (has(c, "skin-coat") && (!armourType || armourType === "leather")) {
+        o.bonusDice = 1;
+        notes.push({ code: "bonus.skinCoat" });
+      }
       let modifier = 0;
       for (const slot of ["armour", "helm"] as const) {
         const worn = resolveArmour(content, c, slot);
@@ -202,16 +222,27 @@ function base(content: CoreContent, c: Character, d: Derived, req: RollRequest, 
       notes.push({ code: "attackTn", params: { strength: d.tn.strength, parry: req.parry } });
       if (!weapon) return o;
       if (weapon.proficiency === "brawling") {
-        // p. 67: Brawling uses the highest Combat Proficiency and loses (1d).
+        // p. 67: Brawling uses the highest Combat Proficiency and loses (1d), unless a Brother to Bears.
         o.rating = Math.max(...COMBAT_PROFICIENCIES.map((p) => c.proficiencies[p]));
-        o.penaltyDice = 1;
-        notes.push({ code: "penalty.brawling" });
+        if (!has(c, "brother-to-bears")) {
+          o.penaltyDice = 1;
+          notes.push({ code: "penalty.brawling" });
+        }
       } else {
         o.rating = c.proficiencies[weapon.proficiency];
       }
       if ((has(c, "dragon-slayer") && (req.targetMight ?? 1) >= 2) || (has(c, "sure-at-the-mark") && weapon.ranged)) {
         o.favoured = true;
         favour(has(c, "dragon-slayer") && (req.targetMight ?? 1) >= 2 ? "dragonSlayer" : "sureAtTheMark");
+      }
+      if (blessing === "furious" && c.state.wounded && !o.favoured) {
+        o.favoured = true;
+        favour("furious");
+      }
+      // Forest Harrier (Peoples of Wilderland p. 10): opening volleys and first-round close combat attacks.
+      if (has(c, "forest-harrier") && (req.round === 0 || (req.round === 1 && !weapon.ranged)) && !o.favoured) {
+        o.favoured = true;
+        favour("forestHarrier");
       }
       // Strider Mode p. 15: ranged attacks in the Skirmish stance lose (1d).
       const stance = c.state.stance;
@@ -331,8 +362,12 @@ export function buildRoll(content: CoreContent, c: Character, req: RollRequest, 
     else if (blessing === "elven-wise") magicalSource = "elvenWise";
     // Realms p. 127: in a forest, or with a Skill that has a useful item.
     else if (blessing === "tree-people" && (choices.inForest || c.usefulItems.some((u) => u.skill === req.skill))) magicalSource = "treePeople";
+    // Peoples of Wilderland p. 5: in a forest or at night.
+    else if (blessing === "folk-of-the-dusk" && (choices.inForest || choices.atNight)) magicalSource = "folkOfTheDusk";
     else if (galadhrimBow) magicalSource = "bowOfTheGaladhrim";
     else if (c.virtues.some((v) => v.id === "broken-spells" && v.skills?.includes(req.skill))) magicalSource = "brokenSpells";
+    else if (c.virtues.some((v) => v.id === "beorns-enchantment" && v.skills?.includes(req.skill))) magicalSource = "beornsEnchantment";
+    else if (has(c, "natural-watchfulness") && ["awareness", "explore", "scan"].includes(req.skill)) magicalSource = "naturalWatchfulness";
     else if (has(c, "ways-of-the-wild") && ["explore", "hunting", "travel"].includes(req.skill)) magicalSource = "waysOfTheWild";
     // p. 161: a Blessing also allows a Magical success.
     else if (blessingsFor(c, req.skill).length > 0) magicalSource = "blessing";
@@ -477,7 +512,9 @@ export function analyzeAttack(content: CoreContent, c: Character, weaponId: stri
   if (enchanted.includes("superior-grievous")) damageBonus += craft === "dwarven" ? 2 : bane ? Math.max(1, c.valour) : 1;
 
   const baseInjury = weapon ? (twoHanded && weapon.injury2h ? weapon.injury2h : weapon.injury) : null;
-  const injury = baseInjury === null ? null : baseInjury + injuryBonus;
+  // Brother to Bears (Peoples of Wilderland p. 4): unarmed attacks pierce on a Gandalf rune, Injury 12.
+  const bear = weapon?.id === "unarmed" && has(c, "brother-to-bears");
+  const injury = bear ? 12 + injuryBonus : baseInjury === null ? null : baseInjury + injuryBonus;
   const damage = (weapon?.damage ?? 1) + damageBonus;
   const proficiency = weapon?.proficiency;
   // Errata (p. 100): a Dagger can trigger Pierce as if it was a Sword.
@@ -486,7 +523,7 @@ export function analyzeAttack(content: CoreContent, c: Character, weaponId: stri
   const isTwoHanded = weapon?.grip === "two-handed" || (weapon?.grip === "versatile" && twoHanded);
   const hit = Boolean(r.passed);
   const piercingBlow =
-    hit && !weapon?.noPiercingBlow && r.featKept !== EYE && (r.featKept === GANDALF || r.featValue >= piercingAt);
+    hit && r.featKept !== EYE && (bear ? r.featKept === GANDALF : !weapon?.noPiercingBlow && (r.featKept === GANDALF || r.featValue >= piercingAt));
   return {
     hit,
     damage,
@@ -494,7 +531,8 @@ export function analyzeAttack(content: CoreContent, c: Character, weaponId: stri
     piercingBlow,
     piercingAt,
     pierceStep,
-    heavyBlow: c.attributes.strength + (isTwoHanded ? 1 : 0) + dour,
+    // Great Strength (Peoples of Wilderland p. 4): +2 STRENGTH on a Heavy Blow.
+    heavyBlow: c.attributes.strength + (isTwoHanded ? 1 : 0) + dour + (has(c, "great-strength") ? 2 : 0),
     fendOff: proficiency === "spears" ? 3 : proficiency === "swords" ? 2 : weapon?.ranged ? 0 : 1,
     enchanted,
   };

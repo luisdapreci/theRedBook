@@ -34,6 +34,8 @@ export function fellowshipRating(heroes: Character[], patron: Patron | undefined
     // Bree-blood (Men of Bree blessing) and Three is Company (p. 86).
     breeBlood: active.filter((c) => c.cultureId === "men-of-bree").length,
     threeIsCompany: active.filter((c) => c.virtues.some((v) => v.id === "three-is-company")).length,
+    // Twice-baked Honey-cakes (Peoples of Wilderland p. 4).
+    honeyCakes: active.filter((c) => c.virtues.some((v) => v.id === "twice-baked-honey-cakes")).length,
     patron: patron?.fellowship ?? 0,
     bonus,
   };

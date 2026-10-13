@@ -87,6 +87,8 @@ export const characterSchema = z.object({
     virtueUses: z.record(z.string(), z.number().int().min(0).max(20)).default({}),
     /** A vision in the Mirror of Galadriel (Realms p. 51), usable on one roll next Adventuring Phase. */
     mirror: z.enum(["", "reroll", "rune"]).default(""),
+    /** The Hound of Mirkwood took a Piercing Blow and is away (Peoples of Wilderland p. 10). */
+    houndWounded: z.boolean().default(false),
   }),
   notes: z.string().max(5000).default(""),
   travellingGear: z.string().max(2000).default(""),
@@ -336,6 +338,7 @@ export function createCharacter(content: CoreContent, creation: Creation, heir?:
       poison: "",
       virtueUses: {},
       mirror: "",
+      houndWounded: false,
     },
     notes: "",
     travellingGear: "",

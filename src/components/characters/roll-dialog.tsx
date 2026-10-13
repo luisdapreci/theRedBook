@@ -19,7 +19,7 @@ export type RollPurpose =
   | { kind: "shadowTest"; points: number }
   | { kind: "firstAid" }
   | { kind: "saveDying" }
-  | { kind: "arrival" }
+  | { kind: "arrival"; herbal?: boolean }
   | { kind: "pending"; index: number; test: PendingTest }
   | { kind: "task"; task: CombatTask; targetId?: string; foeUid?: string }
   | { kind: "curePoison" }
@@ -109,7 +109,9 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
   );
   const rerollPatron = patrons?.list.find((p) => p.advantage === "rerollAll");
   const virtue = (id: string) => character.virtues.some((v) => v.id === id);
-  const treePeople = content.cultures.find((x) => x.id === character.cultureId)?.blessing.id === "tree-people" && intent.request.kind === "skill";
+  const blessingId = content.cultures.find((x) => x.id === character.cultureId)?.blessing.id;
+  const treePeople = blessingId === "tree-people" && intent.request.kind === "skill";
+  const dusk = blessingId === "folk-of-the-dusk" && intent.request.kind === "skill";
   const foresightLeft = virtueUsesLeft(character, "foresight-of-their-kindred");
   // Círdan (p. 52), Foresight of their Kindred (p. 88) or a Mirror vision (Realms p. 51): roll all dice again.
   const reroll = (by: "patron" | "foresight" | "mirror") => {
@@ -249,12 +251,12 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
               {t("virtues.inDark")}
             </Chip>
           )}
-          {(virtue("shots-in-the-dark") || treePeople) && (
+          {(virtue("shots-in-the-dark") || treePeople || dusk) && (
             <Chip selected={Boolean(choices.inForest)} onClick={() => set({ inForest: !choices.inForest })}>
               {t("virtues.inForest")}
             </Chip>
           )}
-          {virtue("shots-in-the-dark") && (
+          {(virtue("shots-in-the-dark") || dusk) && (
             <Chip selected={Boolean(choices.atNight)} onClick={() => set({ atNight: !choices.atNight })}>
               {t("virtues.atNight")}
             </Chip>
@@ -360,9 +362,9 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
                 injury={outcome.injury}
                 piercing={outcome.piercingBlow || (outcome.pierceStep > 0 && result.featKept !== EYE && result.featValue + outcome.pierceStep * result.icons >= outcome.piercingAt)}
                 onApply={(damage, injury) => {
-                  // Fierce Shot (p. 81) and Gleam of Wrath (p. 85).
+                  // Fierce Shot (p. 81), Splitting Blow (Peoples of Wilderland p. 4) and Gleam of Wrath (p. 85).
                   const ranged = Boolean(attack && resolveWeapon(content, character, attack.weaponId)?.def.ranged);
-                  const illFavoured = injury !== null && ranged && virtue("fierce-shot");
+                  const illFavoured = injury !== null && (ranged ? virtue("fierce-shot") : virtue("splitting-blow"));
                   const hate = virtue("gleam-of-wrath") ? 1 + result.icons : 0;
                   onEncounter({ type: "hitFoe", uid: intent.target!.uid, damage, injury, illFavoured, hate, unarmed: attack?.weaponId === "unarmed" });
                   if (intent.target?.flame && !ranged) onOperation(injuryOperation(character, "fire", intent.target.flame));
@@ -538,7 +540,8 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
                 text={t("arrival.result", { points: shadowReduction(result) })}
                 action={t("apply")}
                 onApply={() => {
-                  onOperation({ type: "arrival", travelReduction: shadowReduction(result) });
+                  if (intent.purpose.kind !== "arrival") return;
+                  onOperation({ type: "arrival", travelReduction: shadowReduction(result), herbal: intent.purpose.herbal });
                   setApplied(true);
                 }}
               />
