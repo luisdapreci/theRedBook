@@ -26,6 +26,16 @@ const featFace = z.number().int().min(1).max(12);
 export const INJURY_SOURCES = { cold: "dying", falling: "wounded", fire: "wounded", suffocation: "dying", poison: "dying" } as const;
 export type InjurySource = keyof typeof INJURY_SOURCES;
 
+export const DWARF_CULTURES = ["dwarves", "nogrod-belegost"];
+export const MORIA_FLAW_PREFIX = "moria:";
+/** Moria-madness Flaws, one per Bout of Madness in order (Moria p. 43). */
+export const MORIA_MADNESS = [
+  { id: "distracted", name: "Distracted" },
+  { id: "mistrustful", name: "Mistrustful" },
+  { id: "blinded", name: "Blinded" },
+  { id: "jealous", name: "Jealous" },
+] as const;
+
 export const operationSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("shortRest") }),
   z.object({ type: z.literal("prolongedRest"), safe: z.boolean().default(false) }),
@@ -33,7 +43,8 @@ export const operationSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("awardPoints"), skill: z.number().int().min(0).max(50), adventure: z.number().int().min(0).max(50) }),
   z.object({ type: z.literal("gainShadow"), points: small, scars: z.number().int().min(0).max(1).default(0) }),
   z.object({ type: z.literal("hardenWill") }),
-  z.object({ type: z.literal("boutOfMadness") }),
+  /** `moria`: a Dwarf in Moria may take the Moria-madness Flaws instead (Moria p. 43). */
+  z.object({ type: z.literal("boutOfMadness"), moria: z.boolean().optional() }),
   z.object({
     type: z.literal("wound"),
     severity: severitySchema,
@@ -256,11 +267,12 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
     }
     case "boutOfMadness": {
       if (!d.illFavoured) return { error: "noMadness" };
+      if (op.moria && !DWARF_CULTURES.includes(c.cultureId)) return { error: "invalid" };
       const calling = content.callings.find((x) => x.id === c.callingId);
       c.state.shadow = 0;
-      const next = calling?.flaws[c.flaws.length];
+      const next = op.moria ? MORIA_MADNESS[c.flaws.length] : calling?.flaws[c.flaws.length];
       if (next) {
-        c.flaws.push(next.id);
+        c.flaws.push(op.moria ? `${MORIA_FLAW_PREFIX}${next.id}` : next.id);
         events.push({ code: "flawGained", params: { name: next.name } });
       } else {
         // p. 140: a fifth step means succumbing to the Shadow.

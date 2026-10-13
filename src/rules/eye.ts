@@ -19,7 +19,8 @@ export function startingEye(heroes: Character[]) {
 
 export const HUNT_REGIONS = { border: 18, wild: 16, dark: 14 } as const;
 export type HuntRegion = keyof typeof HUNT_REGIONS;
-export const HUNT_MODIFIERS = { blessing: 4, discreet: 2, renown: -2, hunted: -4 } as const;
+/** p. 172; Moria p. 40-42, 177: Fortify the Ancient Halls +4, foes following the Company −2 or −4. */
+export const HUNT_MODIFIERS = { blessing: 4, discreet: 2, renown: -2, hunted: -4, fortified: 4, followed: -2, stalked: -4 } as const;
 export type HuntModifier = keyof typeof HUNT_MODIFIERS;
 
 export const huntThreshold = (region: HuntRegion, modifiers: HuntModifier[]) =>

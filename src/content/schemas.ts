@@ -238,8 +238,22 @@ const thingStats = z.object({
   abilities: z.number().int(),
 });
 
+/** A book's random table: Feat die rows use "eye", "gandalf" and 1-10; Success die rows 1-6 (single values or ranges). */
+export const rollTableSchema = z.object({
+  id,
+  name: z.string(),
+  /** Book or region grouping in the Tools page. */
+  group: id,
+  /** Where else the table is offered: Revelation episodes, or the chamber generator on a journey. */
+  use: z.enum(["", "revelation", "chamber"]).default(""),
+  die: z.enum(["feat", "success"]),
+  rows: z.array(z.object({ roll: z.string().regex(/^(eye|gandalf|\d+(-\d+)?)$/), name: z.string(), text: z.string().default("") })).min(2),
+  source: sourceRef,
+});
+
 /** Regional encounter tables (p. 189-193) and the Nameless Thing generator (p. 232-237, with errata). */
 export const tablesSchema = z.object({
+  rolls: z.array(rollTableSchema).default([]),
   encounters: z.array(featColumn(tableEntry).extend({ id, name: z.string(), source: sourceRef })),
   namelessThing: z.object({
     source: sourceRef,
@@ -318,6 +332,7 @@ export type Adversary = z.infer<typeof adversarySchema>;
 export type Patron = z.infer<typeof patronSchema>;
 export type Revelation = z.infer<typeof revelationSchema>;
 export type Tables = z.infer<typeof tablesSchema>;
+export type RollTable = z.infer<typeof rollTableSchema>;
 export type LoreEntry = z.infer<typeof loreEntrySchema>;
 export type Treasure = z.infer<typeof treasureSchema>;
 export type AdversaryAttack = Adversary["attacks"][number];

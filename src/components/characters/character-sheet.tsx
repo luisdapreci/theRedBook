@@ -7,7 +7,7 @@ import { ATTRIBUTES, COMBAT_PROFICIENCIES, SKILLS_BY_ATTRIBUTE, type SkillId } f
 import { deriveStats, type Character } from "@/rules/character";
 import { EYE, rollTest } from "@/rules/dice";
 import { woundSeverity } from "@/rules/rolls";
-import type { Operation } from "@/rules/operations";
+import { MORIA_FLAW_PREFIX, type Operation } from "@/rules/operations";
 import { localName, localText } from "@/lib/localize";
 import { awardPoints, deleteCharacter, runCharacterOperation, updateCharacterState, type OperationEvent } from "@/app/characters/actions";
 import { createClient } from "@/lib/supabase/client";
@@ -344,9 +344,12 @@ export function CharacterSheet({
                 <dt className="font-semibold text-blood">{ts("flaws")}</dt>
                 <dd>
                   {character.flaws
-                    .map((f) => calling.flaws.find((x) => x.id === f))
-                    .filter((x) => x !== undefined)
-                    .map((x) => localName(x, locale))
+                    .map((f) => {
+                      if (f.startsWith(MORIA_FLAW_PREFIX)) return ts(`moriaMadness.${f.slice(MORIA_FLAW_PREFIX.length)}` as never);
+                      const flaw = calling.flaws.find((x) => x.id === f);
+                      return flaw ? localName(flaw, locale) : "";
+                    })
+                    .filter(Boolean)
                     .join(", ")}
                 </dd>
               </div>

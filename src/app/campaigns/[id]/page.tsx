@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { AppHeader } from "@/components/app-header";
 import { CampaignHub, type HubMember } from "@/components/campaigns/campaign-hub";
-import { getCoreContent } from "@/content";
+import { getCoreContent, getTables } from "@/content";
 import { getCurrentUser } from "@/lib/auth";
 import { campaignStateSchema, type CampaignRole } from "@/lib/campaign";
 import type { RollLogRow } from "@/lib/roll-log";
@@ -99,6 +99,7 @@ export default async function CampaignPage({ params }: PageProps<"/campaigns/[id
           initialRolls={data.rolls}
           myCharacters={data.myCharacters}
           content={getCoreContent()}
+          rollTables={data.me.role === "loremaster" ? getTables().rolls.filter((r) => r.use !== "") : []}
           initialEncounter={data.encounter}
           initialActivities={data.activities}
         />

@@ -10,6 +10,7 @@ import { newUid } from "./treasure";
 
 /** Yule undertakings may be chosen by any number of heroes; `free` names the Calling that makes it free. */
 export const UNDERTAKINGS = {
+  "fortify-halls": { yule: false, free: null },
   "gather-rumours": { yule: false, free: "warden" },
   "heal-scars": { yule: true, free: null },
   "meet-patron": { yule: false, free: "messenger" },

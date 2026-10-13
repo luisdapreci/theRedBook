@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getCoreContent, getLore, getTables, mergeParts } from "./index";
 import { SKILLS } from "@/rules/constants";
+import { tableFaces, tableRow } from "@/rules/tools";
 
 const content = getCoreContent();
 const fromCore = <T extends { source: { book: string } }>(list: T[]) => list.filter((x) => x.source.book === "core");
@@ -36,6 +37,13 @@ describe("core content", () => {
       for (const s of c.shieldsForbidden) expect(shields, `${c.id}:${s}`).toContain(s);
       expect(Object.keys(c.skills).sort()).toEqual([...SKILLS].sort());
       for (const set of c.attributeSets) expect(set.strength + set.heart + set.wits).toBe(14);
+    }
+  });
+
+  it("book tables cover every die face exactly once", () => {
+    for (const table of getTables().rolls) {
+      const hits = tableFaces(table.die).map((face) => table.rows.filter((r) => tableRow({ rows: [r] }, face)).length);
+      expect(hits, table.id).toEqual(tableFaces(table.die).map(() => 1));
     }
   });
 

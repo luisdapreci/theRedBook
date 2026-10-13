@@ -17,7 +17,7 @@ import {
   journeyDays,
   journeySchema,
   REGIONS,
-  ROLE_SKILL,
+  roleSkill,
   rollEvent,
   type ActivityAction,
   type ActivityData,
@@ -29,6 +29,8 @@ import {
   type Region,
 } from "@/rules/activities";
 import type { CampaignState } from "@/lib/campaign";
+import type { RollTable } from "@/content/schemas";
+import { rollTable } from "@/rules/tools";
 import { endActivity, runActivityAction, startActivity } from "@/app/campaigns/activity-actions";
 import { runCharacterOperation } from "@/app/characters/actions";
 import { Chip } from "@/components/ui/choice";
@@ -48,10 +50,14 @@ type Props = {
   season: CampaignState["season"];
   /** Bonus to journey event Feat rolls (pondered maps, Elrond's counsel). */
   pondered?: number;
+  /** Raise the Company's Eye Awareness (Loremaster only). */
+  onEye?: (points: number) => void;
+  /** Random Chamber Generator tables (Moria p. 44-48). */
+  chambers?: RollTable[];
 };
 
 /** Journeys (p. 108-118), councils (p. 104-108) and skill endeavours (p. 131-133), run by the Loremaster. */
-export function ActivitiesPanel({ campaignId, isLm, activities, onChange, party, season, pondered = 0 }: Props) {
+export function ActivitiesPanel({ campaignId, isLm, activities, onChange, party, season, pondered = 0, onEye, chambers = [] }: Props) {
   const t = useTranslations("activities");
   const [pending, startTransition] = useTransition();
   const [messages, setMessages] = useState<string[]>([]);
@@ -83,7 +89,7 @@ export function ActivitiesPanel({ campaignId, isLm, activities, onChange, party,
     });
 
   const nameOf = (id: string) => party.find((h) => h.id === id)?.name ?? "";
-  const ctx = { t, pending, isLm, act, start, end, party, nameOf, season, pondered, setMessages };
+  const ctx = { t, pending, isLm, act, start, end, party, nameOf, season, pondered, setMessages, onEye, chambers };
 
   return (
     <section className={panel} aria-label={t("title")}>
@@ -116,15 +122,18 @@ type Ctx = {
   season: CampaignState["season"];
   pondered: number;
   setMessages: (m: string[]) => void;
+  onEye?: (points: number) => void;
+  chambers: RollTable[];
 };
 
 function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
   const { t, pending, isLm, act, start, end, party, nameOf } = ctx;
-  const [form, setForm] = useState({ from: "", to: "", hexes: 6, region: "wild" as Region, forced: false, mounted: false });
+  const [form, setForm] = useState({ from: "", to: "", hexes: 6, region: "wild" as Region, forced: false, mounted: false, moria: "" as Journey["moria"] });
   const [terrain, setTerrain] = useState<"normal" | "road" | "hard">("normal");
   const [peril, setPeril] = useState(1);
   const [, startApply] = useTransition();
   const [applying, setApplying] = useState(false);
+  const [chamber, setChamber] = useState<string[]>([]);
 
   if (!journey) {
     return (
@@ -157,6 +166,7 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
           <Chip selected={form.forced} onClick={() => setForm({ ...form, forced: !form.forced })}>
             {t("journey.forced")}
           </Chip>
+          <MoriaSelect t={t} value={form.moria} onChange={(moria) => setForm({ ...form, moria, region: moria ? "dark" : form.region, mounted: moria ? false : form.mounted })} />
           <button type="button" className={primary} disabled={pending} onClick={() => start("journey", journeySchema.parse({ ...form, season: ctx.season }))}>
             {t("start")}
           </button>
@@ -172,20 +182,27 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
   const memory = (role: EventRole) =>
     party.some((h) => coversRole(h.character, role) && h.character.virtues.some((v) => v.id === "memory-of-ancient-days"));
 
+  const underground = journey.moria !== "";
+  const roleName = (role: EventRole) => t(`journey.roles.${underground && role === "hunter" ? "delver" : role}`);
+
   const rollTheEvent = () => {
-    const r = rollEvent(journey.region, memory, undefined, ctx.pondered);
-    ctx.setMessages([t("journey.eventRolled", { die: r.targetDie, role: t(`journey.roles.${r.role}`), event: t(`journey.events.${r.event}`) })]);
+    const r = rollEvent(journey.region, memory, undefined, ctx.pondered, underground);
+    ctx.setMessages([t("journey.eventRolled", { die: r.targetDie, role: roleName(r.role), event: t(`journey.events.${r.event}`) })]);
+    setChamber([]);
     act("journey", { type: "setEvent", role: r.role, face: r.face, terrain });
   };
+
+  const rollChamber = () => setChamber(ctx.chambers.map((table) => `${table.name}: ${rollTable(table).row?.name ?? "?"}`));
 
   const applyConsequences = () => {
     if (!event?.result) return;
     const tough = target ? party.find((h) => h.id === target)?.character.virtues.some((v) => v.id === "tough-as-old-tree-roots") : false;
     const severity =
-      event.kind === "terribleMisfortune" && !event.result.passed && target
+      (event.kind === "terribleMisfortune" || event.kind === "deadlyDark") && !event.result.passed && target
         ? ({ type: "wound", severity: woundSeverity(rollTest({ rating: 0, favoured: tough }).featKept!) } as const)
         : undefined;
     const out = eventConsequences(journey, party, target, severity);
+    if (out.eye) ctx.onEye?.(out.eye);
     setApplying(true);
     startApply(async () => {
       for (const { characterId, op } of out.ops) await runCharacterOperation(characterId, op);
@@ -213,6 +230,7 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
       </div>
       <p className="mt-1">
         {t("journey.progress", { position: journey.position, hexes: journey.hexes })} · {t(`journey.regions.${journey.region}`)}
+        {underground && ` · ${t(`journey.moria.${journey.moria || "none"}`)}`}
         {journey.mounted && ` · ${t("journey.mounted")}`}
         {journey.forced && ` · ${t("journey.forced")}`}
         {journey.peril > 0 && ` · ${t("journey.perilLeft", { n: journey.peril })}`}
@@ -222,6 +240,7 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
       {isLm && journey.phase !== "arrived" && (
         <div className="mt-1 flex flex-wrap items-center gap-2">
           <RegionSelect t={t} value={journey.region} onChange={(region) => act("journey", { type: "journeySettings", patch: { region } })} />
+          {underground && <MoriaSelect t={t} value={journey.moria} onChange={(moria) => act("journey", { type: "journeySettings", patch: { moria } })} />}
         </div>
       )}
 
@@ -281,10 +300,24 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
       {event && (
         <div className="mt-2 rounded-md border border-ink/15 p-2">
           <p className="font-semibold">
-            {t(`journey.events.${event.kind}`)} · {t(`journey.roles.${event.role}`)} ({t(`journey.skills.${ROLE_SKILL[event.role]}`)})
+            {t(`journey.events.${event.kind}`)} · {roleName(event.role)} ({t(`journey.skills.${roleSkill(event.role, underground)}`)})
             {event.terrain !== "normal" && ` · ${t(`journey.terrains.${event.terrain}`)}`}
           </p>
           <p>{t(`journey.eventText.${event.kind}`)}</p>
+          {event.kind === "branchingPaths" && isLm && ctx.chambers.length > 0 && (
+            <div className="mt-1">
+              <button type="button" className={btn} onClick={rollChamber}>
+                {t("journey.rollChamber")}
+              </button>
+              {chamber.length > 0 && (
+                <ul className="mt-1 text-ink/80" role="status">
+                  {chamber.map((c) => (
+                    <li key={c}>{c}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
           <p className="text-ink/70">{t("journey.eventFatigue", { n: EVENT_FATIGUE[event.kind] })}</p>
           <p className="text-ink/70">
             {t("journey.targets", {
@@ -316,6 +349,7 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
                   list: party.map((h) => `${h.name} +${preview.fatigue[h.id] ?? 0}`).join(", ") || "—",
                 })}
                 {preview.days !== 0 && ` · ${t("journey.daysChange", { days: preview.days })}`}
+                {preview.eye > 0 && ` · ${t("journey.eyeChange", { n: preview.eye })}`}
               </p>
               <button type="button" className={`${primary} mt-1`} disabled={pending || applying} onClick={applyConsequences}>
                 {t("journey.applyConsequences")}
@@ -357,6 +391,21 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
         </details>
       )}
     </div>
+  );
+}
+
+function MoriaSelect({ t, value, onChange }: { t: Ctx["t"]; value: Journey["moria"]; onChange: (v: Journey["moria"]) => void }) {
+  return (
+    <label className="flex flex-col">
+      {t("journey.underground")}
+      <select className={input} value={value} onChange={(e) => onChange(e.target.value as Journey["moria"])}>
+        {(["", "upper", "deep"] as const).map((m) => (
+          <option key={m} value={m}>
+            {t(`journey.moria.${m || "none"}`)}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 

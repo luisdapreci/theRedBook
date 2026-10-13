@@ -1,0 +1,324 @@
+{
+  "rolls": [
+    {
+      "id": "moria-journey-events", "name": "Moria Journey Events", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 37 },
+      "rows": [
+        { "roll": "eye", "name": "Deadly Dark", "text": "On a failure the target is Wounded and Eye Awareness rises by 1. Fatigue 3." },
+        { "roll": "1-2", "name": "The Long Dark of Moria", "text": "On a failure everyone gains 2 Shadow (Dread). Fatigue 2." },
+        { "roll": "3-5", "name": "Watchful Eyes", "text": "On a failure the target gains 1 Shadow (Dread) and Eye Awareness rises by 1. Fatigue 2." },
+        { "roll": "6-9", "name": "Endlessly Branching Stairs and Passages", "text": "On a failure add 1 day and the target gains 1 more Fatigue. Either way, roll on the Random Chamber Generator. Fatigue 2." },
+        { "roll": "10", "name": "The Right Way", "text": "On a success the journey is 1 day shorter. Fatigue 1." },
+        { "roll": "gandalf", "name": "Dread and Wonder of Moria", "text": "On a failure the target gains 1 Shadow (Dread); on a success everyone regains 1 Hope. No Fatigue." }
+      ]
+    },
+    {
+      "id": "moria-event-target", "name": "Moria Event Target", "group": "moria", "use": "", "die": "success", "source": { "book": "moria", "page": 37 },
+      "rows": [
+        { "roll": "1-2", "name": "Scouts", "text": "EXPLORE" },
+        { "roll": "3-4", "name": "Look-outs", "text": "AWARENESS" },
+        { "roll": "5-6", "name": "Delvers", "text": "CRAFT" }
+      ]
+    },
+    {
+      "id": "moria-water-peril", "name": "Many Streams and Wells (Peril Table)", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 35 },
+      "rows": [
+        { "roll": "eye", "name": "Lurking Foe", "text": "The water is drinkable, but Orcs or a Nameless Thing lie in wait here." },
+        { "roll": "1-2", "name": "Malice of Durin's Bane", "text": "Drinking gives 2 Shadow (Sorcery); those who fail or are Miserable suffer hallucinations like Moria-madness." },
+        { "roll": "3-4", "name": "Poisoned by the Mines", "text": "In the Deeps, a drinker suffers a severe Endurance loss from poison. Ancient records can identify safe springs." },
+        { "roll": "5-6", "name": "Bitter Water", "text": "A VALOUR test is needed to stomach it; on a failure the hero cannot drink." },
+        { "roll": "7-8", "name": "Orc-Filth", "text": "A drinker suffers a moderate Endurance loss from poison." },
+        { "roll": "9-10", "name": "Icy Cold", "text": "Drinkable, but only flows in late spring and summer." },
+        { "roll": "gandalf", "name": "Pure Water", "text": "Pure, drinkable water." }
+      ]
+    },
+    {
+      "id": "moria-dire-portents", "name": "Dire Portents", "group": "moria", "use": "revelation", "die": "feat", "source": { "book": "moria", "page": 40 },
+      "rows": [
+        { "roll": "eye", "name": "Smoke in the Air", "text": "Ash rises from below: the next Revelation comes from the Ghâsh! table, rolled Favoured." },
+        { "roll": "1", "name": "Cave-in", "text": "Everyone rolls AWARENESS; those who fail suffer a severe Endurance loss." },
+        { "roll": "2", "name": "The Way is Shut", "text": "A door sealed from beyond: on a Journey add 1 day and an extra event; exploring, the obvious way in is closed; no fleeing if foes are near." },
+        { "roll": "3", "name": "Dreadful Dreams", "text": "Everyone gains 1 Shadow (Dread) and 1 Fatigue." },
+        { "roll": "4", "name": "Misfortune", "text": "A random hero loses a weapon or useful item (player's choice)." },
+        { "roll": "5", "name": "Crack in the Floor", "text": "A chasm must be climbed or leapt (ATHLETICS)." },
+        { "roll": "6", "name": "Horror of Death", "text": "A corpse is found; everyone gains 2 Shadow (Dread)." },
+        { "roll": "7", "name": "Lure of the Abyss", "text": "One hero is tempted by their Flaws." },
+        { "roll": "8", "name": "Goblin-feet", "text": "Goblins follow and watch: Hunt Threshold −4 until dealt with; the next Revelation comes from Orc Assault." },
+        { "roll": "9", "name": "Eyes in the Dark", "text": "For the rest of this expedition all Eye Awareness gains are doubled." },
+        { "roll": "10", "name": "Sudden Darkness", "text": "Torches go out; without magical light or nearby daylight the Company is in darkness." },
+        { "roll": "gandalf", "name": "A Light in the Dark", "text": "A chamber lit by daylight from outside dismays Orcs and creatures of darkness." }
+      ]
+    },
+    {
+      "id": "moria-orc-assault", "name": "Orc Assault", "group": "moria", "use": "revelation", "die": "feat", "source": { "book": "moria", "page": 41 },
+      "rows": [
+        { "roll": "eye", "name": "Smoke in the Air", "text": "The next Revelation comes from the Ghâsh! table." },
+        { "roll": "1", "name": "Infamous Orc", "text": "Orcs escort one of the Chiefs of Moria (roll on Moria Orc-chiefs)." },
+        { "roll": "2", "name": "They Have a Cave-troll", "text": "A host of Orcs with a Cave-troll Slinker tries to pen the Company in a dead end." },
+        { "roll": "3", "name": "Orc-slavers", "text": "One hero is captured and taken to a faction stronghold; leave them or attempt a rescue." },
+        { "roll": "4", "name": "Orc-stalkers", "text": "Orcs herd the Company; unless tricked or escaped, the next battle is an Ambush and the heroes are Moderately hindered." },
+        { "roll": "5", "name": "Sudden Ambush!", "text": "An Orc ambush; the AWARENESS roll to avoid surprise loses (1d)." },
+        { "roll": "6", "name": "Orc-sentries", "text": "Patrols ahead: sneak past or fight." },
+        { "roll": "7", "name": "Roaming Cave-troll", "text": "A Great Cave-troll arrives at the worst moment." },
+        { "roll": "8", "name": "Sabotage!", "text": "Goblin mischief: spoiled food, a stolen pony or items, or a lure into peril." },
+        { "roll": "9", "name": "Goblin-sneaks", "text": "Goblins track the Company, tapping the walls: Hunt Threshold −2 until shaken off." },
+        { "roll": "10", "name": "Goblin-trap", "text": "AWARENESS, SCAN or CRAFT may avert it; otherwise a random hero suffers a grievous Endurance loss." },
+        { "roll": "gandalf", "name": "Close Encounter", "text": "A foe is narrowly avoided; roll again to see what it was." }
+      ]
+    },
+    {
+      "id": "moria-terrors-of-the-dark", "name": "Terrors of the Dark", "group": "moria", "use": "revelation", "die": "feat", "source": { "book": "moria", "page": 42 },
+      "rows": [
+        { "roll": "eye", "name": "Doom Approaches", "text": "Smoke in the air: the next Revelation comes from the Ghâsh! table, rolled Ill-favoured." },
+        { "roll": "1", "name": "Stalked by a Nameless Thing", "text": "Unless thrown off the scent, it attacks during the next rest." },
+        { "roll": "2", "name": "Nightmarish Delusions", "text": "One hero gains 2 Shadow (Sorcery); if they gain any, they believe the delusions for a while." },
+        { "roll": "3", "name": "Twisting Paths", "text": "On a Journey add 1 day and an extra event, whose Skill roll loses (1d)." },
+        { "roll": "4", "name": "Orc-horns", "text": "Hunt Threshold −4; the next Revelation comes from Orc Assault." },
+        { "roll": "5", "name": "Unseen Foe", "text": "Something follows: Hunt Threshold −2 until dealt with." },
+        { "roll": "6", "name": "Missing Companion", "text": "A hero, pony or companion wanders off and is lost." },
+        { "roll": "7", "name": "Crumbling Masonry", "text": "A ruined section: passing through is a Skill Endeavour with Resistance 6." },
+        { "roll": "8", "name": "Sight of Horror", "text": "Everyone gains 2 Shadow (Dread)." },
+        { "roll": "9", "name": "The Endless Dark", "text": "Supplies run low: each hero gains 2 Fatigue." },
+        { "roll": "10", "name": "Led Astray", "text": "Clues or a friendly guide lead the Company into a trap." },
+        { "roll": "gandalf", "name": "A Moment of Truth", "text": "A clue points towards a Hidden Landmark." }
+      ]
+    },
+    {
+      "id": "moria-ghash", "name": "Ghâsh!", "group": "moria", "use": "revelation", "die": "feat", "source": { "book": "moria", "page": 42 },
+      "rows": [
+        { "roll": "eye", "name": "Durin's Bane!", "text": "The Balrog engages the Company. Fleeing is the only hope; one hero may stay behind so the rest can fly." },
+        { "roll": "1", "name": "Nameless Horror", "text": "A Nameless Thing slithers up from the depths." },
+        { "roll": "2", "name": "Distant Flames", "text": "The Balrog is seen far off; a successful AWARENESS roll lets the Company flee without a fight." },
+        { "roll": "3", "name": "A Spell of Closing", "text": "A door is sorcerously sealed behind the Company; only counter-magic opens it." },
+        { "roll": "4", "name": "Distant Roar", "text": "Everyone gains 3 Shadow (Dread)." },
+        { "roll": "5", "name": "Power of Udûn!", "text": "All foes in the next combat gain a Moderate advantage and the Flame of Udûn ability." },
+        { "roll": "6", "name": "The Shadow Deepens", "text": "Heroes lose (1d) on any roll hampered by poor sight." },
+        { "roll": "7", "name": "Choking Fumes", "text": "Unless they climb to cleaner air quickly, heroes suffer a severe Endurance loss from suffocation." },
+        { "roll": "8", "name": "Unreasoning Terror", "text": "Everyone gains 2 Shadow (Dread); those who fail want to flee; those who pass may ENHEARTEN the others." },
+        { "roll": "9", "name": "Leaping Flames", "text": "Passing through the flames risks a severe Endurance loss from fire." },
+        { "roll": "10", "name": "Malicious Thought", "text": "Everyone gains 2 Shadow (Sorcery); those who fail unknowingly serve the Balrog's ends." },
+        { "roll": "gandalf", "name": "A Foresight Is on Me", "text": "A hero glimpses the Balrog and knows a quick retreat is wise." }
+      ]
+    },
+    {
+      "id": "moria-chamber-type", "name": "Chamber Type", "group": "moria", "use": "chamber", "die": "feat", "source": { "book": "moria", "page": 44 },
+      "rows": [
+        { "roll": "eye", "name": "Orc-nest", "text": "" },
+        { "roll": "1", "name": "Utility", "text": "" },
+        { "roll": "2", "name": "Storeroom", "text": "" },
+        { "roll": "3", "name": "Small Dwelling", "text": "" },
+        { "roll": "4", "name": "Stairs", "text": "" },
+        { "roll": "5", "name": "Well or Watercourse", "text": "" },
+        { "roll": "6", "name": "Guard Post or Armoury", "text": "" },
+        { "roll": "7", "name": "Forge", "text": "" },
+        { "roll": "8", "name": "Workshop", "text": "" },
+        { "roll": "9", "name": "Large Dwelling", "text": "" },
+        { "roll": "10", "name": "Civic Building", "text": "" },
+        { "roll": "gandalf", "name": "Great Hall", "text": "" }
+      ]
+    },
+    {
+      "id": "moria-chamber-condition", "name": "Chamber Condition", "group": "moria", "use": "chamber", "die": "feat", "source": { "book": "moria", "page": 46 },
+      "rows": [
+        { "roll": "eye", "name": "Held by foes", "text": "" },
+        { "roll": "1", "name": "Blocked", "text": "" },
+        { "roll": "2", "name": "Suspiciously intact", "text": "" },
+        { "roll": "3", "name": "Flooded", "text": "" },
+        { "roll": "4", "name": "Utterly ruined", "text": "" },
+        { "roll": "5", "name": "Goblin-gnawed", "text": "" },
+        { "roll": "6", "name": "Shattered by earthquake", "text": "" },
+        { "roll": "7", "name": "Burnt", "text": "" },
+        { "roll": "8", "name": "Despoiled", "text": "" },
+        { "roll": "9", "name": "Ruined by the passage of time", "text": "" },
+        { "roll": "10", "name": "Mostly intact", "text": "" },
+        { "roll": "gandalf", "name": "A safe place to rest", "text": "" }
+      ]
+    },
+    {
+      "id": "moria-chamber-appearance", "name": "Chamber Appearance", "group": "moria", "use": "chamber", "die": "feat", "source": { "book": "moria", "page": 47 },
+      "rows": [
+        { "roll": "eye", "name": "Shunned", "text": "" },
+        { "roll": "1", "name": "Unfinished", "text": "" },
+        { "roll": "2", "name": "Austere", "text": "" },
+        { "roll": "3", "name": "Ancient", "text": "" },
+        { "roll": "4", "name": "Simple", "text": "" },
+        { "roll": "5", "name": "Heroic", "text": "" },
+        { "roll": "6", "name": "Homely", "text": "" },
+        { "roll": "7", "name": "Richly decorated", "text": "" },
+        { "roll": "8", "name": "Elven", "text": "" },
+        { "roll": "9", "name": "Fortified", "text": "" },
+        { "roll": "10", "name": "Natural", "text": "" },
+        { "roll": "gandalf", "name": "Enchanted", "text": "Roll again; the chamber also holds some Dwarf-magic." }
+      ]
+    },
+    {
+      "id": "moria-chamber-challenge", "name": "Chamber Challenge", "group": "moria", "use": "chamber", "die": "feat", "source": { "book": "moria", "page": 48 },
+      "rows": [
+        { "roll": "eye", "name": "Combat", "text": "An unavoidable peril must be overcome." },
+        { "roll": "1", "name": "None (Desolation)", "text": "Empty and long-abandoned." },
+        { "roll": "2", "name": "ATHLETICS", "text": "Climb or leap obstacles; failure risks injury." },
+        { "roll": "3", "name": "BATTLE", "text": "Enemies close in: ambush, fortify or flee." },
+        { "roll": "4", "name": "ENHEARTEN", "text": "On a failure everyone is Ill-favoured on their next roll." },
+        { "roll": "5", "name": "HEALING", "text": "Noxious fumes; a HEALING roll lets the Company go on." },
+        { "roll": "6", "name": "HUNTING", "text": "Track recent foes; failure raises Eye Awareness by 1." },
+        { "roll": "7", "name": "LORE", "text": "Understand the significance of the place." },
+        { "roll": "8", "name": "RIDDLE", "text": "Find the right way through a maze of passages." },
+        { "roll": "9", "name": "STEALTH", "text": "Failure makes a terrible noise (Drums in the Deep)." },
+        { "roll": "10", "name": "None (Foreshadowing)", "text": "A glimpse of impending doom." },
+        { "roll": "gandalf", "name": "Token of hope", "text": "Something inspires the Company." }
+      ]
+    },
+    {
+      "id": "moria-orc-band-leader", "name": "Orc-band Leader", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 49 },
+      "rows": [
+        { "roll": "eye", "name": "A named Orc leader, a Great Orc Chief or a Great Cave-troll", "text": "" },
+        { "roll": "1-3", "name": "Cave-troll Slinker", "text": "" },
+        { "roll": "4-6", "name": "Great Orc Bodyguard", "text": "" },
+        { "roll": "7-10", "name": "Orc-chieftain", "text": "" },
+        { "roll": "gandalf", "name": "Orc-chieftain, and the Company can take the band by surprise", "text": "" }
+      ]
+    },
+    {
+      "id": "moria-orc-band-foes", "name": "Orc-band Foes (1 die per hero)", "group": "moria", "use": "", "die": "success", "source": { "book": "moria", "page": 49 },
+      "rows": [
+        { "roll": "1", "name": "1 Great Orc Bodyguard", "text": "" },
+        { "roll": "2", "name": "1 Orc Guard and 1 Goblin Archer", "text": "" },
+        { "roll": "3", "name": "2 Orc Soldiers", "text": "" },
+        { "roll": "4", "name": "1 Orc Guard", "text": "" },
+        { "roll": "5", "name": "1 Orc Soldier", "text": "" },
+        { "roll": "6", "name": "1 Goblin Archer", "text": "" }
+      ]
+    },
+    {
+      "id": "moria-false-rumours", "name": "False Rumours (failed LORE)", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 25 },
+      "rows": [
+        { "roll": "eye", "name": "Overheard", "text": "Someone assumes the heroes are rich from Moria; the Company is robbed or attacked that night." },
+        { "roll": "1", "name": "Bad luck", "text": "It's bad luck to speak of that place." },
+        { "roll": "2", "name": "Giants' graves", "text": "Giants are buried under the mountain; let them sleep." },
+        { "roll": "3", "name": "Away down south", "text": "Moria is far south, full of fiery mountains." },
+        { "roll": "4", "name": "Rivers of gold", "text": "A dragon drove the Dwarves out, but it's dead and they have returned." },
+        { "roll": "5", "name": "The maze", "text": "Stray into the maze under the mountain and you are lost forever." },
+        { "roll": "6", "name": "Only Orcs", "text": "Nothing there but Orcs and Goblins." },
+        { "roll": "7", "name": "Cursed treasure", "text": "Piles of Dwarf-jewels, all cursed." },
+        { "roll": "8", "name": "Just a tale", "text": "Moria is a Dwarf-vision from too many cave-mushrooms." },
+        { "roll": "9", "name": "Door by the Glanduin", "text": "Follow the river to its source to find a door." },
+        { "roll": "10", "name": "Poisoned air", "text": "Poison and plague ruined the Dwarves; one breath will kill you." },
+        { "roll": "gandalf", "name": "Overheard by a friend", "text": "A prospective patron or ally hears the mention of Moria." }
+      ]
+    },
+    {
+      "id": "moria-genuine-rumours", "name": "Genuine Rumours (successful LORE)", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 25 },
+      "rows": [
+        { "roll": "eye", "name": "Dáin's ban", "text": "King Dáin forbids the Dwarves to return; only a fool or a thief would defy him." },
+        { "roll": "1", "name": "Pilgrims", "text": "Dwarven pilgrims gather near the Stair Falls east of Moria." },
+        { "roll": "2", "name": "Night in the Dale", "text": "The Dimrill Dale is dangerous after sunset." },
+        { "roll": "3", "name": "Long looted", "text": "Any surviving treasure must be well hidden." },
+        { "roll": "4", "name": "Slavers", "text": "Goblins drag travellers into the mines to labour." },
+        { "roll": "5", "name": "No last stand", "text": "Strange that no tale tells of the last stand of the king." },
+        { "roll": "6", "name": "Carrion birds", "text": "The birds of the Dimrill Dale have a taste for corpses." },
+        { "roll": "7", "name": "Spirit of Caradhras", "text": "Beware the woman whose kiss is the winter wind." },
+        { "roll": "8", "name": "Halls in the heights", "text": "The Dwarves built high as well as deep." },
+        { "roll": "9", "name": "Bad water", "text": "Don't drink from Moria's wells and streams." },
+        { "roll": "10", "name": "Not alone", "text": "Tread lightly; something else is down there." },
+        { "roll": "gandalf", "name": "Overheard by a friend", "text": "A prospective patron or ally hears the mention of Moria." }
+      ]
+    },
+    {
+      "id": "moria-famous-landmarks", "name": "Famous Landmarks (1 icon on LORE)", "group": "moria", "use": "", "die": "success", "source": { "book": "moria", "page": 26 },
+      "rows": [
+        { "roll": "1", "name": "The First Hall", "text": "" },
+        { "roll": "2", "name": "The Second Hall and Durin's Bridge", "text": "" },
+        { "roll": "3", "name": "The Caves of Thrym Thistlebeard", "text": "" },
+        { "roll": "4", "name": "The King's Hall", "text": "" },
+        { "roll": "5", "name": "The Redhorn Gate", "text": "" },
+        { "roll": "6", "name": "Doors of Durin", "text": "" }
+      ]
+    },
+    {
+      "id": "moria-obscure-landmarks", "name": "Obscure Landmarks (2+ icons on LORE)", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 26 },
+      "rows": [
+        { "roll": "eye", "name": "A trap", "text": "Roll again, but the teller is secretly an enemy luring the Company into a trap." },
+        { "roll": "1", "name": "The Mounds of Azanulbizar", "text": "" },
+        { "roll": "2", "name": "The Chamber of Mazarbul", "text": "" },
+        { "roll": "3", "name": "The Vault of Uruktharbun", "text": "" },
+        { "roll": "4", "name": "The Fortress of Malech", "text": "" },
+        { "roll": "5", "name": "The Mountain Galleries", "text": "" },
+        { "roll": "6", "name": "The Halls of the Roadwarden", "text": "" },
+        { "roll": "7", "name": "The Great West Cave", "text": "" },
+        { "roll": "8", "name": "The Imperishable Hall", "text": "" },
+        { "roll": "9", "name": "The Armouries of the Third Deep", "text": "" },
+        { "roll": "10", "name": "The Ledge of Woe", "text": "" },
+        { "roll": "gandalf", "name": "A Hidden Landmark", "text": "Someone knows of a Hidden Landmark, such as Tarloch's Hall." }
+      ]
+    },
+    {
+      "id": "moria-orc-chiefs", "name": "Moria Orc-chiefs", "group": "moria", "use": "", "die": "success", "source": { "book": "moria", "page": 15 },
+      "rows": [
+        { "roll": "1", "name": "Malech One-eye", "text": "Chieftain of the Moria-orcs." },
+        { "roll": "2", "name": "Thu the Firespeaker", "text": "Servant of the Balrog." },
+        { "roll": "3", "name": "Yagul the Snatcher", "text": "Infamous slaver." },
+        { "roll": "4", "name": "Hagrot the Sneak", "text": "Master of the Twenty-first Hall." },
+        { "roll": "5", "name": "Granny Goblin", "text": "Underworld matriarch." },
+        { "roll": "6", "name": "The Mauler of the Armouries", "text": "" }
+      ]
+    },
+    {
+      "id": "moria-gates-status", "name": "Moria Gates Status", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 84 },
+      "rows": [
+        { "roll": "eye", "name": "Shut", "text": "The Company must wait for the Orcs to sally forth." },
+        { "roll": "1-2", "name": "Heavily guarded", "text": "No sneaking in: a double-strength guard-post (four Orcs per hero)." },
+        { "roll": "3-4", "name": "A ruse", "text": "Apparently unguarded; Orcs wait beyond to attack once the heroes cannot flee." },
+        { "roll": "5-8", "name": "Guarded", "text": "A single guard-post of Orcs." },
+        { "roll": "9-10", "name": "Lightly guarded", "text": "Careless sentries: a successful STEALTH roll gets the Company in." },
+        { "roll": "gandalf", "name": "Unguarded", "text": "" }
+      ]
+    },
+    {
+      "id": "redhorn-pass-events", "name": "Redhorn Pass Journey Events", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 119 },
+      "rows": [
+        { "roll": "eye", "name": "Falling Stones and Shifting Snow", "text": "On a failure the target suffers a grievous Endurance loss from falling, everyone else a severe one. Fatigue 4." },
+        { "roll": "1", "name": "Eerie Noises in the Darkness", "text": "On a failure everyone gains 1 Shadow (Dread). Fatigue 3." },
+        { "roll": "2-3", "name": "Bitter Cold", "text": "On a failure the target suffers a severe Endurance loss from cold. Fatigue 3." },
+        { "roll": "4-7", "name": "Blinding Blizzard", "text": "On a failure add 1 day and everyone suffers a moderate Endurance loss from cold. Fatigue 3." },
+        { "roll": "8-10", "name": "A Path Through the Snow", "text": "On a success everyone but the target gains 1 less Fatigue, plus 1 per Success icon. Fatigue 3." },
+        { "roll": "gandalf", "name": "A Gleam of Good Hope", "text": "On a success no Fatigue is gained and everyone regains 1 Hope. Fatigue 1." }
+      ]
+    },
+    {
+      "id": "goblin-village-goods", "name": "Goblin Village Goods for Trade", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 157 },
+      "rows": [
+        { "roll": "eye", "name": "A prisoner from the surface", "text": "" },
+        { "roll": "1", "name": "A crude map", "text": "The way to a Hidden Landmark or an exit from Moria." },
+        { "roll": "2", "name": "An ancient book of Dwarven lore", "text": "" },
+        { "roll": "3", "name": "Goblin-clothing", "text": "Enough for a convincing disguise." },
+        { "roll": "4-7", "name": "A Useful Item", "text": "Success die: 1 traps (HUNTING), 2 waymeat (TRAVEL), 3 healing cordial (HEALING), 4 Dwarven tools (CRAFT), 5 heavy cloak (STEALTH), 6 marked cards (RIDDLE)." },
+        { "roll": "8", "name": "Mysterious and potent mushrooms", "text": "" },
+        { "roll": "9", "name": "Secrets about an Orc-lord", "text": "" },
+        { "roll": "10", "name": "A chunk of looted Mithril", "text": "" },
+        { "roll": "gandalf", "name": "A key", "text": "A key to a locked door, or an item the heroes seek." }
+      ]
+    },
+    {
+      "id": "ledge-of-woe-prisoners", "name": "Prisoners of the Ledge", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 160 },
+      "rows": [
+        { "roll": "eye", "name": "Imri the Traitor", "text": "Tries to lure the Company into Yagul's clutches." },
+        { "roll": "1-2", "name": "A corpse", "text": "A prisoner who died scratching at the gates." },
+        { "roll": "3-4", "name": "Hungry rats", "text": "Little threat, but a hero failing VALOUR with an Eye might slip over the edge." },
+        { "roll": "5-6", "name": "A Goblin from Goblin Village", "text": "Treacherous if freed, but bound to answer fairly in a riddle-game." },
+        { "roll": "7-8", "name": "A rival Orc", "text": "Success die: 1 Udûn, 2-5 Goblin Village, 6 Mordor. Offers a temporary alliance against Malech." },
+        { "roll": "9-10", "name": "A captive", "text": "Success die: 1-3 a Man, 4-5 a Dwarf, 6 an Elf, taken in Dimrill Dale." },
+        { "roll": "gandalf", "name": "A familiar face", "text": "Someone the Company has met before, perhaps even a Wizard." }
+      ]
+    },
+    {
+      "id": "udun-temple-blasphemies", "name": "Udûn-temple's Blasphemies", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 164 },
+      "rows": [
+        { "roll": "eye", "name": "Greater Ceremony", "text": "All Orcs +3 Hate; on arrival every hero gains 3 Shadow (Dread); Eye Awareness gains here are tripled." },
+        { "roll": "1-2", "name": "Lesser Ceremony", "text": "Eye Awareness gains here are doubled." },
+        { "roll": "3-4", "name": "Ceremonial Processions", "text": "Drumming processions distract the Orcs, making sneaking easier." },
+        { "roll": "5-6", "name": "Orcs in the Tunnels", "text": "Orcs travel to or from a rite; they could be followed." },
+        { "roll": "7-10", "name": "Silence in the Temple", "text": "Only the Udûn-cultists are here." },
+        { "roll": "gandalf", "name": "Stupefied by Fumes", "text": "As a Lesser Ceremony, but the Orcs are Weary." }
+      ]
+    }
+  ]
+}

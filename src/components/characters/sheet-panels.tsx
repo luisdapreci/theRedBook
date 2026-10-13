@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent } from "@/content/schemas";
 import type { Character, Derived } from "@/rules/character";
-import { HEAL_SCARS_COST, INJURY_SOURCES, type InjurySource, type Operation } from "@/rules/operations";
+import { DWARF_CULTURES, HEAL_SCARS_COST, INJURY_SOURCES, type InjurySource, type Operation } from "@/rules/operations";
 import type { ShadowSource } from "@/rules/rolls";
 import { STRIDER_FELLOWSHIP } from "@/rules/strider";
 import { INJURY_LEVELS, injuryOperation, type InjuryLevel } from "@/rules/combat";
@@ -88,6 +88,17 @@ export function ShadowPanel({ character, derived, content, busy, run, openRoll }
         <button type="button" className={btn} disabled={busy || !derived.illFavoured} onClick={() => confirm(t("shadow.confirmMadness")) && run({ type: "boutOfMadness" })}>
           {t("shadow.boutOfMadness")}
         </button>
+        {DWARF_CULTURES.includes(character.cultureId) && (
+          <button
+            type="button"
+            className={btn}
+            disabled={busy || !derived.illFavoured}
+            title={t("shadow.moriaMadnessHelp")}
+            onClick={() => confirm(t("shadow.confirmMadness")) && run({ type: "boutOfMadness", moria: true })}
+          >
+            {t("shadow.moriaMadness")}
+          </button>
+        )}
         {character.fellowshipFocus && !character.striderMode && (
           <button type="button" className={btn} disabled={busy} onClick={() => run({ type: "gainShadow", points: 1, scars: 0 })} title={t("shadow.focusHelp")}>
             {t("shadow.focusHarmed", { name: character.fellowshipFocus })}

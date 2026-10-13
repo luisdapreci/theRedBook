@@ -2,10 +2,11 @@
 
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import type { Culture, DistinctiveFeature, Tables } from "@/content/schemas";
+import type { Culture, DistinctiveFeature, RollTable, Tables } from "@/content/schemas";
+import { BOOKS } from "@/content/books";
 import { localName } from "@/lib/localize";
 import { EYE, GANDALF, type FeatFace } from "@/rules/dice";
-import { featEntry, generateNamelessThing, randomName, rollFeat, rollOdds, type NamelessThing } from "@/rules/tools";
+import { featEntry, generateNamelessThing, randomName, rollFeat, rollOdds, rollTable, type NamelessThing } from "@/rules/tools";
 import { Chip } from "@/components/ui/choice";
 
 const panel = "rounded-lg border border-gold/50 bg-parchment-light p-3";
@@ -24,7 +25,80 @@ export function Toolbox({ cultures, features, tables }: Props) {
       <NameGenerator cultures={cultures} features={features} />
       <EncounterTables tables={tables} />
       <NamelessThingGenerator tables={tables} />
+      {tables.rolls.length > 0 && <BookTables tables={tables.rolls} />}
     </div>
+  );
+}
+
+function BookTables({ tables }: { tables: RollTable[] }) {
+  const t = useTranslations("tools");
+  const [tableId, setTableId] = useState(tables[0].id);
+  const [mode, setMode] = useState<"normal" | "favoured" | "ill-favoured">("normal");
+  const [count, setCount] = useState(1);
+  const [results, setResults] = useState<{ value: number; name: string; text: string }[]>([]);
+  const table = tables.find((x) => x.id === tableId) ?? tables[0];
+  const books = [...new Set(tables.map((x) => x.source.book))];
+  const roll = () =>
+    setResults(
+      Array.from({ length: table.die === "success" ? count : 1 }, () => {
+        const r = rollTable(table, mode);
+        return { value: r.value, name: r.row?.name ?? "?", text: r.row?.text ?? "" };
+      }),
+    );
+  return (
+    <section className={`${panel} lg:col-span-2`} aria-label={t("books.title")}>
+      <h2 className="font-display text-xl">{t("books.title")}</h2>
+      <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+        <select
+          className={input}
+          aria-label={t("books.table")}
+          value={table.id}
+          onChange={(e) => {
+            setTableId(e.target.value);
+            setResults([]);
+          }}
+        >
+          {books.map((b) => (
+            <optgroup key={b} label={BOOKS[b]}>
+              {tables
+                .filter((x) => x.source.book === b)
+                .map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.name} (p. {x.source.page})
+                  </option>
+                ))}
+            </optgroup>
+          ))}
+        </select>
+        {table.die === "feat" ? (
+          (["favoured", "ill-favoured"] as const).map((m) => (
+            <Chip key={m} selected={mode === m} onClick={() => setMode(mode === m ? "normal" : m)}>
+              {t(`books.${m}`)}
+            </Chip>
+          ))
+        ) : (
+          <label className="flex items-center gap-1">
+            {t("books.dice")}
+            <input className={`${input} w-16`} type="number" min={1} max={8} value={count} onChange={(e) => setCount(Math.max(1, Math.min(8, Number(e.target.value) || 1)))} />
+          </label>
+        )}
+        <button type="button" className={primary} onClick={roll}>
+          {t("books.roll")}
+        </button>
+      </div>
+      {results.length > 0 && (
+        <ul className="mt-2 flex flex-col gap-1 text-sm" role="status">
+          {results.map((r, i) => (
+            <li key={i} className="rounded-md border border-blood/40 bg-blood/5 p-2">
+              <p className="font-semibold">
+                {table.die === "feat" ? faceLabel(r.value as FeatFace) : r.value} · {r.name}
+              </p>
+              {r.text && <p>{r.text}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 

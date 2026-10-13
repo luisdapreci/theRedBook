@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { ATTRIBUTES, SKILLS_BY_ATTRIBUTE, type SkillId } from "@/rules/constants";
 import type { Character } from "@/rules/character";
-import { councilDice, coversRole, ROLE_SKILL } from "@/rules/activities";
+import { councilDice, coversRole, roleSkill } from "@/rules/activities";
 import type { RollIntent } from "./roll-dialog";
 import type { ActiveActivities } from "./use-encounter";
 
@@ -40,7 +40,15 @@ export function ActivityPanel({ character, activities, openRoll }: { character: 
                 <button
                   type="button"
                   className={primary}
-                  onClick={() => openRoll({ request: { kind: "skill", skill: "travel" }, purpose: { kind: "activity", step: "march" }, label: t("journey.marching"), defaults: { journeying: true } })}
+                  onClick={() =>
+                    openRoll({
+                      request: { kind: "skill", skill: "travel" },
+                      purpose: { kind: "activity", step: "march" },
+                      label: t("journey.marching"),
+                      // Moria p. 37: TRAVEL loses (1d) in the Deeps and the Mines.
+                      defaults: { journeying: true, situation: journey.moria === "deep" ? -1 : undefined },
+                    })
+                  }
                 >
                   {t("journey.marching")}
                 </button>
@@ -53,7 +61,8 @@ export function ActivityPanel({ character, activities, openRoll }: { character: 
           {journey.event && (
             <div className="mt-1">
               <p>
-                {t(`journey.events.${journey.event.kind}`)} · {t(`journey.roles.${journey.event.role}`)} ({tt(`skills.${ROLE_SKILL[journey.event.role]}`)})
+                {t(`journey.events.${journey.event.kind}`)} · {t(`journey.roles.${journey.moria && journey.event.role === "hunter" ? "delver" : journey.event.role}`)} (
+                {tt(`skills.${roleSkill(journey.event.role, journey.moria !== "")}`)})
               </p>
               {journey.event.result ? (
                 <p className={journey.event.result.passed ? "text-green-800" : "text-blood"}>{t(journey.event.result.passed ? "passed" : "failed")}</p>
@@ -63,14 +72,14 @@ export function ActivityPanel({ character, activities, openRoll }: { character: 
                   className={`${primary} mt-1`}
                   onClick={() =>
                     openRoll({
-                      request: { kind: "skill", skill: ROLE_SKILL[journey.event!.role] },
+                      request: { kind: "skill", skill: roleSkill(journey.event!.role, journey.moria !== "") },
                       purpose: { kind: "activity", step: "event" },
                       label: t(`journey.events.${journey.event!.kind}`),
                       defaults: { journeying: true, terrain: journey.event!.terrain === "road" ? 1 : journey.event!.terrain === "hard" ? -1 : undefined },
                     })
                   }
                 >
-                  {t("journey.faceEvent", { skill: tt(`skills.${ROLE_SKILL[journey.event.role]}`) })}
+                  {t("journey.faceEvent", { skill: tt(`skills.${roleSkill(journey.event.role, journey.moria !== "")}`) })}
                 </button>
               ) : (
                 <p className="text-ink/60">{t("journey.notYourRole")}</p>

@@ -2,11 +2,12 @@
 
 import { useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import type { CoreContent } from "@/content/schemas";
+import type { CoreContent, RollTable } from "@/content/schemas";
 import type { CampaignState } from "@/lib/campaign";
 import { localName, localText } from "@/lib/localize";
 import type { Character } from "@/rules/character";
 import { HUNT_MODIFIERS, HUNT_REGIONS, huntThreshold, isRevealed, rollRevelation, startingEye, type HuntModifier, type HuntRegion } from "@/rules/eye";
+import { rollTable } from "@/rules/tools";
 import { runCharacterOperation } from "@/app/characters/actions";
 import { Chip } from "@/components/ui/choice";
 
@@ -17,13 +18,28 @@ const input = "h-9 rounded-md border border-ink/30 bg-white/70 px-2 text-sm";
 type Hero = { id: string; name: string; character: Character };
 
 /** The Eye of Mordor for the Loremaster: Eye Awareness, Hunt threshold and Revelation episodes (p. 169-173). */
-export function EyePanel({ state, patchState, party, content }: { state: CampaignState; patchState: (p: Partial<CampaignState>) => void; party: Hero[]; content: CoreContent }) {
+export function EyePanel({
+  state,
+  patchState,
+  party,
+  content,
+  revelationTables = [],
+}: {
+  state: CampaignState;
+  patchState: (p: Partial<CampaignState>) => void;
+  party: Hero[];
+  content: CoreContent;
+  revelationTables?: RollTable[];
+}) {
   const t = useTranslations("eye");
   const locale = useLocale();
   const [pending, startTransition] = useTransition();
   const [episode, setEpisode] = useState<number | null>(null);
   const [heroId, setHeroId] = useState("");
   const [message, setMessage] = useState<string | null>(null);
+  const [bookTable, setBookTable] = useState(revelationTables[0]?.id ?? "");
+  const [bookMode, setBookMode] = useState<"normal" | "favoured" | "ill-favoured">("normal");
+  const [bookEpisode, setBookEpisode] = useState<{ table: string; name: string; text: string } | null>(null);
   const start = startingEye(party.map((h) => h.character));
   const threshold = huntThreshold(state.huntRegion, state.huntModifiers);
   const revealed = isRevealed(state.eyeAwareness, threshold);
@@ -142,6 +158,54 @@ export function EyePanel({ state, patchState, party, content }: { state: Campaig
           </p>
         )}
       </div>
+
+      {revelationTables.length > 0 && (
+        <div className="mt-3 border-t border-ink/10 pt-2 text-sm">
+          <div className="flex flex-wrap items-center gap-2">
+            <select className={input} aria-label={t("bookTable")} value={bookTable} onChange={(e) => setBookTable(e.target.value)}>
+              {revelationTables.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name} (p. {x.source.page})
+                </option>
+              ))}
+            </select>
+            {(["favoured", "ill-favoured"] as const).map((m) => (
+              <Chip key={m} selected={bookMode === m} onClick={() => setBookMode(bookMode === m ? "normal" : m)}>
+                {t(`modes.${m}`)}
+              </Chip>
+            ))}
+            <button
+              type="button"
+              className={btn}
+              onClick={() => {
+                const table = revelationTables.find((x) => x.id === bookTable) ?? revelationTables[0];
+                const row = rollTable(table, bookMode).row;
+                setBookEpisode({ table: table.name, name: row?.name ?? "?", text: row?.text ?? "" });
+              }}
+            >
+              {t("rollBookTable")}
+            </button>
+          </div>
+          {bookEpisode && (
+            <div className="mt-2 rounded-md border border-blood/40 bg-blood/5 p-2" role="status">
+              <p className="font-semibold">
+                {bookEpisode.table}: {bookEpisode.name}
+              </p>
+              <p>{bookEpisode.text}</p>
+              <button
+                type="button"
+                className={`${btn} mt-2`}
+                onClick={() => {
+                  patchState({ eyeAwareness: start.total });
+                  setBookEpisode(null);
+                }}
+              >
+                {t("played")}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
     </section>
   );
 }

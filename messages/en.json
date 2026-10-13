@@ -108,6 +108,14 @@
       "table": "Table",
       "roll": "Roll the Feat die"
     },
+    "books": {
+      "title": "Book tables",
+      "table": "Table",
+      "favoured": "Favoured",
+      "ill-favoured": "Ill-favoured",
+      "dice": "Dice",
+      "roll": "Roll"
+    },
     "thing": {
       "title": "Nameless Thing",
       "generate": "Create a Nameless Thing",
@@ -255,6 +263,7 @@
     "succumbed": "Lost to the Shadow",
     "hasUsefulItem": "You carry a useful item for this skill",
     "flaws": "Flaws",
+    "moriaMadness": { "distracted": "Distracted (Moria-madness)", "mistrustful": "Mistrustful (Moria-madness)", "blinded": "Blinded (Moria-madness)", "jealous": "Jealous (Moria-madness)" },
     "supportedByFocus": "Supported by a hero whose Focus you are (+2d)",
     "journeying": "Journeying (Strider: Inspired)",
     "darkened": "Cursed item revealed (Darken −1d)",
@@ -561,6 +570,8 @@
       "hardenWill": "Harden Will",
       "confirmHarden": "Replace all your Shadow with one Shadow Scar?",
       "boutOfMadness": "Bout of madness",
+      "moriaMadness": "Bout of Moria-madness",
+      "moriaMadnessHelp": "A Dwarf in Moria may gain the Moria-madness Flaws (Distracted, Mistrustful, Blinded, Jealous) instead of their Shadow Path's.",
       "confirmMadness": "Play out a bout of madness? Shadow is cleared and you gain the next Flaw.",
       "path": "Shadow Path",
       "flawRule": "Rolls a Flaw could plausibly hinder are Ill-favoured.",
@@ -781,8 +792,19 @@
     "raiseHelp": "+1 per Eye rolled and per Shadow point gained outside combat; +1 to +3 for displays of magic.",
     "region": "Region",
     "regions": { "border": "Border Land ({value})", "wild": "Wild Land ({value})", "dark": "Dark Land ({value})" },
-    "modifiers": { "blessing": "Wizard's blessing ({value})", "discreet": "Discreet ({value})", "renown": "Great renown ({value})", "hunted": "Hunted ({value})" },
+    "modifiers": {
+      "blessing": "Wizard's blessing ({value})",
+      "discreet": "Discreet ({value})",
+      "renown": "Great renown ({value})",
+      "hunted": "Hunted ({value})",
+      "fortified": "Fortified hall ({value})",
+      "followed": "Followed ({value})",
+      "stalked": "Stalked ({value})"
+    },
     "rollRevelation": "Roll a Revelation episode",
+    "bookTable": "Revelation table",
+    "modes": { "favoured": "Favoured", "ill-favoured": "Ill-favoured" },
+    "rollBookTable": "Roll on this table",
     "episode": "Revelation episode",
     "hero": "Hero",
     "applyShadow": "Shadow test: 3 (Greed)",
@@ -869,7 +891,8 @@
       "recount-story": { "name": "Recount a Story (Yule)", "text": "Replace one Distinctive Feature (on the sheet)." },
       "strengthen-fellowship": { "name": "Strengthen Fellowship", "text": "+1 Fellowship rating until the next Fellowship Phase. Free for a Captain." },
       "study-magical-items": { "name": "Study Magical Items", "text": "Learn all the qualities of the Company's Marvellous Artefacts and Wondrous Items. Free for a Treasure Hunter." },
-      "write-song": { "name": "Write a Song", "text": "Add a Lay, Song of Victory or Walking-song to the Company's songs. Free for a Champion." }
+      "write-song": { "name": "Write a Song", "text": "Add a Lay, Song of Victory or Walking-song to the Company's songs. Free for a Champion." },
+      "fortify-halls": { "name": "Fortify the Ancient Halls", "text": "In or near Moria, at a Landmark cleansed of foes: its Hunt Threshold rises by 4 until the Enemy retakes it (turn on Fortified hall in the Eye panel there)." }
     },
     "errors": {
       "tooManyFree": "Only one free undertaking.",
@@ -935,14 +958,18 @@
       "targets": "Who can roll: {names}",
       "fatigueSummary": "Fatigue: {list}",
       "daysChange": "{days, plural, =-1 {1 day shorter} =1 {1 day longer} other {# days}}",
+      "eyeChange": "Eye Awareness +{n}",
+      "underground": "Underground",
+      "moria": { "none": "No", "upper": "Moria", "deep": "Moria: Deeps and Mines" },
+      "rollChamber": "Roll a random chamber",
       "applyConsequences": "Apply consequences",
       "arrivedDays": "Journey's end after {days, plural, one {# day} other {# days}}.",
       "arrivalHelp": "Ending the journey adds this Fatigue to each sheet. Then each hero reduces it with a mount's Vigour and a TRAVEL roll.",
       "endJourney": "End the journey and apply Fatigue",
       "log": "Journey log",
       "hex": "Hex {n}",
-      "roles": { "scout": "Scouts", "look-out": "Look-outs", "hunter": "Hunters" },
-      "skills": { "explore": "EXPLORE", "awareness": "AWARENESS", "hunting": "HUNTING" },
+      "roles": { "scout": "Scouts", "look-out": "Look-outs", "hunter": "Hunters", "delver": "Delvers" },
+      "skills": { "explore": "EXPLORE", "awareness": "AWARENESS", "hunting": "HUNTING", "craft": "CRAFT" },
       "events": {
         "terribleMisfortune": "Terrible Misfortune",
         "despair": "Despair",
@@ -950,7 +977,13 @@
         "mishap": "Mishap",
         "shortCut": "Short Cut",
         "chanceMeeting": "Chance-meeting",
-        "joyfulSight": "Joyful Sight"
+        "joyfulSight": "Joyful Sight",
+        "deadlyDark": "Deadly Dark",
+        "longDark": "The Long Dark of Moria",
+        "watchfulEyes": "Watchful Eyes",
+        "branchingPaths": "Endlessly Branching Stairs and Passages",
+        "rightWay": "The Right Way",
+        "dreadAndWonder": "Dread and Wonder of Moria"
       },
       "eventText": {
         "terribleMisfortune": "If the roll fails, the target is Wounded.",
@@ -959,7 +992,13 @@
         "mishap": "If the roll fails, add 1 day to the journey, and the target gains 1 additional Fatigue.",
         "shortCut": "If the roll succeeds, reduce the length of the journey by 1 day.",
         "chanceMeeting": "If the roll succeeds, no Fatigue is gained, and the Loremaster improvises an encounter favouring the Company.",
-        "joyfulSight": "If the roll succeeds, everyone in the Company regains 1 Hope."
+        "joyfulSight": "If the roll succeeds, everyone in the Company regains 1 Hope.",
+        "deadlyDark": "If the roll fails, the target is Wounded and Eye Awareness rises by 1.",
+        "longDark": "If the roll fails, everyone in the Company gains 2 Shadow points (Dread).",
+        "watchfulEyes": "If the roll fails, the target gains 1 Shadow point (Dread) and Eye Awareness rises by 1.",
+        "branchingPaths": "If the roll fails, add 1 day to the journey and the target gains 1 additional Fatigue. Either way, roll a random chamber.",
+        "rightWay": "If the roll succeeds, reduce the length of the journey by 1 day.",
+        "dreadAndWonder": "If the roll fails, the target gains 1 Shadow point (Dread); if it succeeds, everyone regains 1 Hope."
       }
     },
     "council": {

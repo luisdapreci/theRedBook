@@ -41,7 +41,7 @@ export const campaignStateSchema = z.object({
   /** The Eye of Mordor rules are optional (p. 169): heroes' Eyes and Shadow raise Eye Awareness only when on. */
   eyeTracking: z.boolean().catch(false),
   huntRegion: z.enum(["border", "wild", "dark"]).catch("wild"),
-  huntModifiers: z.array(z.enum(["blessing", "discreet", "renown", "hunted"])).max(4).catch([]),
+  huntModifiers: z.array(z.enum(["blessing", "discreet", "renown", "hunted", "fortified", "followed", "stalked"])).max(7).catch([]),
 });
 
 export type CampaignState = z.infer<typeof campaignStateSchema>;

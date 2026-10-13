@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import type { CoreContent } from "@/content/schemas";
+import type { CoreContent, RollTable } from "@/content/schemas";
 import { createClient } from "@/lib/supabase/client";
 import { campaignStateSchema, SEASONS, type CampaignRole, type CampaignState } from "@/lib/campaign";
 import type { RollLogRow } from "@/lib/roll-log";
@@ -35,11 +35,13 @@ type Props = {
   initialRolls: RollLogRow[];
   myCharacters: { id: string; name: string }[];
   content: CoreContent;
+  /** Revelation and chamber tables from the books (Loremaster only). */
+  rollTables?: RollTable[];
   initialEncounter?: Encounter | null;
   initialActivities?: Partial<ActivityData>;
 };
 
-export function CampaignHub({ campaign, me, members, initialRolls, myCharacters, content, initialEncounter = null, initialActivities = {} }: Props) {
+export function CampaignHub({ campaign, me, members, initialRolls, myCharacters, content, rollTables = [], initialEncounter = null, initialActivities = {} }: Props) {
   const t = useTranslations("campaigns");
   const tc = useTranslations("characters");
   const locale = useLocale();
@@ -215,6 +217,7 @@ export function CampaignHub({ campaign, me, members, initialRolls, myCharacters,
             return character && m.characterId ? [{ id: m.characterId, name: character.name, character }] : [];
           })}
           content={content}
+          revelationTables={rollTables.filter((r) => r.use === "revelation")}
         />
       )}
 
@@ -238,6 +241,8 @@ export function CampaignHub({ campaign, me, members, initialRolls, myCharacters,
         })}
         season={state.season}
         pondered={Number(state.pondered) + Number(state.counselled)}
+        onEye={isLm ? (n) => patchState({ eyeAwareness: Math.min(99, state.eyeAwareness + n) }) : undefined}
+        chambers={rollTables.filter((r) => r.use === "chamber")}
       />
 
       <CombatTracker

@@ -12,10 +12,13 @@ export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
 export const EVENT_ROLES = ["scout", "look-out", "hunter"] as const;
 export type EventRole = (typeof EVENT_ROLES)[number];
 export const ROLE_SKILL = { scout: "explore", "look-out": "awareness", hunter: "hunting" } as const;
+/** Underground, Hunters are replaced by Delvers, whose Skill is CRAFT (Moria p. 34). */
+export const roleSkill = (role: EventRole, underground: boolean) => (underground && role === "hunter" ? "craft" : ROLE_SKILL[role]);
 
-export const JOURNEY_EVENTS = ["terribleMisfortune", "despair", "illChoices", "mishap", "shortCut", "chanceMeeting", "joyfulSight"] as const;
+export const MORIA_EVENTS = ["deadlyDark", "longDark", "watchfulEyes", "branchingPaths", "rightWay", "dreadAndWonder"] as const;
+export const JOURNEY_EVENTS = ["terribleMisfortune", "despair", "illChoices", "mishap", "shortCut", "chanceMeeting", "joyfulSight", ...MORIA_EVENTS] as const;
 export type JourneyEvent = (typeof JOURNEY_EVENTS)[number];
-/** Fatigue every hero gains from each event (p. 112). */
+/** Fatigue every hero gains from each event (p. 112; Moria p. 37). */
 export const EVENT_FATIGUE: Record<JourneyEvent, number> = {
   terribleMisfortune: 3,
   despair: 2,
@@ -24,7 +27,23 @@ export const EVENT_FATIGUE: Record<JourneyEvent, number> = {
   shortCut: 1,
   chanceMeeting: 1,
   joyfulSight: 0,
+  deadlyDark: 3,
+  longDark: 2,
+  watchfulEyes: 2,
+  branchingPaths: 2,
+  rightWay: 1,
+  dreadAndWonder: 0,
 };
+
+/** Moria Journey Events table (Moria p. 37). */
+export function moriaEvent(face: FeatFace): JourneyEvent {
+  if (face === EYE) return "deadlyDark";
+  if (face === GANDALF) return "dreadAndWonder";
+  if (face <= 2) return "longDark";
+  if (face <= 5) return "watchfulEyes";
+  if (face <= 9) return "branchingPaths";
+  return "rightWay";
+}
 
 /** Event Target table (p. 112): Success die 1-2 Scouts, 3-4 Look-outs, 5-6 Hunters. */
 export const eventRole = (successDie: number): EventRole => (successDie <= 2 ? "scout" : successDie <= 4 ? "look-out" : "hunter");
@@ -52,17 +71,22 @@ export function rollEvent(
   memoryOfAncientDays: (role: EventRole) => boolean = () => false,
   rng: Rng = cryptoRng,
   pondered: boolean | number = false,
+  underground = false,
 ): { role: EventRole; face: FeatFace; event: JourneyEvent; targetDie: number; region: Region } {
   const targetDie = Math.floor(rng() * 6) + 1;
   const role = eventRole(targetDie);
   const effective = memoryOfAncientDays(role) ? (region === "dark" ? "wild" : "border") : region;
   const rolled = rollTest({ rating: 0, favoured: effective === "border", illFavoured: effective === "dark" }, rng).featKept!;
   const face = ponderFace(rolled, Number(pondered));
-  return { role, face, event: journeyEvent(face), targetDie, region: effective };
+  return { role, face, event: underground ? moriaEvent(face) : journeyEvent(face), targetDie, region: effective };
 }
 
-/** Marching test (p. 110): success 3 hexes + 1 per icon; failure 2 hexes (1 in Autumn or Winter). */
-export const marchDistance = (passed: boolean, icons: number, season: string) => (passed ? 3 + icons : season === "autumn" || season === "winter" ? 1 : 2);
+/**
+ * Marching test (p. 110): success 3 hexes + 1 per icon; failure 2 hexes (1 in Autumn or Winter). Underground
+ * (Moria p. 36, 2 miles a hex): success 6 miles + 2 per icon, failure 2 miles.
+ */
+export const marchDistance = (passed: boolean, icons: number, season: string, underground = false) =>
+  passed ? 3 + icons : underground || season === "autumn" || season === "winter" ? 1 : 2;
 
 const name = z.string().trim().max(80).default("");
 const rollRecord = z.object({ passed: z.boolean(), icons: z.number().int().min(0).max(20), by: z.string().max(60).default("") });
@@ -76,6 +100,8 @@ export const journeySchema = z.object({
   region: z.enum(REGIONS).default("wild"),
   forced: z.boolean().default(false),
   mounted: z.boolean().default(false),
+  /** Underground in Moria (Moria p. 34-37): the Upper levels, or the Deeps and Mines where TRAVEL loses (1d). */
+  moria: z.enum(["", "upper", "deep"]).default(""),
   /** Days added by Mishaps, removed by Short Cuts. */
   extraDays: z.number().int().min(-99).max(99).default(0),
   /** Fatigue gained so far, per character id; applied at the end of the journey (p. 111). */
@@ -141,7 +167,7 @@ export const activityActionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("setEvent"), role: z.enum(EVENT_ROLES), face: z.number().int().min(1).max(12), terrain: z.enum(["normal", "road", "hard"]) }),
   z.object({ type: z.literal("eventDone"), fatigue: z.record(z.string(), z.number().int().min(0).max(9)), days: z.number().int().min(-1).max(1) }),
   z.object({ type: z.literal("enterPeril"), events: z.number().int().min(1).max(9) }),
-  z.object({ type: z.literal("journeySettings"), patch: journeySchema.pick({ region: true, season: true, forced: true, mounted: true, hexes: true }).partial() }),
+  z.object({ type: z.literal("journeySettings"), patch: journeySchema.pick({ region: true, season: true, forced: true, mounted: true, hexes: true, moria: true }).partial() }),
   z.object({ type: z.literal("councilSettings"), patch: councilSchema.pick({ attitude: true, dwarves: true, extraTime: true, resistance: true }).partial() }),
   z.object({ type: z.literal("adjust"), successes: z.number().int().min(-5).max(5), attempts: z.number().int().min(-5).max(5) }),
 ]);
@@ -163,7 +189,7 @@ export function applyActivityAction<K extends ActivityKind>(kind: K, input: Acti
     switch (action.type) {
       case "march": {
         if (j.phase !== "march") return { error: "wrongPhase" };
-        const distance = marchDistance(action.passed, action.icons, j.season);
+        const distance = marchDistance(action.passed, action.icons, j.season, j.moria !== "");
         if (j.position + distance >= j.hexes) {
           j.position = j.hexes;
           j.phase = "arrived";
@@ -177,7 +203,7 @@ export function applyActivityAction<K extends ActivityKind>(kind: K, input: Acti
       }
       case "setEvent":
         if (j.phase !== "event") return { error: "wrongPhase" };
-        j.event = { role: action.role, kind: journeyEvent(action.face), face: action.face, terrain: action.terrain, result: null };
+        j.event = { role: action.role, kind: j.moria ? moriaEvent(action.face) : journeyEvent(action.face), face: action.face, terrain: action.terrain, result: null };
         break;
       case "eventRoll":
         if (!j.event) return { error: "wrongPhase" };
@@ -292,6 +318,8 @@ export function eventConsequences(j: Journey, party: PartyHero[], targetId: stri
   const passed = event.result?.passed ?? false;
   const ops: { characterId: string; op: Operation }[] = [];
   let days = 0;
+  /** Eye Awareness the Loremaster should add (Moria p. 37). */
+  let eye = 0;
   let base = EVENT_FATIGUE[event.kind];
   if (event.kind === "chanceMeeting" && passed) base = 0;
   const fatigue: Record<string, number> = {};
@@ -299,23 +327,31 @@ export function eventConsequences(j: Journey, party: PartyHero[], targetId: stri
     const cram = h.character.virtues.some((v) => v.id === "cram") ? 1 : 0;
     fatigue[h.id] = rangerExempt(h.character, h.armourType) ? 0 : Math.max(0, base - cram);
   }
+  const shadow = (characterId: string, points: number) =>
+    ops.push({ characterId, op: { type: "queueTest", test: { kind: "shadow", source: "dread", points, onFail: "", from: "" } } });
   if (!passed) {
-    if (event.kind === "terribleMisfortune" && targetId && severity) ops.push({ characterId: targetId, op: severity });
-    if (event.kind === "despair") for (const h of party) ops.push({ characterId: h.id, op: { type: "queueTest", test: { kind: "shadow", source: "dread", points: 1, onFail: "", from: "" } } });
-    if (event.kind === "illChoices" && targetId) ops.push({ characterId: targetId, op: { type: "queueTest", test: { kind: "shadow", source: "dread", points: 1, onFail: "", from: "" } } });
-    if (event.kind === "mishap") {
+    if ((event.kind === "terribleMisfortune" || event.kind === "deadlyDark") && targetId && severity) ops.push({ characterId: targetId, op: severity });
+    if (event.kind === "despair") for (const h of party) shadow(h.id, 1);
+    if (event.kind === "longDark") for (const h of party) shadow(h.id, 2);
+    if ((event.kind === "illChoices" || event.kind === "watchfulEyes" || event.kind === "dreadAndWonder") && targetId) shadow(targetId, 1);
+    if (event.kind === "deadlyDark" || event.kind === "watchfulEyes") eye = 1;
+    if (event.kind === "mishap" || event.kind === "branchingPaths") {
       days = 1;
       if (targetId && fatigue[targetId] !== undefined) fatigue[targetId] += 1;
     }
   } else {
-    if (event.kind === "shortCut") days = -1;
-    if (event.kind === "joyfulSight") for (const h of party) ops.push({ characterId: h.id, op: { type: "gainHope", points: 1 } });
+    if (event.kind === "shortCut" || event.kind === "rightWay") days = -1;
+    if (event.kind === "joyfulSight" || event.kind === "dreadAndWonder") for (const h of party) ops.push({ characterId: h.id, op: { type: "gainHope", points: 1 } });
   }
-  return { fatigue, days, ops };
+  return { fatigue, days, ops, eye };
 }
 
-/** Journey length in days (p. 111): one per hex plus extra days; riding halves it, a forced march counts one day per two hexes. */
+/**
+ * Journey length in days (p. 111): one per hex plus extra days; riding halves it, a forced march counts one day per
+ * two hexes. Underground (Moria p. 37): miles / 10, or / 20 on a forced march, with 2 miles to a hex.
+ */
 export function journeyDays(j: Journey, hardHexes = 0): number {
+  if (j.moria) return Math.max(1, Math.ceil(((j.hexes + hardHexes) * 2) / (j.forced ? 20 : 10)) + j.extraDays);
   let days = j.hexes + hardHexes + j.extraDays;
   if (j.mounted || j.forced) days = Math.ceil(days / 2);
   return Math.max(1, days);

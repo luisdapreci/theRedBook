@@ -1,5 +1,5 @@
-import type { Culture, Tables } from "@/content/schemas";
-import { cryptoRng, EYE, GANDALF, SUCCESS_ICON, type FeatFace, type Rng } from "./dice";
+import type { Culture, RollTable, Tables } from "@/content/schemas";
+import { cryptoRng, EYE, GANDALF, rollTest, SUCCESS_ICON, type FeatFace, type Rng } from "./dice";
 
 type FeatColumn<T> = { gandalf: T; rows: T[]; eye: T };
 
@@ -7,6 +7,31 @@ export const featEntry = <T>(col: FeatColumn<T>, face: FeatFace): T => (face ===
 export const rollFeat = (rng: Rng = cryptoRng) => (Math.floor(rng() * 12) + 1) as FeatFace;
 const rollSuccess = (rng: Rng) => Math.floor(rng() * 6) + 1;
 const pick = <T>(list: readonly T[], rng: Rng) => list[Math.floor(rng() * list.length)];
+
+// ---- Book tables ----
+
+/** The row of a table matching a die result (Feat die: 11 = Eye, 12 = Gandalf rune). */
+export function tableRow(table: Pick<RollTable, "rows">, value: number): RollTable["rows"][number] | undefined {
+  return table.rows.find((r) => {
+    if (r.roll === "eye") return value === EYE;
+    if (r.roll === "gandalf") return value === GANDALF;
+    const [lo, hi = lo] = r.roll.split("-").map(Number);
+    return value >= lo && value <= hi;
+  });
+}
+
+/** Faces a table must cover exactly once. */
+export const tableFaces = (die: RollTable["die"]) => (die === "feat" ? Array.from({ length: 12 }, (_, i) => i + 1) : [1, 2, 3, 4, 5, 6]);
+
+/** Rolls a table; Feat die tables may be Favoured or Ill-favoured (keep the better or worse of two, for a hero). */
+export function rollTable(table: RollTable, mode: "normal" | "favoured" | "ill-favoured" = "normal", rng: Rng = cryptoRng) {
+  if (table.die === "success") {
+    const value = rollSuccess(rng);
+    return { value, row: tableRow(table, value) };
+  }
+  const value = mode === "normal" ? rollFeat(rng) : rollTest({ rating: 0, favoured: mode === "favoured", illFavoured: mode === "ill-favoured" }, rng).featKept!;
+  return { value, row: tableRow(table, value) };
+}
 
 // ---- Roll odds ----
 

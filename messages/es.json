@@ -108,6 +108,14 @@
       "table": "Tabla",
       "roll": "Tirar el dado de Proeza"
     },
+    "books": {
+      "title": "Tablas de los libros",
+      "table": "Tabla",
+      "favoured": "Favorable",
+      "ill-favoured": "Desfavorable",
+      "dice": "Dados",
+      "roll": "Tirar"
+    },
     "thing": {
       "title": "Cosa sin Nombre",
       "generate": "Crear una Cosa sin Nombre",
@@ -255,6 +263,7 @@
     "succumbed": "Perdido en la Sombra",
     "hasUsefulItem": "Llevas un objeto útil para esta habilidad",
     "flaws": "Defectos",
+    "moriaMadness": { "distracted": "Distraído (locura de Moria)", "mistrustful": "Desconfiado (locura de Moria)", "blinded": "Cegado (locura de Moria)", "jealous": "Celoso (locura de Moria)" },
     "supportedByFocus": "Apoyo de un héroe cuyo Foco eres tú (+2d)",
     "journeying": "De viaje (Montaraz: Inspirado)",
     "darkened": "Objeto maldito a la vista (Oscurecer −1d)",
@@ -561,6 +570,8 @@
       "hardenWill": "Endurecer voluntad",
       "confirmHarden": "¿Sustituir toda tu Sombra por una Cicatriz de Sombra?",
       "boutOfMadness": "Ataque de locura",
+      "moriaMadness": "Ataque de locura de Moria",
+      "moriaMadnessHelp": "Un Enano en Moria puede ganar los Defectos de la locura de Moria (Distraído, Desconfiado, Cegado, Celoso) en lugar de los de su Senda de la Sombra.",
       "confirmMadness": "¿Interpretar un ataque de locura? La Sombra se elimina y ganas el siguiente Defecto.",
       "path": "Senda de la Sombra",
       "flawRule": "Las tiradas que un Defecto pueda entorpecer son Desfavorecidas.",
@@ -781,8 +792,19 @@
     "raiseHelp": "+1 por cada Ojo y por cada punto de Sombra ganado fuera de combate; de +1 a +3 por exhibiciones de magia.",
     "region": "Región",
     "regions": { "border": "Tierra fronteriza ({value})", "wild": "Tierra salvaje ({value})", "dark": "Tierra oscura ({value})" },
-    "modifiers": { "blessing": "Bendición de un Mago ({value})", "discreet": "Discretos ({value})", "renown": "Gran renombre ({value})", "hunted": "Perseguidos ({value})" },
+    "modifiers": {
+      "blessing": "Bendición de un Mago ({value})",
+      "discreet": "Discretos ({value})",
+      "renown": "Gran renombre ({value})",
+      "hunted": "Perseguidos ({value})",
+      "fortified": "Sala fortificada ({value})",
+      "followed": "Seguidos ({value})",
+      "stalked": "Acechados ({value})"
+    },
     "rollRevelation": "Tirar un episodio de Revelación",
+    "bookTable": "Tabla de Revelación",
+    "modes": { "favoured": "Favorable", "ill-favoured": "Desfavorable" },
+    "rollBookTable": "Tirar en esta tabla",
     "episode": "Episodio de Revelación",
     "hero": "Héroe",
     "applyShadow": "Prueba de Sombra: 3 (Codicia)",
@@ -869,7 +891,8 @@
       "recount-story": { "name": "Contar una historia (Yule)", "text": "Sustituye un Rasgo distintivo (en la hoja)." },
       "strengthen-fellowship": { "name": "Fortalecer la Comunidad", "text": "+1 a la puntuación de Comunidad hasta la próxima Fase de Comunidad. Gratuita para un Capitán." },
       "study-magical-items": { "name": "Estudiar objetos mágicos", "text": "Descubre todas las cualidades de los Artefactos maravillosos y Objetos prodigiosos de la Compañía. Gratuita para un Cazatesoros." },
-      "write-song": { "name": "Escribir una canción", "text": "Añade una Balada, Canción de victoria o Canción de camino a las canciones de la Compañía. Gratuita para un Campeón." }
+      "write-song": { "name": "Escribir una canción", "text": "Añade una Balada, Canción de victoria o Canción de camino a las canciones de la Compañía. Gratuita para un Campeón." },
+      "fortify-halls": { "name": "Fortificar las antiguas salas", "text": "En Moria o cerca, en un Hito limpio de enemigos: su Umbral de Caza sube 4 hasta que el Enemigo lo recupere (activa Sala fortificada en el panel del Ojo allí)." }
     },
     "errors": {
       "tooManyFree": "Solo una empresa gratuita.",
@@ -935,14 +958,18 @@
       "targets": "Pueden tirar: {names}",
       "fatigueSummary": "Fatiga: {list}",
       "daysChange": "{days, plural, =-1 {1 día menos} =1 {1 día más} other {# días}}",
+      "eyeChange": "Atención del Ojo +{n}",
+      "underground": "Bajo tierra",
+      "moria": { "none": "No", "upper": "Moria", "deep": "Moria: Profundidades y Minas" },
+      "rollChamber": "Tirar una cámara al azar",
       "applyConsequences": "Aplicar consecuencias",
       "arrivedDays": "Fin del viaje tras {days, plural, one {# día} other {# días}}.",
       "arrivalHelp": "Al terminar el viaje se suma esta Fatiga a cada hoja. Después cada héroe la reduce con el Vigor de su montura y una tirada de VIAJAR.",
       "endJourney": "Terminar el viaje y aplicar la Fatiga",
       "log": "Diario de viaje",
       "hex": "Hexágono {n}",
-      "roles": { "scout": "Exploradores", "look-out": "Vigías", "hunter": "Cazadores" },
-      "skills": { "explore": "EXPLORAR", "awareness": "ATENCIÓN", "hunting": "CAZA" },
+      "roles": { "scout": "Exploradores", "look-out": "Vigías", "hunter": "Cazadores", "delver": "Excavadores" },
+      "skills": { "explore": "EXPLORAR", "awareness": "ATENCIÓN", "hunting": "CAZA", "craft": "ARTESANÍA" },
       "events": {
         "terribleMisfortune": "Terrible infortunio",
         "despair": "Desesperación",
@@ -950,7 +977,13 @@
         "mishap": "Contratiempo",
         "shortCut": "Atajo",
         "chanceMeeting": "Encuentro fortuito",
-        "joyfulSight": "Visión alegre"
+        "joyfulSight": "Visión alegre",
+        "deadlyDark": "Oscuridad mortal",
+        "longDark": "La larga oscuridad de Moria",
+        "watchfulEyes": "Ojos vigilantes",
+        "branchingPaths": "Escaleras y pasadizos sin fin",
+        "rightWay": "El camino correcto",
+        "dreadAndWonder": "Pavor y maravilla de Moria"
       },
       "eventText": {
         "terribleMisfortune": "Si la tirada falla, el objetivo queda Herido.",
@@ -959,7 +992,13 @@
         "mishap": "Si la tirada falla, el viaje dura 1 día más y el objetivo gana 1 de Fatiga adicional.",
         "shortCut": "Si la tirada tiene éxito, el viaje dura 1 día menos.",
         "chanceMeeting": "Si la tirada tiene éxito, nadie gana Fatiga y el Maestro del Saber improvisa un encuentro favorable a la Compañía.",
-        "joyfulSight": "Si la tirada tiene éxito, todos en la Compañía recuperan 1 de Esperanza."
+        "joyfulSight": "Si la tirada tiene éxito, todos en la Compañía recuperan 1 de Esperanza.",
+        "deadlyDark": "Si la tirada falla, el objetivo queda Herido y la Atención del Ojo sube 1.",
+        "longDark": "Si la tirada falla, todos en la Compañía ganan 2 puntos de Sombra (Pavor).",
+        "watchfulEyes": "Si la tirada falla, el objetivo gana 1 punto de Sombra (Pavor) y la Atención del Ojo sube 1.",
+        "branchingPaths": "Si la tirada falla, el viaje dura 1 día más y el objetivo gana 1 de Fatiga adicional. En cualquier caso, tira una cámara al azar.",
+        "rightWay": "Si la tirada tiene éxito, el viaje dura 1 día menos.",
+        "dreadAndWonder": "Si la tirada falla, el objetivo gana 1 punto de Sombra (Pavor); si tiene éxito, todos recuperan 1 de Esperanza."
       }
     },
     "council": {
