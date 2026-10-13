@@ -1,12 +1,4 @@
 {
-  "virtues": [
-    { "id": "confidence", "name": "Confidence", "culture": null, "text": "Raise your maximum Hope rating by 2 points.", "source": { "book": "core", "page": 80 } },
-    { "id": "dour-handed", "name": "Dour-handed", "culture": null, "text": "When inflicting Special Damage in combat, add +1 to your STRENGTH rating on a Heavy Blow, and +1 to the Feat Die numerical result on a Pierce.", "source": { "book": "core", "page": 80 } },
-    { "id": "hardiness", "name": "Hardiness", "culture": null, "text": "Raise your maximum Endurance rating by 2 points.", "source": { "book": "core", "page": 80 } },
-    { "id": "mastery", "name": "Mastery", "culture": null, "text": "Choose two Skills and make them Favoured.", "source": { "book": "core", "page": 80 } },
-    { "id": "nimbleness", "name": "Nimbleness", "culture": null, "text": "Raise your Parry rating by 1 point.", "source": { "book": "core", "page": 80 } },
-    { "id": "prowess", "name": "Prowess", "culture": null, "text": "Lower one of your Attribute TNs by 1.", "source": { "book": "core", "page": 80 } }
-  ],
   "rewards": [
     { "id": "close-fitting", "name": "Close-fitting", "appliesTo": ["armour", "helm"], "text": "When you make a PROTECTION roll while wearing a close-fitting armour or helm you add +2 to the result.", "source": { "book": "core", "page": 79 } },
     { "id": "cunning-make", "name": "Cunning Make", "appliesTo": ["armour", "helm", "shield"], "text": "Reduce the Load rating of the selected item by 2 (to a minimum of 0 Load).", "source": { "book": "core", "page": 79 } },

@@ -11,6 +11,7 @@ import { ResultCard, type DiceT, type RollEntry } from "@/components/dice/dice-r
 import { deleteCharacter, updateCharacterState } from "@/app/characters/actions";
 import { createClient } from "@/lib/supabase/client";
 import { postRoll } from "@/lib/roll-log";
+import { AdvancementPanel } from "./advancement-panel";
 
 type State = Character["state"];
 
@@ -38,6 +39,7 @@ export function CharacterSheet({
   const rollCount = useRef(0);
 
   const d = deriveStats(content, character);
+  const spellSkills = new Set(character.virtues.filter((v) => v.id === "broken-spells").flatMap((v) => v.skills ?? []));
   const culture = content.cultures.find((c) => c.id === character.cultureId)!;
   const calling = content.callings.find((c) => c.id === character.callingId);
 
@@ -168,6 +170,11 @@ export function CharacterSheet({
                     <span className={character.favouredSkills.includes(s) ? "font-semibold text-blood" : ""}>
                       {character.favouredSkills.includes(s) && "★ "}
                       {t(`terms.skills.${s}`)}
+                      {spellSkills.has(s) && (
+                        <span className="ml-1 text-gold" title={t("characters.brokenSpellsMark")}>
+                          ᛝ
+                        </span>
+                      )}
                     </span>
                     <span className="tracking-widest">
                       {"◆".repeat(character.skills[s])}
@@ -271,6 +278,8 @@ export function CharacterSheet({
           </dl>
         </div>
       </section>
+
+      <AdvancementPanel id={id} character={character} content={content} onChange={setCharacter} />
 
       <form
         action={() => deleteCharacter(id)}

@@ -70,7 +70,8 @@ export type Derived = {
   miserable: boolean;
 };
 
-const sumVirtue = (c: Pick<Character, "virtues">, id: string) => c.virtues.filter((v) => v.id === id).length;
+const sumVirtueEffect = (content: CoreContent, c: Pick<Character, "virtues">, key: "maxHope" | "maxEndurance" | "parry") =>
+  c.virtues.reduce((n, v) => n + (content.virtues.find((x) => x.id === v.id)?.effects?.[key] ?? 0), 0);
 
 /** Load per worn item after Cunning Make (-2) and the Dwarves' Redoubtable halving (p. 34, p. 79). */
 function itemLoad(base: number, cunning: boolean, redoubtable: boolean): number {
@@ -111,9 +112,9 @@ export function deriveStats(content: CoreContent, c: Character): Derived {
     load += itemLoad(shield.load, hasReward("cunning-make", "shield"), false);
   }
 
-  const maxEndurance = c.attributes.strength + culture.derived.endurance + 2 * sumVirtue(c, "hardiness");
-  const maxHope = c.attributes.heart + culture.derived.hope + 2 * sumVirtue(c, "confidence");
-  const parry = c.attributes.wits + culture.derived.parry + sumVirtue(c, "nimbleness");
+  const maxEndurance = c.attributes.strength + culture.derived.endurance + sumVirtueEffect(content, c, "maxEndurance");
+  const maxHope = c.attributes.heart + culture.derived.hope + sumVirtueEffect(content, c, "maxHope");
+  const parry = c.attributes.wits + culture.derived.parry + sumVirtueEffect(content, c, "parry");
   const totalLoad = load + c.state.fatigue;
 
   return {

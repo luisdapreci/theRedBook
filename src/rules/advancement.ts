@@ -1,0 +1,112 @@
+import { z } from "zod";
+import type { CoreContent } from "@/content/schemas";
+import { ATTRIBUTES, COMBAT_PROFICIENCIES, MAX_PROFICIENCY, MAX_SKILL, SKILLS, skillAttribute, type CombatProficiency, type SkillId } from "./constants";
+import { rewardChoiceSchema, virtueChoiceSchema } from "./creation";
+import type { Character } from "./character";
+
+// Core Rulebook p. 119: cost of reaching each new level/rank (index = new level).
+export const EXPERIENCE_COST = [0, 4, 8, 12, 20, 26, 30] as const;
+export const MAX_RANK = 6;
+export const SESSION_POINTS = 3;
+
+const skillId = z.enum(SKILLS as [SkillId, ...SkillId[]]);
+
+/** Purchases made during one Fellowship Phase. */
+export const advancementSchema = z.object({
+  skills: z.array(skillId).max(SKILLS.length),
+  proficiencies: z.array(z.enum(COMBAT_PROFICIENCIES)).max(COMBAT_PROFICIENCIES.length),
+  rank: z
+    .discriminatedUnion("kind", [
+      z.object({ kind: z.literal("valour"), reward: rewardChoiceSchema }),
+      z.object({ kind: z.literal("wisdom"), virtue: virtueChoiceSchema }),
+    ])
+    .optional(),
+});
+
+export type Advancement = z.infer<typeof advancementSchema>;
+export type AdvancementIssue = { field: string; code: string; params?: Record<string, string | number> };
+
+export function advancementCost(c: Character, a: Advancement) {
+  const skillCost = a.skills.reduce((n, s) => n + (EXPERIENCE_COST[c.skills[s] + 1] ?? Infinity), 0);
+  let adventureCost = a.proficiencies.reduce((n, p) => n + (EXPERIENCE_COST[c.proficiencies[p] + 1] ?? Infinity), 0);
+  if (a.rank) adventureCost += EXPERIENCE_COST[(a.rank.kind === "valour" ? c.valour : c.wisdom) + 1] ?? Infinity;
+  return { skillCost, adventureCost };
+}
+
+/** Virtues a hero may take on reaching WISDOM `newWisdom` (p. 80-81). */
+export function availableVirtues(content: CoreContent, c: Character, newWisdom: number) {
+  return content.virtues.filter(
+    (v) =>
+      v.culture === null ||
+      (v.culture === c.cultureId && newWisdom >= 2 && !c.virtues.some((owned) => owned.id === v.id)),
+  );
+}
+
+export function validateVirtueChoice(content: CoreContent, choice: { id: string; skills?: SkillId[]; attribute?: string }): string | null {
+  const virtue = content.virtues.find((v) => v.id === choice.id);
+  if (!virtue) return "unknown";
+  if (virtue.choice === "twoSkills" && new Set(choice.skills ?? []).size !== 2) return "masteryNeedsTwoSkills";
+  if (virtue.choice === "attribute" && !choice.attribute) return "prowessNeedsAttribute";
+  if (virtue.choice === "skillPerAttribute") {
+    const picked = choice.skills ?? [];
+    const ok = picked.length === 3 && ATTRIBUTES.every((a) => picked.some((s) => skillAttribute(s) === a));
+    if (!ok) return "brokenSpellsNeedsSkills";
+  }
+  return null;
+}
+
+export function validateAdvancement(content: CoreContent, c: Character, a: Advancement): AdvancementIssue[] {
+  const issues: AdvancementIssue[] = [];
+  // p. 119: at most one rank per Skill and per Combat Proficiency each Fellowship Phase.
+  if (new Set(a.skills).size !== a.skills.length) issues.push({ field: "skills", code: "oneRankEach" });
+  if (new Set(a.proficiencies).size !== a.proficiencies.length) issues.push({ field: "proficiencies", code: "oneRankEach" });
+  for (const s of a.skills) if (c.skills[s] >= MAX_SKILL) issues.push({ field: "skills", code: "atMaximum", params: { id: s } });
+  for (const p of a.proficiencies) if (c.proficiencies[p] >= MAX_PROFICIENCY) issues.push({ field: "proficiencies", code: "atMaximum", params: { id: p } });
+
+  const rank = a.rank;
+  if (rank) {
+    const current = rank.kind === "valour" ? c.valour : c.wisdom;
+    if (current >= MAX_RANK) issues.push({ field: "rank", code: "atMaximum", params: { id: rank.kind } });
+    if (rank.kind === "wisdom") {
+      const allowed = availableVirtues(content, c, c.wisdom + 1).some((v) => v.id === rank.virtue.id);
+      const problem = allowed ? validateVirtueChoice(content, rank.virtue) : "virtueNotAvailable";
+      if (problem) issues.push({ field: "rank", code: problem });
+    } else {
+      const reward = content.rewards.find((r) => r.id === rank.reward.id);
+      const target = rank.reward.target;
+      const kind = target === "armour" || target === "helm" || target === "shield" ? target : "weapon";
+      const present =
+        (kind === "armour" && c.gear.armour) || (kind === "helm" && c.gear.helm) || (kind === "shield" && c.gear.shield) || (kind === "weapon" && c.gear.weapons.includes(target));
+      if (!reward || !reward.appliesTo.includes(kind) || !present) issues.push({ field: "rank", code: "invalidTarget" });
+      // p. 79: each Reward can be applied only once to the same piece of gear.
+      else if (c.rewards.some((r) => r.id === reward.id && r.target === target)) issues.push({ field: "rank", code: "rewardAlreadyApplied" });
+    }
+  }
+
+  const { skillCost, adventureCost } = advancementCost(c, a);
+  if (skillCost > c.skillPoints) issues.push({ field: "skillPoints", code: "notEnoughPoints", params: { cost: skillCost, have: c.skillPoints } });
+  if (adventureCost > c.adventurePoints) {
+    issues.push({ field: "adventurePoints", code: "notEnoughPoints", params: { cost: adventureCost, have: c.adventurePoints } });
+  }
+  return issues;
+}
+
+export function applyAdvancement(c: Character, a: Advancement): Character {
+  const { skillCost, adventureCost } = advancementCost(c, a);
+  const next: Character = structuredClone(c);
+  for (const s of a.skills) next.skills[s] += 1;
+  for (const p of a.proficiencies as CombatProficiency[]) next.proficiencies[p] += 1;
+  next.skillPoints -= skillCost;
+  next.adventurePoints -= adventureCost;
+  if (a.rank?.kind === "valour") {
+    next.valour += 1;
+    next.rewards.push(a.rank.reward);
+  } else if (a.rank?.kind === "wisdom") {
+    next.wisdom += 1;
+    next.virtues.push(a.rank.virtue);
+    if (a.rank.virtue.id === "mastery") {
+      next.favouredSkills = [...new Set([...next.favouredSkills, ...(a.rank.virtue.skills ?? [])])];
+    }
+  }
+  return next;
+}

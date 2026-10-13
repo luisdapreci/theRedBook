@@ -5,8 +5,9 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getCoreContent } from "@/content";
 import { createClient } from "@/lib/supabase/server";
-import { characterSchema, createCharacter } from "@/rules/character";
+import { characterSchema, createCharacter, type Character } from "@/rules/character";
 import { creationSchema, validateCreation, type CreationIssue } from "@/rules/creation";
+import { advancementSchema, applyAdvancement, validateAdvancement, type AdvancementIssue } from "@/rules/advancement";
 
 export type CreateResult = { issues: CreationIssue[] };
 
@@ -36,23 +37,49 @@ export async function createCharacterAction(input: unknown): Promise<CreateResul
 const stateSchema = characterSchema.shape.state.partial();
 const idSchema = z.uuid();
 
-export async function updateCharacterState(id: string, patch: unknown) {
-  const parsedId = idSchema.safeParse(id);
-  const parsedPatch = stateSchema.safeParse(patch);
-  if (!parsedId.success || !parsedPatch.success) return { ok: false };
-
+/** Read-modify-write of a character; RLS restricts the update to the owner or campaign Loremaster. */
+async function mutateCharacter(id: string, change: (c: Character) => Character | { error: string }) {
+  if (!idSchema.safeParse(id).success) return { ok: false as const };
   const supabase = await createClient();
-  const { data: row } = await supabase.from("characters").select("data").eq("id", parsedId.data).single();
+  const { data: row } = await supabase.from("characters").select("data").eq("id", id).single();
   const current = characterSchema.safeParse(row?.data);
-  if (!current.success) return { ok: false };
+  if (!current.success) return { ok: false as const };
+  const next = change(current.data);
+  if ("error" in next) return { ok: false as const, error: next.error };
+  const { error, count } = await supabase.from("characters").update({ data: next }, { count: "exact" }).eq("id", id);
+  return { ok: !error && count === 1, character: next };
+}
 
-  const next = { ...current.data, state: { ...current.data.state, ...parsedPatch.data } };
-  // RLS restricts the update to the owner; zero rows means not allowed.
-  const { error, count } = await supabase
-    .from("characters")
-    .update({ data: next }, { count: "exact" })
-    .eq("id", parsedId.data);
-  return { ok: !error && count === 1 };
+export async function updateCharacterState(id: string, patch: unknown) {
+  const parsedPatch = stateSchema.safeParse(patch);
+  if (!parsedPatch.success) return { ok: false };
+  const res = await mutateCharacter(id, (c) => ({ ...c, state: { ...c.state, ...parsedPatch.data } }));
+  return { ok: res.ok };
+}
+
+const pointsDelta = z.object({ skill: z.number().int().min(-100).max(100), adventure: z.number().int().min(-100).max(100) });
+
+export async function awardPoints(id: string, delta: unknown) {
+  const parsed = pointsDelta.safeParse(delta);
+  if (!parsed.success) return { ok: false };
+  const res = await mutateCharacter(id, (c) => ({
+    ...c,
+    skillPoints: Math.max(0, c.skillPoints + parsed.data.skill),
+    adventurePoints: Math.max(0, c.adventurePoints + parsed.data.adventure),
+  }));
+  return { ok: res.ok, character: res.ok ? res.character : undefined };
+}
+
+export async function advanceCharacter(id: string, input: unknown) {
+  const parsed = advancementSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, issues: [{ field: "", code: "invalid" }] as AdvancementIssue[] };
+  const content = getCoreContent();
+  let issues: AdvancementIssue[] = [];
+  const res = await mutateCharacter(id, (c) => {
+    issues = validateAdvancement(content, c, parsed.data);
+    return issues.length ? { error: "invalid" } : applyAdvancement(c, parsed.data);
+  });
+  return { ok: res.ok, issues, character: res.ok ? res.character : undefined };
 }
 
 export async function deleteCharacter(id: string) {

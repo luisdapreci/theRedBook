@@ -98,6 +98,10 @@ export const virtueSchema = namedText.extend({
   source: sourceRef,
   /** Generic virtues are available at creation; cultural ones from WISDOM 2. */
   culture: id.nullable(),
+  effects: z
+    .object({ maxHope: z.number().int().optional(), maxEndurance: z.number().int().optional(), parry: z.number().int().optional() })
+    .optional(),
+  choice: z.enum(["twoSkills", "attribute", "skillPerAttribute"]).optional(),
 });
 
 export const rewardSchema = namedText.extend({
