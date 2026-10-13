@@ -19,6 +19,7 @@ import { CombatPanel } from "./combat-panel";
 import { useCampaignEncounter } from "./use-encounter";
 import { runEncounterAction } from "@/app/campaigns/encounter-actions";
 import { runActivityAction } from "@/app/campaigns/activity-actions";
+import { spendFellowship } from "@/app/campaigns/fellowship-actions";
 import type { EncounterAction } from "@/rules/combat";
 import type { ActivityKind } from "@/rules/activities";
 import { ActivityPanel } from "./activity-panel";
@@ -53,7 +54,8 @@ export function CharacterSheet({
   const pending = useRef<Partial<State>>({});
 
   const d = deriveStats(content, character);
-  const { active, setActive, activities, setActivities, party } = useCampaignEncounter(campaignIds);
+  const { active, setActive, activities, setActivities, campaign, setCampaign, party } = useCampaignEncounter(campaignIds);
+  const patrons = campaign ? campaign.state.patrons.flatMap((p) => content.patrons.filter((x) => x.id === p)) : [];
   const spellSkills = new Set(character.virtues.filter((v) => v.id === "broken-spells").flatMap((v) => v.skills ?? []));
   const culture = content.cultures.find((c) => c.id === character.cultureId)!;
   const calling = content.callings.find((c) => c.id === character.callingId);
@@ -392,6 +394,20 @@ export function CharacterSheet({
           onEye={(delta) => patchState({ eyeAwareness: Math.max(0, character.state.eyeAwareness + delta) })}
           onEncounter={active ? onEncounter : undefined}
           onActivity={activities ? onActivity : undefined}
+          patrons={
+            campaign && patrons.length
+              ? {
+                  list: patrons,
+                  pool: campaign.state.fellowship,
+                  spend: (points) =>
+                    startOperation(async () => {
+                      const res = await spendFellowship(campaign.id, points);
+                      if (res.ok) setCampaign((c) => (c && c.id === campaign.id ? { ...c, state: { ...c.state, fellowship: res.left ?? 0 } } : c));
+                      setEvents([res.ok ? { code: "fellowshipSpent", params: { points, left: res.left ?? 0 } } : { code: "error.notEnoughFellowship" }]);
+                    }),
+                }
+              : undefined
+          }
         />
       )}
     </div>

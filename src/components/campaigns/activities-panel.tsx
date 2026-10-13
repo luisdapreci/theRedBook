@@ -42,10 +42,11 @@ type Props = {
   onChange: <K extends ActivityKind>(kind: K, data: ActivityData[K] | null) => void;
   party: PartyHero[];
   season: CampaignState["season"];
+  pondered?: boolean;
 };
 
 /** Journeys (p. 108-118), councils (p. 104-108) and skill endeavours (p. 131-133), run by the Loremaster. */
-export function ActivitiesPanel({ campaignId, isLm, activities, onChange, party, season }: Props) {
+export function ActivitiesPanel({ campaignId, isLm, activities, onChange, party, season, pondered = false }: Props) {
   const t = useTranslations("activities");
   const [pending, startTransition] = useTransition();
   const [messages, setMessages] = useState<string[]>([]);
@@ -77,7 +78,7 @@ export function ActivitiesPanel({ campaignId, isLm, activities, onChange, party,
     });
 
   const nameOf = (id: string) => party.find((h) => h.id === id)?.name ?? "";
-  const ctx = { t, pending, isLm, act, start, end, party, nameOf, season, setMessages };
+  const ctx = { t, pending, isLm, act, start, end, party, nameOf, season, pondered, setMessages };
 
   return (
     <section className={panel} aria-label={t("title")}>
@@ -108,6 +109,7 @@ type Ctx = {
   party: PartyHero[];
   nameOf: (id: string) => string;
   season: CampaignState["season"];
+  pondered: boolean;
   setMessages: (m: string[]) => void;
 };
 
@@ -166,7 +168,7 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
     party.some((h) => h.character.journeyRole === role && h.character.virtues.some((v) => v.id === "memory-of-ancient-days"));
 
   const rollTheEvent = () => {
-    const r = rollEvent(journey.region, memory);
+    const r = rollEvent(journey.region, memory, undefined, ctx.pondered);
     ctx.setMessages([t("journey.eventRolled", { die: r.targetDie, role: t(`journey.roles.${r.role}`), event: t(`journey.events.${r.event}`) })]);
     act("journey", { type: "setEvent", role: r.role, face: r.face, terrain });
   };

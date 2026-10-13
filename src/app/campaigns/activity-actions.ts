@@ -1,10 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { getCoreContent } from "@/content";
 import { createClient } from "@/lib/supabase/server";
-import { characterSchema } from "@/rules/character";
-import { applyOperation, type Operation } from "@/rules/operations";
 import {
   ACTIVITY_KINDS,
   activityActionSchema,
@@ -15,6 +12,7 @@ import {
   type ActivityData,
   type ActivityKind,
 } from "@/rules/activities";
+import { applyToHeroes } from "./hero-updates";
 
 const uuid = z.uuid();
 const kindSchema = z.enum(ACTIVITY_KINDS);
@@ -56,23 +54,11 @@ export async function endActivity(campaignId: string, kind: unknown, applyFatigu
       const ids = Object.keys(journey.data.fatigue);
       const { data: members } = await supabase.from("campaign_members").select("character_id").eq("campaign_id", campaignId);
       const party = [...new Set([...ids, ...(members ?? []).flatMap((m) => (m.character_id ? [m.character_id as string] : []))])];
-      await applyToHeroes(supabase, party, (id) => ({ type: "addFatigue", points: (journey.data.fatigue[id] ?? 0) + forced }));
+      await applyToHeroes(supabase, party, (id) => [{ type: "addFatigue", points: (journey.data.fatigue[id] ?? 0) + forced }]);
     }
   }
   const { error } = await supabase.from("activities").delete().eq("campaign_id", campaignId).eq("kind", k.data);
   return { ok: !error };
-}
-
-async function applyToHeroes(supabase: Awaited<ReturnType<typeof createClient>>, ids: string[], opFor: (id: string) => Operation) {
-  if (!ids.length) return;
-  const content = getCoreContent();
-  const { data: rows } = await supabase.from("characters").select("id, data").in("id", ids);
-  for (const row of rows ?? []) {
-    const parsed = characterSchema.safeParse(row.data);
-    if (!parsed.success) continue;
-    const out = applyOperation(content, parsed.data, opFor(row.id as string));
-    if (!("error" in out)) await supabase.from("characters").update({ data: out.character }).eq("id", row.id);
-  }
 }
 
 export type ActivityResult<K extends ActivityKind = ActivityKind> = { ok: boolean; error?: string; data?: ActivityData[K]; events?: string[] };

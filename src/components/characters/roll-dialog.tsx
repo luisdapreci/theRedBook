@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import type { CoreContent } from "@/content/schemas";
+import type { CoreContent, Patron } from "@/content/schemas";
 import { resolveWeapon, type Character } from "@/rules/character";
 import { EYE, rollTest, successDiceCount, type RollResult } from "@/rules/dice";
 import { analyzeAttack, buildRoll, firstAidDays, shadowReduction, woundSeverity, type RollChoices, type RollRequest } from "@/rules/rolls";
@@ -51,9 +51,11 @@ type Props = {
   onEncounter?: (action: EncounterAction) => void;
   /** Record a Marching, journey event, council or endeavour roll. */
   onActivity?: (step: ActivityStep, r: { passed: boolean; icons: number }) => void;
+  /** The Company's Patrons and Fellowship pool (p. 52). */
+  patrons?: { list: Patron[]; pool: number; spend: (points: number) => void };
 };
 
-export function RollDialog({ intent, character, content, onClose, onRolled, onOperation, onWound, onEye, onEncounter, onActivity }: Props) {
+export function RollDialog({ intent, character, content, onClose, onRolled, onOperation, onWound, onEye, onEncounter, onActivity, patrons }: Props) {
   const t = useTranslations("sheet");
   const td = useTranslations("dice");
   const locale = useLocale();
@@ -88,8 +90,26 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
     setEyeNoted(false);
     const spend: Operation | null = built.hopeCost || built.shadowCost ? { type: "spendRoll", hope: built.hopeCost, shadow: built.shadowCost } : null;
     onRolled({ result: r, options: built.options, label: intent.label, spend });
+    if (choices.patron) patrons?.spend(1);
     // Only the first roll counts towards a journey, council or endeavour.
     if (intent.purpose.kind === "activity" && counter.current === 1) onActivity?.(intent.purpose.step, { passed: Boolean(r.passed), icons: r.passed ? r.icons : 0 });
+  };
+
+  const pool = patrons?.pool ?? 0;
+  const kind = intent.request.kind;
+  const favouredPatron = patrons?.list.find(
+    (p) => (p.advantage === "favouredCombat" && (kind === "attack" || kind === "protection")) || (p.advantage === "favouredShadow" && kind === "shadow"),
+  );
+  const rerollPatron = patrons?.list.find((p) => p.advantage === "rerollAll");
+  // Círdan (p. 52): roll all dice again with the same options, for 1 Fellowship.
+  const reroll = () => {
+    if (!rolled) return;
+    const r = rollTest(rolled.options);
+    counter.current += 1;
+    setRolled({ id: counter.current, options: rolled.options, result: r });
+    setApplied(false);
+    onRolled({ result: r, options: rolled.options, label: intent.label, spend: null });
+    patrons?.spend(1);
   };
 
   const attack = intent.request.kind === "attack" ? intent.request : null;
@@ -185,6 +205,20 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
           <Chip selected={Boolean(choices.favoured)} onClick={() => set({ favoured: !choices.favoured })}>
             {td("favoured")}
           </Chip>
+          {favouredPatron && (
+            <Chip
+              selected={Boolean(choices.patron)}
+              disabled={pool < 1 && !choices.patron}
+              onClick={() => set({ patron: choices.patron ? undefined : localName(favouredPatron, locale) })}
+            >
+              {t("patronFavoured", { name: localName(favouredPatron, locale), pool })}
+            </Chip>
+          )}
+          {(built.options.weary || choices.songLifted) && (
+            <Chip selected={Boolean(choices.songLifted)} onClick={() => set({ songLifted: !choices.songLifted })}>
+              {t("songLifted")}
+            </Chip>
+          )}
           <Chip selected={Boolean(choices.illFavoured)} onClick={() => set({ illFavoured: !choices.illFavoured })}>
             {td("illFavoured")}
           </Chip>
@@ -238,6 +272,12 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
         {rolled && result && (
           <div className="mt-4 flex flex-col gap-2">
             <ResultCard entry={rolled} t={td as DiceT} large />
+
+            {rerollPatron && pool >= 1 && intent.purpose.kind !== "activity" && (
+              <button type="button" onClick={reroll} className="self-start rounded-md border border-ink/30 px-2 py-1 text-sm hover:border-blood">
+                {t("patronReroll", { name: localName(rerollPatron, locale), pool })}
+              </button>
+            )}
 
             {outcome?.hit && intent.target && onEncounter && !applied && (
               <FoeHit

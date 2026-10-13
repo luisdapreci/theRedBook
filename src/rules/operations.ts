@@ -8,6 +8,9 @@ import { striderStartingEye } from "./strider";
 import { CONDITIONS, INJURY_LEVELS, pendingTestSchema, STANCES, type Condition } from "./combat-state";
 import { EYE, GANDALF } from "./dice";
 
+/** Heal Scars (p. 121): Adventure points per Shadow Scar removed. */
+export const HEAL_SCARS_COST = 5;
+
 const skillId = z.enum(SKILLS as [SkillId, ...SkillId[]]);
 const small = z.number().int().min(0).max(30);
 const gearId = z.string().regex(/^[a-z0-9-]+$/);
@@ -83,6 +86,9 @@ export const operationSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("treasury"), uid: z.string(), target: z.string() }),
   // Raise an Heir (Yule undertaking, p. 56, 121).
   z.object({ type: z.literal("raiseHeir"), name: z.string().trim().max(60).default(""), points: z.number().int().min(1).max(5) }),
+  // Yule undertakings (p. 121-122).
+  z.object({ type: z.literal("healScars") }),
+  z.object({ type: z.literal("recountStory"), from: gearId, to: gearId }),
   // Combat (p. 94-103).
   z.object({
     type: z.literal("setCombat"),
@@ -215,6 +221,8 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
       // Strider Mode p. 13: Eye Awareness resets to its starting value.
       if (c.striderMode) c.state.eyeAwareness = striderStartingEye(c);
       if (op.yule) {
+        // p. 120: a year passes at Yule.
+        if (c.age) c.age += 1;
         c.skillPoints += c.attributes.wits;
         events.push({ code: "yuleSkillPoints", params: { points: c.attributes.wits } });
       }
@@ -436,6 +444,21 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
       c.heir = { name: op.name || c.heir.name, reserve: c.heir.reserve + points };
       events.push({ code: "heirRaised", params: { name: c.heir.name, reserve: c.heir.reserve } });
       if (c.heir.reserve >= HEIR_READY) events.push({ code: "heirReady" });
+      break;
+    }
+    case "healScars": {
+      if (c.state.shadowScars === 0) return { error: "noScars" };
+      if (c.adventurePoints < HEAL_SCARS_COST) return { error: "notEnoughAdventurePoints" };
+      c.adventurePoints -= HEAL_SCARS_COST;
+      c.state.shadowScars -= 1;
+      events.push({ code: "scarHealed" });
+      break;
+    }
+    case "recountStory": {
+      const i = c.distinctiveFeatures.indexOf(op.from);
+      if (i < 0 || op.from === "strider" || c.distinctiveFeatures.includes(op.to) || !content.distinctiveFeatures.some((f) => f.id === op.to)) return { error: "invalidFeature" };
+      c.distinctiveFeatures[i] = op.to;
+      events.push({ code: "featureChanged" });
       break;
     }
     case "setCombat": {

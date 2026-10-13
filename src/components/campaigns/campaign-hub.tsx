@@ -16,6 +16,7 @@ import { activityDataSchema, ACTIVITY_KINDS, type ActivityData, type ActivityKin
 import { RollFeed } from "./roll-feed";
 import { CombatTracker } from "./combat-tracker";
 import { ActivitiesPanel } from "./activities-panel";
+import { FellowshipPanel } from "./fellowship-panel";
 
 export type HubMember = {
   userId: string;
@@ -190,6 +191,19 @@ export function CampaignHub({ campaign, me, members, initialRolls, myCharacters,
         </div>
       </section>
 
+      <FellowshipPanel
+        campaignId={campaign.id}
+        isLm={isLm}
+        state={state}
+        patchState={patchState}
+        onState={setState}
+        party={members.flatMap((m) => {
+          const character = m.characterId ? characters.get(m.characterId) : undefined;
+          return character && m.characterId ? [{ id: m.characterId, name: character.name, character }] : [];
+        })}
+        content={content}
+      />
+
       <ActivitiesPanel
         campaignId={campaign.id}
         isLm={isLm}
@@ -209,6 +223,7 @@ export function CampaignHub({ campaign, me, members, initialRolls, myCharacters,
             : [];
         })}
         season={state.season}
+        pondered={state.pondered}
       />
 
       <CombatTracker

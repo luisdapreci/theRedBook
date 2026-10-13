@@ -56,7 +56,11 @@ export type RollChoices = {
   desperateCourage?: boolean;
   bonusDice?: number;
   penaltyDice?: number;
+  /** The hero sang a song successfully this venture. */
+  songLifted?: boolean;
   favoured?: boolean;
+  /** A Patron's advantage paid with Fellowship makes the roll Favoured (p. 52); holds the Patron's name. */
+  patron?: string;
   illFavoured?: boolean;
   tn?: number;
 };
@@ -237,6 +241,11 @@ export function buildRoll(content: CoreContent, c: Character, req: RollRequest, 
   // Rune-scored gear ignores Weary and Miserable for its own rolls (p. 166-167).
   o.weary = d.weary && !ctx.ignoreConditions;
   o.miserable = d.miserable && !ctx.ignoreConditions;
+  // Singing Songs (p. 123): a successful SONG roll ignores Weary for the venture.
+  if (o.weary && choices.songLifted) {
+    o.weary = false;
+    notes.push({ code: "condition.songLifted" });
+  }
   if (o.weary) notes.push({ code: "condition.weary" });
   if (o.miserable) notes.push({ code: "condition.miserable" });
   if (d.illFavoured) {
@@ -343,6 +352,10 @@ export function buildRoll(content: CoreContent, c: Character, req: RollRequest, 
   if (choices.favoured) {
     o.favoured = true;
     notes.push({ code: "favoured.manual" });
+  }
+  if (choices.patron) {
+    o.favoured = true;
+    notes.push({ code: "favoured.patron", params: { name: choices.patron } });
   }
   if (choices.illFavoured) {
     o.illFavoured = true;

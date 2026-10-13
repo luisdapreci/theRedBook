@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent } from "@/content/schemas";
 import type { Character, Derived } from "@/rules/character";
-import { INJURY_SOURCES, type InjurySource, type Operation } from "@/rules/operations";
+import { HEAL_SCARS_COST, INJURY_SOURCES, type InjurySource, type Operation } from "@/rules/operations";
 import type { ShadowSource } from "@/rules/rolls";
 import { STRIDER_FELLOWSHIP } from "@/rules/strider";
 import { INJURY_LEVELS, injuryRoll, type InjuryLevel } from "@/rules/combat";
@@ -221,11 +221,16 @@ export function WoundsPanel({ character, busy, run, openRoll, onTakeWound }: Pan
   );
 }
 
-export function RecoveryPanel({ derived, busy, run, openRoll, character }: PanelProps) {
+export function RecoveryPanel({ derived, content, busy, run, openRoll, character }: PanelProps) {
   const t = useTranslations("sheet");
+  const tt = useTranslations("terms");
+  const locale = useLocale();
   const [safe, setSafe] = useState(false);
   const [shadowRemoved, setShadowRemoved] = useState(0);
   const [yule, setYule] = useState(false);
+  const replaceable = character.distinctiveFeatures.filter((f) => f !== "strider");
+  const [story, setStory] = useState({ from: replaceable[0] ?? "", to: "" });
+  const newFeatures = content.distinctiveFeatures.filter((f) => f.id !== "strider" && !character.distinctiveFeatures.includes(f.id));
   return (
     <section className={panel}>
       <h2 className="font-display text-xl">{t("recovery.title")}</h2>
@@ -267,6 +272,62 @@ export function RecoveryPanel({ derived, busy, run, openRoll, character }: Panel
           {t("recovery.apply")}
         </button>
       </div>
+      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-ink/10 pt-3 text-sm">
+        <span className="font-semibold">{t("undertakings.title")}</span>
+        <button
+          type="button"
+          className={btn}
+          disabled={busy || character.state.shadowScars === 0 || character.adventurePoints < HEAL_SCARS_COST}
+          onClick={() => run({ type: "healScars" })}
+          title={t("undertakings.healScarsHelp", { cost: HEAL_SCARS_COST })}
+        >
+          {t("undertakings.healScars", { cost: HEAL_SCARS_COST })}
+        </button>
+        {character.virtues.some((v) => v.id === "strange-as-news-from-bree") && (
+          <>
+            {(["insight", "riddle"] as const).map((skill) => (
+              <button
+                key={skill}
+                type="button"
+                className={btn}
+                onClick={() => openRoll({ request: { kind: "skill", skill }, purpose: { kind: "plain" }, label: t("undertakings.newsFromBree", { skill: tt(`skills.${skill}`) }) })}
+              >
+                {t("undertakings.newsFromBree", { skill: tt(`skills.${skill}`) })}
+              </button>
+            ))}
+          </>
+        )}
+      </div>
+      {replaceable.length > 0 && (
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+          <span>{t("undertakings.recountStory")}</span>
+          <select className={input} aria-label={t("undertakings.replace")} value={story.from} onChange={(e) => setStory({ ...story, from: e.target.value })}>
+            {replaceable.map((f) => {
+              const def = content.distinctiveFeatures.find((x) => x.id === f);
+              return (
+                <option key={f} value={f}>
+                  {def ? localName(def, locale) : f}
+                </option>
+              );
+            })}
+          </select>
+          →
+          <select className={input} aria-label={t("undertakings.with")} value={story.to} onChange={(e) => setStory({ ...story, to: e.target.value })}>
+            <option value="">—</option>
+            {newFeatures.map((f) => (
+              <option key={f.id} value={f.id}>
+                {localName(f, locale)}
+              </option>
+            ))}
+          </select>
+          <button type="button" className={btn} disabled={busy || !story.from || !story.to} onClick={() => {
+              run({ type: "recountStory", from: story.from, to: story.to });
+              setStory({ from: story.to, to: "" });
+            }}>
+            {t("apply")}
+          </button>
+        </div>
+      )}
       <p className="mt-2 text-xs text-ink/60">{t("recovery.help")}</p>
     </section>
   );

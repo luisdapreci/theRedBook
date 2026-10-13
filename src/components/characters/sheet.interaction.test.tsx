@@ -60,6 +60,15 @@ function setup(patch: (c: Character) => void = () => {}) {
 }
 
 describe("character sheet interactions", () => {
+  it("heals a Shadow Scar with Adventure points", async () => {
+    setup((c) => {
+      c.state.shadowScars = 1;
+      c.adventurePoints = 5;
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Heal Scars (5 AP)" }));
+    await waitFor(() => expect(screen.getByText("A Shadow Scar heals.")).toBeTruthy());
+    expect(stored.state.shadowScars).toBe(0);
+  });
   it("records a council roll in the live council only once", () => {
     setup();
     cleanup();

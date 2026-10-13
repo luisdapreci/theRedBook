@@ -12,6 +12,7 @@ import { CombatTracker } from "./combat-tracker";
 import { ActivitiesPanel } from "./activities-panel";
 import { ActivityPanel } from "@/components/characters/activity-panel";
 import { councilSchema, endeavourSchema, journeySchema, type ActivityData } from "@/rules/activities";
+import { campaignStateSchema } from "@/lib/campaign";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
 vi.mock("@/app/campaigns/encounter-actions", () => ({ startEncounter: vi.fn(), endEncounter: vi.fn(), runEncounterAction: vi.fn() }));
@@ -45,7 +46,7 @@ describe("CampaignHub", () => {
     renderToStaticMarkup(
       <NextIntlClientProvider locale="en" messages={en}>
         <CampaignHub
-          campaign={{ id: "c1", name: "Tales", joinCode: "ABCD1234", isOwner: role === "loremaster", state: { fellowship: 2, fellowshipMax: 4, eyeAwareness: 3, year: 2965, season: "autumn" } }}
+          campaign={{ id: "c1", name: "Tales", joinCode: "ABCD1234", isOwner: role === "loremaster", state: campaignStateSchema.parse({ fellowship: 2, fellowshipMax: 4, eyeAwareness: 3, year: 2965, season: "autumn", patrons: ["gandalf"], songs: [{ uid: "song000001", title: "The Road Goes Ever On", kind: "walking" }] }) }}
           me={{ userId: "u1", displayName: "Luis", role, characterId: null }}
           members={[
             { userId: "u1", role: "loremaster", displayName: "Luis", characterId: null, character: null },
@@ -73,6 +74,10 @@ describe("CampaignHub", () => {
     expect(html).toContain("Eye Awareness");
     expect(html).toContain("Folco");
     expect(html).toContain("Great success");
+    expect(html).toContain("Fellowship rating: 3");
+    expect(html).toContain("Gandalf the Grey");
+    expect(html).toContain("The Road Goes Ever On");
+    expect(html).toContain("Run Fellowship Phase");
   });
 
   it("hides the join code and Eye Awareness from players", () => {
@@ -80,6 +85,8 @@ describe("CampaignHub", () => {
     expect(html).not.toContain("ABCD1234");
     expect(html).not.toContain("Eye Awareness");
     expect(html).toContain("Autumn 2965");
+    expect(html).toContain("Gandalf the Grey");
+    expect(html).not.toContain("Run Fellowship Phase");
   });
 });
 

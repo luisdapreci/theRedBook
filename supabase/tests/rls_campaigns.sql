@@ -149,6 +149,17 @@ begin
   get diagnostics n = row_count;
   assert n = 1, 'loremaster ends the journey';
 
+  -- Fellowship pool: members spend it through spend_fellowship only
+  update public.campaigns set state = jsonb_set(state, '{fellowship}', '2') where id = cid;
+  perform set_config('request.jwt.claims', json_build_object('sub', pl, 'role', 'authenticated')::text, true);
+  assert public.spend_fellowship(cid, 1) = 1, 'player spends 1 Fellowship';
+  assert public.spend_fellowship(cid, 5) is null, 'cannot overspend';
+  perform set_config('request.jwt.claims', json_build_object('sub', outsider, 'role', 'authenticated')::text, true);
+  assert public.spend_fellowship(cid, 1) is null, 'outsider cannot spend';
+  perform set_config('request.jwt.claims', json_build_object('sub', lm, 'role', 'authenticated')::text, true);
+  select (state->>'fellowship')::int into n from public.campaigns where id = cid;
+  assert n = 1, 'pool is 1';
+
   raise exception 'RLS_OK';
 end;
 $$;

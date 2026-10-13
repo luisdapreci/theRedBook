@@ -4,9 +4,11 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { encounterSchema, type Encounter } from "@/rules/combat";
 import { activityDataSchema, ACTIVITY_KINDS, type ActivityData, type ActivityKind } from "@/rules/activities";
+import { campaignStateSchema, type CampaignState } from "@/lib/campaign";
 
 export type ActiveEncounter = { campaignId: string; encounter: Encounter };
 export type ActiveActivities = { campaignId: string; data: Partial<ActivityData> };
+export type ActiveCampaign = { id: string; state: CampaignState };
 export type PartyMember = { id: string; name: string };
 
 /** Live encounter, journey/council/endeavour and party of the campaigns this hero belongs to, kept in sync over Realtime. */
@@ -14,6 +16,7 @@ export function useCampaignEncounter(campaignIds: string[]) {
   const key = campaignIds.join(",");
   const [active, setActive] = useState<ActiveEncounter | null>(null);
   const [activities, setActivities] = useState<ActiveActivities | null>(null);
+  const [campaign, setCampaign] = useState<ActiveCampaign | null>(null);
   const [party, setParty] = useState<PartyMember[]>([]);
 
   useEffect(() => {
@@ -48,6 +51,14 @@ export function useCampaignEncounter(campaignIds: string[]) {
       .then(({ data }) => {
         const row = data?.[0];
         if (row) accept(row.campaign_id as string, row.data);
+      });
+    void supabase
+      .from("campaigns")
+      .select("id, state")
+      .in("id", ids)
+      .then(({ data }) => {
+        const row = data?.[0];
+        if (row && !cancelled) setCampaign({ id: row.id as string, state: campaignStateSchema.parse(row.state ?? {}) });
       });
     void supabase
       .from("campaign_members")
@@ -85,6 +96,10 @@ export function useCampaignEncounter(campaignIds: string[]) {
         const row = payload.new as { campaign_id: string; kind: string; data: unknown };
         if (ids.includes(row.campaign_id)) acceptActivity(row.campaign_id, row.kind, row.data);
       })
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "campaigns" }, (payload) => {
+        const row = payload.new as { id: string; state: unknown };
+        if (ids.includes(row.id)) setCampaign((c) => (!c || c.id === row.id ? { id: row.id, state: campaignStateSchema.parse(row.state ?? {}) } : c));
+      })
       .subscribe();
     return () => {
       cancelled = true;
@@ -92,5 +107,5 @@ export function useCampaignEncounter(campaignIds: string[]) {
     };
   }, [key]);
 
-  return { active, setActive, activities, setActivities, party };
+  return { active, setActive, activities, setActivities, campaign, setCampaign, party };
 }

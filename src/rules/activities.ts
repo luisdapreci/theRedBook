@@ -2,6 +2,7 @@ import { z } from "zod";
 import { cryptoRng, EYE, GANDALF, rollTest, type FeatFace, type Rng } from "./dice";
 import type { Character } from "./character";
 import type { Operation } from "./operations";
+import { ponderFace } from "./fellowship";
 
 // Journeys (p. 108-118), councils (p. 104-108) and skill endeavours (p. 131-133).
 
@@ -50,11 +51,13 @@ export function rollEvent(
   region: Region,
   memoryOfAncientDays: (role: EventRole) => boolean = () => false,
   rng: Rng = cryptoRng,
+  pondered = false,
 ): { role: EventRole; face: FeatFace; event: JourneyEvent; targetDie: number; region: Region } {
   const targetDie = Math.floor(rng() * 6) + 1;
   const role = eventRole(targetDie);
   const effective = memoryOfAncientDays(role) ? "border" : region;
-  const face = rollTest({ rating: 0, favoured: effective === "border", illFavoured: effective === "dark" }, rng).featKept!;
+  const rolled = rollTest({ rating: 0, favoured: effective === "border", illFavoured: effective === "dark" }, rng).featKept!;
+  const face = pondered ? ponderFace(rolled) : rolled;
   return { role, face, event: journeyEvent(face), targetDie, region: effective };
 }
 

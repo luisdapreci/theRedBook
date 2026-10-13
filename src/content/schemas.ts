@@ -189,6 +189,17 @@ export const adversarySchema = z.object({
   source: sourceRef,
 });
 
+export const PATRON_ADVANTAGES = ["favouredCombat", "meetBonus", "rerollAll", "favouredShadow", "arnorBorder", "intervention"] as const;
+
+/** Starting Patrons (p. 52). */
+export const patronSchema = namedText.extend({
+  callings: z.array(id),
+  fellowship: z.number().int().min(0),
+  advantage: z.enum(PATRON_ADVANTAGES),
+  agenda: z.string(),
+  source: sourceRef,
+});
+
 export const coreContentSchema = z.object({
   cultures: z.array(cultureSchema),
   callings: z.array(callingSchema),
@@ -203,6 +214,7 @@ export const coreContentSchema = z.object({
   curses: z.array(curseSchema),
   strider: striderTablesSchema,
   adversaries: z.array(adversarySchema),
+  patrons: z.array(patronSchema),
 });
 
 export type CoreContent = z.infer<typeof coreContentSchema>;
@@ -219,4 +231,5 @@ export type EnchantedReward = z.infer<typeof enchantedRewardSchema>;
 export type Craftsmanship = (typeof CRAFTSMANSHIPS)[number];
 export type StriderTables = z.infer<typeof striderTablesSchema>;
 export type Adversary = z.infer<typeof adversarySchema>;
+export type Patron = z.infer<typeof patronSchema>;
 export type AdversaryAttack = Adversary["attacks"][number];
