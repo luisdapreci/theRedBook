@@ -15,8 +15,8 @@ export const CLOSE_STANCES: Stance[] = ["forward", "open", "defensive"];
 
 // ---- Hero side ----
 
-/** Combat-task outcomes (p. 102-103; Strider p. 15; Dull-witted p. 151). */
-export type CombatTask = "intimidate" | "rally" | "protect" | "prepareShot" | "gainGround" | "riddle" | "battle";
+/** Combat-task outcomes (p. 102-103; Strider p. 15; Dull-witted p. 151; Wavering, Realms p. 72). */
+export type CombatTask = "intimidate" | "rally" | "protect" | "prepareShot" | "gainGround" | "riddle" | "waver" | "battle";
 export const TASK_SKILL = {
   intimidate: "awe",
   rally: "enhearten",
@@ -25,6 +25,7 @@ export const TASK_SKILL = {
   prepareShot: "scan",
   gainGround: "athletics",
   riddle: "riddle",
+  waver: "persuade",
   battle: "battle",
 } as const;
 export const TASK_STANCE: Record<CombatTask, Stance | null> = {
@@ -34,6 +35,7 @@ export const TASK_STANCE: Record<CombatTask, Stance | null> = {
   prepareShot: "rearward",
   gainGround: "skirmish",
   riddle: "forward",
+  waver: "defensive",
   battle: null,
 };
 
@@ -95,6 +97,12 @@ export const abilityValue = (adv: Adversary, id: string) => adv.abilities.find((
 
 /** Supplement cultures that count as a core folk for an adversary's Hatred. */
 const CULTURE_KIN: Record<string, string> = { "high-elves": "elves", "nogrod-belegost": "dwarves" };
+
+/** Thick Hide and its variants: (2d) on Protection unless the stat block says otherwise (Vestri's Thick Armour is 1d). */
+export const thickHideDice = (adv: Adversary) => {
+  const v = abilityValue(adv, "thick-hide");
+  return typeof v === "number" ? v : 2;
+};
 
 /** Flame of Udûn (Moria p. 60, 63): the fire loss suffered by a hero who hits the creature in close combat. */
 export function flameOf(adv: Adversary | undefined): InjuryLevel | undefined {
@@ -281,7 +289,7 @@ export function foeProtectionRoll(
     rating: adv.armour,
     tn: injury,
     side: "shadow",
-    bonusDice: opt.thickHide ? 2 : 0,
+    bonusDice: opt.thickHide ? thickHideDice(adv) : 0,
     penaltyDice: opt.surprised ? 1 : 0,
     illFavoured: opt.illFavoured,
     weary: foe.hate === 0 || foe.weary,
@@ -503,7 +511,7 @@ export function applyEncounterAction(content: CoreContent, input: Encounter, raw
       break;
     case "riddle": {
       const r = withFoe(action.uid, (adv, foe) => {
-        if (!hasAbility(adv, "dull-witted")) return { error: "notAllowed" };
+        if (!hasAbility(adv, "dull-witted") && !hasAbility(adv, "wavering")) return { error: "notAllowed" };
         foe.hate = Math.max(0, foe.hate - action.points);
         replace(foe);
         events.push({ code: "riddled", params: { name: foe.name, points: action.points } });

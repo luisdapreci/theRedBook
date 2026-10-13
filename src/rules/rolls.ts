@@ -7,7 +7,7 @@ import { activeCurses, hasCurse, itemsInUse, type Artefact, type MagicalItem } f
 export type ShadowSource = "dread" | "greed" | "sorcery" | "misdeed";
 
 export type RollRequest =
-  | { kind: "skill"; skill: SkillId }
+  | { kind: "skill"; skill: SkillId; task?: string }
   | { kind: "valour" }
   | { kind: "wisdom" }
   | { kind: "shadow"; source: ShadowSource; spirit?: boolean }
@@ -68,6 +68,12 @@ export type RollChoices = {
   royalty?: boolean;
   /** At night or underground (Dark for Dark Business, p. 83). */
   inDark?: boolean;
+  /** In a forest (Tree-people, Shots in the Dark, Realms p. 127-129). */
+  inForest?: boolean;
+  /** At night (Shots in the Dark). */
+  atNight?: boolean;
+  /** Use a Mirror of Galadriel vision of the Gandalf rune (Realms p. 51). */
+  mirrorRune?: boolean;
   favoured?: boolean;
   /** A Patron's advantage paid with Fellowship makes the roll Favoured (p. 52); holds the Patron's name. */
   patron?: string;
@@ -92,6 +98,12 @@ export type BuiltRoll = {
 };
 
 const has = (c: Character, virtueId: string) => c.virtues.some((v) => v.id === virtueId);
+
+/** A Great Bow among the weapons carried, ordinary or famous. */
+const carriesGreatBow = (content: CoreContent, c: Character) =>
+  [...c.gear.weapons, ...c.magicalItems.flatMap((i) => (i.kind === "famous" && i.equipped && i.slot === "weapon" ? [`famous:${i.uid}`] : []))].some(
+    (ref) => resolveWeapon(content, c, ref)?.def.id === "great-bow",
+  );
 
 type Ctx = { notes: Note[]; ignoreConditions: boolean; item?: MagicalItem };
 
@@ -292,6 +304,17 @@ export function buildRoll(content: CoreContent, c: Character, req: RollRequest, 
     inspired = true;
     notes.push({ code: "inspired.darkForDarkBusiness" });
   }
+  const combatRoll = req.kind === "attack" || (req.kind === "skill" && Boolean(req.task));
+  if (combatRoll && (choices.inForest || choices.atNight) && has(c, "shots-in-the-dark") && !inspired) {
+    inspired = true;
+    notes.push({ code: "inspired.shotsInTheDark" });
+  }
+  // The Bow of the Galadhrim (Realms p. 129): (1d) on Prepare Shot with a Great Bow.
+  const galadhrimBow = req.kind === "skill" && req.task === "prepareShot" && has(c, "bow-of-the-galadhrim") && carriesGreatBow(content, c);
+  if (galadhrimBow) {
+    bonus += 1;
+    notes.push({ code: "bonus.bowOfTheGaladhrim" });
+  }
 
   const usefulItems = req.kind === "skill" ? c.usefulItems.flatMap((u, i) => (u.skill === req.skill ? [i] : [])) : [];
   if (choices.usefulItem !== undefined && usefulItems.includes(choices.usefulItem)) {
@@ -306,6 +329,9 @@ export function buildRoll(content: CoreContent, c: Character, req: RollRequest, 
     if (blessing === "elven-skill" && !d.miserable && c.skills[req.skill] > 0) magicalSource = "elvenSkill";
     // Rivendell p. 10 (as revised in Realms of the Three Rings p. 124): any Skill roll.
     else if (blessing === "elven-wise") magicalSource = "elvenWise";
+    // Realms p. 127: in a forest, or with a Skill that has a useful item.
+    else if (blessing === "tree-people" && (choices.inForest || c.usefulItems.some((u) => u.skill === req.skill))) magicalSource = "treePeople";
+    else if (galadhrimBow) magicalSource = "bowOfTheGaladhrim";
     else if (c.virtues.some((v) => v.id === "broken-spells" && v.skills?.includes(req.skill))) magicalSource = "brokenSpells";
     else if (has(c, "ways-of-the-wild") && ["explore", "hunting", "travel"].includes(req.skill)) magicalSource = "waysOfTheWild";
     // p. 161: a Blessing also allows a Magical success.
@@ -313,6 +339,8 @@ export function buildRoll(content: CoreContent, c: Character, req: RollRequest, 
   }
   const magical = Boolean(choices.magical && magicalSource);
   if (magical) notes.push({ code: `magical.${magicalSource}` });
+  const mirrorRune = Boolean(choices.mirrorRune && c.state.mirror === "rune") && !magical;
+  if (mirrorRune) notes.push({ code: "magical.mirrorRune" });
   // Skill of the Eldar (Rivendell p. 12): a 10 or a Gandalf rune on a Skill roll is a Magical success, for free.
   const eldar = req.kind === "skill" && !magical && has(c, "skill-of-the-eldar");
   if (eldar) notes.push({ code: "magical.skillOfTheEldar" });
@@ -403,7 +431,7 @@ export function buildRoll(content: CoreContent, c: Character, req: RollRequest, 
   }
 
   return {
-    options: { ...o, bonusDice: bonus, penaltyDice: penalty, spendHope, inspired, supported, magical, eldar },
+    options: { ...o, bonusDice: bonus, penaltyDice: penalty, spendHope, inspired, supported, magical, eldar, forceFeat: mirrorRune ? GANDALF : undefined },
     notes,
     magicalSource,
     usefulItems,

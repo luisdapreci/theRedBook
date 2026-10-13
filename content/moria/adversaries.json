@@ -93,7 +93,7 @@
       { "id": "deadly-wound", "name": "Deadly Wound", "text": "Wounded targets make an Ill-favoured Feat die roll to determine the severity of their Injury." },
       { "id": "demon-of-might", "name": "Demon of Might", "text": "Immune to Endurance loss and Wounds except from magical weapons; spend 1 Hate to cancel a Wound from them (unless wrought as a Bane of the Enemy). Zero Endurance causes a Piercing Blow instead, then Endurance is set back to half its maximum." },
       { "id": "denizen-of-the-dark", "name": "Denizen of the Dark", "text": "All attack rolls are Favoured while in darkness." },
-      { "id": "dreadful-spells", "name": "Dreadful Spells", "value": 3, "text": "When a Player-hero in sight spends Hope, spend 1 Hate to make them gain 3 Shadow points (Sorcery). The WISDOM roll is Ill-favoured; on a failure, or if Miserable, the Hope point is lost and its effects cancelled." },
+      { "id": "dreadful-spells-hope", "name": "Dreadful Spells", "value": 3, "text": "When a Player-hero in sight spends Hope, spend 1 Hate to make them gain 3 Shadow points (Sorcery). The WISDOM roll is Ill-favoured; on a failure, or if Miserable, the Hope point is lost and its effects cancelled." },
       { "id": "flame-of-udun", "name": "Flame of Udûn", "value": "severe", "text": "A Player-hero hitting the Balrog in close combat suffers a severe Endurance loss from fire. Not while immersed in water." },
       { "id": "great-leap", "name": "Great Leap", "text": "Spend 1 Hate to attack any Player-hero, in any stance, including Rearward." },
       { "id": "heartless", "name": "Heartless", "text": "Not affected by the Intimidate Foe combat task, unless a Magical success is obtained." },
@@ -210,7 +210,7 @@
     "attributeLevel": 11, "endurance": 130, "might": 3, "hate": 11, "hateType": "hate", "parry": 0, "armour": 3,
     "attacks": [{ "name": "Bite", "rating": 3, "damage": 6, "injury": 18, "special": ["pierce"] }],
     "abilities": [
-      { "id": "foul-dust", "name": "Foul Dust", "text": "Spend 1 Hate to inflict a moderate Endurance loss from poison on all Player-heroes in close combat stances." },
+      { "id": "foul-dust", "name": "Foul Dust", "value": "moderate", "text": "Spend 1 Hate to inflict a moderate Endurance loss from poison on all Player-heroes in close combat stances." },
       { "id": "hideous-toughness", "name": "Hideous Toughness", "text": "Unaffected by unarmed attacks. When an attack would take it to zero Endurance, it causes a Piercing Blow instead; if still alive, its Endurance is set back to half its maximum." },
       { "id": "orc-poison", "name": "Poison", "text": "If an attack results in a Wound, the target is also poisoned (a grievous Endurance loss)." },
       { "id": "snake-like-speed", "name": "Snake-like Speed", "text": "When targeted by an attack, spend 1 Hate to make the attack roll Ill-favoured." },
@@ -328,7 +328,7 @@
     "attacks": [{ "name": "Ancient Hammer", "rating": 3, "damage": 6, "injury": 16, "special": ["break-shield"] }],
     "abilities": [
       { "id": "deathless", "name": "Deathless", "text": "Spend 1 Hate to cancel a Wound. When an attack would take the creature to zero Endurance, spend 1 Hate to bring it back to full Endurance instead. Ineffective against a magical weapon that is a Bane of the Undead." },
-      { "id": "dreadful-spells", "name": "Dreadful Spells", "value": 3, "text": "Spend 1 Hate to make one Player-hero gain 3 Shadow points (Sorcery). Those who fail or are Miserable fall into Moria-madness, restored only by an ENHEARTEN roll; otherwise they wander blinded by glory for an hour." },
+      { "id": "dreadful-spells-madness", "name": "Dreadful Spells", "value": 3, "text": "Spend 1 Hate to make one Player-hero gain 3 Shadow points (Sorcery). Those who fail or are Miserable fall into Moria-madness, restored only by an ENHEARTEN roll; otherwise they wander blinded by glory for an hour." },
       { "id": "hate-sunlight", "name": "Hate Sunlight", "text": "The creature loses 1 Hate at the start of each round it is exposed to the full light of the sun." },
       { "id": "heartless", "name": "Heartless", "text": "Not affected by the Intimidate Foe combat task, unless a Magical success is obtained." },
       { "id": "thing-of-terror", "name": "Thing of Terror", "value": 3, "text": "At the start of the first round all Player-heroes in sight gain 3 Shadow points (Dread). Those who fail their Shadow test are daunted and cannot spend Hope for the rest of the fight." }
@@ -366,7 +366,7 @@
     "attacks": [{ "name": "Torch-staff", "rating": 3, "damage": 4, "injury": 14, "special": [], "fire": "severe" }],
     "abilities": [
       { "id": "denizen-of-the-dark", "name": "Denizen of the Dark", "text": "All attack rolls are Favoured while in darkness." },
-      { "id": "dreadful-spells", "name": "Dreadful Spells", "value": 3, "text": "Spend 1 Hate to make one Player-hero gain 3 Shadow points (Sorcery). Those who fail or are Miserable burst into flame, suffering a grievous Endurance loss from fire." },
+      { "id": "dreadful-spells-fire", "name": "Dreadful Spells", "value": 3, "text": "Spend 1 Hate to make one Player-hero gain 3 Shadow points (Sorcery). Those who fail or are Miserable burst into flame, suffering a grievous Endurance loss from fire." },
       { "id": "heartless", "name": "Heartless", "text": "Not affected by the Intimidate Foe combat task, unless a Magical success is obtained." },
       { "id": "hideous-toughness", "name": "Hideous Toughness", "text": "When an attack would take him to zero Endurance, it causes a Piercing Blow instead; if still alive, his Endurance is set back to half its maximum." },
       { "id": "strike-fear", "name": "Strike Fear", "value": 2, "text": "Spend 1 Hate to make all Player-heroes in sight gain 2 Shadow points (Dread). Those who fail their Shadow test are daunted and cannot spend Hope for the rest of the fight." },

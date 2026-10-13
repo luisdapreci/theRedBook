@@ -324,8 +324,9 @@ export function eventConsequences(j: Journey, party: PartyHero[], targetId: stri
   if (event.kind === "chanceMeeting" && passed) base = 0;
   const fatigue: Record<string, number> = {};
   for (const h of party) {
-    const cram = h.character.virtues.some((v) => v.id === "cram") ? 1 : 0;
-    fatigue[h.id] = rangerExempt(h.character, h.armourType) ? 0 : Math.max(0, base - cram);
+    // Cram (p. 81) and Lembas (Realms p. 129): 1 less Fatigue each.
+    const less = ["cram", "lembas"].filter((id) => h.character.virtues.some((v) => v.id === id)).length;
+    fatigue[h.id] = rangerExempt(h.character, h.armourType) ? 0 : Math.max(0, base - less);
   }
   const shadow = (characterId: string, points: number) =>
     ops.push({ characterId, op: { type: "queueTest", test: { kind: "shadow", source: "dread", points, onFail: "", from: "" } } });

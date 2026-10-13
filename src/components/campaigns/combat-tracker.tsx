@@ -13,6 +13,7 @@ import {
   hasAbility,
   heroHasRuneShield,
   injuryOperation,
+  thickHideDice,
   type Encounter,
   type EncounterAction,
   type EncounterEvent,
@@ -33,6 +34,7 @@ const panel = "rounded-lg border border-gold/50 bg-parchment-light p-3";
 const btn = "rounded-md border border-ink/30 px-2 py-1 text-sm hover:border-blood disabled:opacity-40";
 const primary = "rounded-md bg-blood px-3 py-1.5 text-sm font-display text-parchment disabled:opacity-40";
 const input = "h-9 rounded-md border border-ink/30 bg-white/70 px-2 text-sm";
+const levelOf = (v: unknown) => (v === "moderate" || v === "grievous" ? v : "severe");
 
 type Props = {
   campaignId: string;
@@ -293,7 +295,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, logR
   };
 
   const rollAttack = () => {
-    if (!target) return;
+    if (!target || !attack) return;
     const derived = deriveStats(content, target.character);
     const built = foeAttackRoll(adv, foe, attack, { characterId: target.id, character: target.character, derived, runeShield: heroHasRuneShield(content, target.character) }, encounter, { spendHate, fierce });
     const result = rollTest(built.options);
@@ -339,18 +341,28 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, logR
         : undefined,
       conditions: [...(breakShield ? (["shield-smashed"] as const) : []), ...(seize || drained ? (["seized"] as const) : [])],
     };
-    // Fiery Blow (Moria p. 55): the hit also burns the target.
+    // Fiery Blow (Moria p. 55): the hit also burns the target; Knockback (Realms p. 113) halves the loss.
     const s = hitHero.character.state;
     const burnt = { ...hitHero.character, state: { ...s, endurance: Math.max(0, s.endurance - damage) } };
-    heroOps(hitHero.id, attack.fire ? [hit, injuryOperation(burnt, "fire", attack.fire)] : [hit]);
+    const ops: Operation[] = [hit];
+    if (attack.special.includes("knockback")) ops.push({ type: "knockback" });
+    if (attack.fire) ops.push(injuryOperation(burnt, "fire", attack.fire));
+    heroOps(hitHero.id, ops);
     if (horrible) act({ type: "spendHate", uid: foe.uid, points: 1 });
     setRolled(null);
   };
 
-  const queueOnHeroes = (heroes: PartyHero[], points: number, source: "dread" | "sorcery", onFail: "daunted" | "unconscious", spendHate = true) => {
+  const queueOnHeroes = (heroes: PartyHero[], points: number, source: "dread" | "sorcery", onFail: "daunted" | "unconscious" | "", spendHate = true) => {
     for (const h of heroes) heroOp(h.id, { type: "queueTest", test: { kind: "shadow", source, points, onFail, from: foe.name } });
     if (spendHate) act({ type: "spendHate", uid: foe.uid, points: 1 });
   };
+
+  // Frost Breath, Foul Dust, Breath of Smoke (Moria p. 109, Realms p. 101, 114): Endurance loss from a source of injury.
+  const breathe = (heroes: PartyHero[], source: "cold" | "fire" | "poison", level: "moderate" | "severe" | "grievous") => {
+    for (const h of heroes) heroOp(h.id, injuryOperation(h.character, source, level));
+    act({ type: "spendHate", uid: foe.uid, points: 1 });
+  };
+  const closeCombat = party.filter((p) => ["forward", "open", "defensive"].includes(p.character.state.stance));
 
   // Drain: at the end of each round a seized target takes a Piercing Blow and a poison loss (severe if Wounded).
   const drainAttack = adv.attacks.find((a) => a.special.includes("drain"));
@@ -411,7 +423,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, logR
             </label>
           )}
           <button type="button" className={btn} disabled={busy} onClick={() => rollProtection(i, p.injury, p.illFavoured)}>
-            {t("rollProtection", { dice: adv.armour + (thickHide ? 2 : 0) })}
+            {t("rollProtection", { dice: adv.armour + (thickHide ? thickHideDice(adv) : 0) })}
           </button>
           {oaths && oaths.pool > 0 && !p.illFavoured && <Check label={t("oaths", { pool: oaths.pool })} checked={oath} onChange={setOath} />}
         </div>
@@ -429,7 +441,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, logR
             </div>
           ))}
 
-      {!foe.out && party.length > 0 && (
+      {!foe.out && party.length > 0 && attack && (
         <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
           <select className={input} value={attackIndex} onChange={(e) => setAttackIndex(Number(e.target.value))} aria-label={t("attack")}>
             {adv.attacks.map((a, i) => (
@@ -551,7 +563,9 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, logR
                     ? () => queueOnHeroes(party, Number(a.value ?? 3), "dread", "daunted", false)
                     : fell(() => queueOnHeroes(party, Number(a.value ?? 3), "dread", "daunted"))
                 }
-                onSpell={(hero) => fell(() => queueOnHeroes([hero], Number(a.value ?? 3), "sorcery", "unconscious"))()}
+                onSpell={(hero) => fell(() => queueOnHeroes([hero], Number(a.value ?? 3), "sorcery", a.id === "dreadful-spells" ? "unconscious" : ""))()}
+                onFrost={(hero) => fell(() => breathe([hero], "cold", levelOf(a.value)))()}
+                onBreath={fell(() => breathe(closeCombat, a.id === "foul-dust" ? "poison" : "fire", levelOf(a.value)))}
               />
             </li>
           ))}
@@ -576,6 +590,8 @@ function AbilityButton(props: {
   onLoseHate: () => void;
   onStrikeFear: () => void;
   onSpell: (hero: PartyHero) => void;
+  onFrost: (hero: PartyHero) => void;
+  onBreath: () => void;
 }) {
   const t = useTranslations("combat");
   const { id, foe, busy, party } = props;
@@ -609,7 +625,16 @@ function AbilityButton(props: {
           {t("use")}
         </button>
       );
-    case "dreadful-spells": {
+    case "foul-dust":
+    case "breath-of-smoke":
+      return b(t("use"), props.onBreath);
+    case "dreadful-spells":
+    case "dreadful-spells-torment":
+    case "dreadful-spells-poison":
+    case "dreadful-spells-deception":
+    case "dreadful-spells-fire":
+    case "dreadful-spells-madness":
+    case "frost-breath": {
       const hero = party.find((p) => p.id === props.spellTarget) ?? party[0];
       if (!hero) return null;
       return (
@@ -621,7 +646,7 @@ function AbilityButton(props: {
               </option>
             ))}
           </select>
-          {b(t("use"), () => props.onSpell(hero))}
+          {b(t("use"), () => (id === "frost-breath" ? props.onFrost(hero) : props.onSpell(hero)))}
         </span>
       );
     }

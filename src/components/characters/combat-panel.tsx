@@ -71,6 +71,7 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
   const tasks = (Object.keys(TASK_STANCE) as CombatTask[]).filter((task) => {
     if (task === "battle") return true;
     if (task === "riddle") return stance === "forward" && targetAdv && hasAbility(targetAdv, "dull-witted");
+    if (task === "waver") return stance === "defensive" && targetAdv && hasAbility(targetAdv, "wavering");
     return TASK_STANCE[task] === stance;
   });
   const companions = party.filter((p) => p.id !== characterId);
@@ -79,8 +80,8 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
     // Gain Ground uses ATHLETICS or SCAN: take the better one.
     const skill = task === "gainGround" && character.skills.scan > character.skills.athletics ? "scan" : TASK_SKILL[task];
     openRoll({
-      request: { kind: "skill", skill },
-      purpose: { kind: "task", task, targetId: task === "protect" ? protectId || companions[0]?.id : undefined, foeUid: task === "riddle" ? target?.uid : undefined },
+      request: { kind: "skill", skill, task },
+      purpose: { kind: "task", task, targetId: task === "protect" ? protectId || companions[0]?.id : undefined, foeUid: task === "riddle" || task === "waver" ? target?.uid : undefined },
       label: t(`tasks.names.${task}`),
       defaults: situation,
     });

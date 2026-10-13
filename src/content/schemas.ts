@@ -161,7 +161,7 @@ export const striderTablesSchema = z.object({
   huntThresholds: z.object({ border: z.number(), wild: z.number(), dark: z.number() }),
 });
 
-export const ADVERSARY_FAMILIES = ["evil-men", "orcs", "trolls", "undead", "wolves", "dwarves", "beasts", "spirits"] as const;
+export const ADVERSARY_FAMILIES = ["evil-men", "orcs", "trolls", "undead", "wolves", "dwarves", "elves", "beasts", "spirits"] as const;
 
 /** Adversary stat block (p. 143-157). `hate` holds Hate or Resolve depending on `hateType`. */
 export const adversarySchema = z.object({
@@ -185,13 +185,12 @@ export const adversarySchema = z.object({
         rating: z.number().int(),
         damage: z.number().int(),
         injury: z.number().int(),
-        special: z.array(z.enum(["pierce", "break-shield", "seize", "drain"])),
+        special: z.array(z.enum(["pierce", "break-shield", "seize", "drain", "knockback"])),
         ranged: z.boolean().default(false),
         /** Fiery Blow (Moria p. 55): a hit also burns the target with this Endurance loss. */
         fire: z.enum(["moderate", "severe", "grievous"]).optional(),
       }),
-    )
-    .min(1),
+    ),
   abilities: z.array(z.object({ id, name: z.string(), text: z.string(), value: z.union([z.number(), z.string()]).optional() })),
   source: sourceRef,
 });
@@ -208,6 +207,7 @@ export const PATRON_ADVANTAGES = [
   "meetRuneScored",
   "illFavouredProtection",
   "meetRewards",
+  "meetMirror",
 ] as const;
 
 /** Starting Patrons (p. 52). */

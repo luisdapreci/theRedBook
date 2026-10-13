@@ -16,12 +16,14 @@ export async function runCompanyAction(campaignId: string, input: unknown): Prom
   const ctx = await loremasterCampaign(campaignId);
   if (!ctx) return { ok: false, error: "notAllowed" };
   const a = action.data;
+  // Lembas (Realms p. 129) helps the whole Company shed Fatigue on every Prolonged Rest.
+  const lembas = ctx.heroes.some((h) => h.character.virtues.some((v) => v.id === "lembas"));
   const op: Operation =
     a.type === "award"
       ? { type: "awardPoints", skill: a.skill, adventure: a.adventure }
       : a.rest === "short"
         ? { type: "shortRest" }
-        : { type: "prolongedRest", safe: a.safe };
+        : { type: "prolongedRest", safe: a.safe, lembas };
   const errors = await applyToHeroes(
     ctx.supabase,
     ctx.heroes.map((h) => h.id),

@@ -8,6 +8,8 @@ import { DWARF_CULTURES, HEAL_SCARS_COST, INJURY_SOURCES, type InjurySource, typ
 import type { ShadowSource } from "@/rules/rolls";
 import { STRIDER_FELLOWSHIP } from "@/rules/strider";
 import { INJURY_LEVELS, injuryOperation, type InjuryLevel } from "@/rules/combat";
+import { rollFeat } from "@/rules/tools";
+import { virtueUsesLeft } from "@/rules/virtues";
 import { localName, localText } from "@/lib/localize";
 import { Chip } from "@/components/ui/choice";
 import type { RollIntent } from "./roll-dialog";
@@ -128,7 +130,7 @@ export function ShadowPanel({ character, derived, content, busy, run, openRoll }
   );
 }
 
-export function WoundsPanel({ character, busy, run, openRoll, onTakeWound }: PanelProps & { onTakeWound: () => void }) {
+export function WoundsPanel({ character, derived, busy, run, openRoll, onTakeWound }: PanelProps & { onTakeWound: () => void }) {
   const t = useTranslations("sheet");
   const s = character.state;
   const [source, setSource] = useState<InjurySource>("falling");
@@ -158,7 +160,7 @@ export function WoundsPanel({ character, busy, run, openRoll, onTakeWound }: Pan
         >
           {t("wounds.firstAid")}
         </button>
-        {s.wounded && s.injuryDays > 1 && (
+        {(s.wounded || s.endurance < derived.maxEndurance) && !s.dying && (
           <button type="button" className={btn} disabled={busy} title={t("wounds.tonicHelp")} onClick={() => run({ type: "medicinalTonic" })}>
             {t("wounds.tonic")}
           </button>
@@ -234,6 +236,9 @@ export function RecoveryPanel({ derived, content, busy, run, openRoll, character
   const [safe, setSafe] = useState(false);
   const [shadowRemoved, setShadowRemoved] = useState(0);
   const [yule, setYule] = useState(false);
+  const [lorien, setLorien] = useState(false);
+  const has = (id: string) => character.virtues.some((v) => v.id === id);
+  const elfLandCost = HEAL_SCARS_COST + character.flaws.length;
   const replaceable = character.distinctiveFeatures.filter((f) => f !== "strider");
   const [story, setStory] = useState({ from: replaceable[0] ?? "", to: "" });
   const newFeatures = content.distinctiveFeatures.filter((f) => f.id !== "strider" && !character.distinctiveFeatures.includes(f.id));
@@ -244,7 +249,7 @@ export function RecoveryPanel({ derived, content, busy, run, openRoll, character
         <button type="button" className={btn} disabled={busy} onClick={() => run({ type: "shortRest" })}>
           {t("recovery.shortRest")}
         </button>
-        <button type="button" className={btn} disabled={busy} onClick={() => run({ type: "prolongedRest", safe })}>
+        <button type="button" className={btn} disabled={busy} onClick={() => run({ type: "prolongedRest", safe, lembas: has("lembas") || undefined })}>
           {t("recovery.prolongedRest")}
         </button>
         <label className="flex items-center gap-1 text-sm">
@@ -274,9 +279,35 @@ export function RecoveryPanel({ derived, content, busy, run, openRoll, character
           <input type="checkbox" className="h-4 w-4" checked={yule} onChange={(e) => setYule(e.target.checked)} />
           Yule
         </label>
-        <button type="button" className={primary} disabled={busy} onClick={() => confirm(t("recovery.confirmPhase")) && run({ type: "fellowshipPhase", shadowRemoved, yule })}>
+        <label className="flex items-center gap-1" title={t("recovery.lorienHelp", { visits: character.lorienVisits })}>
+          <input type="checkbox" className="h-4 w-4" checked={lorien} onChange={(e) => setLorien(e.target.checked)} />
+          {t("recovery.lorien")}
+        </label>
+        <button
+          type="button"
+          className={primary}
+          disabled={busy}
+          onClick={() => confirm(t("recovery.confirmPhase")) && run({ type: "fellowshipPhase", shadowRemoved, yule, elfLand: lorien ? "lorien" : undefined })}
+        >
           {t("recovery.apply")}
         </button>
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+        {has("favour-of-the-lady") && (
+          <button
+            type="button"
+            className={btn}
+            disabled={busy || virtueUsesLeft(character, "favour-of-the-lady") === 0}
+            title={t("recovery.favourHelp")}
+            onClick={() => run({ type: "favourOfTheLady" })}
+          >
+            {t("recovery.favour")}
+          </button>
+        )}
+        <button type="button" className={btn} disabled={busy} title={t("recovery.mirrorHelp")} onClick={() => confirm(t("recovery.mirrorConfirm")) && run({ type: "gazeMirror", face: rollFeat() })}>
+          {t("recovery.mirror")}
+        </button>
+        {character.state.mirror && <span className="text-ink/70">{t(`recovery.mirrorHeld.${character.state.mirror}`)}</span>}
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-ink/10 pt-3 text-sm">
         <span className="font-semibold">{t("undertakings.title")}</span>
@@ -288,6 +319,15 @@ export function RecoveryPanel({ derived, content, busy, run, openRoll, character
           title={t("undertakings.healScarsHelp", { cost: HEAL_SCARS_COST })}
         >
           {t("undertakings.healScars", { cost: HEAL_SCARS_COST })}
+        </button>
+        <button
+          type="button"
+          className={btn}
+          disabled={busy || character.state.shadowScars === 0 || character.adventurePoints < elfLandCost}
+          onClick={() => run({ type: "healScars", elfLand: true })}
+          title={t("undertakings.speakNoEvilHelp")}
+        >
+          {t("undertakings.speakNoEvil", { cost: elfLandCost })}
         </button>
         {character.virtues.some((v) => v.id === "strange-as-news-from-bree") && <span className="text-ink/70">{t("undertakings.newsFromBree")}</span>}
       </div>

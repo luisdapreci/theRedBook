@@ -11,6 +11,8 @@ export const LIMITED_VIRTUES = {
   // WISDOM times per Adventuring Phase (p. 84, 88).
   "elbereth-gilthoniel": { reset: "phase", limit: (c: Character) => c.wisdom },
   "foresight-of-their-kindred": { reset: "phase", limit: (c: Character) => c.wisdom },
+  // Once per Fellowship Phase (Realms p. 129).
+  "favour-of-the-lady": { reset: "phase", limit: () => 1 },
 } as const satisfies Record<string, { reset: "combat" | "phase"; limit: (c: Character) => number }>;
 export type LimitedVirtue = keyof typeof LIMITED_VIRTUES;
 export const LIMITED_VIRTUE_IDS = Object.keys(LIMITED_VIRTUES) as LimitedVirtue[];

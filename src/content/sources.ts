@@ -12,10 +12,13 @@ import adversaries from "../../content/core/adversaries.json";
 import patrons from "../../content/core/patrons.json";
 import revelations from "../../content/core/revelations.json";
 import tables from "../../content/core/tables.json";
-import rivendellCultures from "../../content/rivendell/cultures.json";
-import rivendellVirtues from "../../content/rivendell/virtues.json";
 import rivendellPatrons from "../../content/rivendell/patrons.json";
-import rivendellLore from "../../content/rivendell/lore.json";
+import threeRingsCultures from "../../content/three-rings/cultures.json";
+import threeRingsVirtues from "../../content/three-rings/virtues.json";
+import threeRingsPatrons from "../../content/three-rings/patrons.json";
+import threeRingsAdversaries from "../../content/three-rings/adversaries.json";
+import threeRingsTables from "../../content/three-rings/tables.json";
+import threeRingsLore from "../../content/three-rings/lore.json";
 import moriaCultures from "../../content/moria/cultures.json";
 import moriaVirtues from "../../content/moria/virtues.json";
 import moriaPatrons from "../../content/moria/patrons.json";
@@ -44,7 +47,17 @@ const core: BookPart = {
   ...abilities,
 };
 
-const rivendell: BookPart = { cultures: rivendellCultures, virtues: rivendellVirtues, patrons: rivendellPatrons, lore: rivendellLore };
+// Realms of the Three Rings reprints and revises Rivendell; only Elrond as Patron is unique to the Rivendell guide.
+const rivendell: BookPart = { patrons: rivendellPatrons };
+
+const threeRings: BookPart = {
+  cultures: threeRingsCultures,
+  virtues: threeRingsVirtues,
+  patrons: threeRingsPatrons,
+  adversaries: threeRingsAdversaries,
+  tables: threeRingsTables,
+  lore: threeRingsLore,
+};
 
 const moria: BookPart = {
   cultures: moriaCultures,
@@ -58,4 +71,4 @@ const moria: BookPart = {
 };
 
 /** Books in load order; supplements are appended here as they are added. */
-export const BOOK_PARTS: BookPart[] = [core, rivendell, moria];
+export const BOOK_PARTS: BookPart[] = [core, rivendell, moria, threeRings];

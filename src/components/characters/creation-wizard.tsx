@@ -7,6 +7,7 @@ import { ATTRIBUTES, COMBAT_PROFICIENCIES, SKILLS_BY_ATTRIBUTE, type CombatProfi
 import {
   baseAttributes,
   blessingAddsAttribute,
+  usefulItemAllowance,
   baseProficiencies,
   baseSkills,
   heirloomAllowance,
@@ -567,8 +568,8 @@ function GearStep({ content, culture, draft, update, heir }: StepProps & { conte
             ))}
         </select>
       </Section>
-      <Section title={t("characters.wizard.usefulItems", { count: sol.usefulItems })}>
-        {Array.from({ length: sol.usefulItems }, (_, i) => {
+      <Section title={t("characters.wizard.usefulItems", { count: usefulItemAllowance(culture, sol.usefulItems) })}>
+        {Array.from({ length: usefulItemAllowance(culture, sol.usefulItems) }, (_, i) => {
           const item = draft.usefulItems[i] ?? { name: "", skill: "craft" as SkillId };
           const setItem = (patch: Partial<typeof item>) => {
             const items = [...draft.usefulItems];

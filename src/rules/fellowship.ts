@@ -4,6 +4,7 @@ import { SONG_KINDS, type Song } from "@/lib/campaign";
 import type { Character } from "./character";
 import { EYE, GANDALF, type FeatFace } from "./dice";
 import type { Operation } from "./operations";
+import { ELF_LANDS } from "./operations";
 import { newUid } from "./treasure";
 
 // Fellowship rating (p. 54-55) and Fellowship Phase undertakings (p. 121-123).
@@ -46,6 +47,8 @@ export const freeUndertakings = (heroes: Pick<Character, "callingId">[]) =>
 export const phasePlanSchema = z.object({
   yule: z.boolean(),
   shadowRemoved: z.number().int().min(0).max(3),
+  /** Spent in an Elf-land (Realms of the Three Rings p. 8). */
+  elfLand: z.enum(["", ...ELF_LANDS]).optional(),
   picks: z
     .array(
       z.object({
@@ -95,6 +98,8 @@ export function phaseEffects(plan: PhasePlan, patrons: Patron[]) {
     if (advantage === "meetBonus") bonus += 1;
     // Fróra (Moria p. 18): 1 Treasure for each hero in the Company.
     if (advantage === "meetTreasure") everyHero.push({ type: "addTreasure", points: 1, carried: false });
+    // Círdan's Hearth (Realms p. 21): each hero may remove 1 Shadow.
+    if (p.id === "meet-patron" && p.patron === "cirdan") everyHero.push({ type: "loseShadow", points: 1 });
     if (p.id === "write-song" && p.song) songs.push({ uid: newUid(), title: p.song.title, kind: p.song.kind, used: false });
     if (p.id === "heal-scars" && p.by) heroOps.push({ characterId: p.by, op: { type: "healScars" } });
   }

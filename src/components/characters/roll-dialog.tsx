@@ -97,6 +97,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
     if (choices.patron) patrons?.spend(1);
     if (choices.barukKhazad && built.options.favoured) onOperation({ type: "useVirtue", id: "baruk-khazad" });
     if (choices.inspiredBy && built.options.inspired) onOperation({ type: "useVirtue", id: choices.inspiredBy });
+    if (built.options.forceFeat) onOperation({ type: "useMirror" });
     // Only the first roll counts towards a journey, council or endeavour.
     if (intent.purpose.kind === "activity" && counter.current === 1) onActivity?.(intent.purpose.step, { passed: Boolean(r.passed), icons: r.passed ? r.icons : 0 });
   };
@@ -108,9 +109,10 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
   );
   const rerollPatron = patrons?.list.find((p) => p.advantage === "rerollAll");
   const virtue = (id: string) => character.virtues.some((v) => v.id === id);
+  const treePeople = content.cultures.find((x) => x.id === character.cultureId)?.blessing.id === "tree-people" && intent.request.kind === "skill";
   const foresightLeft = virtueUsesLeft(character, "foresight-of-their-kindred");
-  // Círdan (p. 52) or Foresight of their Kindred (p. 88): roll all dice again with the same options.
-  const reroll = (by: "patron" | "foresight") => {
+  // Círdan (p. 52), Foresight of their Kindred (p. 88) or a Mirror vision (Realms p. 51): roll all dice again.
+  const reroll = (by: "patron" | "foresight" | "mirror") => {
     if (!rolled) return;
     const r = rollTest(rolled.options);
     counter.current += 1;
@@ -118,6 +120,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
     setApplied(false);
     onRolled({ result: r, options: rolled.options, label: intent.label, spend: null });
     if (by === "patron") patrons?.spend(1);
+    else if (by === "mirror") onOperation({ type: "useMirror" });
     else onOperation({ type: "useVirtue", id: "foresight-of-their-kindred" });
   };
 
@@ -246,6 +249,21 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
               {t("virtues.inDark")}
             </Chip>
           )}
+          {(virtue("shots-in-the-dark") || treePeople) && (
+            <Chip selected={Boolean(choices.inForest)} onClick={() => set({ inForest: !choices.inForest })}>
+              {t("virtues.inForest")}
+            </Chip>
+          )}
+          {virtue("shots-in-the-dark") && (
+            <Chip selected={Boolean(choices.atNight)} onClick={() => set({ atNight: !choices.atNight })}>
+              {t("virtues.atNight")}
+            </Chip>
+          )}
+          {character.state.mirror === "rune" && (
+            <Chip selected={Boolean(choices.mirrorRune)} onClick={() => set({ mirrorRune: !choices.mirrorRune })}>
+              {t("mirror.rune")}
+            </Chip>
+          )}
           {virtue("strange-as-news-from-bree") && intent.request.kind === "skill" && (intent.request.skill === "insight" || intent.request.skill === "riddle") && (
             <Chip selected={Boolean(choices.inBreeLand)} onClick={() => set({ inBreeLand: !choices.inBreeLand })}>
               {t("virtues.inBreeLand")}
@@ -318,6 +336,11 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
             {foresightLeft > 0 && intent.purpose.kind !== "activity" && (
               <button type="button" onClick={() => reroll("foresight")} className="self-start rounded-md border border-ink/30 px-2 py-1 text-sm hover:border-blood">
                 {t("virtues.foresight", { left: foresightLeft })}
+              </button>
+            )}
+            {character.state.mirror === "reroll" && intent.purpose.kind !== "activity" && (
+              <button type="button" onClick={() => reroll("mirror")} className="self-start rounded-md border border-ink/30 px-2 py-1 text-sm hover:border-blood">
+                {t("mirror.reroll")}
               </button>
             )}
             {intent.request.kind === "skill" && intent.purpose.kind === "plain" && result.passed && result.icons > 0 && (
@@ -627,6 +650,10 @@ function TaskResult({
       break;
     case "riddle":
       text = t("tasks.riddle", { points: dice });
+      action = purpose.foeUid ? { type: "riddle", uid: purpose.foeUid, points: dice } : null;
+      break;
+    case "waver":
+      text = t("tasks.waver", { points: dice });
       action = purpose.foeUid ? { type: "riddle", uid: purpose.foeUid, points: dice } : null;
       break;
     case "battle":

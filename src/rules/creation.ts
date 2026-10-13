@@ -101,6 +101,9 @@ export function startingStandard(culture: Culture, c: Pick<Creation, "heir">, he
 /** Blessings that add 1 to an Attribute of the player's choice: Kings of Men (p. 42), Elven-wise (Rivendell p. 10). */
 export const blessingAddsAttribute = (culture: Culture) => ["kings-of-men", "elven-wise"].includes(culture.blessing.id);
 
+/** Starting useful items: the Standard of Living's, plus one for Tree-people (Realms p. 127). */
+export const usefulItemAllowance = (culture: Culture, forStandard: number) => forStandard + (culture.blessing.id === "tree-people" ? 1 : 0);
+
 export function baseAttributes(culture: Culture, c: Pick<Creation, "attributeSet" | "kingsOfMenAttribute">) {
   const attrs = { ...culture.attributeSets[c.attributeSet] };
   if (blessingAddsAttribute(culture) && c.kingsOfMenAttribute) attrs[c.kingsOfMenAttribute] += 1;
@@ -245,8 +248,9 @@ export function validateCreation(content: CoreContent, c: Creation, heir?: HeirC
   }
 
   const sol = content.standardsOfLiving.find((x) => x.id === standard);
-  if (sol && c.usefulItems.length > sol.usefulItems) {
-    issues.push({ field: "usefulItems", code: "tooMany", params: { max: sol.usefulItems } });
+  const allowance = sol ? usefulItemAllowance(culture, sol.usefulItems) : 0;
+  if (sol && c.usefulItems.length > allowance) {
+    issues.push({ field: "usefulItems", code: "tooMany", params: { max: allowance } });
   }
 
   const virtue = content.virtues.find((v) => v.id === c.virtue.id && v.culture === null);

@@ -1,0 +1,68 @@
+[
+  {
+    "id": "artificer-of-eregion",
+    "name": "Artificer of Eregion",
+    "es": { "name": "Artífice de Eregion" },
+    "culture": "high-elves",
+    "text": "Next Yule, you may either add a single Enchanted Reward of Elven craftsmanship to a weapon of your choice, or create a Marvellous Artefact. In addition, during any Fellowship Phase you can make a CRAFT or LORE roll: on a success you learn all the qualities of a single Marvellous Artefact or Wondrous Item in the Company's possession.",
+    "source": { "book": "three-rings", "page": 126 }
+  },
+  {
+    "id": "beauty-of-the-stars",
+    "name": "Beauty of the Stars",
+    "es": { "name": "Belleza de las estrellas" },
+    "culture": "high-elves",
+    "text": "Raise your maximum Hope by 1. If you are the spokesperson during a council, you raise its time limit by 1, or you can make all Mortals present retain only a vague memory of what was said or agreed (a lesser magical effect for Eye Awareness).",
+    "effects": { "maxHope": 1 },
+    "source": { "book": "three-rings", "page": 126 }
+  },
+  {
+    "id": "might-of-the-firstborn",
+    "name": "Might of the Firstborn",
+    "es": { "name": "Poder de los Primeros Nacidos" },
+    "culture": "high-elves",
+    "text": "When an adversary spends a point of Hate or Resolve to activate a Fell Ability, you can spend a point of Hope to cancel its effects.",
+    "source": { "book": "three-rings", "page": 126 }
+  },
+  {
+    "id": "skill-of-the-eldar",
+    "name": "Skill of the Eldar",
+    "es": { "name": "Destreza de los Eldar" },
+    "culture": "high-elves",
+    "text": "When you roll a 10 or a Gandalf rune on the Feat die, your result counts as a Magical success without needing to spend Hope.",
+    "source": { "book": "three-rings", "page": 126 }
+  },
+  {
+    "id": "shots-in-the-dark",
+    "name": "Shots in the Dark",
+    "es": { "name": "Disparos en la oscuridad" },
+    "culture": "lorien",
+    "text": "When you are in a forest, or at night, you are Inspired on all your combat rolls.",
+    "source": { "book": "three-rings", "page": 129 }
+  },
+  {
+    "id": "lembas",
+    "name": "Lembas",
+    "es": { "name": "Lembas" },
+    "culture": "lorien",
+    "text": "Each time you gain Fatigue from a Journey Event, you gain 1 point less. Additionally, you and all members of the Company can get rid of Fatigue on every Prolonged Rest, not only in a safe and sheltered refuge, at a rate of 2 points for each Prolonged Rest.",
+    "source": { "book": "three-rings", "page": 129 }
+  },
+  {
+    "id": "favour-of-the-lady",
+    "name": "Favour of the Lady",
+    "es": { "name": "Favor de la Dama" },
+    "culture": "lorien",
+    "text": "Raise your maximum Hope by 1. During each Fellowship Phase, you may either return to Lórien or gain 1 Shadow point to recover twice the usual number of Hope points.",
+    "effects": { "maxHope": 1 },
+    "source": { "book": "three-rings", "page": 129 }
+  },
+  {
+    "id": "bow-of-the-galadhrim",
+    "name": "The Bow of the Galadhrim",
+    "es": { "name": "El arco de los Galadhrim" },
+    "culture": "lorien",
+    "text": "A Bow of the Galadhrim is a Great Bow, but counts as a Bow for Deadly Archery. You gain (1d) on SCAN rolls for the Prepare Shot combat task while using it, and can spend 1 Hope to achieve a Magical success on such rolls.",
+    "source": { "book": "three-rings", "page": 129 }
+  }
+]

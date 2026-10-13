@@ -27,6 +27,7 @@ export const INJURY_SOURCES = { cold: "dying", falling: "wounded", fire: "wounde
 export type InjurySource = keyof typeof INJURY_SOURCES;
 
 export const DWARF_CULTURES = ["dwarves", "nogrod-belegost"];
+export const ELF_LANDS = ["lindon", "rivendell", "lorien"] as const;
 export const MORIA_FLAW_PREFIX = "moria:";
 /** Moria-madness Flaws, one per Bout of Madness in order (Moria p. 43). */
 export const MORIA_MADNESS = [
@@ -38,8 +39,15 @@ export const MORIA_MADNESS = [
 
 export const operationSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("shortRest") }),
-  z.object({ type: z.literal("prolongedRest"), safe: z.boolean().default(false) }),
-  z.object({ type: z.literal("fellowshipPhase"), shadowRemoved: z.number().int().min(0).max(3), yule: z.boolean() }),
+  /** `lembas`: someone in the Company has the Lembas Virtue (Realms p. 129). */
+  z.object({ type: z.literal("prolongedRest"), safe: z.boolean().default(false), lembas: z.boolean().optional() }),
+  z.object({
+    type: z.literal("fellowshipPhase"),
+    shadowRemoved: z.number().int().min(0).max(3),
+    yule: z.boolean(),
+    /** Spent in an Elf-land (Realms p. 8): Lórien adds Living Memories and Favour of the Lady. */
+    elfLand: z.enum(["", ...ELF_LANDS]).optional(),
+  }),
   z.object({ type: z.literal("awardPoints"), skill: z.number().int().min(0).max(50), adventure: z.number().int().min(0).max(50) }),
   z.object({ type: z.literal("gainShadow"), points: small, scars: z.number().int().min(0).max(1).default(0) }),
   z.object({ type: z.literal("hardenWill") }),
@@ -50,8 +58,15 @@ export const operationSchema = z.discriminatedUnion("type", [
     severity: severitySchema,
   }),
   z.object({ type: z.literal("firstAid"), days: small }),
-  // Miruvor Medicinal Tonic (Rivendell p. 8): halve the days a Wound needs to heal, rounding up.
+  // Miruvor Medicinal Tonic (Realms p. 39): all lost Endurance back, and a Wound needs 1 day less to heal.
   z.object({ type: z.literal("medicinalTonic") }),
+  // Círdan's Hearth (Realms p. 21).
+  z.object({ type: z.literal("loseShadow"), points: small }),
+  // The Mirror of Galadriel (Realms p. 51): the Feat die rolled by the hero.
+  z.object({ type: z.literal("gazeMirror"), face: z.number().int().min(1).max(12) }),
+  z.object({ type: z.literal("useMirror") }),
+  // Favour of the Lady (Realms p. 129): 1 Shadow for twice the usual Hope, once per Fellowship Phase.
+  z.object({ type: z.literal("favourOfTheLady") }),
   z.object({ type: z.literal("saveFromDying") }),
   z.object({ type: z.literal("healWound") }),
   z.object({ type: z.literal("spendRoll"), hope: small, shadow: small }),
@@ -102,7 +117,8 @@ export const operationSchema = z.discriminatedUnion("type", [
   // Raise an Heir (Yule undertaking, p. 56, 121).
   z.object({ type: z.literal("raiseHeir"), name: z.string().trim().max(60).default(""), points: z.number().int().min(1).max(5) }),
   // Yule undertakings (p. 121-122).
-  z.object({ type: z.literal("healScars") }),
+  /** Speak No Evil (Realms p. 8): in an Elf-land, outside Yule, for 5 Adventure points plus 1 per Flaw. */
+  z.object({ type: z.literal("healScars"), elfLand: z.boolean().optional() }),
   z.object({ type: z.literal("recountStory"), from: gearId, to: gearId }),
   // Combat (p. 94-103).
   z.object({
@@ -176,16 +192,25 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
     if (c.state.hope > before) events.push({ code: "hopeRegained", params: { points: c.state.hope - before } });
   };
 
-  const prolonged = (safe: boolean) => {
+  /** Fellowship Phase Hope (p. 119): HEART, or half for Rangers (p. 42); doubled in Lórien by Favour of the Lady. */
+  const usualHope = (inLorien = false) => {
+    const heart = c.attributes.heart;
+    const base = culture?.limitations.some((l) => l.id === "allegiance-of-the-dunedain") ? Math.ceil(heart / 2) : heart;
+    return inLorien && has(c, "favour-of-the-lady") ? base * 2 : base;
+  };
+
+  const prolonged = (safe: boolean, lembas = false) => {
     const before = c.state.endurance;
     // p. 71: all Endurance, or STRENGTH if Wounded; one Hope if at zero.
     c.state.endurance = c.state.wounded ? Math.min(d.maxEndurance, c.state.endurance + restStrength) : d.maxEndurance;
     events.push({ code: "enduranceRecovered", params: { points: c.state.endurance - before } });
     if (c.state.hope === 0) gainHope(1);
-    // p. 246: remaining Fatigue drops by 1 per Prolonged Rest in a safe refuge.
-    if (safe && c.state.fatigue > 0) {
-      c.state.fatigue -= 1;
-      events.push({ code: "fatigueRecovered", params: { points: 1 } });
+    // p. 246: remaining Fatigue drops by 1 per Prolonged Rest in a safe refuge; Lembas: 2 per rest, anywhere.
+    const recovered = lembas ? 2 : safe ? 1 : 0;
+    if (recovered && c.state.fatigue > 0) {
+      const before = c.state.fatigue;
+      c.state.fatigue = Math.max(0, before - recovered);
+      events.push({ code: "fatigueRecovered", params: { points: before - c.state.fatigue } });
     }
   };
 
@@ -207,15 +232,14 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
     }
     case "prolongedRest":
       if (c.state.poison) return { error: "poisonedNoRest" };
-      prolonged(op.safe);
+      prolonged(op.safe, op.lembas);
       break;
     case "fellowshipPhase": {
       // p. 119: recover HEART Hope (all at Yule); Rangers at most half HEART (p. 42).
       if (op.yule) gainHope(d.maxHope - c.state.hope);
-      else {
-        const heart = c.attributes.heart;
-        gainHope(culture?.limitations.some((l) => l.id === "allegiance-of-the-dunedain") ? Math.ceil(heart / 2) : heart);
-      }
+      else gainHope(usualHope(op.elfLand === "lorien") + (op.elfLand === "lorien" ? c.lorienVisits : 0));
+      if (op.elfLand === "lorien") c.lorienVisits += 1;
+      c.state.mirror = "";
       // Elves remove at most 1 Shadow (The Long Defeat, p. 36); High Elves only at Yule (Beset by Woe, Rivendell p. 10).
       const limits = culture?.limitations ?? [];
       const cap = limits.some((l) => l.id === "beset-by-woe") && !op.yule ? 0 : limits.some((l) => l.id === "the-long-defeat") ? 1 : 3;
@@ -294,9 +318,44 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
       break;
     }
     case "medicinalTonic": {
-      if (!c.state.wounded || c.state.injuryDays === 0) return { error: "notWounded" };
-      c.state.injuryDays = Math.ceil(c.state.injuryDays / 2);
+      if (!c.state.wounded && c.state.endurance >= d.maxEndurance) return { error: "notWounded" };
+      c.state.endurance = d.maxEndurance;
+      if (c.state.injuryDays > 0) {
+        c.state.injuryDays -= 1;
+        if (c.state.injuryDays === 0) {
+          c.state.wounded = false;
+          c.state.injury = "";
+        }
+      }
       events.push({ code: "tonic", params: { days: c.state.injuryDays } });
+      break;
+    }
+    case "loseShadow": {
+      const removed = Math.min(c.state.shadow, op.points);
+      c.state.shadow -= removed;
+      if (removed) events.push({ code: "shadowRemoved", params: { points: removed } });
+      break;
+    }
+    case "gazeMirror": {
+      if (op.face === EYE) {
+        // This Shadow cannot be reduced or cancelled by a Shadow Test.
+        if (d.totalShadow < d.maxHope) c.state.shadow += 1;
+        events.push({ code: "mirrorEye" });
+      } else {
+        c.state.mirror = op.face === GANDALF ? "rune" : "reroll";
+        events.push({ code: op.face === GANDALF ? "mirrorRune" : "mirrorReroll" });
+      }
+      break;
+    }
+    case "useMirror":
+      if (!c.state.mirror) return { error: "invalid" };
+      c.state.mirror = "";
+      break;
+    case "favourOfTheLady": {
+      if (virtueUsesLeft(c, "favour-of-the-lady") === 0) return { error: "noUsesLeft" };
+      c.state.virtueUses["favour-of-the-lady"] = (c.state.virtueUses["favour-of-the-lady"] ?? 0) + 1;
+      if (d.totalShadow < d.maxHope) c.state.shadow += 1;
+      gainHope(usualHope());
       break;
     }
     case "saveFromDying": {
@@ -474,8 +533,9 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
     }
     case "healScars": {
       if (c.state.shadowScars === 0) return { error: "noScars" };
-      if (c.adventurePoints < HEAL_SCARS_COST) return { error: "notEnoughAdventurePoints" };
-      c.adventurePoints -= HEAL_SCARS_COST;
+      const cost = HEAL_SCARS_COST + (op.elfLand ? c.flaws.length : 0);
+      if (c.adventurePoints < cost) return { error: "notEnoughAdventurePoints" };
+      c.adventurePoints -= cost;
       c.state.shadowScars -= 1;
       events.push({ code: "scarHealed" });
       break;

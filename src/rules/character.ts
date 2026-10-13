@@ -85,6 +85,8 @@ export const characterSchema = z.object({
     poison: z.enum(["", ...INJURY_LEVELS]).default(""),
     /** Uses spent of limited Virtues (Baruk Khâzad!, Elbereth Gilthoniel!, ...). */
     virtueUses: z.record(z.string(), z.number().int().min(0).max(20)).default({}),
+    /** A vision in the Mirror of Galadriel (Realms p. 51), usable on one roll next Adventuring Phase. */
+    mirror: z.enum(["", "reroll", "rune"]).default(""),
   }),
   notes: z.string().max(5000).default(""),
   travellingGear: z.string().max(2000).default(""),
@@ -99,6 +101,8 @@ export const characterSchema = z.object({
   heir: z.object({ name: z.string().max(60), reserve: z.number().int().min(0).max(20) }).default({ name: "", reserve: 0 }),
   /** Barding High Destiny has been fulfilled (+2 maximum Hope). */
   highDestinyUsed: z.boolean().default(false),
+  /** Fellowship Phases spent in Lórien so far (Living Memories, Realms p. 43). */
+  lorienVisits: z.number().int().min(0).max(99).default(0),
   retired: z.boolean().default(false),
 });
 
@@ -331,6 +335,7 @@ export function createCharacter(content: CoreContent, creation: Creation, heir?:
       lastDamage: 0,
       poison: "",
       virtueUses: {},
+      mirror: "",
     },
     notes: "",
     travellingGear: "",
@@ -342,6 +347,7 @@ export function createCharacter(content: CoreContent, creation: Creation, heir?:
     baseStandard: creation.heir && heir ? heir.standard : undefined,
     heir: { name: "", reserve: 0 },
     highDestinyUsed: false,
+    lorienVisits: 0,
     retired: false,
   };
   const d = deriveStats(content, draft);

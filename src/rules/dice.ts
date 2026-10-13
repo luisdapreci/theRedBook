@@ -26,6 +26,8 @@ export type RollOptions = {
   magical?: boolean;
   /** Skill of the Eldar: a 10 on the Feat die also passes automatically, like a Gandalf rune. */
   eldar?: boolean;
+  /** The Feat die shows this face without rolling (Mirror of Galadriel). */
+  forceFeat?: FeatFace;
   /** Flat bonus to the total, e.g. Close-fitting (+2 on PROTECTION). */
   modifier?: number;
 };
@@ -96,7 +98,7 @@ export function rollTest(o: RollOptions, rng: Rng = cryptoRng): RollResult {
     o.favoured && !o.illFavoured ? "favoured" : o.illFavoured && !o.favoured ? "ill-favoured" : "normal";
   const count = successDiceCount(o);
 
-  const featDice: FeatFace[] = o.magical ? [] : featMode === "normal" ? [roll(12, rng)] : [roll(12, rng), roll(12, rng)];
+  const featDice: FeatFace[] = o.magical ? [] : o.forceFeat ? [o.forceFeat] : featMode === "normal" ? [roll(12, rng)] : [roll(12, rng), roll(12, rng)];
   let featKept: FeatFace | null = null;
   if (featDice.length > 0) {
     featKept = featDice.reduce((a, b) => {

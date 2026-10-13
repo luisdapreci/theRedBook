@@ -1,0 +1,55 @@
+{
+  "rolls": [
+    {
+      "id": "grey-havens-markets", "name": "Exploring the Markets of Mithlond", "group": "three-rings", "use": "", "die": "feat", "source": { "book": "three-rings", "page": 17 },
+      "rows": [
+        { "roll": "eye", "name": "Lost in Sadness", "text": "The Company wanders the stalls, caught by the melancholy of a vanishing world." },
+        { "roll": "1", "name": "Grocers", "text": "Wondrous fruit and vegetables; Hobbits and Rustic heroes may learn something for their next gardening." },
+        { "roll": "2", "name": "Wine-makers", "text": "The finest Elvish wines and ciders, and perhaps Yssiongorn." },
+        { "roll": "3", "name": "Tailors", "text": "Excellent fabrics and bespoke garments; superior materials for sewing." },
+        { "roll": "4", "name": "Smiths", "text": "Heirs of Gondolin, Nargothrond and Eregion at work; an inspiring sight." },
+        { "roll": "5", "name": "Luthier", "text": "Superior musical instruments." },
+        { "roll": "6", "name": "Tanner", "text": "The finest leather; superior raw leather for those with the craft." },
+        { "roll": "7", "name": "Glass-blower", "text": "Bottles, lenses, lanterns and works of art in the Noldorin tradition." },
+        { "roll": "8", "name": "Potter", "text": "Sea-hued celadon wares and fine porcelain." },
+        { "roll": "9", "name": "Bookseller", "text": "Illuminated books on fine vellum, and superior writing materials." },
+        { "roll": "10", "name": "Tavern", "text": "Exceptional food, drink and tales; lively by the harbours, elegant in the upper quarters." },
+        { "roll": "gandalf", "name": "Seers", "text": "Elven astrologers foresee something of a hero's future." }
+      ]
+    },
+    {
+      "id": "rivendell-many-meetings", "name": "Many Meetings in Rivendell", "group": "three-rings", "use": "", "die": "feat", "source": { "book": "three-rings", "page": 36 },
+      "rows": [
+        { "roll": "eye", "name": "Rival", "text": "An old acquaintance with a grudge against one of the heroes." },
+        { "roll": "1", "name": "Weary Elf", "text": "A grieving Elf bound for the Havens tells tales of sorrow as a warning." },
+        { "roll": "2", "name": "Carefree Elf", "text": "A young, curious Elf bonds quickly with one hero and trades news, songs and tales." },
+        { "roll": "3", "name": "Elf-lord", "text": "A descendant of a famous line or a hero of old, warm or reserved." },
+        { "roll": "4", "name": "Lore-master", "text": "An Elf of deep learning, eager to trade tales for news of far lands." },
+        { "roll": "5", "name": "Emissary", "text": "An envoy of the Woodland Realm, Lórien or Lindon, perhaps seeking companions." },
+        { "roll": "6", "name": "Dúnadan", "text": "A travel-worn Ranger with the latest news." },
+        { "roll": "7", "name": "Elf-smith", "text": "A proud smith happy to discuss their craft, and impressed by skill." },
+        { "roll": "8", "name": "Warrior", "text": "A veteran of ancient wars who may share tales or spar." },
+        { "roll": "9", "name": "Elf-minstrel", "text": "A song of Elbereth or the Blessed Realm, and a chance to talk with the singer later." },
+        { "roll": "10", "name": "Dwarf", "text": "A rare Dwarf from the Blue Mountains or Erebor, ready to trade news and business." },
+        { "roll": "gandalf", "name": "Wise One", "text": "One of the Wise, or their messenger, come to speak with Elrond: perhaps a new quest." }
+      ]
+    },
+    {
+      "id": "elf-minstrel-songs", "name": "Elf-minstrel Songs", "group": "three-rings", "use": "", "die": "feat", "source": { "book": "three-rings", "page": 47 },
+      "rows": [
+        { "roll": "eye", "name": "Song of Lamentation", "text": "A sad ballad; grief can inspire determination in a steady heart." },
+        { "roll": "1", "name": "Song of Longing", "text": "Fills hearts with a desire for lofty pursuits." },
+        { "roll": "2", "name": "Song of Laughing", "text": "A witty, playful song for everyone." },
+        { "roll": "3", "name": "Song of Hardiness", "text": "An ancient hero's determination against adversity." },
+        { "roll": "4", "name": "Song of Fortitude", "text": "Courage to face one's worst fears." },
+        { "roll": "5", "name": "Song of Peace", "text": "Calm and serenity from days of bliss." },
+        { "roll": "6", "name": "Song of Battle", "text": "An ancient battle of Beleriand." },
+        { "roll": "7", "name": "Song of Valour", "text": "The deeds of an ancient champion of the Elves." },
+        { "roll": "8", "name": "Song of Wonder", "text": "Rare beauties and world-changing events." },
+        { "roll": "9", "name": "Song of Lore", "text": "A long rhyme of lore, easy to remember." },
+        { "roll": "10", "name": "Song of Inspiration", "text": "An Elven hero's character, inspiring the listeners' own talents." },
+        { "roll": "gandalf", "name": "Song of Joy", "text": "A triumphant song of love and victory over evil; everyone sings along." }
+      ]
+    }
+  ]
+}

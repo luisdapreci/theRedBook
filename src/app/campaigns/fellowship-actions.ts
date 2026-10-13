@@ -28,7 +28,7 @@ export async function runFellowshipPhase(campaignId: string, input: unknown): Pr
     supabase,
     heroes.map((h) => h.id),
     (id) => [
-      { type: "fellowshipPhase", shadowRemoved: plan.data.shadowRemoved, yule: plan.data.yule },
+      { type: "fellowshipPhase", shadowRemoved: plan.data.shadowRemoved, yule: plan.data.yule, elfLand: plan.data.elfLand },
       ...effects.heroOps.filter((o) => o.characterId === id).map((o) => o.op),
       ...effects.everyHero,
     ],

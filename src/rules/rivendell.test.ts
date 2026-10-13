@@ -49,9 +49,11 @@ const fixed = (feat: number[], success: number[] = []): Rng => {
 };
 
 describe("High Elves of Rivendell", () => {
-  it("loads the culture, Virtues, Elrond and lore from the Rivendell book", () => {
+  it("loads the culture and Virtues from Realms of the Three Rings, Elrond from Rivendell", () => {
     const culture = content.cultures.find((c) => c.id === "high-elves")!;
-    expect(culture.source.book).toBe("rivendell");
+    expect(culture.source).toEqual({ book: "three-rings", page: 124 });
+    expect(content.cultures.filter((c) => c.id === "high-elves")).toHaveLength(1);
+    expect(content.patrons.find((p) => p.id === "elrond")?.source.book).toBe("rivendell");
     expect(culture.favouredSkillOptions).toEqual(["awareness", "healing"]);
     expect(content.virtues.filter((v) => v.culture === "high-elves")).toHaveLength(4);
     expect(content.patrons.find((p) => p.id === "elrond")?.advantage).toBe("journeyFeat");
@@ -124,10 +126,15 @@ describe("Rivendell: Elrond and Miruvor", () => {
     expect(ponderFace(5, 0)).toBe(5);
   });
 
-  it("the Medicinal Tonic halves the days a Wound needs to heal, rounding up", () => {
+  it("the Medicinal Tonic restores all Endurance and cuts a Wound's healing by 1 day (Realms p. 39)", () => {
     const c = make();
-    const wounded = { ...c, state: { ...c.state, wounded: true, injury: "severe", injuryDays: 7 } } as Character;
-    expect(op(wounded, { type: "medicinalTonic" }).character.state.injuryDays).toBe(4);
+    const max = deriveStats(content, c).maxEndurance;
+    const wounded = { ...c, state: { ...c.state, endurance: 3, wounded: true, injury: "severe", injuryDays: 7 } } as Character;
+    const after = op(wounded, { type: "medicinalTonic" }).character.state;
+    expect(after).toMatchObject({ endurance: max, injuryDays: 6, wounded: true });
+    const almost = { ...c, state: { ...c.state, wounded: true, injury: "moderate", injuryDays: 1 } } as Character;
+    expect(op(almost, { type: "medicinalTonic" }).character.state).toMatchObject({ injuryDays: 0, wounded: false, injury: "" });
+    expect(op({ ...c, state: { ...c.state, endurance: 2 } }, { type: "medicinalTonic" }).character.state.endurance).toBe(max);
     expect(applyOperation(content, c, { type: "medicinalTonic" })).toEqual({ error: "notWounded" });
   });
 });

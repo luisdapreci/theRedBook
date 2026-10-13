@@ -309,8 +309,9 @@ function PhaseWizard({ pending, party, content, onRun }: { pending: boolean; par
   const t = useTranslations("fellowship");
   const [yule, setYule] = useState(false);
   const [shadowRemoved, setShadowRemoved] = useState(0);
-  const [company, setCompany] = useState<UPick | null>(null);
+  const [elfLand, setElfLand] = useState<NonNullable<PhasePlan["elfLand"]>>("");
   const [perHero, setPerHero] = useState<Record<string, UPick | null>>({});
+  const [company, setCompany] = useState<UPick | null>(null);
   const [free, setFree] = useState<UPick | null>(null);
   const freeOptions = freeUndertakings(party.map((h) => h.character));
   const ordinary = UNDERTAKING_IDS.filter((id) => !UNDERTAKINGS[id].yule);
@@ -319,7 +320,7 @@ function PhaseWizard({ pending, party, content, onRun }: { pending: boolean; par
     ...(yule ? party.flatMap((h) => (perHero[h.id] ? [{ ...perHero[h.id]!, by: h.id, free: false }] : [])) : company ? [{ ...company, by: "", free: false }] : []),
     ...(free ? [{ ...free, by: "", free: true }] : []),
   ];
-  const plan: PhasePlan = { yule, shadowRemoved, picks };
+  const plan: PhasePlan = { yule, shadowRemoved, elfLand, picks };
   const invalid = validatePlan(plan, party);
 
   return (
@@ -335,7 +336,18 @@ function PhaseWizard({ pending, party, content, onRun }: { pending: boolean; par
             {n}
           </Chip>
         ))}
+        <label className="flex items-center gap-1">
+          {t("elfLand")}
+          <select className="h-8 rounded-md border border-ink/30 bg-white/70 px-1" value={elfLand} onChange={(e) => setElfLand(e.target.value as typeof elfLand)}>
+            {(["", "lindon", "rivendell", "lorien"] as const).map((x) => (
+              <option key={x} value={x}>
+                {t(`elfLands.${x || "none"}`)}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
+      {elfLand && <p className="mt-1 text-xs text-ink/60">{t(elfLand === "lorien" ? "elfLandLorienHelp" : "elfLandHelp")}</p>}
       <p className="mt-1 text-xs text-ink/60">{t(yule ? "yuleHelp" : "ordinaryHelp")}</p>
       <div className="mt-2 flex flex-col gap-2">
         {yule ? (
