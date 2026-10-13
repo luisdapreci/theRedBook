@@ -9,6 +9,10 @@ import {
   EVENT_FATIGUE,
   endeavourSchema,
   endeavourTimeLimit,
+  ENDEAVOUR_TIMES,
+  coversRole,
+  type EndeavourTime,
+  type EventRole,
   eventConsequences,
   journeyDays,
   journeySchema,
@@ -164,8 +168,8 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
   const event = journey.event;
   const target = event?.result?.by && party.some((h) => h.id === event.result!.by) ? event.result.by : null;
   const preview = event?.result ? eventConsequences(journey, party, target) : null;
-  const memory = (role: string) =>
-    party.some((h) => h.character.journeyRole === role && h.character.virtues.some((v) => v.id === "memory-of-ancient-days"));
+  const memory = (role: EventRole) =>
+    party.some((h) => coversRole(h.character, role) && h.character.virtues.some((v) => v.id === "memory-of-ancient-days"));
 
   const rollTheEvent = () => {
     const r = rollEvent(journey.region, memory, undefined, ctx.pondered);
@@ -283,7 +287,7 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
           <p className="text-ink/70">{t("journey.eventFatigue", { n: EVENT_FATIGUE[event.kind] })}</p>
           <p className="text-ink/70">
             {t("journey.targets", {
-              names: party.filter((h) => h.character.journeyRole === event.role).map((h) => h.name).join(", ") || "—",
+              names: party.filter((h) => coversRole(h.character, event.role)).map((h) => h.name).join(", ") || "—",
             })}
           </p>
           {event.result ? (
@@ -500,7 +504,7 @@ function EndeavourCard({ ctx, endeavour }: { ctx: Ctx; endeavour?: Endeavour }) 
   const [form, setForm] = useState({
     goal: "",
     resistance: 3 as 3 | 6 | 9,
-    time: "none" as "none" | "short" | "enough" | "plenty",
+    time: "none" as EndeavourTime,
     risk: "standard" as Endeavour["risk"],
   });
 
@@ -526,7 +530,7 @@ function EndeavourCard({ ctx, endeavour }: { ctx: Ctx; endeavour?: Endeavour }) 
           <label className="flex flex-col">
             {t("endeavour.time")}
             <select className={input} value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value as typeof form.time })}>
-              {(["none", "short", "enough", "plenty"] as const).map((x) => (
+              {ENDEAVOUR_TIMES.map((x) => (
                 <option key={x} value={x}>
                   {t(`endeavour.times.${x}`)}
                 </option>
@@ -550,7 +554,7 @@ function EndeavourCard({ ctx, endeavour }: { ctx: Ctx; endeavour?: Endeavour }) 
             onClick={() =>
               start(
                 "endeavour",
-                endeavourSchema.parse({ goal: form.goal, resistance: form.resistance, risk: form.risk, timeLimit: endeavourTimeLimit(form.resistance, form.time) }),
+                endeavourSchema.parse({ goal: form.goal, resistance: form.resistance, risk: form.risk, timeLimit: endeavourTimeLimit(form.time) }),
               )
             }
           >

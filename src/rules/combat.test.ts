@@ -3,7 +3,7 @@ import { getCoreContent } from "@/content";
 import { createCharacter, deriveStats, type Character } from "./character";
 import type { Creation } from "./creation";
 import { EYE, GANDALF, rollTest, type Rng } from "./dice";
-import { buildRoll } from "./rolls";
+import { buildRoll, analyzeAttack } from "./rolls";
 import { applyOperation, type Operation } from "./operations";
 import {
   analyzeFoeAttack,
@@ -12,10 +12,12 @@ import {
   encounterSchema,
   engagedBy,
   foeAttackRoll,
+  foeProtectionRoll,
   injuryRoll,
   newFoe,
   rallied,
   resolveFoeProtection,
+  TASK_SKILL,
   type Encounter,
   type EncounterAction,
 } from "./combat";
@@ -167,7 +169,7 @@ describe("damaging adversaries (p. 143, 151, 154)", () => {
     const r = damageFoe(troll, hurt, 9, null);
     expect(r.events).toEqual(["hideousToughness"]);
     expect(r.foe).toMatchObject({ endurance: 5, out: false, protection: [{ toughness: true }] });
-    expect(resolveFoeProtection(troll, r.foe, 0, true).foe.endurance).toBe(70);
+    expect(resolveFoeProtection(troll, r.foe, 0, true).foe.endurance).toBe(35);
   });
 
   it("encounter actions: foes, Intimidate, Rally, rounds, Deathless, Yell, Riddle", () => {
@@ -198,7 +200,7 @@ describe("damaging adversaries (p. 143, 151, 154)", () => {
     e = act(e, { type: "yell", uid: "dddd" }).encounter;
     expect(e.foes.find((f) => f.uid === "bbbb")!.hate).toBe(2);
 
-    e = act(e, { type: "hitFoe", uid: "eeee", damage: 30, injury: null, illFavoured: false, hate: 0 }).encounter;
+    e = act(e, { type: "hitFoe", uid: "eeee", damage: 30, injury: null, illFavoured: false, hate: 0, unarmed: false }).encounter;
     expect(e.foes[4].out).toBe(true);
     e = act(e, { type: "deathless", uid: "eeee" }).encounter;
     expect(e.foes[4]).toMatchObject({ out: false, endurance: 24, hate: 5 });
@@ -270,7 +272,7 @@ describe("combat Virtues (p. 81-89)", () => {
 
   it("Fierce Shot makes the foe's Protection Ill-favoured; Gleam of Wrath drains Hate; Royalty Revealed inspires next round", () => {
     let e = act(enc({ round: 2 }), { type: "addFoes", adversaryId: "orc-soldier", count: 1, uids: ["aaaa"] }).encounter;
-    const r = act(e, { type: "hitFoe", uid: "aaaa", damage: 2, injury: 14, illFavoured: true, hate: 2 });
+    const r = act(e, { type: "hitFoe", uid: "aaaa", damage: 2, injury: 14, illFavoured: true, hate: 2, unarmed: false });
     e = r.encounter;
     expect(e.foes[0].protection).toEqual([{ injury: 14, toughness: false, illFavoured: true }]);
     expect(e.foes[0].hate).toBe(adv("orc-soldier").hate - 2);
@@ -302,5 +304,45 @@ describe("combat Virtues (p. 81-89)", () => {
     expect(buildRoll(content, elf, { kind: "skill", skill: "lore" }, { inspiredBy: "elbereth-gilthoniel" }).options.inspired).toBe(true);
     expect(buildRoll(content, make(), { kind: "skill", skill: "lore" }, { inDark: true }).options.inspired).toBe(false);
     expect(buildRoll(content, withVirtue("dark-for-dark-business"), { kind: "skill", skill: "lore" }, { inDark: true }).options.inspired).toBe(true);
+  });
+});
+
+describe("Errata and FAQ", () => {
+  const target = (c: Character) => ({ characterId: "hero", character: c, derived: deriveStats(content, c), runeShield: false });
+
+  it("Hideous Toughness ignores unarmed attacks; foes spend at most Might Hate per round", () => {
+    let e = act(enc({ round: 1 }), { type: "addFoes", adversaryId: "stone-troll-chief", count: 1, uids: ["tttt"] }).encounter;
+    const r = act(e, { type: "hitFoe", uid: "tttt", damage: 5, injury: null, unarmed: true });
+    expect(r.events.map((x) => x.code)).toEqual(["unaffected"]);
+    expect(r.encounter.foes[0].endurance).toBe(adv("stone-troll-chief").endurance);
+    e = act(e, { type: "spendHate", uid: "tttt", points: 2 }).encounter;
+    expect(applyEncounterAction(content, e, { type: "spendHate", uid: "tttt", points: 1 })).toEqual({ error: "hateLimit" });
+    expect(act(e, { type: "spendHate", uid: "tttt", points: 1, loss: true }).encounter.foes[0].spent).toBe(2);
+    expect(act(e, { type: "nextRound" }).encounter.foes[0].spent).toBe(0);
+  });
+
+  it("surprised foes lose (1d) in the first Close Quarters round; intimidated foes are Weary on Protection too", () => {
+    const soldier = adv("orc-soldier");
+    const foe = newFoe(soldier, "abcd");
+    expect(foeAttackRoll(soldier, foe, soldier.attacks[0], target(make()), enc({ round: 1, surprised: true })).options.penaltyDice).toBe(1);
+    expect(foeAttackRoll(soldier, foe, soldier.attacks[0], target(make()), enc({ round: 2, surprised: true })).options.penaltyDice).toBe(0);
+    expect(foeProtectionRoll(soldier, { ...foe, weary: true }, 14).weary).toBe(true);
+    expect(TASK_SKILL.protect).toBe("athletics");
+  });
+
+  it("Elven-skill needs a rank in the Skill; a Dagger can Pierce like a Sword; Hardiness uses WISDOM if higher", () => {
+    const elf = make({ cultureId: "elves", cultureFavouredSkill: "lore", distinctiveFeatures: ["keen-eyed", "lordly"], weapons: ["sword"], armour: null, helm: false, shield: null, reward: { id: "keen", target: "sword" } });
+    const unrated = (Object.entries(elf.skills).find(([, v]) => v === 0)?.[0] ?? "craft") as "craft";
+    expect(buildRoll(content, elf, { kind: "skill", skill: unrated }).magicalSource).toBeUndefined();
+    expect(buildRoll(content, elf, { kind: "skill", skill: "lore" }).magicalSource).toBe("elvenSkill");
+
+    const hero = make();
+    hero.gear.weapons.push("dagger");
+    expect(analyzeAttack(content, hero, "dagger", false, rollTest({ rating: 1, tn: 1 }, fixed([5], [5]))).pierceStep).toBe(1);
+
+    const hardy = make({ virtue: { id: "hardiness" } });
+    const base = deriveStats(content, make()).maxEndurance;
+    hardy.wisdom = 4;
+    expect(deriveStats(content, hardy).maxEndurance).toBe(base + 4);
   });
 });

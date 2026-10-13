@@ -17,7 +17,8 @@ export type CombatTask = "intimidate" | "rally" | "protect" | "prepareShot" | "g
 export const TASK_SKILL = {
   intimidate: "awe",
   rally: "enhearten",
-  protect: "battle",
+  // Errata (p. 103): ATHLETICS instead of BATTLE.
+  protect: "athletics",
   prepareShot: "scan",
   gainGround: "athletics",
   riddle: "riddle",
@@ -52,8 +53,10 @@ export const foeSchema = z.object({
   out: z.boolean().default(false),
   /** Character ids engaged in close combat with this foe. */
   engaged: z.array(z.string()).max(6).default([]),
-  /** Intimidated or pushed back: Weary on its next attack. */
+  /** Intimidated or pushed back: Weary on all combat rolls this round (errata p. 102). */
   weary: z.boolean().default(false),
+  /** Hate or Resolve spent this round; at most its Might (errata p. 143). */
+  spent: z.number().int().min(0).max(99).default(0),
   /** Snake-like Speed readied: the next attack against it is Ill-favoured. */
   snakeLike: z.boolean().default(false),
   /** Piercing Blows awaiting a Protection roll; `toughness` marks Hideous Toughness, `illFavoured` Fierce Shot. */
@@ -72,6 +75,8 @@ export const encounterSchema = z.object({
   light: z.enum(["normal", "darkness", "sunlight"]).default("normal"),
   /** Underground or cramped quarters (Durin's Way, p. 83). */
   cramped: z.boolean().default(false),
+  /** Surprised enemies lose (1d) on combat rolls in the first Close Quarters round (errata p. 95). */
+  surprised: z.boolean().default(false),
   /** Round in which the whole Company is Inspired (Royalty Revealed, p. 89). */
   inspired: z.number().int().nullable().default(null),
   /** Advantage (+) or complication (−) dice for the heroes' rolls (p. 101-102). */
@@ -86,7 +91,7 @@ export const hasAbility = (adv: Adversary, id: string) => adv.abilities.some((a)
 export const abilityValue = (adv: Adversary, id: string) => adv.abilities.find((a) => a.id === id)?.value;
 
 export function newFoe(adv: Adversary, uid: string, name = adv.name): Foe {
-  return { uid, adversaryId: adv.id, name, endurance: adv.endurance, hate: adv.hate, wounds: 0, out: false, engaged: [], weary: false, snakeLike: false, protection: [], notes: "" };
+  return { uid, adversaryId: adv.id, name, endurance: adv.endurance, hate: adv.hate, wounds: 0, out: false, engaged: [], weary: false, spent: 0, snakeLike: false, protection: [], notes: "" };
 }
 
 export type FoeAttackOptions = {
@@ -106,7 +111,7 @@ export function foeAttackRoll(
   foe: Foe,
   attack: AdversaryAttack,
   target: { characterId: string; character: Character; derived: Derived; runeShield: boolean },
-  encounter: Pick<Encounter, "round" | "light" | "protect"> & { cramped?: boolean },
+  encounter: Pick<Encounter, "round" | "light" | "protect"> & { cramped?: boolean; surprised?: boolean },
   opt: FoeAttackOptions = {},
 ): FoeAttackRoll {
   const notes: FoeAttackRoll["notes"] = [];
@@ -158,6 +163,10 @@ export function foeAttackRoll(
   if (protect) {
     penalty += protect.dice;
     notes.push({ code: "foe.protected", params: { dice: protect.dice } });
+  }
+  if (encounter.surprised && encounter.round === 1) {
+    penalty += 1;
+    notes.push({ code: "foe.surprised" });
   }
   if (opt.spendHate) {
     bonus += 1;
@@ -247,19 +256,25 @@ export function damageFoe(adv: Adversary, foe: Foe, damage: number, injury: numb
   return { foe: next, events };
 }
 
-/** The adversary's Protection roll against a queued Piercing Blow. */
-export function foeProtectionRoll(adv: Adversary, foe: Foe, injury: number, opt: { thickHide?: boolean; illFavoured?: boolean } = {}): RollOptions {
+/** The adversary's Protection roll against a queued Piercing Blow; an intimidated foe is Weary on it too (errata p. 102). */
+export function foeProtectionRoll(
+  adv: Adversary,
+  foe: Foe,
+  injury: number,
+  opt: { thickHide?: boolean; illFavoured?: boolean; surprised?: boolean } = {},
+): RollOptions {
   return {
     rating: adv.armour,
     tn: injury,
     side: "shadow",
     bonusDice: opt.thickHide ? 2 : 0,
+    penaltyDice: opt.surprised ? 1 : 0,
     illFavoured: opt.illFavoured,
-    weary: foe.hate === 0,
+    weary: foe.hate === 0 || foe.weary,
   };
 }
 
-/** Failed Protection = a Wound; Might Wounds slay the foe (p. 143). Hideous Toughness restores full Endurance if it survives. */
+/** Failed Protection = a Wound; Might Wounds slay the foe (p. 143). Hideous Toughness sets Endurance to half if it survives (errata). */
 export function resolveFoeProtection(adv: Adversary, foe: Foe, index: number, passed: boolean): { foe: Foe; events: string[] } {
   const next = structuredClone(foe);
   const [test] = next.protection.splice(index, 1);
@@ -274,7 +289,7 @@ export function resolveFoeProtection(adv: Adversary, foe: Foe, index: number, pa
     }
   }
   if (test.toughness && !next.out) {
-    next.endurance = adv.endurance;
+    next.endurance = Math.ceil(adv.endurance / 2);
     events.push("toughnessRestored");
   }
   return { foe: next, events };
@@ -291,12 +306,13 @@ export const encounterActionSchema = z.discriminatedUnion("type", [
     uid: z.string(),
     patch: foeSchema.pick({ name: true, endurance: true, hate: true, wounds: true, out: true, engaged: true, weary: true, snakeLike: true, notes: true }).partial(),
   }),
-  z.object({ type: z.literal("settings"), patch: encounterSchema.pick({ name: true, light: true, modifier: true, cramped: true }).partial() }),
+  z.object({ type: z.literal("settings"), patch: encounterSchema.pick({ name: true, light: true, modifier: true, cramped: true, surprised: true }).partial() }),
   z.object({ type: z.literal("nextRound") }),
   z.object({ type: z.literal("foeProtection"), uid: z.string(), index: z.number().int().min(0), passed: z.boolean() }),
   z.object({ type: z.literal("deathless"), uid: z.string() }),
   z.object({ type: z.literal("yell"), uid: z.string() }),
-  z.object({ type: z.literal("spendHate"), uid: z.string(), points: z.number().int().min(1).max(5) }),
+  /** `loss`: Hate lost (sunlight, fire), not spent by the creature, so not counted against its Might. */
+  z.object({ type: z.literal("spendHate"), uid: z.string(), points: z.number().int().min(1).max(5), loss: z.boolean().default(false) }),
   // Any member
   z.object({
     type: z.literal("hitFoe"),
@@ -307,6 +323,8 @@ export const encounterActionSchema = z.discriminatedUnion("type", [
     illFavoured: z.boolean().default(false),
     /** Gleam of Wrath (p. 85): Hate or Resolve lost. */
     hate: z.number().int().min(0).max(20).default(0),
+    /** Hideous Toughness ignores unarmed attacks (errata). */
+    unarmed: z.boolean().default(false),
   }),
   z.object({ type: z.literal("royalty") }),
   z.object({ type: z.literal("intimidate"), icons: z.number().int().min(0).max(12), magical: z.boolean().default(false) }),
@@ -316,13 +334,15 @@ export const encounterActionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("consumeProtect"), characterId: z.string() }),
   z.object({ type: z.literal("consumeSnakeLike"), uid: z.string() }),
 ]);
-export type EncounterAction = z.infer<typeof encounterActionSchema>;
+/** What callers build; optional fields get their schema defaults inside the reducer. */
+export type EncounterAction = z.input<typeof encounterActionSchema>;
 export const LM_ACTIONS = new Set(["addFoes", "removeFoe", "setFoe", "settings", "nextRound", "foeProtection", "deathless", "yell", "spendHate"]);
 
 export type EncounterEvent = { code: string; params?: Record<string, string | number> };
 export type EncounterResult = { encounter: Encounter; events: EncounterEvent[] } | { error: string };
 
-export function applyEncounterAction(content: CoreContent, input: Encounter, action: EncounterAction): EncounterResult {
+export function applyEncounterAction(content: CoreContent, input: Encounter, raw: EncounterAction): EncounterResult {
+  const action = encounterActionSchema.parse(raw);
   const enc = structuredClone(input);
   const events: EncounterEvent[] = [];
   const adversaryOf = (foe: Foe) => content.adversaries.find((a) => a.id === foe.adversaryId);
@@ -365,6 +385,7 @@ export function applyEncounterAction(content: CoreContent, input: Encounter, act
       for (const foe of enc.foes) {
         foe.weary = false;
         foe.snakeLike = false;
+        foe.spent = 0;
         const adv = adversaryOf(foe);
         // Craven (Orc Soldier): flees at zero Hate if unengaged.
         if (adv && !foe.out && foe.hate === 0 && foe.engaged.length === 0 && hasAbility(adv, "craven-flee")) {
@@ -387,10 +408,12 @@ export function applyEncounterAction(content: CoreContent, input: Encounter, act
     case "deathless": {
       const r = withFoe(action.uid, (adv, foe) => {
         if (!hasAbility(adv, "deathless") || foe.hate < 1) return { error: "notAllowed" };
+        if (foe.spent + 1 > adv.might) return { error: "hateLimit" };
         // Cancel a Wound first, otherwise return to full Endurance (p. 154).
         if (foe.wounds > 0) foe.wounds -= 1;
         else foe.endurance = adv.endurance;
         foe.hate -= 1;
+        foe.spent += 1;
         foe.out = foe.wounds >= adv.might;
         replace(foe);
         events.push({ code: "deathless", params: { name: foe.name } });
@@ -401,7 +424,9 @@ export function applyEncounterAction(content: CoreContent, input: Encounter, act
     case "yell": {
       const r = withFoe(action.uid, (adv, foe) => {
         if (foe.hate < 1) return { error: "notAllowed" };
+        if (foe.spent + 1 > adv.might) return { error: "hateLimit" };
         foe.hate -= 1;
+        foe.spent += 1;
         for (const other of enc.foes) {
           const o = adversaryOf(other);
           if (other.uid !== foe.uid && !other.out && o?.family === adv.family) other.hate = Math.min(o.hate, other.hate + 1);
@@ -413,13 +438,21 @@ export function applyEncounterAction(content: CoreContent, input: Encounter, act
       break;
     }
     case "spendHate": {
-      const foe = find(action.uid);
-      if (!foe) return { error: "unknownFoe" };
-      foe.hate = Math.max(0, foe.hate - action.points);
+      const r = withFoe(action.uid, (adv, foe) => {
+        if (!action.loss && foe.spent + action.points > adv.might) return { error: "hateLimit" };
+        foe.hate = Math.max(0, foe.hate - action.points);
+        if (!action.loss) foe.spent += action.points;
+        replace(foe);
+      });
+      if (r) return r;
       break;
     }
     case "hitFoe": {
       const r = withFoe(action.uid, (adv, foe) => {
+        if (action.unarmed && hasAbility(adv, "hideous-toughness")) {
+          events.push({ code: "unaffected", params: { name: foe.name } });
+          return;
+        }
         const out = damageFoe(adv, foe, action.damage, action.injury, action.illFavoured);
         if (action.hate > 0 && !out.foe.out) {
           out.foe.hate = Math.max(0, out.foe.hate - action.hate);

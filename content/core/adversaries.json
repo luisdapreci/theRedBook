@@ -72,7 +72,7 @@
       { "name": "Broad-headed Spear", "rating": 3, "damage": 5, "injury": 16, "special": ["pierce"] }
     ],
     "abilities": [
-      { "id": "hideous-toughness", "name": "Hideous Toughness", "text": "When an attack would take the creature to zero Endurance, it causes a Piercing Blow instead. If the creature is still alive, it returns to full Endurance." },
+      { "id": "hideous-toughness", "name": "Hideous Toughness", "text": "Unaffected by unarmed attacks. When an attack would take the creature to zero Endurance, it causes a Piercing Blow instead; if the creature is still alive, its Endurance is set back to half its maximum." },
       { "id": "hate-sunlight", "name": "Hate Sunlight", "text": "The creature loses 1 Hate for each round it is exposed to the full light of the sun." }
     ],
     "source": { "book": "core", "page": 149 }
@@ -139,7 +139,7 @@
     "abilities": [
       { "id": "strike-fear", "name": "Strike Fear", "value": 2, "text": "Spend 1 Hate to make all Player-heroes in sight gain 2 Shadow points (Dread). Those who fail their Shadow test are daunted and cannot spend Hope for the rest of the fight." },
       { "id": "thick-hide", "name": "Thick Hide", "text": "Spend 1 Hate to gain (2d) on a Protection roll." },
-      { "id": "hideous-toughness", "name": "Hideous Toughness", "text": "When an attack would take the creature to zero Endurance, it causes a Piercing Blow instead. If the creature is still alive, it returns to full Endurance." },
+      { "id": "hideous-toughness", "name": "Hideous Toughness", "text": "Unaffected by unarmed attacks. When an attack would take the creature to zero Endurance, it causes a Piercing Blow instead; if the creature is still alive, its Endurance is set back to half its maximum." },
       { "id": "dull-witted", "name": "Dull-witted", "text": "In Forward stance, a hero can make a RIDDLE roll as main action: on a success the Troll loses 1 Hate, plus 1 per Success icon." }
     ],
     "source": { "book": "core", "page": 152 }
@@ -155,7 +155,7 @@
       { "id": "denizen-of-the-dark", "name": "Denizen of the Dark", "text": "All attack rolls are Favoured while in darkness." },
       { "id": "fear-of-fire", "name": "Fear of Fire", "text": "The creature loses 1 Hate at the start of each round it is engaged in close combat with an adversary wielding a torch or other burning item." },
       { "id": "thick-hide", "name": "Thick Hide", "text": "Spend 1 Hate to gain (2d) on a Protection roll." },
-      { "id": "hideous-toughness", "name": "Hideous Toughness", "text": "When an attack would take the creature to zero Endurance, it causes a Piercing Blow instead. If the creature is still alive, it returns to full Endurance." },
+      { "id": "hideous-toughness", "name": "Hideous Toughness", "text": "Unaffected by unarmed attacks. When an attack would take the creature to zero Endurance, it causes a Piercing Blow instead; if the creature is still alive, its Endurance is set back to half its maximum." },
       { "id": "dull-witted", "name": "Dull-witted", "text": "In Forward stance, a hero can make a RIDDLE roll as main action: on a success the Troll loses 1 Hate, plus 1 per Success icon." }
     ],
     "source": { "book": "core", "page": 152 }
@@ -170,7 +170,7 @@
     "abilities": [
       { "id": "hatred", "name": "Hatred (Dwarves)", "value": "dwarves", "text": "When fighting Dwarves, all the creature's rolls are Favoured." },
       { "id": "horrible-strength", "name": "Horrible Strength", "text": "If the creature scores a Piercing Blow, spend 1 Hate to make the target's Protection roll Ill-favoured." },
-      { "id": "hideous-toughness", "name": "Hideous Toughness", "text": "When an attack would take the creature to zero Endurance, it causes a Piercing Blow instead. If the creature is still alive, it returns to full Endurance." },
+      { "id": "hideous-toughness", "name": "Hideous Toughness", "text": "Unaffected by unarmed attacks. When an attack would take the creature to zero Endurance, it causes a Piercing Blow instead; if the creature is still alive, its Endurance is set back to half its maximum." },
       { "id": "dull-witted", "name": "Dull-witted", "text": "In Forward stance, a hero can make a RIDDLE roll as main action: on a success the Troll loses 1 Hate, plus 1 per Success icon." }
     ],
     "source": { "book": "core", "page": 152 }
@@ -186,7 +186,7 @@
       { "id": "hatred", "name": "Hatred (Dwarves)", "value": "dwarves", "text": "When fighting Dwarves, all the creature's rolls are Favoured." },
       { "id": "horrible-strength", "name": "Horrible Strength", "text": "If the creature scores a Piercing Blow, spend 1 Hate to make the target's Protection roll Ill-favoured." },
       { "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Hate to restore 1 Hate to all other Trolls in the fight." },
-      { "id": "hideous-toughness", "name": "Hideous Toughness", "text": "When an attack would take the creature to zero Endurance, it causes a Piercing Blow instead. If the creature is still alive, it returns to full Endurance." },
+      { "id": "hideous-toughness", "name": "Hideous Toughness", "text": "Unaffected by unarmed attacks. When an attack would take the creature to zero Endurance, it causes a Piercing Blow instead; if the creature is still alive, its Endurance is set back to half its maximum." },
       { "id": "dull-witted", "name": "Dull-witted", "text": "In Forward stance, a hero can make a RIDDLE roll as main action: on a success the Troll loses 1 Hate, plus 1 per Success icon." }
     ],
     "source": { "book": "core", "page": 153 }
@@ -275,7 +275,7 @@
     ],
     "abilities": [
       { "id": "deadly-wound", "name": "Deadly Wound", "text": "Wounded targets make an Ill-favoured Feat die roll to determine the severity of their injury." },
-      { "id": "hideous-toughness", "name": "Hideous Toughness", "text": "When an attack would take the creature to zero Endurance, it causes a Piercing Blow instead. If the creature is still alive, it returns to full Endurance." },
+      { "id": "hideous-toughness", "name": "Hideous Toughness", "text": "Unaffected by unarmed attacks. When an attack would take the creature to zero Endurance, it causes a Piercing Blow instead; if the creature is still alive, its Endurance is set back to half its maximum." },
       { "id": "strike-fear", "name": "Strike Fear", "value": 3, "text": "Spend 1 Hate to make all Player-heroes in sight gain 3 Shadow points (Dread). Those who fail their Shadow test are daunted and cannot spend Hope for the rest of the fight." },
       { "id": "great-leap", "name": "Great Leap", "text": "Spend 1 Hate to attack any Player-hero, in any combat stance, including Rearward." }
     ],

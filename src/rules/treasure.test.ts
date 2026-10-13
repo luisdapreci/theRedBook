@@ -237,14 +237,14 @@ describe("High Destiny (p. 82) and Fellowship Focus (p. 55)", () => {
       reward: { id: "keen", target: "sword" },
     });
 
-  it("the first deadly wound leaves the hero Wounded but alive with +2 maximum Hope", () => {
+  it("the first deadly wound leaves the hero Wounded but alive with +1 maximum Hope (errata)", () => {
     const c = barding();
     c.virtues.push({ id: "high-destiny" });
     const max = deriveStats(content, c).maxHope;
     const saved = op(c, { type: "wound", severity: { kind: "grievous" } });
     expect(saved.events.map((e) => e.code)).toEqual(["highDestiny"]);
     expect(saved.character.state).toMatchObject({ wounded: true, dying: false });
-    expect(deriveStats(content, saved.character).maxHope).toBe(max + 2);
+    expect(deriveStats(content, saved.character).maxHope).toBe(max + 1);
     const again = op(saved.character, { type: "wound", severity: { kind: "moderate" } });
     expect(again.character.state.dying).toBe(true);
   });

@@ -245,6 +245,11 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
               {t("virtues.inDark")}
             </Chip>
           )}
+          {virtue("strange-as-news-from-bree") && intent.request.kind === "skill" && (intent.request.skill === "insight" || intent.request.skill === "riddle") && (
+            <Chip selected={Boolean(choices.inBreeLand)} onClick={() => set({ inBreeLand: !choices.inBreeLand })}>
+              {t("virtues.inBreeLand")}
+            </Chip>
+          )}
           {choices.royalty && (
             <Chip selected onClick={() => set({ royalty: false })}>
               {t("virtues.royalty")}
@@ -317,7 +322,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
             {intent.request.kind === "skill" && intent.purpose.kind === "plain" && result.passed && result.icons > 0 && (
               <SpecialSuccesses key={rolled.id} icons={result.icons} onAnnounce={onAnnounce && ((note) => onAnnounce(intent.label, note))} />
             )}
-            {virtue("art-of-disappearing") && intent.request.kind === "skill" && intent.request.skill === "stealth" && result.passed && result.icons > 0 && (
+            {virtue("art-of-disappearing") && intent.request.kind === "skill" && intent.request.skill === "stealth" && result.passed && (
               <p className="text-sm text-blood">{t("virtues.artOfDisappearing")}</p>
             )}
 
@@ -335,7 +340,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
                   const ranged = Boolean(attack && resolveWeapon(content, character, attack.weaponId)?.def.ranged);
                   const illFavoured = injury !== null && ranged && virtue("fierce-shot");
                   const hate = virtue("gleam-of-wrath") ? 1 + result.icons : 0;
-                  onEncounter({ type: "hitFoe", uid: intent.target!.uid, damage, injury, illFavoured, hate });
+                  onEncounter({ type: "hitFoe", uid: intent.target!.uid, damage, injury, illFavoured, hate, unarmed: attack?.weaponId === "unarmed" });
                   setApplied(true);
                 }}
               />
@@ -623,7 +628,7 @@ function TaskResult({
       action = purpose.foeUid ? { type: "riddle", uid: purpose.foeUid, points: dice } : null;
       break;
     case "battle":
-      text = t(icons > 0 ? "tasks.battleFight" : "tasks.battleNext");
+      text = t("tasks.battle", { heroes: icons });
       break;
   }
   if (!action && !op) return <p className="rounded-md border border-gold/50 bg-parchment-light p-3 text-sm">{text}</p>;

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { ATTRIBUTES, SKILLS_BY_ATTRIBUTE, type SkillId } from "@/rules/constants";
 import type { Character } from "@/rules/character";
-import { councilDice, ROLE_SKILL } from "@/rules/activities";
+import { councilDice, coversRole, ROLE_SKILL } from "@/rules/activities";
 import type { RollIntent } from "./roll-dialog";
 import type { ActiveActivities } from "./use-encounter";
 
@@ -57,7 +57,7 @@ export function ActivityPanel({ character, activities, openRoll }: { character: 
               </p>
               {journey.event.result ? (
                 <p className={journey.event.result.passed ? "text-green-800" : "text-blood"}>{t(journey.event.result.passed ? "passed" : "failed")}</p>
-              ) : role === journey.event.role ? (
+              ) : coversRole(character, journey.event.role) ? (
                 <button
                   type="button"
                   className={`${primary} mt-1`}

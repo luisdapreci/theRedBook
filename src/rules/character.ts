@@ -226,8 +226,10 @@ export function deriveStats(content: CoreContent, c: Character): Derived {
   // p. 159: each carried point of Treasure, Artefact or Wondrous Item is 1 Load.
   load += itemsInUse(c).filter((i) => i.kind === "artefact").length + c.state.carriedTreasure;
 
-  const maxEndurance = c.attributes.strength + culture.derived.endurance + sumVirtueEffect(content, c, "maxEndurance");
-  const maxHope = c.attributes.heart + culture.derived.hope + sumVirtueEffect(content, c, "maxHope") + (c.highDestinyUsed ? 2 : 0);
+  // Errata (p. 80): Hardiness gives 2 or WISDOM, whichever is higher.
+  const hardiness = c.virtues.some((v) => v.id === "hardiness") ? Math.max(2, c.wisdom) : 0;
+  const maxEndurance = c.attributes.strength + culture.derived.endurance + sumVirtueEffect(content, c, "maxEndurance") + hardiness;
+  const maxHope = c.attributes.heart + culture.derived.hope + sumVirtueEffect(content, c, "maxHope") + (c.highDestinyUsed ? 1 : 0);
   const parry = c.attributes.wits + culture.derived.parry + sumVirtueEffect(content, c, "parry");
   const totalLoad = load + c.state.fatigue;
   const taint = curseShadow(content, c);

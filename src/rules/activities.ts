@@ -44,8 +44,8 @@ export const REGIONS = ["border", "wild", "dark"] as const;
 export type Region = (typeof REGIONS)[number];
 
 /**
- * Border Lands roll Favoured, Dark Lands Ill-favoured (p. 113). Memory of Ancient Days (p. 85) makes the
- * event roll as if in a Border Land when an Elf with the Virtue covers the targeted role.
+ * Border Lands roll Favoured, Dark Lands Ill-favoured (p. 113). Memory of Ancient Days (errata p. 85) shifts the
+ * region one step safer (Wild as Border, Dark as Wild) when an Elf with the Virtue faces the event.
  */
 export function rollEvent(
   region: Region,
@@ -55,7 +55,7 @@ export function rollEvent(
 ): { role: EventRole; face: FeatFace; event: JourneyEvent; targetDie: number; region: Region } {
   const targetDie = Math.floor(rng() * 6) + 1;
   const role = eventRole(targetDie);
-  const effective = memoryOfAncientDays(role) ? "border" : region;
+  const effective = memoryOfAncientDays(role) ? (region === "dark" ? "wild" : "border") : region;
   const rolled = rollTest({ rating: 0, favoured: effective === "border", illFavoured: effective === "dark" }, rng).featKept!;
   const face = pondered ? ponderFace(rolled) : rolled;
   return { role, face, event: journeyEvent(face), targetDie, region: effective };
@@ -211,9 +211,9 @@ export function applyActivityAction<K extends ActivityKind>(kind: K, input: Acti
       case "councilRoll":
         if (c.outcome) return { error: "ended" };
         if (!c.introduction) {
-          // Introduction (p. 106): sets the time limit; a failed one turns a final failure into Disaster.
+          // Introduction (errata p. 106): time limit 3 on a failure, 4 + icons on a success.
           c.introduction = { passed: action.passed, icons: action.icons, by: action.by };
-          c.timeLimit = c.resistance + (action.passed ? action.icons : 0) + c.extraTime;
+          c.timeLimit = (action.passed ? 4 + action.icons : 3) + c.extraTime;
           events.push("introduced");
         } else {
           c.attempts += 1;
@@ -258,9 +258,11 @@ export function applyActivityAction<K extends ActivityKind>(kind: K, input: Acti
   return { data: e as ActivityData[K], events };
 }
 
-/** Time limit for an endeavour (p. 132): short = Resistance, enough = +1, plenty = +2. */
-export const endeavourTimeLimit = (resistance: number, time: "none" | "short" | "enough" | "plenty") =>
-  time === "none" ? null : resistance + (time === "short" ? 0 : time === "enough" ? 1 : 2);
+export const ENDEAVOUR_TIMES = ["none", "scarce", "short", "enough", "plenty"] as const;
+export type EndeavourTime = (typeof ENDEAVOUR_TIMES)[number];
+
+/** Time limit for an endeavour (errata p. 132): not enough time 3, short 4, enough 5, plenty 6. */
+export const endeavourTimeLimit = (time: EndeavourTime) => ({ none: null, scarce: 3, short: 4, enough: 5, plenty: 6 })[time];
 
 /** Attitude dice for a council roll (p. 106); Friendly and Familiar and Dwarf-friend make the audience Friendly. */
 export function councilDice(c: Council, hero: Pick<Character, "virtues">): number {
@@ -270,10 +272,14 @@ export function councilDice(c: Council, hero: Pick<Character, "virtues">): numbe
   return c.attitude === "friendly" ? 1 : c.attitude === "reluctant" ? -1 : 0;
 }
 
-/** Endurance of the Ranger (p. 88): leather or no armour and no shield means no journey Fatigue. */
+/** Endurance of the Ranger (errata p. 88): Leather armour without a helm, or no armour, and no shield: no journey Fatigue. */
 export function rangerExempt(c: Character, armourType: string | null): boolean {
-  return c.virtues.some((v) => v.id === "endurance-of-the-ranger") && !c.gear.shield && (armourType === null || armourType === "leather");
+  return c.virtues.some((v) => v.id === "endurance-of-the-ranger") && !c.gear.shield && !c.gear.helm && (armourType === null || armourType === "leather");
 }
+
+/** Heroes who may face an event for a role: Memory of Ancient Days also covers the Scout role (errata p. 85). */
+export const coversRole = (c: Pick<Character, "journeyRole" | "virtues">, role: EventRole) =>
+  c.journeyRole === role || (role === "scout" && c.virtues.some((v) => v.id === "memory-of-ancient-days"));
 
 export type PartyHero = { id: string; name: string; character: Character; armourType: string | null };
 

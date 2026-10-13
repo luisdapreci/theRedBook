@@ -10,6 +10,7 @@ import {
   councilSchema,
   endeavourSchema,
   endeavourTimeLimit,
+  coversRole,
   eventConsequences,
   journeyDays,
   journeyEvent,
@@ -79,10 +80,13 @@ describe("journeys (p. 108-118)", () => {
     expect(journeyEvent(GANDALF)).toBe("joyfulSight");
   });
 
-  it("rolls Favoured in Border Lands and Ill-favoured in Dark Lands; Memory of Ancient Days counts as a Border Land", () => {
+  it("rolls Favoured in Border Lands and Ill-favoured in Dark Lands; Memory of Ancient Days shifts the region one step (errata)", () => {
     expect(rollEvent("border", undefined, seq(s(1), f(1), f(10)))).toMatchObject({ role: "scout", face: 10, event: "chanceMeeting" });
     expect(rollEvent("dark", undefined, seq(s(3), f(1), f(10)))).toMatchObject({ role: "look-out", face: 1, event: "despair" });
-    expect(rollEvent("dark", (role) => role === "hunter", seq(s(6), f(1), f(10)))).toMatchObject({ role: "hunter", face: 10, region: "border" });
+    expect(rollEvent("wild", (role) => role === "hunter", seq(s(6), f(1), f(10)))).toMatchObject({ role: "hunter", face: 10, region: "border" });
+    expect(rollEvent("dark", (role) => role === "hunter", seq(s(6), f(1), f(10)))).toMatchObject({ role: "hunter", face: 1, region: "wild" });
+    const elf = make("memory-of-ancient-days");
+    expect([coversRole(elf, "scout"), coversRole(elf, "hunter")]).toEqual([true, false]);
   });
 
   it("runs march, event and arrival", () => {
@@ -114,7 +118,7 @@ describe("journeys (p. 108-118)", () => {
   });
 
   it("applies event consequences with Cram and Endurance of the Ranger", () => {
-    const party = [hero("a", make()), hero("cram", make("cram")), hero("ranger", { ...make("endurance-of-the-ranger"), gear: { ...make().gear, shield: null } })];
+    const party = [hero("a", make()), hero("cram", make("cram")), hero("ranger", { ...make("endurance-of-the-ranger"), gear: { ...make().gear, shield: null, helm: false } })];
     const j = journeySchema.parse({ hexes: 9, phase: "event", event: { role: "scout", kind: "mishap", face: 5, result: { passed: false, icons: 0, by: "a" } } });
     const out = eventConsequences(j, party, "a");
     expect(out.fatigue).toEqual({ a: 3, cram: 1, ranger: 0 });
@@ -149,9 +153,10 @@ describe("councils (p. 104-108)", () => {
   const council = (patch = {}) => councilSchema.parse({ resistance: 3, ...patch });
   const roll = (passed: boolean, icons = 0): ActivityAction => ({ type: "councilRoll", passed, icons, by: "" });
 
-  it("the introduction sets the time limit; icons add rolls and successes", () => {
+  it("the introduction sets the time limit: 4 plus icons, or 3 on a failure (errata)", () => {
     let c = act("council", council(), roll(true, 2)).data;
-    expect(c.timeLimit).toBe(5);
+    expect(c.timeLimit).toBe(6);
+    expect(act("council", council(), roll(false)).data.timeLimit).toBe(3);
     c = act("council", c, roll(true)).data;
     c = act("council", c, roll(false)).data;
     const r = act("council", c, roll(true, 1));
@@ -161,7 +166,7 @@ describe("councils (p. 104-108)", () => {
 
   it("fails at the time limit, and a failed introduction turns failure into disaster", () => {
     let c = act("council", council(), roll(true)).data;
-    for (const p of [true, false, false]) c = act("council", c, roll(p)).data;
+    for (const p of [true, false, false, false]) c = act("council", c, roll(p)).data;
     expect(c.outcome).toBe("failure");
 
     let d = act("council", council(), roll(false)).data;
@@ -181,11 +186,12 @@ describe("councils (p. 104-108)", () => {
 });
 
 describe("skill endeavours (p. 131-133)", () => {
-  it("sets the time limit from the Resistance", () => {
-    expect(endeavourTimeLimit(6, "short")).toBe(6);
-    expect(endeavourTimeLimit(6, "enough")).toBe(7);
-    expect(endeavourTimeLimit(6, "plenty")).toBe(8);
-    expect(endeavourTimeLimit(6, "none")).toBeNull();
+  it("sets the time limit by the time available (errata)", () => {
+    expect(endeavourTimeLimit("scarce")).toBe(3);
+    expect(endeavourTimeLimit("short")).toBe(4);
+    expect(endeavourTimeLimit("enough")).toBe(5);
+    expect(endeavourTimeLimit("plenty")).toBe(6);
+    expect(endeavourTimeLimit("none")).toBeNull();
   });
 
   it("succeeds on reaching the Resistance and fails when time runs out", () => {

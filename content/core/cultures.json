@@ -70,7 +70,7 @@
     "name": "Elves of Lindon",
     "es": { "name": "Elfos de Lindon" },
     "source": { "book": "core", "page": 36 },
-    "blessing": { "id": "elven-skill", "name": "Elven-skill", "text": "If you are not Miserable, you can spend 1 point of Hope to achieve a Magical success on a skill roll." },
+    "blessing": { "id": "elven-skill", "name": "Elven-skill", "text": "If you are not Miserable, you can spend 1 point of Hope to achieve a Magical success on a roll when using a Skill in which you possess at least one rank." },
     "limitations": [
       { "id": "the-long-defeat", "name": "The Long Defeat", "text": "When it is time to remove accumulated Shadow during the Fellowship Phase, you can only remove a maximum of 1 point." }
     ],

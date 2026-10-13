@@ -42,16 +42,14 @@ export function advancementCost(c: Character, a: Advancement) {
 export const dormantFamous = (c: Character) =>
   c.magicalItems.filter((i): i is FamousItem => i.kind === "famous" && i.qualities.some((q) => !q.active));
 
-/** Virtues a hero may take on reaching WISDOM `newWisdom` (p. 80-81). */
+/** Virtues a hero may take on reaching WISDOM `newWisdom` (p. 80-81); errata: each Virtue only once. */
 export function availableVirtues(content: CoreContent, c: Character, newWisdom: number) {
   return content.virtues.filter(
-    (v) =>
-      v.culture === null ||
-      (v.culture === c.cultureId && newWisdom >= 2 && !c.virtues.some((owned) => owned.id === v.id)),
+    (v) => !c.virtues.some((owned) => owned.id === v.id) && (v.culture === null || (v.culture === c.cultureId && newWisdom >= 2)),
   );
 }
 
-export function validateVirtueChoice(content: CoreContent, choice: { id: string; skills?: SkillId[]; attribute?: string }): string | null {
+export function validateVirtueChoice(content: CoreContent, choice: { id: string; skills?: SkillId[]; attribute?: string }, c?: Character): string | null {
   const virtue = content.virtues.find((v) => v.id === choice.id);
   if (!virtue) return "unknown";
   if (virtue.choice === "twoSkills" && new Set(choice.skills ?? []).size !== 2) return "masteryNeedsTwoSkills";
@@ -60,6 +58,11 @@ export function validateVirtueChoice(content: CoreContent, choice: { id: string;
     const picked = choice.skills ?? [];
     const ok = picked.length === 3 && ATTRIBUTES.every((a) => picked.some((s) => skillAttribute(s) === a));
     if (!ok) return "brokenSpellsNeedsSkills";
+  }
+  // Errata (p. 83): three Skills with at least one rank each.
+  if (virtue.choice === "threeSkills") {
+    const picked = choice.skills ?? [];
+    if (new Set(picked).size !== 3 || (c && picked.some((s) => c.skills[s] < 1))) return "brokenSpellsNeedsSkills";
   }
   return null;
 }
@@ -80,7 +83,7 @@ export function validateAdvancement(content: CoreContent, c: Character, a: Advan
       if (!dormantFamous(c).some((i) => i.uid === rank.uid)) issues.push({ field: "rank", code: "nothingDormant" });
     } else if (rank.kind === "wisdom") {
       const allowed = availableVirtues(content, c, c.wisdom + 1).some((v) => v.id === rank.virtue.id);
-      const problem = allowed ? validateVirtueChoice(content, rank.virtue) : "virtueNotAvailable";
+      const problem = allowed ? validateVirtueChoice(content, rank.virtue, c) : "virtueNotAvailable";
       if (problem) issues.push({ field: "rank", code: problem });
     } else {
       const reward = content.rewards.find((r) => r.id === rank.reward.id);

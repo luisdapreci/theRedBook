@@ -127,6 +127,10 @@ export function CombatTracker({ campaignId, isLm, encounter, onEncounter, party,
             <input type="checkbox" className="h-4 w-4" checked={encounter.cramped} onChange={(e) => act({ type: "settings", patch: { cramped: e.target.checked } })} />
             {t("cramped")}
           </label>
+          <label className="flex items-center gap-1">
+            <input type="checkbox" className="h-4 w-4" checked={encounter.surprised} onChange={(e) => act({ type: "settings", patch: { surprised: e.target.checked } })} />
+            {t("surprised")}
+          </label>
           <select className={input} value={encounter.modifier} onChange={(e) => act({ type: "settings", patch: { modifier: Number(e.target.value) } })} aria-label={t("modifier")}>
             {[2, 1, 0, -1, -2].map((m) => (
               <option key={m} value={m}>
@@ -255,6 +259,8 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOp, logRo
   const [horrible, setHorrible] = useState(false);
 
   const hateLabel = t(adv.hateType === "hate" ? "hate" : "resolve");
+  // Errata (p. 143): at most Might points of Hate or Resolve spent per round.
+  const canSpend = foe.hate > 0 && foe.spent < adv.might;
   const attack = adv.attacks[attackIndex] ?? adv.attacks[0];
   const engagedHero = party.find((p) => foe.engaged.includes(p.id));
   const target = party.find((p) => p.id === targetId) ?? engagedHero ?? party[0];
@@ -283,7 +289,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOp, logRo
   };
 
   const rollProtection = (index: number, injury: number, illFavoured: boolean) => {
-    const options = foeProtectionRoll(adv, foe, injury, { thickHide, illFavoured });
+    const options = foeProtectionRoll(adv, foe, injury, { thickHide, illFavoured, surprised: encounter.surprised && encounter.round === 1 });
     const result = rollTest(options);
     setRolled({ id: nextId(), options, result, kind: "protection" });
     if (thickHide) act({ type: "spendHate", uid: foe.uid, points: 1 });
@@ -339,6 +345,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOp, logRo
       <div className="mt-1 flex flex-wrap gap-1 text-xs">
         {foe.weary && <span className="rounded-full bg-gold/30 px-2">{t("intimidated")}</span>}
         {foe.hate === 0 && <span className="rounded-full bg-gold/30 px-2">{t("noHate", { kind: hateLabel })}</span>}
+        {foe.spent > 0 && <span className="rounded-full bg-gold/30 px-2">{t("spent", { kind: hateLabel, spent: foe.spent, might: adv.might })}</span>}
         {foe.snakeLike && <span className="rounded-full bg-gold/30 px-2">{t("snakeReady")}</span>}
       </div>
 
@@ -357,7 +364,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOp, logRo
         <div key={i} className="mt-1 flex flex-wrap items-center gap-2 rounded border border-blood/40 bg-blood/5 p-1 text-xs">
           <span>{t(p.toughness ? "toughnessTest" : "protection", { injury: p.injury })}</span>
           {p.illFavoured && <span className="text-blood">{t("fierceShot")}</span>}
-          {hasAbility(adv, "thick-hide") && foe.hate > 0 && (
+          {hasAbility(adv, "thick-hide") && canSpend && (
             <label className="flex items-center gap-1">
               <input type="checkbox" className="h-4 w-4" checked={thickHide} onChange={(e) => setThickHide(e.target.checked)} />
               {t("thickHide")}
@@ -387,13 +394,13 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOp, logRo
               </option>
             ))}
           </select>
-          {foe.hate > 0 && (
+          {canSpend && (
             <label className="flex items-center gap-1">
               <input type="checkbox" className="h-4 w-4" checked={spendHate} onChange={(e) => setSpendHate(e.target.checked)} />
               {t("spendHate", { kind: hateLabel })}
             </label>
           )}
-          {hasAbility(adv, "fierce-folk") && foe.hate > 0 && (
+          {hasAbility(adv, "fierce-folk") && canSpend && (
             <label className="flex items-center gap-1">
               <input type="checkbox" className="h-4 w-4" checked={fierce} onChange={(e) => setFierce(e.target.checked)} />
               {t("fierce")}
@@ -436,7 +443,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOp, logRo
                       {outcome.seize && <Check label={t("special.seize")} checked={seize} onChange={setSeize} />}
                     </div>
                   )}
-                  {piercing && hasAbility(adv, "horrible-strength") && foe.hate > 0 && (
+                  {piercing && hasAbility(adv, "horrible-strength") && canSpend && (
                     <Check label={t("horribleStrength")} checked={horrible} onChange={setHorrible} />
                   )}
                   <button type="button" className={`${primary} mt-1`} disabled={busy || iconsLeft < 0} onClick={applyHit}>
@@ -461,6 +468,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOp, logRo
                 id={a.id}
                 foe={foe}
                 busy={busy}
+                canSpend={canSpend}
                 party={party}
                 spellTarget={spellTarget}
                 setSpellTarget={setSpellTarget}
@@ -470,7 +478,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOp, logRo
                   set({ snakeLike: true });
                   act({ type: "spendHate", uid: foe.uid, points: 1 });
                 }}
-                onLoseHate={() => act({ type: "spendHate", uid: foe.uid, points: 1 })}
+                onLoseHate={() => act({ type: "spendHate", uid: foe.uid, points: 1, loss: true })}
                 onStrikeFear={() => queueOnHeroes(party, Number(a.value ?? 3), "dread", "daunted", a.id !== "thing-of-terror")}
                 onSpell={(hero) => queueOnHeroes([hero], Number(a.value ?? 3), "sorcery", "unconscious")}
               />
@@ -487,6 +495,7 @@ function AbilityButton(props: {
   id: string;
   foe: Foe;
   busy: boolean;
+  canSpend: boolean;
   party: PartyHero[];
   spellTarget: string;
   setSpellTarget: (id: string) => void;
@@ -499,7 +508,7 @@ function AbilityButton(props: {
 }) {
   const t = useTranslations("combat");
   const { id, foe, busy, party } = props;
-  const disabled = busy || foe.hate === 0;
+  const disabled = busy || !props.canSpend;
   const b = (label: string, onClick: () => void) => (
     <button type="button" className={`${btn} ml-2`} disabled={disabled} onClick={onClick}>
       {label}
@@ -515,7 +524,11 @@ function AbilityButton(props: {
       return foe.snakeLike ? null : b(t("ready"), props.onSnake);
     case "hate-sunlight":
     case "fear-of-fire":
-      return b(t("loseOne"), props.onLoseHate);
+      return (
+        <button type="button" className={`${btn} ml-2`} disabled={busy || foe.hate === 0} onClick={props.onLoseHate}>
+          {t("loseOne")}
+        </button>
+      );
     case "strike-fear":
       return b(t("use"), props.onStrikeFear);
     // Errata (p. 154): at the start of the first round, no Hate spent.

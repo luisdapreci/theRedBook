@@ -223,7 +223,6 @@ export function WoundsPanel({ character, busy, run, openRoll, onTakeWound }: Pan
 
 export function RecoveryPanel({ derived, content, busy, run, openRoll, character }: PanelProps) {
   const t = useTranslations("sheet");
-  const tt = useTranslations("terms");
   const locale = useLocale();
   const [safe, setSafe] = useState(false);
   const [shadowRemoved, setShadowRemoved] = useState(0);
@@ -283,20 +282,7 @@ export function RecoveryPanel({ derived, content, busy, run, openRoll, character
         >
           {t("undertakings.healScars", { cost: HEAL_SCARS_COST })}
         </button>
-        {character.virtues.some((v) => v.id === "strange-as-news-from-bree") && (
-          <>
-            {(["insight", "riddle"] as const).map((skill) => (
-              <button
-                key={skill}
-                type="button"
-                className={btn}
-                onClick={() => openRoll({ request: { kind: "skill", skill }, purpose: { kind: "plain" }, label: t("undertakings.newsFromBree", { skill: tt(`skills.${skill}`) }) })}
-              >
-                {t("undertakings.newsFromBree", { skill: tt(`skills.${skill}`) })}
-              </button>
-            ))}
-          </>
-        )}
+        {character.virtues.some((v) => v.id === "strange-as-news-from-bree") && <span className="text-ink/70">{t("undertakings.newsFromBree")}</span>}
       </div>
       {replaceable.length > 0 && (
         <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">

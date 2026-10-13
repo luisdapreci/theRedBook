@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { getCoreContent } from "@/content";
 import { createCharacter, deriveStats, type Character } from "./character";
 import { advancementCost, applyAdvancement, availableVirtues, validateAdvancement } from "./advancement";
+import type { SkillId } from "./constants";
 
 const content = getCoreContent();
 
@@ -60,19 +61,20 @@ describe("validateAdvancement", () => {
     expect(availableVirtues(content, c, 1).map((v) => v.id)).not.toContain("stone-hard");
   });
 
-  it("requires one Broken Spells skill per Attribute", () => {
-    const bad = validateAdvancement(content, dwarf(), {
-      skills: [],
-      proficiencies: [],
-      rank: { kind: "wisdom", virtue: { id: "broken-spells", skills: ["awe", "craft", "lore"] } },
-    });
-    expect(bad).toContainEqual(expect.objectContaining({ code: "brokenSpellsNeedsSkills" }));
-    const ok = validateAdvancement(content, dwarf(), {
-      skills: [],
-      proficiencies: [],
-      rank: { kind: "wisdom", virtue: { id: "broken-spells", skills: ["craft", "travel", "lore"] } },
-    });
-    expect(ok).toEqual([]);
+  it("Broken Spells needs three Skills with at least one rank (errata)", () => {
+    const c = dwarf();
+    const unrated = Object.entries(c.skills).find(([, v]) => v === 0)![0] as SkillId;
+    const rated = (Object.entries(c.skills).filter(([, v]) => v > 0).map(([s]) => s) as SkillId[]).slice(0, 3);
+    const rank = (skills: SkillId[]) => validateAdvancement(content, c, { skills: [], proficiencies: [], rank: { kind: "wisdom", virtue: { id: "broken-spells", skills } } });
+    expect(rank([...rated.slice(0, 2), unrated])).toContainEqual(expect.objectContaining({ code: "brokenSpellsNeedsSkills" }));
+    expect(rank(rated.slice(0, 2))).toContainEqual(expect.objectContaining({ code: "brokenSpellsNeedsSkills" }));
+    expect(rank(rated)).toEqual([]);
+  });
+
+  it("each Virtue can be taken only once (errata)", () => {
+    const c = dwarf();
+    c.virtues.push({ id: "confidence" });
+    expect(availableVirtues(content, c, 2).map((v) => v.id)).not.toContain("confidence");
   });
 
   it("does not apply the same Reward twice to one item", () => {

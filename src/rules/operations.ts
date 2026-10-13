@@ -536,10 +536,10 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
       c.state.lastDamage = 0;
       for (const id of LIMITED_VIRTUE_IDS) if (LIMITED_VIRTUES[id].reset === "combat") delete c.state.virtueUses[id];
       events.push({ code: "combatEnded" });
-      // Defiance (p. 87): recover HEART or VALOUR Endurance if neither Wounded nor Miserable.
+      // Defiance (errata p. 87): recover HEART or WISDOM Endurance if neither Wounded nor Miserable.
       if (has(c, "defiance") && !c.state.wounded && !d.miserable) {
         const before = c.state.endurance;
-        c.state.endurance = Math.min(d.maxEndurance, before + Math.max(c.attributes.heart, c.valour));
+        c.state.endurance = Math.min(d.maxEndurance, before + Math.max(c.attributes.heart, c.wisdom));
         if (c.state.endurance > before) events.push({ code: "defiance", params: { points: c.state.endurance - before } });
       }
       break;
@@ -606,7 +606,7 @@ type Severity = z.infer<typeof severitySchema>;
 /** p. 101: first Wound rolls severity; a second Wound or a Grievous Injury leaves the hero Dying. */
 function applyWound(c: Character, severity: Severity, events: { code: string; params?: Record<string, string | number> }[]) {
   if (c.state.wounded || severity.kind === "grievous") {
-    // High Destiny (p. 82): the first deadly wound leaves the hero Wounded but alive, +2 maximum Hope.
+    // High Destiny (errata p. 82): the first deadly wound leaves the hero Wounded but alive, +1 maximum Hope.
     if (c.virtues.some((v) => v.id === "high-destiny") && !c.highDestinyUsed) {
       c.highDestinyUsed = true;
       if (!c.state.wounded) {

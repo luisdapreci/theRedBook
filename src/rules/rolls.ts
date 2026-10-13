@@ -56,6 +56,8 @@ export type RollChoices = {
   desperateCourage?: boolean;
   bonusDice?: number;
   penaltyDice?: number;
+  /** In the Bree-land (Strange as News from Bree, errata p. 88): (1d) on INSIGHT and RIDDLE. */
+  inBreeLand?: boolean;
   /** The hero sang a song successfully this venture. */
   songLifted?: boolean;
   /** Baruk Khâzad! (p. 82): Forward-stance attack Favoured, once per combat. */
@@ -300,7 +302,8 @@ export function buildRoll(content: CoreContent, c: Character, req: RollRequest, 
   let magicalSource: string | undefined;
   if (req.kind === "skill") {
     const blessing = content.cultures.find((x) => x.id === c.cultureId)?.blessing.id;
-    if (blessing === "elven-skill" && !d.miserable) magicalSource = "elvenSkill";
+    // Errata (p. 36): Elven-skill needs at least one rank in the Skill.
+    if (blessing === "elven-skill" && !d.miserable && c.skills[req.skill] > 0) magicalSource = "elvenSkill";
     else if (c.virtues.some((v) => v.id === "broken-spells" && v.skills?.includes(req.skill))) magicalSource = "brokenSpells";
     else if (has(c, "ways-of-the-wild") && ["explore", "hunting", "travel"].includes(req.skill)) magicalSource = "waysOfTheWild";
     // p. 161: a Blessing also allows a Magical success.
@@ -360,6 +363,10 @@ export function buildRoll(content: CoreContent, c: Character, req: RollRequest, 
     if (choices.terrain > 0) bonus += 1;
     else penalty += 1;
     notes.push({ code: choices.terrain > 0 ? "bonus.road" : "penalty.hardTerrain" });
+  }
+  if (choices.inBreeLand && req.kind === "skill" && (req.skill === "insight" || req.skill === "riddle") && has(c, "strange-as-news-from-bree")) {
+    bonus += 1;
+    notes.push({ code: "bonus.breeLand" });
   }
   if (choices.bonusDice) {
     bonus += choices.bonusDice;
@@ -440,7 +447,9 @@ export function analyzeAttack(content: CoreContent, c: Character, weaponId: stri
   const injury = baseInjury === null ? null : baseInjury + injuryBonus;
   const damage = (weapon?.damage ?? 1) + damageBonus;
   const proficiency = weapon?.proficiency;
-  const pierceStep = (proficiency === "swords" ? 1 : proficiency === "bows" ? 2 : proficiency === "spears" ? 3 : 0) + (proficiency && proficiency !== "axes" && proficiency !== "brawling" ? dour : 0);
+  // Errata (p. 100): a Dagger can trigger Pierce as if it was a Sword.
+  const pierceAs = weapon?.id === "dagger" ? "swords" : proficiency;
+  const pierceStep = (pierceAs === "swords" ? 1 : pierceAs === "bows" ? 2 : pierceAs === "spears" ? 3 : 0) + (pierceAs && pierceAs !== "axes" && pierceAs !== "brawling" ? dour : 0);
   const isTwoHanded = weapon?.grip === "two-handed" || (weapon?.grip === "versatile" && twoHanded);
   const hit = Boolean(r.passed);
   const piercingBlow =

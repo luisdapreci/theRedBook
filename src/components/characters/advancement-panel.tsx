@@ -246,16 +246,19 @@ export function AdvancementPanel({
                   </OptionCard>
                 ))}
               </div>
-              {virtueDef?.choice === "twoSkills" && (
+              {(virtueDef?.choice === "twoSkills" || virtueDef?.choice === "threeSkills") && (
                 <div className="flex flex-wrap gap-2">
-                  {ATTRIBUTES.flatMap((a) => SKILLS_BY_ATTRIBUTE[a]).map((s) => {
-                    const picked = virtue.skills ?? [];
-                    return (
-                      <Chip key={s} selected={picked.includes(s)} disabled={!picked.includes(s) && picked.length >= 2} onClick={() => setVirtue({ ...virtue, skills: toggle(picked, s) })}>
-                        {t(`terms.skills.${s}`)}
-                      </Chip>
-                    );
-                  })}
+                  {ATTRIBUTES.flatMap((a) => SKILLS_BY_ATTRIBUTE[a])
+                    .filter((s) => virtueDef.choice === "twoSkills" || character.skills[s] > 0)
+                    .map((s) => {
+                      const picked = virtue.skills ?? [];
+                      const max = virtueDef.choice === "twoSkills" ? 2 : 3;
+                      return (
+                        <Chip key={s} selected={picked.includes(s)} disabled={!picked.includes(s) && picked.length >= max} onClick={() => setVirtue({ ...virtue, skills: toggle(picked, s) })}>
+                          {t(`terms.skills.${s}`)}
+                        </Chip>
+                      );
+                    })}
                 </div>
               )}
               {virtueDef?.choice === "attribute" && (
