@@ -5,7 +5,8 @@ import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent } from "@/content/schemas";
 import { resolveWeapon, weaponRefs, type Character, type Derived } from "@/rules/character";
 import type { Operation } from "@/rules/operations";
-import { CONDITIONS, engagedBy, hasAbility, rallied, STANCES, TASK_SKILL, TASK_STANCE, type CombatTask, type Condition } from "@/rules/combat";
+import { CONDITIONS, engagedBy, hasAbility, rallied, STANCES, TASK_SKILL, TASK_STANCE, type CombatTask, type Condition, type EncounterAction } from "@/rules/combat";
+import { virtueUsesLeft } from "@/rules/virtues";
 import { localName } from "@/lib/localize";
 import { Chip } from "@/components/ui/choice";
 import type { RollIntent } from "./roll-dialog";
@@ -26,9 +27,10 @@ type Props = {
   openRoll: (intent: RollIntent) => void;
   active: ActiveEncounter | null;
   party: PartyMember[];
+  onEncounter?: (action: EncounterAction) => void;
 };
 
-export function CombatPanel({ characterId, character, derived, content, busy, run, openRoll, active, party }: Props) {
+export function CombatPanel({ characterId, character, derived, content, busy, run, openRoll, active, party, onEncounter }: Props) {
   const t = useTranslations("sheet");
   const locale = useLocale();
   const enc = active?.encounter ?? null;
@@ -50,7 +52,15 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
   const engagedFoes = foes.filter((f) => f.engaged.includes(characterId));
   const target = foes.find((f) => f.uid === targetUid) ?? engagedFoes[0] ?? (enc ? foes[0] : undefined);
   const targetAdv = target ? content.adversaries.find((a) => a.id === target.adversaryId) : undefined;
-  const situation = enc?.modifier ? { situation: enc.modifier } : undefined;
+  const has = (id: string) => character.virtues.some((v) => v.id === id);
+  const companyInspired = Boolean(enc && enc.inspired === enc.round);
+  const situation = enc
+    ? {
+        situation: enc.modifier || undefined,
+        royalty: companyInspired || undefined,
+        inDark: (enc.light === "darkness" && has("dark-for-dark-business")) || undefined,
+      }
+    : undefined;
   const label = (ref: string) => {
     const r = resolveWeapon(content, character, ref);
     return r?.famous ? `★ ${r.famous.name}` : r ? localName(r.def, locale) : ref;
@@ -85,6 +95,7 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
             {enc.name && `${enc.name} · `}
             {enc.round === 0 ? t("combat.volleys") : t("combat.round", { round: enc.round })}
             {enc.modifier !== 0 && ` · ${enc.modifier > 0 ? `+${enc.modifier}d` : `${enc.modifier}d`}`}
+            {companyInspired && ` · ${t("virtues.companyInspired")}`}
           </span>
         )}
       </div>
@@ -126,6 +137,7 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
                     request: test.kind === "protection" ? { kind: "protection", injury: test.injury, illFavoured: test.illFavoured } : { kind: "shadow", source: test.source },
                     purpose: { kind: "pending", index, test },
                     label: test.kind === "protection" ? t("combat.protection", { dice: derived.protection }) : t("shadow.testLabel", { source: t(`shadow.sources.${test.source}`) }),
+                    defaults: situation && { royalty: situation.royalty, inDark: situation.inDark },
                   })
                 }
               >
@@ -211,6 +223,20 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
             {t(`tasks.names.${task}`)}
           </button>
         ))}
+        {enc && onEncounter && stance === "open" && virtueUsesLeft(character, "royalty-revealed") > 0 && (
+          <button
+            type="button"
+            className={btn}
+            disabled={busy}
+            onClick={() => {
+              run({ type: "useVirtue", id: "royalty-revealed" });
+              onEncounter({ type: "royalty" });
+              openTask("rally");
+            }}
+          >
+            {t("virtues.royaltyButton")}
+          </button>
+        )}
         {stance === "defensive" && companions.length > 0 && (
           <select className={input} value={protectId || companions[0].id} onChange={(e) => setProtectId(e.target.value)} aria-label={t("tasks.protectWho")}>
             {companions.map((p) => (
@@ -221,6 +247,9 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
           </select>
         )}
       </div>
+      {stance === "rearward" && has("deadly-archery") && resolved?.def.id === "bow" && <p className="mt-1 text-xs text-blood">{t("virtues.deadlyArchery")}</p>}
+      {stance === "forward" && has("baruk-khazad") && <p className="mt-1 text-xs text-blood">{t("virtues.barukHint")}</p>}
+      {has("small-folk") && <p className="mt-1 text-xs text-ink/60">{t("virtues.smallFolk")}</p>}
 
       <div className="mt-3 flex flex-wrap items-end gap-2 text-sm">
         <NumberField label={t("combat.injuryTn")} value={injury} onChange={setInjury} />

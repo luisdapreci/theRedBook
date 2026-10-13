@@ -56,8 +56,11 @@ export const foeSchema = z.object({
   weary: z.boolean().default(false),
   /** Snake-like Speed readied: the next attack against it is Ill-favoured. */
   snakeLike: z.boolean().default(false),
-  /** Piercing Blows awaiting a Protection roll; `toughness` marks Hideous Toughness. */
-  protection: z.array(z.object({ injury: z.number().int().min(1).max(40), toughness: z.boolean().default(false) })).max(10).default([]),
+  /** Piercing Blows awaiting a Protection roll; `toughness` marks Hideous Toughness, `illFavoured` Fierce Shot. */
+  protection: z
+    .array(z.object({ injury: z.number().int().min(1).max(40), toughness: z.boolean().default(false), illFavoured: z.boolean().default(false) }))
+    .max(10)
+    .default([]),
   notes: z.string().max(500).default(""),
 });
 export type Foe = z.infer<typeof foeSchema>;
@@ -67,6 +70,10 @@ export const encounterSchema = z.object({
   /** 0 = Opening Volleys, then Close Quarters rounds. */
   round: z.number().int().min(0).max(999).default(0),
   light: z.enum(["normal", "darkness", "sunlight"]).default("normal"),
+  /** Underground or cramped quarters (Durin's Way, p. 83). */
+  cramped: z.boolean().default(false),
+  /** Round in which the whole Company is Inspired (Royalty Revealed, p. 89). */
+  inspired: z.number().int().nullable().default(null),
   /** Advantage (+) or complication (−) dice for the heroes' rolls (p. 101-102). */
   modifier: z.number().int().min(-2).max(2).default(0),
   rally: z.object({ round: z.number().int(), stances: z.array(z.enum(STANCES)) }).nullable().default(null),
@@ -99,7 +106,7 @@ export function foeAttackRoll(
   foe: Foe,
   attack: AdversaryAttack,
   target: { characterId: string; character: Character; derived: Derived; runeShield: boolean },
-  encounter: Pick<Encounter, "round" | "light" | "protect">,
+  encounter: Pick<Encounter, "round" | "light" | "protect"> & { cramped?: boolean },
   opt: FoeAttackOptions = {},
 ): FoeAttackRoll {
   const notes: FoeAttackRoll["notes"] = [];
@@ -109,6 +116,17 @@ export function foeAttackRoll(
   const shield = encounter.round === 0 && attack.ranged ? d.shieldParry * 2 : d.shieldParry;
   const o: RollOptions = { rating: attack.rating, tn: d.parry + shield, side: "shadow" };
   notes.push({ code: "foe.tn", params: { parry: d.parry, shield } });
+  const virtue = (id: string) => hero.virtues.some((v) => v.id === id);
+  // Small Folk (p. 85): +2 Parry in close combat against a bigger creature.
+  if (!attack.ranged && adv.size === "large" && virtue("small-folk")) {
+    o.tn = (o.tn ?? 0) + 2;
+    notes.push({ code: "foe.smallFolk" });
+  }
+  // Durin's Way (p. 83): +2 Parry underground or in cramped quarters.
+  if (encounter.cramped && virtue("durins-way")) {
+    o.tn = (o.tn ?? 0) + 2;
+    notes.push({ code: "foe.durinsWay" });
+  }
   let bonus = opt.bonusDice ?? 0;
   let penalty = opt.penaltyDice ?? 0;
   let hateCost = 0;
@@ -207,12 +225,12 @@ export function analyzeFoeAttack(adv: Adversary, attack: AdversaryAttack, r: Rol
 }
 
 /** Endurance loss on a foe; a Piercing Blow queues its Protection roll (p. 99, 143; Hideous Toughness p. 151). */
-export function damageFoe(adv: Adversary, foe: Foe, damage: number, injury: number | null): { foe: Foe; events: string[] } {
+export function damageFoe(adv: Adversary, foe: Foe, damage: number, injury: number | null, illFavoured = false): { foe: Foe; events: string[] } {
   const next = structuredClone(foe);
   const events: string[] = [];
   if (next.out) return { foe: next, events };
   if (next.endurance - damage <= 0 && hasAbility(adv, "hideous-toughness")) {
-    next.protection.push({ injury: injury ?? adv.attacks[0].injury, toughness: true });
+    next.protection.push({ injury: injury ?? adv.attacks[0].injury, toughness: true, illFavoured: illFavoured && injury !== null });
     events.push("hideousToughness");
     return { foe: next, events };
   }
@@ -223,7 +241,7 @@ export function damageFoe(adv: Adversary, foe: Foe, damage: number, injury: numb
     return { foe: next, events };
   }
   if (injury !== null) {
-    next.protection.push({ injury, toughness: false });
+    next.protection.push({ injury, toughness: false, illFavoured });
     events.push("foeProtection");
   }
   return { foe: next, events };
@@ -273,14 +291,24 @@ export const encounterActionSchema = z.discriminatedUnion("type", [
     uid: z.string(),
     patch: foeSchema.pick({ name: true, endurance: true, hate: true, wounds: true, out: true, engaged: true, weary: true, snakeLike: true, notes: true }).partial(),
   }),
-  z.object({ type: z.literal("settings"), patch: encounterSchema.pick({ name: true, light: true, modifier: true }).partial() }),
+  z.object({ type: z.literal("settings"), patch: encounterSchema.pick({ name: true, light: true, modifier: true, cramped: true }).partial() }),
   z.object({ type: z.literal("nextRound") }),
   z.object({ type: z.literal("foeProtection"), uid: z.string(), index: z.number().int().min(0), passed: z.boolean() }),
   z.object({ type: z.literal("deathless"), uid: z.string() }),
   z.object({ type: z.literal("yell"), uid: z.string() }),
   z.object({ type: z.literal("spendHate"), uid: z.string(), points: z.number().int().min(1).max(5) }),
   // Any member
-  z.object({ type: z.literal("hitFoe"), uid: z.string(), damage: z.number().int().min(0).max(99), injury: z.number().int().min(1).max(40).nullable() }),
+  z.object({
+    type: z.literal("hitFoe"),
+    uid: z.string(),
+    damage: z.number().int().min(0).max(99),
+    injury: z.number().int().min(1).max(40).nullable(),
+    /** Fierce Shot (p. 81): the foe's Protection roll is Ill-favoured. */
+    illFavoured: z.boolean().default(false),
+    /** Gleam of Wrath (p. 85): Hate or Resolve lost. */
+    hate: z.number().int().min(0).max(20).default(0),
+  }),
+  z.object({ type: z.literal("royalty") }),
   z.object({ type: z.literal("intimidate"), icons: z.number().int().min(0).max(12), magical: z.boolean().default(false) }),
   z.object({ type: z.literal("rally"), icons: z.number().int().min(0).max(12) }),
   z.object({ type: z.literal("protect"), characterId: z.string(), dice: z.number().int().min(1).max(6) }),
@@ -392,13 +420,21 @@ export function applyEncounterAction(content: CoreContent, input: Encounter, act
     }
     case "hitFoe": {
       const r = withFoe(action.uid, (adv, foe) => {
-        const out = damageFoe(adv, foe, action.damage, action.injury);
+        const out = damageFoe(adv, foe, action.damage, action.injury, action.illFavoured);
+        if (action.hate > 0 && !out.foe.out) {
+          out.foe.hate = Math.max(0, out.foe.hate - action.hate);
+          events.push({ code: "gleamOfWrath", params: { name: foe.name, points: action.hate } });
+        }
         replace(out.foe);
         events.push(...out.events.map((code) => ({ code, params: { name: foe.name } })));
       });
       if (r) return r;
       break;
     }
+    case "royalty":
+      enc.inspired = enc.round + 1;
+      events.push({ code: "royaltyRevealed" });
+      break;
     case "intimidate": {
       const reach = intimidateReach(action.icons);
       for (const foe of enc.foes) {

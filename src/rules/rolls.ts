@@ -58,6 +58,14 @@ export type RollChoices = {
   penaltyDice?: number;
   /** The hero sang a song successfully this venture. */
   songLifted?: boolean;
+  /** Baruk Khâzad! (p. 82): Forward-stance attack Favoured, once per combat. */
+  barukKhazad?: boolean;
+  /** A limited Virtue that makes this roll Inspired. */
+  inspiredBy?: "elbereth-gilthoniel" | "the-language-of-birds";
+  /** Royalty Revealed (p. 89): the whole Company is Inspired this round. */
+  royalty?: boolean;
+  /** At night or underground (Dark for Dark Business, p. 83). */
+  inDark?: boolean;
   favoured?: boolean;
   /** A Patron's advantage paid with Fellowship makes the roll Favoured (p. 52); holds the Patron's name. */
   patron?: string;
@@ -270,6 +278,18 @@ export function buildRoll(content: CoreContent, c: Character, req: RollRequest, 
     inspired = true;
     notes.push({ code: "inspired.strider" });
   }
+  if (choices.inspiredBy && has(c, choices.inspiredBy) && !inspired) {
+    inspired = true;
+    notes.push({ code: choices.inspiredBy === "elbereth-gilthoniel" ? "inspired.elbereth" : "inspired.languageOfBirds" });
+  }
+  if (choices.royalty && !inspired) {
+    inspired = true;
+    notes.push({ code: "inspired.royaltyRevealed" });
+  }
+  if (choices.inDark && has(c, "dark-for-dark-business") && !inspired) {
+    inspired = true;
+    notes.push({ code: "inspired.darkForDarkBusiness" });
+  }
 
   const usefulItems = req.kind === "skill" ? c.usefulItems.flatMap((u, i) => (u.skill === req.skill ? [i] : [])) : [];
   if (choices.usefulItem !== undefined && usefulItems.includes(choices.usefulItem)) {
@@ -356,6 +376,10 @@ export function buildRoll(content: CoreContent, c: Character, req: RollRequest, 
   if (choices.patron) {
     o.favoured = true;
     notes.push({ code: "favoured.patron", params: { name: choices.patron } });
+  }
+  if (choices.barukKhazad && req.kind === "attack" && c.state.stance === "forward" && has(c, "baruk-khazad")) {
+    o.favoured = true;
+    notes.push({ code: "favoured.barukKhazad" });
   }
   if (choices.illFavoured) {
     o.illFavoured = true;

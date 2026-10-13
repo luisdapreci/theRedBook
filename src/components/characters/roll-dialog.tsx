@@ -12,6 +12,7 @@ import { localName, localText } from "@/lib/localize";
 import { ResultCard, type DiceT } from "@/components/dice/dice-roller";
 import { Chip } from "@/components/ui/choice";
 import type { Operation } from "@/rules/operations";
+import { virtueUsesLeft } from "@/rules/virtues";
 
 export type RollPurpose =
   | { kind: "plain" }
@@ -91,6 +92,8 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
     const spend: Operation | null = built.hopeCost || built.shadowCost ? { type: "spendRoll", hope: built.hopeCost, shadow: built.shadowCost } : null;
     onRolled({ result: r, options: built.options, label: intent.label, spend });
     if (choices.patron) patrons?.spend(1);
+    if (choices.barukKhazad && built.options.favoured) onOperation({ type: "useVirtue", id: "baruk-khazad" });
+    if (choices.inspiredBy && built.options.inspired) onOperation({ type: "useVirtue", id: choices.inspiredBy });
     // Only the first roll counts towards a journey, council or endeavour.
     if (intent.purpose.kind === "activity" && counter.current === 1) onActivity?.(intent.purpose.step, { passed: Boolean(r.passed), icons: r.passed ? r.icons : 0 });
   };
@@ -101,15 +104,18 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
     (p) => (p.advantage === "favouredCombat" && (kind === "attack" || kind === "protection")) || (p.advantage === "favouredShadow" && kind === "shadow"),
   );
   const rerollPatron = patrons?.list.find((p) => p.advantage === "rerollAll");
-  // Círdan (p. 52): roll all dice again with the same options, for 1 Fellowship.
-  const reroll = () => {
+  const virtue = (id: string) => character.virtues.some((v) => v.id === id);
+  const foresightLeft = virtueUsesLeft(character, "foresight-of-their-kindred");
+  // Círdan (p. 52) or Foresight of their Kindred (p. 88): roll all dice again with the same options.
+  const reroll = (by: "patron" | "foresight") => {
     if (!rolled) return;
     const r = rollTest(rolled.options);
     counter.current += 1;
     setRolled({ id: counter.current, options: rolled.options, result: r });
     setApplied(false);
     onRolled({ result: r, options: rolled.options, label: intent.label, spend: null });
-    patrons?.spend(1);
+    if (by === "patron") patrons?.spend(1);
+    else onOperation({ type: "useVirtue", id: "foresight-of-their-kindred" });
   };
 
   const attack = intent.request.kind === "attack" ? intent.request : null;
@@ -219,6 +225,29 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
               {t("songLifted")}
             </Chip>
           )}
+          {kind === "attack" && character.state.stance === "forward" && (choices.barukKhazad || virtueUsesLeft(character, "baruk-khazad") > 0) && (
+            <Chip selected={Boolean(choices.barukKhazad)} onClick={() => set({ barukKhazad: !choices.barukKhazad })}>
+              {t("virtues.barukKhazad")}
+            </Chip>
+          )}
+          {(["elbereth-gilthoniel", "the-language-of-birds"] as const).map(
+            (id) =>
+              (choices.inspiredBy === id || virtueUsesLeft(character, id) > 0) && (
+                <Chip key={id} selected={choices.inspiredBy === id} onClick={() => set({ inspiredBy: choices.inspiredBy === id ? undefined : id })}>
+                  {t(`virtues.${id === "elbereth-gilthoniel" ? "elbereth" : "languageOfBirds"}`, { left: virtueUsesLeft(character, id) })}
+                </Chip>
+              ),
+          )}
+          {virtue("dark-for-dark-business") && (
+            <Chip selected={Boolean(choices.inDark)} onClick={() => set({ inDark: !choices.inDark })}>
+              {t("virtues.inDark")}
+            </Chip>
+          )}
+          {choices.royalty && (
+            <Chip selected onClick={() => set({ royalty: false })}>
+              {t("virtues.royalty")}
+            </Chip>
+          )}
           <Chip selected={Boolean(choices.illFavoured)} onClick={() => set({ illFavoured: !choices.illFavoured })}>
             {td("illFavoured")}
           </Chip>
@@ -274,9 +303,17 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
             <ResultCard entry={rolled} t={td as DiceT} large />
 
             {rerollPatron && pool >= 1 && intent.purpose.kind !== "activity" && (
-              <button type="button" onClick={reroll} className="self-start rounded-md border border-ink/30 px-2 py-1 text-sm hover:border-blood">
+              <button type="button" onClick={() => reroll("patron")} className="self-start rounded-md border border-ink/30 px-2 py-1 text-sm hover:border-blood">
                 {t("patronReroll", { name: localName(rerollPatron, locale), pool })}
               </button>
+            )}
+            {foresightLeft > 0 && intent.purpose.kind !== "activity" && (
+              <button type="button" onClick={() => reroll("foresight")} className="self-start rounded-md border border-ink/30 px-2 py-1 text-sm hover:border-blood">
+                {t("virtues.foresight", { left: foresightLeft })}
+              </button>
+            )}
+            {virtue("art-of-disappearing") && intent.request.kind === "skill" && intent.request.skill === "stealth" && result.passed && result.icons > 0 && (
+              <p className="text-sm text-blood">{t("virtues.artOfDisappearing")}</p>
             )}
 
             {outcome?.hit && intent.target && onEncounter && !applied && (
@@ -289,7 +326,11 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
                 injury={outcome.injury}
                 piercing={outcome.piercingBlow || (outcome.pierceStep > 0 && result.featKept !== EYE && result.featValue + outcome.pierceStep * result.icons >= outcome.piercingAt)}
                 onApply={(damage, injury) => {
-                  onEncounter({ type: "hitFoe", uid: intent.target!.uid, damage, injury });
+                  // Fierce Shot (p. 81) and Gleam of Wrath (p. 85).
+                  const ranged = Boolean(attack && resolveWeapon(content, character, attack.weaponId)?.def.ranged);
+                  const illFavoured = injury !== null && ranged && virtue("fierce-shot");
+                  const hate = virtue("gleam-of-wrath") ? 1 + result.icons : 0;
+                  onEncounter({ type: "hitFoe", uid: intent.target!.uid, damage, injury, illFavoured, hate });
                   setApplied(true);
                 }}
               />

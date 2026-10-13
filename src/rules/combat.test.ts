@@ -156,7 +156,7 @@ describe("damaging adversaries (p. 143, 151, 154)", () => {
     expect(foe).toMatchObject({ endurance: 43, protection: [{ injury: 16, toughness: false }] });
     foe = resolveFoeProtection(chief, foe, 0, false).foe;
     expect(foe).toMatchObject({ wounds: 1, out: false, protection: [] });
-    foe = resolveFoeProtection(chief, { ...foe, protection: [{ injury: 16, toughness: false }] }, 0, false).foe;
+    foe = resolveFoeProtection(chief, { ...foe, protection: [{ injury: 16, toughness: false, illFavoured: false }] }, 0, false).foe;
     expect(foe).toMatchObject({ wounds: 2, out: true });
     expect(damageFoe(chief, newFoe(chief, "abce"), 48, null).foe.out).toBe(true);
   });
@@ -198,7 +198,7 @@ describe("damaging adversaries (p. 143, 151, 154)", () => {
     e = act(e, { type: "yell", uid: "dddd" }).encounter;
     expect(e.foes.find((f) => f.uid === "bbbb")!.hate).toBe(2);
 
-    e = act(e, { type: "hitFoe", uid: "eeee", damage: 30, injury: null }).encounter;
+    e = act(e, { type: "hitFoe", uid: "eeee", damage: 30, injury: null, illFavoured: false, hate: 0 }).encounter;
     expect(e.foes[4].out).toBe(true);
     e = act(e, { type: "deathless", uid: "eeee" }).encounter;
     expect(e.foes[4]).toMatchObject({ out: false, endurance: 24, hate: 5 });
@@ -248,5 +248,59 @@ describe("hero side of a fight", () => {
     expect(injuryRoll("grievous", fixed([9, 2]))).toBe(9);
     expect(injuryRoll("moderate", fixed([EYE, GANDALF]))).toBe(GANDALF);
     expect(injuryRoll("grievous", fixed([EYE, 1]))).toBe(EYE);
+  });
+});
+
+describe("combat Virtues (p. 81-89)", () => {
+  const target = (c: Character) => ({ characterId: "hero", character: c, derived: deriveStats(content, c), runeShield: false });
+  const withVirtue = (id: string) => {
+    const c = make();
+    c.virtues.push({ id });
+    return c;
+  };
+
+  it("Small Folk and Durin's Way raise Parry against attacks", () => {
+    const troll = adv("stone-troll-chief");
+    const plain = foeAttackRoll(troll, newFoe(troll, "abcd"), troll.attacks[0], target(make()), enc({ round: 1 })).options.tn!;
+    expect(foeAttackRoll(troll, newFoe(troll, "abcd"), troll.attacks[0], target(withVirtue("small-folk")), enc({ round: 1 })).options.tn).toBe(plain + 2);
+    const soldier = adv("orc-soldier");
+    const base = foeAttackRoll(soldier, newFoe(soldier, "abce"), soldier.attacks[0], target(withVirtue("durins-way")), enc({ round: 1 })).options.tn!;
+    expect(foeAttackRoll(soldier, newFoe(soldier, "abce"), soldier.attacks[0], target(withVirtue("durins-way")), enc({ round: 1, cramped: true })).options.tn).toBe(base + 2);
+  });
+
+  it("Fierce Shot makes the foe's Protection Ill-favoured; Gleam of Wrath drains Hate; Royalty Revealed inspires next round", () => {
+    let e = act(enc({ round: 2 }), { type: "addFoes", adversaryId: "orc-soldier", count: 1, uids: ["aaaa"] }).encounter;
+    const r = act(e, { type: "hitFoe", uid: "aaaa", damage: 2, injury: 14, illFavoured: true, hate: 2 });
+    e = r.encounter;
+    expect(e.foes[0].protection).toEqual([{ injury: 14, toughness: false, illFavoured: true }]);
+    expect(e.foes[0].hate).toBe(adv("orc-soldier").hate - 2);
+    expect(r.events.map((x) => x.code)).toContain("gleamOfWrath");
+    expect(act(e, { type: "royalty" }).encounter.inspired).toBe(3);
+  });
+
+  it("Defiance restores Endurance after a fight; limited Virtues count their uses", () => {
+    const c = withVirtue("defiance");
+    c.state.endurance = 5;
+    const after = op(c, { type: "endCombat" });
+    expect(after.character.state.endurance).toBe(5 + Math.max(c.attributes.heart, c.valour));
+    expect(after.events.map((x) => x.code)).toContain("defiance");
+
+    const dwarf = withVirtue("baruk-khazad");
+    dwarf.state.stance = "forward";
+    expect(buildRoll(content, dwarf, { kind: "attack", weaponId: "short-sword", parry: 0 }, { barukKhazad: true }).options.favoured).toBe(true);
+    const used = op(dwarf, { type: "useVirtue", id: "baruk-khazad" }).character;
+    expect(applyOperation(content, used, { type: "useVirtue", id: "baruk-khazad" })).toEqual({ error: "noUsesLeft" });
+    expect(op(used, { type: "endCombat" }).character.state.virtueUses).toEqual({});
+
+    const elf = withVirtue("elbereth-gilthoniel");
+    elf.wisdom = 2;
+    let spent = op(elf, { type: "useVirtue", id: "elbereth-gilthoniel" }).character;
+    spent = op(spent, { type: "useVirtue", id: "elbereth-gilthoniel" }).character;
+    expect(applyOperation(content, spent, { type: "useVirtue", id: "elbereth-gilthoniel" })).toEqual({ error: "noUsesLeft" });
+    expect(op(spent, { type: "endCombat" }).character.state.virtueUses).toEqual({ "elbereth-gilthoniel": 2 });
+    expect(op(spent, { type: "fellowshipPhase", shadowRemoved: 0, yule: false }).character.state.virtueUses).toEqual({});
+    expect(buildRoll(content, elf, { kind: "skill", skill: "lore" }, { inspiredBy: "elbereth-gilthoniel" }).options.inspired).toBe(true);
+    expect(buildRoll(content, make(), { kind: "skill", skill: "lore" }, { inDark: true }).options.inspired).toBe(false);
+    expect(buildRoll(content, withVirtue("dark-for-dark-business"), { kind: "skill", skill: "lore" }, { inDark: true }).options.inspired).toBe(true);
   });
 });

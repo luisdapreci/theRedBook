@@ -83,6 +83,8 @@ export const characterSchema = z.object({
     /** Last Endurance lost to an attack, halved by a knockback (p. 99). */
     lastDamage: count.default(0),
     poison: z.enum(["", ...INJURY_LEVELS]).default(""),
+    /** Uses spent of limited Virtues (Baruk Khâzad!, Elbereth Gilthoniel!, ...). */
+    virtueUses: z.record(z.string(), z.number().int().min(0).max(20)).default({}),
   }),
   notes: z.string().max(5000).default(""),
   travellingGear: z.string().max(2000).default(""),
@@ -318,6 +320,7 @@ export function createCharacter(content: CoreContent, creation: Creation, heir?:
       attackBonus: 0,
       lastDamage: 0,
       poison: "",
+      virtueUses: {},
     },
     notes: "",
     travellingGear: "",

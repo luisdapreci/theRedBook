@@ -60,6 +60,32 @@ function setup(patch: (c: Character) => void = () => {}) {
 }
 
 describe("character sheet interactions", () => {
+  it("spends a use of Elbereth Gilthoniel! to roll Inspired", () => {
+    setup((c) => {
+      c.virtues.push({ id: "elbereth-gilthoniel" });
+      c.wisdom = 2;
+    });
+    cleanup();
+    const onOperation = vi.fn();
+    render(
+      <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
+        <RollDialog
+          intent={{ request: { kind: "skill", skill: "lore" }, purpose: { kind: "plain" }, label: "Lore" }}
+          character={stored}
+          content={content}
+          onClose={() => {}}
+          onRolled={() => {}}
+          onOperation={onOperation}
+          onWound={() => {}}
+        />
+      </NextIntlClientProvider>,
+    );
+    const dialog = screen.getByRole("dialog", { name: "Lore" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Elbereth Gilthoniel!: Inspired (2 left)" }));
+    expect(within(dialog).getByText("Elbereth Gilthoniel!: Inspired")).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Roll" }));
+    expect(onOperation).toHaveBeenCalledWith({ type: "useVirtue", id: "elbereth-gilthoniel" });
+  });
   it("heals a Shadow Scar with Adventure points", async () => {
     setup((c) => {
       c.state.shadowScars = 1;

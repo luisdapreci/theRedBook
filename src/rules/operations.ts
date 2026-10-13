@@ -7,6 +7,7 @@ import { awaken, CURSE_IDS, equippedFamous, magicalItemSchema, validateFamousIte
 import { striderStartingEye } from "./strider";
 import { CONDITIONS, INJURY_LEVELS, pendingTestSchema, STANCES, type Condition } from "./combat-state";
 import { EYE, GANDALF } from "./dice";
+import { LIMITED_VIRTUE_IDS, LIMITED_VIRTUES, virtueUsesLeft, type LimitedVirtue } from "./virtues";
 
 /** Heal Scars (p. 121): Adventure points per Shadow Scar removed. */
 export const HEAL_SCARS_COST = 5;
@@ -114,6 +115,8 @@ export const operationSchema = z.discriminatedUnion("type", [
   }),
   z.object({ type: z.literal("knockback") }),
   z.object({ type: z.literal("endCombat") }),
+  z.object({ type: z.literal("useVirtue"), id: z.enum(LIMITED_VIRTUE_IDS as [LimitedVirtue, ...LimitedVirtue[]]) }),
+  z.object({ type: z.literal("resetVirtue"), id: z.enum(LIMITED_VIRTUE_IDS as [LimitedVirtue, ...LimitedVirtue[]]) }),
   // Sources of injury and poison (p. 134).
   z.object({
     type: z.literal("injury"),
@@ -218,6 +221,7 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
       c.state.pending = [];
       c.state.stance = "";
       c.state.attackBonus = 0;
+      c.state.virtueUses = {};
       // Strider Mode p. 13: Eye Awareness resets to its starting value.
       if (c.striderMode) c.state.eyeAwareness = striderStartingEye(c);
       if (op.yule) {
@@ -529,9 +533,23 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
       c.state.pending = c.state.pending.filter((t) => t.kind !== "protection");
       c.state.attackBonus = 0;
       c.state.lastDamage = 0;
+      for (const id of LIMITED_VIRTUE_IDS) if (LIMITED_VIRTUES[id].reset === "combat") delete c.state.virtueUses[id];
       events.push({ code: "combatEnded" });
+      // Defiance (p. 87): recover HEART or VALOUR Endurance if neither Wounded nor Miserable.
+      if (has(c, "defiance") && !c.state.wounded && !d.miserable) {
+        const before = c.state.endurance;
+        c.state.endurance = Math.min(d.maxEndurance, before + Math.max(c.attributes.heart, c.valour));
+        if (c.state.endurance > before) events.push({ code: "defiance", params: { points: c.state.endurance - before } });
+      }
       break;
     }
+    case "useVirtue":
+      if (virtueUsesLeft(c, op.id) === 0) return { error: "noUsesLeft" };
+      c.state.virtueUses[op.id] = (c.state.virtueUses[op.id] ?? 0) + 1;
+      break;
+    case "resetVirtue":
+      delete c.state.virtueUses[op.id];
+      break;
     case "injury": {
       // p. 134: rune = unscathed, 1-10 = that much Endurance, Eye = knocked out.
       if (op.roll === GANDALF) {

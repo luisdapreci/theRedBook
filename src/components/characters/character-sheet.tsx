@@ -22,6 +22,7 @@ import { runActivityAction } from "@/app/campaigns/activity-actions";
 import { spendFellowship } from "@/app/campaigns/fellowship-actions";
 import type { EncounterAction } from "@/rules/combat";
 import type { ActivityKind } from "@/rules/activities";
+import { LIMITED_VIRTUES, virtueUsesLeft, type LimitedVirtue } from "@/rules/virtues";
 import { ActivityPanel } from "./activity-panel";
 import type { ActivityStep } from "./roll-dialog";
 import { GearPanel } from "./gear-panel";
@@ -269,6 +270,7 @@ export function CharacterSheet({
           openRoll={setIntent}
           active={active}
           party={party}
+          onEncounter={active ? onEncounter : undefined}
         />
         <ShadowPanel character={character} derived={d} content={content} busy={busy} run={run} openRoll={setIntent} />
         <WoundsPanel character={character} derived={d} content={content} busy={busy} run={run} openRoll={setIntent} onTakeWound={takeWound} />
@@ -309,6 +311,14 @@ export function CharacterSheet({
                 <div key={i}>
                   <dt className="font-semibold">{localName(virtue, locale)}</dt>
                   <dd>{localText(virtue, locale)}</dd>
+                  {v.id in LIMITED_VIRTUES && (
+                    <dd className="flex items-center gap-2 text-xs text-ink/70">
+                      {ts("virtues.usesLeft", { left: virtueUsesLeft(character, v.id as LimitedVirtue), max: LIMITED_VIRTUES[v.id as LimitedVirtue].limit(character) })}
+                      <button type="button" className="underline" disabled={busy} onClick={() => run({ type: "resetVirtue", id: v.id as LimitedVirtue })}>
+                        {ts("virtues.reset")}
+                      </button>
+                    </dd>
+                  )}
                 </div>
               ) : null;
             })}

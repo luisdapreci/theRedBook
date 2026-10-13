@@ -200,6 +200,22 @@
     "patronFavoured": "{name}: Favoured (1 Fellowship, {pool} left)",
     "patronReroll": "{name}: roll again (1 Fellowship, {pool} left)",
     "songLifted": "Lifted by a song (ignore Weary)",
+    "virtues": {
+      "barukKhazad": "Baruk Khâzad!: Favoured (once per combat)",
+      "elbereth": "Elbereth Gilthoniel!: Inspired ({left} left)",
+      "languageOfBirds": "The Language of Birds: Inspired ({left} left)",
+      "inDark": "In the dark (Inspired)",
+      "royalty": "Royalty Revealed: Inspired",
+      "foresight": "Foresight of their Kindred: roll again ({left} left)",
+      "artOfDisappearing": "The Art of Disappearing: you may spend a Success icon to simply disappear.",
+      "companyInspired": "Company Inspired",
+      "royaltyButton": "Royalty Revealed (Rally Comrades as a secondary action)",
+      "deadlyArchery": "Deadly Archery: Prepare Shot is a secondary action with your Bow.",
+      "barukHint": "Baruk Khâzad!: once per combat, a Favoured attack and Intimidate Foe as a secondary action.",
+      "smallFolk": "Small Folk: +2 Parry against bigger foes in close combat; you may take a Rearward stance with only one companion in close combat.",
+      "usesLeft": "{left}/{max} uses left",
+      "reset": "Restore"
+    },
     "striderBadge": "Strider Mode",
     "retired": "Retired",
     "poisoned": "Poisoned",
@@ -262,7 +278,8 @@
         "dragonSlayer": "Dragon-slayer: Favoured",
         "sureAtTheMark": "Sure at the Mark: Favoured",
         "manual": "Favoured (manual)",
-        "patron": "{name}: Favoured"
+        "patron": "{name}: Favoured",
+        "barukKhazad": "Baruk Khâzad!: Favoured"
       },
       "bonus": {
         "hobbitSenseGreed": "Hobbit-sense vs Greed: +1d",
@@ -290,7 +307,7 @@
       "attackTn": "TN = STRENGTH TN {strength} + Parry {parry}",
       "condition": { "weary": "Weary: 1–3 count as 0", "miserable": "Miserable: Eye fails", "seized": "Seized: only Brawling attacks", "daunted": "Daunted: no Hope", "songLifted": "Song: Weary ignored" },
       "illFavoured": { "shadow": "Shadow at maximum Hope: Ill-favoured", "manual": "Ill-favoured (manual)", "snakeLike": "Snake-like Speed: Ill-favoured", "horribleStrength": "Horrible Strength: Ill-favoured" },
-      "inspired": { "feature": "Distinctive Feature: Inspired", "braveAtAPinch": "Brave at a Pinch: Inspired", "desperateCourage": "Desperate Courage: Inspired", "strider": "Strider, journeying: Inspired" },
+      "inspired": { "feature": "Distinctive Feature: Inspired", "braveAtAPinch": "Brave at a Pinch: Inspired", "desperateCourage": "Desperate Courage: Inspired", "strider": "Strider, journeying: Inspired", "elbereth": "Elbereth Gilthoniel!: Inspired", "languageOfBirds": "The Language of Birds: Inspired", "royaltyRevealed": "Royalty Revealed: Inspired", "darkForDarkBusiness": "Dark for Dark Business: Inspired" },
       "magical": {
         "elvenSkill": "Elven-skill: Magical success",
         "brokenSpells": "Broken Spells: Magical success",
@@ -329,6 +346,7 @@
       "fellowshipSpent": "Spent {points} Fellowship ({left} left).",
       "scarHealed": "A Shadow Scar heals.",
       "featureChanged": "Distinctive Feature replaced.",
+      "defiance": "Defiance: recovered {points} Endurance.",
       "pointsAwarded": "+{skill} Skill points, +{adventure} Adventure points.",
       "hitTaken": "Lost {points} Endurance.",
       "testQueued": "A test awaits in the Combat panel.",
@@ -373,7 +391,9 @@
         "foeProtection": "{name} must roll PROTECTION.",
         "intimidated": "The enemy wavers.",
         "rallied": "Comrades rallied for the next round.",
-        "riddled": "{name} loses {points} Hate."
+        "riddled": "{name} loses {points} Hate.",
+        "gleamOfWrath": "Gleam of Wrath: {name} loses {points} Hate or Resolve.",
+        "royaltyRevealed": "Royalty Revealed: the whole Company is Inspired next round."
       },
       "error": {
         "invalid": "That action is not valid.",
@@ -405,6 +425,7 @@
         "notEnoughFellowship": "Not enough Fellowship.",
         "noScars": "No Shadow Scars to heal.",
         "invalidFeature": "Choose a feature you have and a new one.",
+        "noUsesLeft": "No uses left.",
         "cannotHardenWill": "You can only harden your will with some Shadow and before it reaches maximum Hope.",
         "noMadness": "A bout of madness only happens when Shadow reaches maximum Hope.",
         "firstAidNotPossible": "First aid can only be given once to a Severe injury.",
@@ -896,6 +917,8 @@
     "protection": "PROTECTION vs {injury}",
     "toughnessTest": "Hideous Toughness: PROTECTION vs {injury}",
     "thickHide": "Thick Hide (+2d, −1)",
+    "fierceShot": "Fierce Shot: Ill-favoured",
+    "cramped": "Underground or cramped",
     "rollProtection": "Roll {dice}d",
     "attack": "Attack",
     "target": "Target",
@@ -928,7 +951,9 @@
       "foeProtection": "{name} must roll PROTECTION.",
       "intimidated": "The enemy wavers.",
       "rallied": "Comrades rallied for the next round.",
-      "riddled": "{name} loses {points} Hate."
+      "riddled": "{name} loses {points} Hate.",
+      "gleamOfWrath": "Gleam of Wrath: {name} loses {points} Hate or Resolve.",
+      "royaltyRevealed": "Royalty Revealed: the whole Company is Inspired next round."
     },
     "errors": {
       "invalid": "That action is not valid.",

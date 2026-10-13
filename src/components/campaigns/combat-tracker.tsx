@@ -123,6 +123,10 @@ export function CombatTracker({ campaignId, isLm, encounter, onEncounter, party,
               </option>
             ))}
           </select>
+          <label className="flex items-center gap-1">
+            <input type="checkbox" className="h-4 w-4" checked={encounter.cramped} onChange={(e) => act({ type: "settings", patch: { cramped: e.target.checked } })} />
+            {t("cramped")}
+          </label>
           <select className={input} value={encounter.modifier} onChange={(e) => act({ type: "settings", patch: { modifier: Number(e.target.value) } })} aria-label={t("modifier")}>
             {[2, 1, 0, -1, -2].map((m) => (
               <option key={m} value={m}>
@@ -278,8 +282,8 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOp, logRo
     logRoll(`${foe.name} → ${target.name} (${attack.name})`, built.options, result);
   };
 
-  const rollProtection = (index: number, injury: number) => {
-    const options = foeProtectionRoll(adv, foe, injury, { thickHide });
+  const rollProtection = (index: number, injury: number, illFavoured: boolean) => {
+    const options = foeProtectionRoll(adv, foe, injury, { thickHide, illFavoured });
     const result = rollTest(options);
     setRolled({ id: nextId(), options, result, kind: "protection" });
     if (thickHide) act({ type: "spendHate", uid: foe.uid, points: 1 });
@@ -352,13 +356,14 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOp, logRo
       {foe.protection.map((p, i) => (
         <div key={i} className="mt-1 flex flex-wrap items-center gap-2 rounded border border-blood/40 bg-blood/5 p-1 text-xs">
           <span>{t(p.toughness ? "toughnessTest" : "protection", { injury: p.injury })}</span>
+          {p.illFavoured && <span className="text-blood">{t("fierceShot")}</span>}
           {hasAbility(adv, "thick-hide") && foe.hate > 0 && (
             <label className="flex items-center gap-1">
               <input type="checkbox" className="h-4 w-4" checked={thickHide} onChange={(e) => setThickHide(e.target.checked)} />
               {t("thickHide")}
             </label>
           )}
-          <button type="button" className={btn} disabled={busy} onClick={() => rollProtection(i, p.injury)}>
+          <button type="button" className={btn} disabled={busy} onClick={() => rollProtection(i, p.injury, p.illFavoured)}>
             {t("rollProtection", { dice: adv.armour + (thickHide ? 2 : 0) })}
           </button>
         </div>
