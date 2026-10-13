@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { NextIntlClientProvider } from "next-intl";
 import en from "../../../messages/en.json";
@@ -8,9 +9,13 @@ import { createCharacter } from "@/rules/character";
 import { encounterSchema, newFoe } from "@/rules/combat";
 import { CampaignHub } from "./campaign-hub";
 import { CombatTracker } from "./combat-tracker";
+import { ActivitiesPanel } from "./activities-panel";
+import { ActivityPanel } from "@/components/characters/activity-panel";
+import { councilSchema, endeavourSchema, journeySchema, type ActivityData } from "@/rules/activities";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
 vi.mock("@/app/campaigns/encounter-actions", () => ({ startEncounter: vi.fn(), endEncounter: vi.fn(), runEncounterAction: vi.fn() }));
+vi.mock("@/app/campaigns/activity-actions", () => ({ startActivity: vi.fn(), endActivity: vi.fn(), runActivityAction: vi.fn() }));
 vi.mock("@/app/characters/actions", () => ({ runCharacterOperation: vi.fn() }));
 
 const content = getCoreContent();
@@ -122,5 +127,66 @@ describe.each(["en", "es"] as const)("CombatTracker (%s)", (locale) => {
       </NextIntlClientProvider>,
     );
     expect(html).toContain(locale === "en" ? "Start combat" : "Iniciar combate");
+  });
+});
+
+describe.each(["en", "es"] as const)("activities (%s)", (locale) => {
+  const messages = { en, es }[locale];
+  const guide = { ...hero, journeyRole: "guide" as const };
+  const scout = { ...hero, journeyRole: "scout" as const };
+  const live: Partial<ActivityData> = {
+    journey: journeySchema.parse({
+      from: "Bree",
+      to: "Rivendell",
+      hexes: 12,
+      position: 4,
+      phase: "event",
+      fatigue: { h1: 2 },
+      event: { role: "scout", kind: "mishap", face: 5, terrain: "hard", result: { passed: false, icons: 0, by: "h1" } },
+      log: [{ position: 4, kind: "shortCut", passed: true, by: "h1" }],
+    }),
+    council: councilSchema.parse({ goal: "Ask Elrond", resistance: 6, introduction: { passed: true, icons: 1 }, timeLimit: 7, attempts: 2, successes: 3 }),
+    endeavour: endeavourSchema.parse({ goal: "Ford", resistance: 3, timeLimit: 4, risk: "hazardous" }),
+  };
+  const wrap = (node: ReactNode) => {
+    const errors: string[] = [];
+    const html = renderToStaticMarkup(
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC" onError={(e) => errors.push(e.message)}>
+        {node}
+      </NextIntlClientProvider>,
+    );
+    expect(errors).toEqual([]);
+    return html;
+  };
+  const party = [{ id: "h1", name: "Folco", character: scout, armourType: null }];
+
+  it("gives the Loremaster start forms when nothing is running", () => {
+    const html = wrap(<ActivitiesPanel campaignId="c1" isLm activities={{}} onChange={() => {}} party={party} season="spring" />);
+    expect(html).toContain(locale === "en" ? "Journey" : "Viaje");
+    expect(html).toContain(locale === "en" ? "Reasonable request (3)" : "Petición razonable (3)");
+    expect(html).toContain(locale === "en" ? "Plenty of time" : "Mucho tiempo");
+  });
+
+  it("shows players nothing until something starts", () => {
+    expect(wrap(<ActivitiesPanel campaignId="c1" isLm={false} activities={{}} onChange={() => {}} party={party} season="spring" />)).toBe("");
+  });
+
+  it("runs a journey event, council and endeavour for the Loremaster", () => {
+    const html = wrap(<ActivitiesPanel campaignId="c1" isLm activities={live} onChange={() => {}} party={party} season="spring" />);
+    expect(html).toContain("Bree");
+    expect(html).toContain(locale === "en" ? "Mishap" : "Contratiempo");
+    expect(html).toContain("Folco +3");
+    expect(html).toContain(locale === "en" ? "Apply consequences" : "Aplicar consecuencias");
+    expect(html).toContain("3/6");
+    expect(html).toContain("Ask Elrond");
+  });
+
+  it("lets the Guide make the Marching roll and the targeted role face the event", () => {
+    const march = { campaignId: "c1", data: { journey: journeySchema.parse({ hexes: 6 }) } };
+    expect(wrap(<ActivityPanel character={guide} activities={march} openRoll={() => {}} />)).toContain(locale === "en" ? "Marching roll (TRAVEL)" : "Tirada de marcha (VIAJAR)");
+    expect(wrap(<ActivityPanel character={scout} activities={march} openRoll={() => {}} />)).not.toContain("<button");
+    const pendingEvent = { campaignId: "c1", data: { ...live, journey: { ...live.journey!, event: { ...live.journey!.event!, result: null } } } };
+    expect(wrap(<ActivityPanel character={scout} activities={pendingEvent} openRoll={() => {}} />)).toContain(locale === "en" ? "Face the event" : "Afrontar el evento");
+    expect(wrap(<ActivityPanel character={guide} activities={pendingEvent} openRoll={() => {}} />)).toContain(locale === "en" ? "Interaction roll" : "Tirada de interacción");
   });
 });

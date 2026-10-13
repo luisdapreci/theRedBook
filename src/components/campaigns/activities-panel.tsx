@@ -1,0 +1,587 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
+import { rollTest } from "@/rules/dice";
+import { woundSeverity } from "@/rules/rolls";
+import {
+  councilSchema,
+  EVENT_FATIGUE,
+  endeavourSchema,
+  endeavourTimeLimit,
+  eventConsequences,
+  journeyDays,
+  journeySchema,
+  REGIONS,
+  ROLE_SKILL,
+  rollEvent,
+  type ActivityAction,
+  type ActivityData,
+  type ActivityKind,
+  type Council,
+  type Endeavour,
+  type Journey,
+  type PartyHero,
+  type Region,
+} from "@/rules/activities";
+import type { CampaignState } from "@/lib/campaign";
+import { endActivity, runActivityAction, startActivity } from "@/app/campaigns/activity-actions";
+import { runCharacterOperation } from "@/app/characters/actions";
+import { Chip } from "@/components/ui/choice";
+
+const panel = "rounded-lg border border-gold/50 bg-parchment-light p-3";
+const btn = "rounded-md border border-ink/30 px-2 py-1 text-sm hover:border-blood disabled:opacity-40";
+const primary = "rounded-md bg-blood px-3 py-1.5 text-sm font-display text-parchment disabled:opacity-40";
+const input = "h-9 rounded-md border border-ink/30 bg-white/70 px-2 text-sm";
+const RESISTANCES = [3, 6, 9] as const;
+
+type Props = {
+  campaignId: string;
+  isLm: boolean;
+  activities: Partial<ActivityData>;
+  onChange: <K extends ActivityKind>(kind: K, data: ActivityData[K] | null) => void;
+  party: PartyHero[];
+  season: CampaignState["season"];
+};
+
+/** Journeys (p. 108-118), councils (p. 104-108) and skill endeavours (p. 131-133), run by the Loremaster. */
+export function ActivitiesPanel({ campaignId, isLm, activities, onChange, party, season }: Props) {
+  const t = useTranslations("activities");
+  const [pending, startTransition] = useTransition();
+  const [messages, setMessages] = useState<string[]>([]);
+  const { journey, council, endeavour } = activities;
+  if (!isLm && !journey && !council && !endeavour) return null;
+
+  const say = (events: string[] = [], error?: string) =>
+    setMessages(error ? [t(`errors.${error}` as never)] : events.map((e) => t(`events.${e}` as never)));
+
+  const act = <K extends ActivityKind>(kind: K, action: ActivityAction) =>
+    startTransition(async () => {
+      const res = await runActivityAction(campaignId, kind, action);
+      if (res.data) onChange(kind, res.data as ActivityData[K]);
+      say(res.events, res.error);
+    });
+
+  const start = <K extends ActivityKind>(kind: K, data: unknown) =>
+    startTransition(async () => {
+      const res = await startActivity(campaignId, kind, data);
+      if (res.ok && res.data) onChange(kind, res.data as ActivityData[K]);
+      else say([], "failed");
+    });
+
+  const end = (kind: ActivityKind, applyFatigue = false) =>
+    startTransition(async () => {
+      const res = await endActivity(campaignId, kind, applyFatigue);
+      if (res.ok) onChange(kind, null);
+      else say([], "failed");
+    });
+
+  const nameOf = (id: string) => party.find((h) => h.id === id)?.name ?? "";
+  const ctx = { t, pending, isLm, act, start, end, party, nameOf, season, setMessages };
+
+  return (
+    <section className={panel} aria-label={t("title")}>
+      <h2 className="font-display text-xl">{t("title")}</h2>
+      {messages.length > 0 && (
+        <div role="status" aria-live="polite" className="mt-1 text-sm text-blood">
+          {messages.map((m, i) => (
+            <p key={i}>{m}</p>
+          ))}
+        </div>
+      )}
+      <div className="mt-2 flex flex-col gap-3 divide-y divide-ink/10">
+        {(journey || isLm) && <JourneyCard ctx={ctx} journey={journey} />}
+        {(council || isLm) && <CouncilCard ctx={ctx} council={council} />}
+        {(endeavour || isLm) && <EndeavourCard ctx={ctx} endeavour={endeavour} />}
+      </div>
+    </section>
+  );
+}
+
+type Ctx = {
+  t: ReturnType<typeof useTranslations<"activities">>;
+  pending: boolean;
+  isLm: boolean;
+  act: <K extends ActivityKind>(kind: K, action: ActivityAction) => void;
+  start: <K extends ActivityKind>(kind: K, data: unknown) => void;
+  end: (kind: ActivityKind, applyFatigue?: boolean) => void;
+  party: PartyHero[];
+  nameOf: (id: string) => string;
+  season: CampaignState["season"];
+  setMessages: (m: string[]) => void;
+};
+
+function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
+  const { t, pending, isLm, act, start, end, party, nameOf } = ctx;
+  const [form, setForm] = useState({ from: "", to: "", hexes: 6, region: "wild" as Region, forced: false, mounted: false });
+  const [terrain, setTerrain] = useState<"normal" | "road" | "hard">("normal");
+  const [peril, setPeril] = useState(1);
+  const [, startApply] = useTransition();
+  const [applying, setApplying] = useState(false);
+
+  if (!journey) {
+    return (
+      <div className="pt-2 text-sm first:pt-0">
+        <h3 className="font-display text-lg">{t("journey.title")}</h3>
+        <div className="mt-1 flex flex-wrap items-end gap-2">
+          <label className="flex flex-col">
+            {t("journey.from")}
+            <input className={input} value={form.from} maxLength={80} onChange={(e) => setForm({ ...form, from: e.target.value })} />
+          </label>
+          <label className="flex flex-col">
+            {t("journey.to")}
+            <input className={input} value={form.to} maxLength={80} onChange={(e) => setForm({ ...form, to: e.target.value })} />
+          </label>
+          <label className="flex flex-col">
+            {t("journey.hexes")}
+            <input
+              className={`${input} w-20`}
+              type="number"
+              min={1}
+              max={99}
+              value={form.hexes}
+              onChange={(e) => setForm({ ...form, hexes: Math.max(1, Math.min(99, Number(e.target.value) || 1)) })}
+            />
+          </label>
+          <RegionSelect t={t} value={form.region} onChange={(region) => setForm({ ...form, region })} />
+          <Chip selected={form.mounted} onClick={() => setForm({ ...form, mounted: !form.mounted })}>
+            {t("journey.mounted")}
+          </Chip>
+          <Chip selected={form.forced} onClick={() => setForm({ ...form, forced: !form.forced })}>
+            {t("journey.forced")}
+          </Chip>
+          <button type="button" className={primary} disabled={pending} onClick={() => start("journey", journeySchema.parse({ ...form, season: ctx.season }))}>
+            {t("start")}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const guide = party.find((h) => h.character.journeyRole === "guide");
+  const event = journey.event;
+  const target = event?.result?.by && party.some((h) => h.id === event.result!.by) ? event.result.by : null;
+  const preview = event?.result ? eventConsequences(journey, party, target) : null;
+  const memory = (role: string) =>
+    party.some((h) => h.character.journeyRole === role && h.character.virtues.some((v) => v.id === "memory-of-ancient-days"));
+
+  const rollTheEvent = () => {
+    const r = rollEvent(journey.region, memory);
+    ctx.setMessages([t("journey.eventRolled", { die: r.targetDie, role: t(`journey.roles.${r.role}`), event: t(`journey.events.${r.event}`) })]);
+    act("journey", { type: "setEvent", role: r.role, face: r.face, terrain });
+  };
+
+  const applyConsequences = () => {
+    if (!event?.result) return;
+    const tough = target ? party.find((h) => h.id === target)?.character.virtues.some((v) => v.id === "tough-as-old-tree-roots") : false;
+    const severity =
+      event.kind === "terribleMisfortune" && !event.result.passed && target
+        ? ({ type: "wound", severity: woundSeverity(rollTest({ rating: 0, favoured: tough }).featKept!) } as const)
+        : undefined;
+    const out = eventConsequences(journey, party, target, severity);
+    setApplying(true);
+    startApply(async () => {
+      for (const { characterId, op } of out.ops) await runCharacterOperation(characterId, op);
+      setApplying(false);
+      act("journey", { type: "eventDone", fatigue: out.fatigue, days: out.days });
+    });
+  };
+
+  const record = (type: "march" | "eventRoll", passed: boolean, icons = 0) => act("journey", { type, passed, icons, by: "" });
+
+  return (
+    <div className="pt-2 text-sm first:pt-0">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 className="font-display text-lg">
+          {t("journey.title")}: {journey.from || "?"} → {journey.to || "?"}
+        </h3>
+        {isLm && (
+          <button type="button" className={btn} disabled={pending} onClick={() => end("journey")}>
+            {t("cancel")}
+          </button>
+        )}
+      </div>
+      <div className="mt-1 h-2 w-full overflow-hidden rounded bg-ink/10" aria-hidden>
+        <div className="h-full bg-gold" style={{ width: `${(100 * journey.position) / journey.hexes}%` }} />
+      </div>
+      <p className="mt-1">
+        {t("journey.progress", { position: journey.position, hexes: journey.hexes })} · {t(`journey.regions.${journey.region}`)}
+        {journey.mounted && ` · ${t("journey.mounted")}`}
+        {journey.forced && ` · ${t("journey.forced")}`}
+        {journey.peril > 0 && ` · ${t("journey.perilLeft", { n: journey.peril })}`}
+      </p>
+      <p className="text-ink/70">{guide ? t("journey.guide", { name: guide.name }) : t("journey.noGuide")}</p>
+
+      {isLm && journey.phase !== "arrived" && (
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          <RegionSelect t={t} value={journey.region} onChange={(region) => act("journey", { type: "journeySettings", patch: { region } })} />
+        </div>
+      )}
+
+      {journey.phase === "march" && (
+        <div className="mt-2">
+          <p>{t("journey.waitingGuide")}</p>
+          {isLm && (
+            <div className="mt-1 flex flex-wrap items-center gap-1">
+              <span className="text-ink/70">{t("journey.recordMarch")}</span>
+              <button type="button" className={btn} disabled={pending} onClick={() => record("march", false)}>
+                {t("failed")}
+              </button>
+              {[0, 1, 2].map((icons) => (
+                <button key={icons} type="button" className={btn} disabled={pending} onClick={() => record("march", true, icons)}>
+                  {t("passed")}
+                  {icons > 0 && ` +${icons}`}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {journey.phase === "event" && !event && isLm && (
+        <div className="mt-2 flex flex-wrap items-end gap-2">
+          <label className="flex flex-col">
+            {t("journey.terrain")}
+            <select className={input} value={terrain} onChange={(e) => setTerrain(e.target.value as typeof terrain)}>
+              {(["normal", "road", "hard"] as const).map((x) => (
+                <option key={x} value={x}>
+                  {t(`journey.terrains.${x}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="button" className={primary} disabled={pending} onClick={rollTheEvent}>
+            {t("journey.rollEvent")}
+          </button>
+          {journey.peril === 0 && (
+            <>
+              <select className={input} aria-label={t("journey.perilEvents")} value={peril} onChange={(e) => setPeril(Number(e.target.value))}>
+                {[1, 2, 3].map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+              <button type="button" className={btn} disabled={pending} onClick={() => act("journey", { type: "enterPeril", events: peril })}>
+                {t("journey.perilous")}
+              </button>
+            </>
+          )}
+        </div>
+      )}
+      {journey.phase === "event" && !event && !isLm && <p className="mt-2">{t("journey.eventComing")}</p>}
+
+      {event && (
+        <div className="mt-2 rounded-md border border-ink/15 p-2">
+          <p className="font-semibold">
+            {t(`journey.events.${event.kind}`)} · {t(`journey.roles.${event.role}`)} ({t(`journey.skills.${ROLE_SKILL[event.role]}`)})
+            {event.terrain !== "normal" && ` · ${t(`journey.terrains.${event.terrain}`)}`}
+          </p>
+          <p>{t(`journey.eventText.${event.kind}`)}</p>
+          <p className="text-ink/70">{t("journey.eventFatigue", { n: EVENT_FATIGUE[event.kind] })}</p>
+          <p className="text-ink/70">
+            {t("journey.targets", {
+              names: party.filter((h) => h.character.journeyRole === event.role).map((h) => h.name).join(", ") || "—",
+            })}
+          </p>
+          {event.result ? (
+            <p className={event.result.passed ? "text-green-800" : "text-blood"}>
+              {t(event.result.passed ? "passed" : "failed")}
+              {event.result.by && ` (${nameOf(event.result.by)})`}
+            </p>
+          ) : (
+            isLm && (
+              <div className="mt-1 flex flex-wrap items-center gap-1">
+                <span className="text-ink/70">{t("journey.recordEvent")}</span>
+                <button type="button" className={btn} disabled={pending} onClick={() => record("eventRoll", false)}>
+                  {t("failed")}
+                </button>
+                <button type="button" className={btn} disabled={pending} onClick={() => record("eventRoll", true)}>
+                  {t("passed")}
+                </button>
+              </div>
+            )
+          )}
+          {isLm && preview && (
+            <div className="mt-2">
+              <p className="text-ink/70">
+                {t("journey.fatigueSummary", {
+                  list: party.map((h) => `${h.name} +${preview.fatigue[h.id] ?? 0}`).join(", ") || "—",
+                })}
+                {preview.days !== 0 && ` · ${t("journey.daysChange", { days: preview.days })}`}
+              </p>
+              <button type="button" className={`${primary} mt-1`} disabled={pending || applying} onClick={applyConsequences}>
+                {t("journey.applyConsequences")}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {journey.phase === "arrived" && (
+        <div className="mt-2">
+          <p className="font-semibold">{t("journey.arrivedDays", { days: journeyDays(journey) })}</p>
+          <p className="text-ink/70">
+            {t("journey.fatigueSummary", {
+              list: party.map((h) => `${h.name} +${(journey.fatigue[h.id] ?? 0) + (journey.forced ? journeyDays(journey) : 0)}`).join(", ") || "—",
+            })}
+          </p>
+          <p className="text-xs text-ink/60">{t("journey.arrivalHelp")}</p>
+          {isLm && (
+            <button type="button" className={`${primary} mt-1`} disabled={pending} onClick={() => end("journey", true)}>
+              {t("journey.endJourney")}
+            </button>
+          )}
+        </div>
+      )}
+
+      {journey.log.length > 0 && (
+        <details className="mt-2">
+          <summary className="cursor-pointer text-ink/70">{t("journey.log")}</summary>
+          <ul className="mt-1">
+            {journey.log.map((l, i) => (
+              <li key={i}>
+                {t("journey.hex", { n: l.position })}: {t(`journey.events.${l.kind}`)}
+                {l.passed !== null && ` · ${t(l.passed ? "passed" : "failed")}`}
+                {l.by && ` (${nameOf(l.by)})`}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
+  );
+}
+
+function RegionSelect({ t, value, onChange }: { t: Ctx["t"]; value: Region; onChange: (r: Region) => void }) {
+  return (
+    <label className="flex flex-col">
+      {t("journey.region")}
+      <select className={input} value={value} onChange={(e) => onChange(e.target.value as Region)}>
+        {REGIONS.map((r) => (
+          <option key={r} value={r}>
+            {t(`journey.regions.${r}`)}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function Adjust({ ctx, kind }: { ctx: Ctx; kind: "council" | "endeavour" }) {
+  const { t, pending, act } = ctx;
+  const adj = (successes: number, attempts: number) => act(kind, { type: "adjust", successes, attempts });
+  return (
+    <div className="mt-1 flex flex-wrap items-center gap-1">
+      <span className="text-ink/70">{t("adjust")}</span>
+      <button type="button" className={btn} disabled={pending} onClick={() => adj(1, 0)}>
+        {t("successPlus")}
+      </button>
+      <button type="button" className={btn} disabled={pending} onClick={() => adj(-1, 0)}>
+        {t("successMinus")}
+      </button>
+      <button type="button" className={btn} disabled={pending} onClick={() => adj(0, 1)}>
+        {t("attemptPlus")}
+      </button>
+      <button type="button" className={btn} disabled={pending} onClick={() => adj(0, -1)}>
+        {t("attemptMinus")}
+      </button>
+    </div>
+  );
+}
+
+function CouncilCard({ ctx, council }: { ctx: Ctx; council?: Council }) {
+  const { t, pending, isLm, act, start, end, party, nameOf } = ctx;
+  const [form, setForm] = useState({ goal: "", resistance: 3 as 3 | 6 | 9, attitude: "open" as Council["attitude"], dwarves: false });
+
+  if (!council) {
+    // Friendly and Familiar: each such hero raises the number of rolls by 1 (p. 88).
+    const extraTime = party.filter((h) => h.character.virtues.some((v) => v.id === "friendly-and-familiar")).length;
+    return (
+      <div className="pt-2 text-sm first:pt-0">
+        <h3 className="font-display text-lg">{t("council.title")}</h3>
+        <div className="mt-1 flex flex-wrap items-end gap-2">
+          <label className="flex flex-col">
+            {t("goal")}
+            <input className={input} value={form.goal} maxLength={80} onChange={(e) => setForm({ ...form, goal: e.target.value })} />
+          </label>
+          <label className="flex flex-col">
+            {t("resistance")}
+            <select className={input} value={form.resistance} onChange={(e) => setForm({ ...form, resistance: Number(e.target.value) as 3 | 6 | 9 })}>
+              {RESISTANCES.map((r) => (
+                <option key={r} value={r}>
+                  {t(`council.requests.${r}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col">
+            {t("council.attitude")}
+            <select className={input} value={form.attitude} onChange={(e) => setForm({ ...form, attitude: e.target.value as Council["attitude"] })}>
+              {(["reluctant", "open", "friendly"] as const).map((a) => (
+                <option key={a} value={a}>
+                  {t(`council.attitudes.${a}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Chip selected={form.dwarves} onClick={() => setForm({ ...form, dwarves: !form.dwarves })}>
+            {t("council.dwarves")}
+          </Chip>
+          <button type="button" className={primary} disabled={pending} onClick={() => start("council", councilSchema.parse({ ...form, extraTime }))}>
+            {t("start")}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="pt-2 text-sm first:pt-0">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 className="font-display text-lg">
+          {t("council.title")}
+          {council.goal && `: ${council.goal}`}
+        </h3>
+        {isLm && (
+          <button type="button" className={btn} disabled={pending} onClick={() => end("council")}>
+            {t("end")}
+          </button>
+        )}
+      </div>
+      <p>
+        {t(`council.requests.${council.resistance}`)} · {t(`council.attitudes.${council.attitude}`)}
+        {council.extraTime > 0 && ` · ${t("council.extraTime", { n: council.extraTime })}`}
+      </p>
+      {council.introduction ? (
+        <>
+          <p>
+            {t("council.introduction")}: {t(council.introduction.passed ? "passed" : "failed")}
+            {council.introduction.by && ` (${nameOf(council.introduction.by)})`}
+          </p>
+          <p className="font-semibold">
+            {t("council.progress", { successes: council.successes, resistance: council.resistance, attempts: council.attempts, limit: council.timeLimit })}
+          </p>
+        </>
+      ) : (
+        <p>{t("council.needsIntroduction")}</p>
+      )}
+      {council.outcome && <p className="font-semibold text-blood">{t(`council.outcomes.${council.outcome}`)}</p>}
+      {isLm && (
+        <>
+          <div className="mt-1 flex flex-wrap items-center gap-2">
+            <select
+              className={input}
+              aria-label={t("council.attitude")}
+              value={council.attitude}
+              onChange={(e) => act("council", { type: "councilSettings", patch: { attitude: e.target.value as Council["attitude"] } })}
+            >
+              {(["reluctant", "open", "friendly"] as const).map((a) => (
+                <option key={a} value={a}>
+                  {t(`council.attitudes.${a}`)}
+                </option>
+              ))}
+            </select>
+            <Chip selected={council.dwarves} onClick={() => act("council", { type: "councilSettings", patch: { dwarves: !council.dwarves } })}>
+              {t("council.dwarves")}
+            </Chip>
+          </div>
+          {council.introduction && <Adjust ctx={ctx} kind="council" />}
+        </>
+      )}
+    </div>
+  );
+}
+
+function EndeavourCard({ ctx, endeavour }: { ctx: Ctx; endeavour?: Endeavour }) {
+  const { t, pending, isLm, start, end } = ctx;
+  const [form, setForm] = useState({
+    goal: "",
+    resistance: 3 as 3 | 6 | 9,
+    time: "none" as "none" | "short" | "enough" | "plenty",
+    risk: "standard" as Endeavour["risk"],
+  });
+
+  if (!endeavour) {
+    return (
+      <div className="pt-2 text-sm first:pt-0">
+        <h3 className="font-display text-lg">{t("endeavour.title")}</h3>
+        <div className="mt-1 flex flex-wrap items-end gap-2">
+          <label className="flex flex-col">
+            {t("goal")}
+            <input className={input} value={form.goal} maxLength={80} onChange={(e) => setForm({ ...form, goal: e.target.value })} />
+          </label>
+          <label className="flex flex-col">
+            {t("resistance")}
+            <select className={input} value={form.resistance} onChange={(e) => setForm({ ...form, resistance: Number(e.target.value) as 3 | 6 | 9 })}>
+              {RESISTANCES.map((r) => (
+                <option key={r} value={r}>
+                  {t(`endeavour.resistances.${r}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col">
+            {t("endeavour.time")}
+            <select className={input} value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value as typeof form.time })}>
+              {(["none", "short", "enough", "plenty"] as const).map((x) => (
+                <option key={x} value={x}>
+                  {t(`endeavour.times.${x}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col">
+            {t("endeavour.risk")}
+            <select className={input} value={form.risk} onChange={(e) => setForm({ ...form, risk: e.target.value as Endeavour["risk"] })}>
+              {(["standard", "hazardous", "foolish"] as const).map((x) => (
+                <option key={x} value={x}>
+                  {t(`endeavour.risks.${x}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            className={primary}
+            disabled={pending}
+            onClick={() =>
+              start(
+                "endeavour",
+                endeavourSchema.parse({ goal: form.goal, resistance: form.resistance, risk: form.risk, timeLimit: endeavourTimeLimit(form.resistance, form.time) }),
+              )
+            }
+          >
+            {t("start")}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="pt-2 text-sm first:pt-0">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 className="font-display text-lg">
+          {t("endeavour.title")}
+          {endeavour.goal && `: ${endeavour.goal}`}
+        </h3>
+        {isLm && (
+          <button type="button" className={btn} disabled={pending} onClick={() => end("endeavour")}>
+            {t("end")}
+          </button>
+        )}
+      </div>
+      <p>
+        {t(`endeavour.resistances.${endeavour.resistance}`)} · {t(`endeavour.risks.${endeavour.risk}`)}
+      </p>
+      <p className="text-xs text-ink/60">{t(`endeavour.riskText.${endeavour.risk}`)}</p>
+      <p className="font-semibold">
+        {t("endeavour.progress", { successes: endeavour.successes, resistance: endeavour.resistance, attempts: endeavour.attempts })}
+        {endeavour.timeLimit !== null && ` / ${endeavour.timeLimit}`}
+      </p>
+      {endeavour.outcome && <p className="font-semibold text-blood">{t(`endeavour.outcomes.${endeavour.outcome}`)}</p>}
+      {isLm && <Adjust ctx={ctx} kind="endeavour" />}
+    </div>
+  );
+}

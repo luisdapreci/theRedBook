@@ -18,7 +18,11 @@ import { DetailsPanel, RecoveryPanel, ShadowPanel, WoundsPanel } from "./sheet-p
 import { CombatPanel } from "./combat-panel";
 import { useCampaignEncounter } from "./use-encounter";
 import { runEncounterAction } from "@/app/campaigns/encounter-actions";
+import { runActivityAction } from "@/app/campaigns/activity-actions";
 import type { EncounterAction } from "@/rules/combat";
+import type { ActivityKind } from "@/rules/activities";
+import { ActivityPanel } from "./activity-panel";
+import type { ActivityStep } from "./roll-dialog";
 import { GearPanel } from "./gear-panel";
 import { HeirPanel, TreasurePanel } from "./treasure-panel";
 import { StriderPanel } from "./strider-panel";
@@ -49,7 +53,7 @@ export function CharacterSheet({
   const pending = useRef<Partial<State>>({});
 
   const d = deriveStats(content, character);
-  const { active, setActive, party } = useCampaignEncounter(campaignIds);
+  const { active, setActive, activities, setActivities, party } = useCampaignEncounter(campaignIds);
   const spellSkills = new Set(character.virtues.filter((v) => v.id === "broken-spells").flatMap((v) => v.skills ?? []));
   const culture = content.cultures.find((c) => c.id === character.cultureId)!;
   const calling = content.callings.find((c) => c.id === character.callingId);
@@ -92,6 +96,18 @@ export function CharacterSheet({
       const res = await runEncounterAction(campaignId, action);
       if (res.encounter) setActive({ campaignId, encounter: res.encounter });
       setEvents(res.error ? [{ code: `error.${res.error}` }] : (res.events ?? []).map((e) => ({ code: `encounter.${e.code}`, params: e.params })));
+    });
+  };
+
+  const onActivity = (step: ActivityStep, r: { passed: boolean; icons: number }) => {
+    if (!activities) return;
+    const campaignId = activities.campaignId;
+    const [kind, type]: [ActivityKind, "march" | "eventRoll" | "councilRoll" | "endeavourRoll"] =
+      step === "march" ? ["journey", "march"] : step === "event" ? ["journey", "eventRoll"] : step === "council" ? ["council", "councilRoll"] : ["endeavour", "endeavourRoll"];
+    startOperation(async () => {
+      const res = await runActivityAction(campaignId, kind, { type, passed: r.passed, icons: r.icons, by: id });
+      if (res.data) setActivities((a) => (a && a.campaignId === campaignId ? { campaignId, data: { ...a.data, [kind]: res.data } } : a));
+      setEvents(res.error ? [{ code: `activity.${res.error}` }] : (res.events ?? []).map((code) => ({ code: `activity.${code}` })));
     });
   };
 
@@ -240,6 +256,7 @@ export function CharacterSheet({
       </section>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <ActivityPanel character={character} activities={activities} openRoll={setIntent} />
         <CombatPanel
           characterId={id}
           character={character}
@@ -374,6 +391,7 @@ export function CharacterSheet({
           onWound={takeWound}
           onEye={(delta) => patchState({ eyeAwareness: Math.max(0, character.state.eyeAwareness + delta) })}
           onEncounter={active ? onEncounter : undefined}
+          onActivity={activities ? onActivity : undefined}
         />
       )}
     </div>

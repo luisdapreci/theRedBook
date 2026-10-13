@@ -36,6 +36,15 @@ describe("every rules code has a translation", () => {
     ...codesIn("../../rules/combat.ts", /events\.push\("([a-zA-Z]+)"\)/g),
   ];
   const encounterErrors = codesIn("../../rules/combat.ts", /error: "([a-zA-Z]+)"/g);
+  const activityEvents = [
+    ...codesIn("../../rules/activities.ts", /events\.push\("([a-zA-Z_]+)"\)/g),
+    ...["success", "failure", "disaster"].map((o) => `council_${o}`),
+    ...["success", "failure"].map((o) => `endeavour_${o}`),
+  ];
+  const activityErrors = [
+    ...codesIn("../../rules/activities.ts", /error: "([a-zA-Z]+)"/g),
+    ...codesIn("../../app/campaigns/activity-actions.ts", /error: "([a-zA-Z]+)"/g),
+  ];
 
   it.each(["en", "es"] as const)("%s", (locale) => {
     const m = messages[locale];
@@ -45,6 +54,9 @@ describe("every rules code has a translation", () => {
       ...errorCodes.map((c) => `sheet.events.error.${c}`),
       ...encounterEvents.flatMap((c) => [`sheet.events.encounter.${c}`, `combat.events.${c}`]),
       ...encounterErrors.flatMap((c) => [`sheet.events.error.${c}`, `combat.errors.${c}`]),
+      ...[...activityEvents, ...activityErrors].map((c) => `sheet.events.activity.${c}`),
+      ...activityEvents.map((c) => `activities.events.${c}`),
+      ...activityErrors.map((c) => `activities.errors.${c}`),
     ].filter((k) => typeof lookup(m, k) !== "string");
     expect(missing).toEqual([]);
   });

@@ -117,6 +117,9 @@ export const operationSchema = z.discriminatedUnion("type", [
     severity: severitySchema.optional(),
   }),
   z.object({ type: z.literal("curePoison") }),
+  // Journeys (p. 111-112).
+  z.object({ type: z.literal("gainHope"), points: z.number().int().min(1).max(10) }),
+  z.object({ type: z.literal("addFatigue"), points: z.number().int().min(0).max(99) }),
 ]);
 
 export type Operation = z.infer<typeof operationSchema>;
@@ -536,6 +539,13 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
       events.push({ code: "poisonCured" });
       break;
     }
+    case "gainHope":
+      gainHope(op.points);
+      break;
+    case "addFatigue":
+      c.state.fatigue += op.points;
+      if (op.points) events.push({ code: "fatigueGained", params: { points: op.points } });
+      break;
   }
   return { character: c, events };
 }

@@ -21,7 +21,10 @@ export type RollPurpose =
   | { kind: "arrival" }
   | { kind: "pending"; index: number; test: PendingTest }
   | { kind: "task"; task: CombatTask; targetId?: string; foeUid?: string }
-  | { kind: "curePoison" };
+  | { kind: "curePoison" }
+  | { kind: "activity"; step: ActivityStep };
+
+export type ActivityStep = "march" | "event" | "council" | "endeavour";
 
 export type RollIntent = {
   request: RollRequest;
@@ -46,9 +49,11 @@ type Props = {
   onEye?: (delta: number) => void;
   /** Apply a result to the live encounter. */
   onEncounter?: (action: EncounterAction) => void;
+  /** Record a Marching, journey event, council or endeavour roll. */
+  onActivity?: (step: ActivityStep, r: { passed: boolean; icons: number }) => void;
 };
 
-export function RollDialog({ intent, character, content, onClose, onRolled, onOperation, onWound, onEye, onEncounter }: Props) {
+export function RollDialog({ intent, character, content, onClose, onRolled, onOperation, onWound, onEye, onEncounter, onActivity }: Props) {
   const t = useTranslations("sheet");
   const td = useTranslations("dice");
   const locale = useLocale();
@@ -83,6 +88,8 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
     setEyeNoted(false);
     const spend: Operation | null = built.hopeCost || built.shadowCost ? { type: "spendRoll", hope: built.hopeCost, shadow: built.shadowCost } : null;
     onRolled({ result: r, options: built.options, label: intent.label, spend });
+    // Only the first roll counts towards a journey, council or endeavour.
+    if (intent.purpose.kind === "activity" && counter.current === 1) onActivity?.(intent.purpose.step, { passed: Boolean(r.passed), icons: r.passed ? r.icons : 0 });
   };
 
   const attack = intent.request.kind === "attack" ? intent.request : null;

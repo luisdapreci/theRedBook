@@ -3,14 +3,17 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { encounterSchema, type Encounter } from "@/rules/combat";
+import { activityDataSchema, ACTIVITY_KINDS, type ActivityData, type ActivityKind } from "@/rules/activities";
 
 export type ActiveEncounter = { campaignId: string; encounter: Encounter };
+export type ActiveActivities = { campaignId: string; data: Partial<ActivityData> };
 export type PartyMember = { id: string; name: string };
 
-/** The live encounter (if any) in the campaigns this hero belongs to, kept in sync over Realtime. */
+/** Live encounter, journey/council/endeavour and party of the campaigns this hero belongs to, kept in sync over Realtime. */
 export function useCampaignEncounter(campaignIds: string[]) {
   const key = campaignIds.join(",");
   const [active, setActive] = useState<ActiveEncounter | null>(null);
+  const [activities, setActivities] = useState<ActiveActivities | null>(null);
   const [party, setParty] = useState<PartyMember[]>([]);
 
   useEffect(() => {
@@ -22,6 +25,21 @@ export function useCampaignEncounter(campaignIds: string[]) {
       const parsed = encounterSchema.safeParse(data);
       if (!cancelled && parsed.success) setActive({ campaignId, encounter: parsed.data });
     };
+    const acceptActivity = (campaignId: string, kind: string, data: unknown) => {
+      if (!(ACTIVITY_KINDS as readonly string[]).includes(kind)) return;
+      const k = kind as ActivityKind;
+      const parsed = activityDataSchema[k].safeParse(data);
+      if (!cancelled && parsed.success)
+        setActivities((a) => ({ campaignId, data: { ...(a?.campaignId === campaignId ? a.data : {}), [k]: parsed.data } }));
+    };
+
+    void supabase
+      .from("activities")
+      .select("campaign_id, kind, data")
+      .in("campaign_id", ids)
+      .then(({ data }) => {
+        for (const row of data ?? []) acceptActivity(row.campaign_id as string, row.kind as string, row.data);
+      });
 
     void supabase
       .from("encounters")
@@ -53,6 +71,20 @@ export function useCampaignEncounter(campaignIds: string[]) {
         const row = payload.new as { campaign_id: string; data: unknown };
         if (ids.includes(row.campaign_id)) accept(row.campaign_id, row.data);
       })
+      .on("postgres_changes", { event: "*", schema: "public", table: "activities" }, (payload) => {
+        if (payload.eventType === "DELETE") {
+          const old = payload.old as { campaign_id?: string; kind?: ActivityKind };
+          setActivities((a) => {
+            if (!a || (old.campaign_id && old.campaign_id !== a.campaignId) || !old.kind) return a;
+            const data = { ...a.data };
+            delete data[old.kind];
+            return { ...a, data };
+          });
+          return;
+        }
+        const row = payload.new as { campaign_id: string; kind: string; data: unknown };
+        if (ids.includes(row.campaign_id)) acceptActivity(row.campaign_id, row.kind, row.data);
+      })
       .subscribe();
     return () => {
       cancelled = true;
@@ -60,5 +92,5 @@ export function useCampaignEncounter(campaignIds: string[]) {
     };
   }, [key]);
 
-  return { active, setActive, party };
+  return { active, setActive, activities, setActivities, party };
 }

@@ -46,6 +46,10 @@ export type RollChoices = {
   council?: boolean;
   /** Combat advantage (+) or complication (−) dice (p. 101-102). */
   situation?: number;
+  /** Council audience: Friendly +1d, Reluctant −1d (p. 106). */
+  attitude?: number;
+  /** Journey event on a road +1d, on hard terrain −1d (p. 113). */
+  terrain?: number;
   /** Index into character.usefulItems. */
   usefulItem?: number;
   magical?: boolean;
@@ -317,6 +321,16 @@ export function buildRoll(content: CoreContent, c: Character, req: RollRequest, 
     if (choices.situation > 0) bonus += choices.situation;
     else penalty -= choices.situation;
     notes.push({ code: choices.situation > 0 ? "bonus.advantage" : "penalty.complication", params: { dice: Math.abs(choices.situation) } });
+  }
+  if (choices.attitude) {
+    if (choices.attitude > 0) bonus += 1;
+    else penalty += 1;
+    notes.push({ code: choices.attitude > 0 ? "bonus.friendly" : "penalty.reluctant" });
+  }
+  if (choices.terrain) {
+    if (choices.terrain > 0) bonus += 1;
+    else penalty += 1;
+    notes.push({ code: choices.terrain > 0 ? "bonus.road" : "penalty.hardTerrain" });
   }
   if (choices.bonusDice) {
     bonus += choices.bonusDice;

@@ -7,6 +7,7 @@ import { getCoreContent } from "@/content";
 import { createCharacter, type Character } from "@/rules/character";
 import { applyOperation } from "@/rules/operations";
 import { CharacterSheet } from "./character-sheet";
+import { RollDialog } from "./roll-dialog";
 
 const content = getCoreContent();
 let stored: Character;
@@ -27,6 +28,7 @@ vi.mock("@/app/characters/actions", () => ({
 afterEach(cleanup);
 
 vi.mock("@/app/campaigns/encounter-actions", () => ({ runEncounterAction: vi.fn() }));
+vi.mock("@/app/campaigns/activity-actions", () => ({ runActivityAction: vi.fn() }));
 
 function setup(patch: (c: Character) => void = () => {}) {
   stored = createCharacter(content, {
@@ -58,6 +60,33 @@ function setup(patch: (c: Character) => void = () => {}) {
 }
 
 describe("character sheet interactions", () => {
+  it("records a council roll in the live council only once", () => {
+    setup();
+    cleanup();
+    const onActivity = vi.fn();
+    render(
+      <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
+        <RollDialog
+          intent={{ request: { kind: "skill", skill: "courtesy" }, purpose: { kind: "activity", step: "council" }, label: "Interaction roll", defaults: { attitude: 1 } }}
+          character={stored}
+          content={content}
+          onClose={() => {}}
+          onRolled={() => {}}
+          onOperation={() => {}}
+          onWound={() => {}}
+          onActivity={onActivity}
+        />
+      </NextIntlClientProvider>,
+    );
+    const dialog = screen.getByRole("dialog", { name: "Interaction roll" });
+    expect(within(dialog).getByText("Friendly audience: +1d")).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Roll" }));
+    expect(onActivity).toHaveBeenCalledWith("council", { passed: expect.any(Boolean), icons: expect.any(Number) });
+    const again = within(dialog).queryByRole("button", { name: /Roll/ });
+    if (again) fireEvent.click(again);
+    expect(onActivity).toHaveBeenCalledTimes(1);
+  });
+
   it("opens a skill roll, explains modifiers and rolls", () => {
     setup();
     fireEvent.click(screen.getByRole("button", { name: /Insight/ }));

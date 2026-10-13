@@ -121,6 +121,34 @@ begin
   select count(*) into n from public.encounters where campaign_id = cid;
   assert n = 0, 'outsider: live encounter hidden';
 
+  -- Activities (journeys, councils, endeavours): same rules as encounters
+  perform set_config('request.jwt.claims', json_build_object('sub', pl, 'role', 'authenticated')::text, true);
+  ok := false;
+  begin
+    insert into public.activities (campaign_id, kind, data) values (cid, 'journey', '{}');
+  exception when insufficient_privilege then ok := true;
+  end;
+  assert ok, 'player cannot start a journey';
+  perform set_config('request.jwt.claims', json_build_object('sub', lm, 'role', 'authenticated')::text, true);
+  insert into public.activities (campaign_id, kind, data) values (cid, 'journey', '{"hexes":5}');
+  perform set_config('request.jwt.claims', json_build_object('sub', pl, 'role', 'authenticated')::text, true);
+  update public.activities set data = '{"hexes":5,"position":3}' where campaign_id = cid and kind = 'journey';
+  get diagnostics n = row_count;
+  assert n = 1, 'player can record a roll';
+  delete from public.activities where campaign_id = cid;
+  get diagnostics n = row_count;
+  assert n = 0, 'player cannot end the journey';
+  perform set_config('request.jwt.claims', json_build_object('sub', outsider, 'role', 'authenticated')::text, true);
+  select count(*) into n from public.activities where campaign_id = cid;
+  assert n = 0, 'outsider: journey hidden';
+  update public.activities set data = '{}' where campaign_id = cid;
+  get diagnostics n = row_count;
+  assert n = 0, 'outsider cannot change the journey';
+  perform set_config('request.jwt.claims', json_build_object('sub', lm, 'role', 'authenticated')::text, true);
+  delete from public.activities where campaign_id = cid;
+  get diagnostics n = row_count;
+  assert n = 1, 'loremaster ends the journey';
+
   raise exception 'RLS_OK';
 end;
 $$;

@@ -9,11 +9,13 @@ import { createClient } from "@/lib/supabase/client";
 import { campaignStateSchema, SEASONS, type CampaignRole, type CampaignState } from "@/lib/campaign";
 import type { RollLogRow } from "@/lib/roll-log";
 import { localName } from "@/lib/localize";
-import { characterSchema, deriveStats, type Character } from "@/rules/character";
+import { characterSchema, deriveStats, resolveArmour, type Character } from "@/rules/character";
 import { deleteCampaign, leaveCampaign, setMyCharacter, updateCampaignState } from "@/app/campaigns/actions";
 import { encounterSchema, type Encounter } from "@/rules/combat";
+import { activityDataSchema, ACTIVITY_KINDS, type ActivityData, type ActivityKind } from "@/rules/activities";
 import { RollFeed } from "./roll-feed";
 import { CombatTracker } from "./combat-tracker";
+import { ActivitiesPanel } from "./activities-panel";
 
 export type HubMember = {
   userId: string;
@@ -31,9 +33,10 @@ type Props = {
   myCharacters: { id: string; name: string }[];
   content: CoreContent;
   initialEncounter?: Encounter | null;
+  initialActivities?: Partial<ActivityData>;
 };
 
-export function CampaignHub({ campaign, me, members, initialRolls, myCharacters, content, initialEncounter = null }: Props) {
+export function CampaignHub({ campaign, me, members, initialRolls, myCharacters, content, initialEncounter = null, initialActivities = {} }: Props) {
   const t = useTranslations("campaigns");
   const tc = useTranslations("characters");
   const locale = useLocale();
@@ -44,6 +47,7 @@ export function CampaignHub({ campaign, me, members, initialRolls, myCharacters,
   const [characters, setCharacters] = useState(() => new Map(members.flatMap((m) => (m.character && m.characterId ? [[m.characterId, m.character] as const] : []))));
   const [rolls, setRolls] = useState(initialRolls);
   const [encounter, setEncounter] = useState<Encounter | null>(initialEncounter);
+  const [activities, setActivities] = useState<Partial<ActivityData>>(initialActivities);
   const [online, setOnline] = useState<Set<string>>(new Set());
   const [, startTransition] = useTransition();
   const stateTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -81,6 +85,23 @@ export function CampaignHub({ campaign, me, members, initialRolls, myCharacters,
         if (row.campaign_id !== campaign.id) return;
         const parsed = encounterSchema.safeParse(row.data);
         if (parsed.success) setEncounter(parsed.data);
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "activities" }, (payload) => {
+        if (payload.eventType === "DELETE") {
+          const old = payload.old as { campaign_id?: string; kind?: ActivityKind };
+          if (old.kind && (!old.campaign_id || old.campaign_id === campaign.id))
+            setActivities((a) => {
+              const next = { ...a };
+              delete next[old.kind!];
+              return next;
+            });
+          return;
+        }
+        const row = payload.new as { campaign_id: string; kind: string; data: unknown };
+        if (row.campaign_id !== campaign.id || !(ACTIVITY_KINDS as readonly string[]).includes(row.kind)) return;
+        const kind = row.kind as ActivityKind;
+        const parsed = activityDataSchema[kind].safeParse(row.data);
+        if (parsed.success) setActivities((a) => ({ ...a, [kind]: parsed.data }));
       })
       .on("presence", { event: "sync" }, () => setOnline(new Set(Object.keys(channel.presenceState()))))
       .subscribe((status) => {
@@ -168,6 +189,27 @@ export function CampaignHub({ campaign, me, members, initialRolls, myCharacters,
           )}
         </div>
       </section>
+
+      <ActivitiesPanel
+        campaignId={campaign.id}
+        isLm={isLm}
+        activities={activities}
+        onChange={(kind, data) =>
+          setActivities((a) => {
+            const next = { ...a };
+            if (data) Object.assign(next, { [kind]: data });
+            else delete next[kind];
+            return next;
+          })
+        }
+        party={members.flatMap((m) => {
+          const character = m.characterId ? characters.get(m.characterId) : undefined;
+          return character && m.characterId
+            ? [{ id: m.characterId, name: character.name, character, armourType: resolveArmour(content, character, "armour")?.def.type ?? null }]
+            : [];
+        })}
+        season={state.season}
+      />
 
       <CombatTracker
         campaignId={campaign.id}
