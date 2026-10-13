@@ -17,6 +17,7 @@ import { RollFeed } from "./roll-feed";
 import { CombatTracker } from "./combat-tracker";
 import { ActivitiesPanel } from "./activities-panel";
 import { FellowshipPanel } from "./fellowship-panel";
+import { CompanyPanel } from "./company-panel";
 
 export type HubMember = {
   userId: string;
@@ -240,6 +241,18 @@ export function CampaignHub({ campaign, me, members, initialRolls, myCharacters,
 
       <section>
         <h2 className="mb-2 font-display text-xl">{t("company")}</h2>
+        {isLm && (
+          <div className="mb-3">
+            <CompanyPanel
+              campaignId={campaign.id}
+              party={members.flatMap((m) => {
+                const character = m.characterId ? characters.get(m.characterId) : undefined;
+                return character && m.characterId ? [{ id: m.characterId, name: character.name, character }] : [];
+              })}
+              content={content}
+            />
+          </div>
+        )}
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {members.map((m) => {
             const character = m.characterId ? characters.get(m.characterId) : undefined;

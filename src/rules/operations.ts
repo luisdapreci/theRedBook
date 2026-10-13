@@ -30,6 +30,7 @@ export const operationSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("shortRest") }),
   z.object({ type: z.literal("prolongedRest"), safe: z.boolean().default(false) }),
   z.object({ type: z.literal("fellowshipPhase"), shadowRemoved: z.number().int().min(0).max(3), yule: z.boolean() }),
+  z.object({ type: z.literal("awardPoints"), skill: z.number().int().min(0).max(50), adventure: z.number().int().min(0).max(50) }),
   z.object({ type: z.literal("gainShadow"), points: small, scars: z.number().int().min(0).max(1).default(0) }),
   z.object({ type: z.literal("hardenWill") }),
   z.object({ type: z.literal("boutOfMadness") }),
@@ -549,6 +550,11 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
       break;
     case "resetVirtue":
       delete c.state.virtueUses[op.id];
+      break;
+    case "awardPoints":
+      c.skillPoints += op.skill;
+      c.adventurePoints += op.adventure;
+      events.push({ code: "pointsAwarded", params: { skill: op.skill, adventure: op.adventure } });
       break;
     case "injury": {
       // p. 134: rune = unscathed, 1-10 = that much Endurance, Eye = knocked out.

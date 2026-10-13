@@ -123,6 +123,8 @@ describe("Fellowship Phase undertakings (p. 121-123)", () => {
     expect(applyOperation(content, c, { type: "recountStory", from: "merry", to: "rustic" })).toEqual({ error: "invalidFeature" });
 
     expect(op(c, { type: "fellowshipPhase", shadowRemoved: 0, yule: true }).age).toBe(34);
+    const awarded = op(c, { type: "awardPoints", skill: 3, adventure: 2 });
+    expect([awarded.skillPoints - c.skillPoints, awarded.adventurePoints - c.adventurePoints]).toEqual([3, 2]);
   });
 });
 

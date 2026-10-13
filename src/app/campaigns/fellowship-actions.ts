@@ -3,30 +3,11 @@
 import { z } from "zod";
 import { getCoreContent } from "@/content";
 import { createClient } from "@/lib/supabase/server";
-import { campaignStateSchema, type CampaignState } from "@/lib/campaign";
-import { characterSchema } from "@/rules/character";
+import type { CampaignState } from "@/lib/campaign";
 import { fellowshipRating, phaseEffects, phasePlanSchema, validatePlan } from "@/rules/fellowship";
-import { applyToHeroes } from "./hero-updates";
+import { applyToHeroes, loremasterCampaign } from "./hero-updates";
 
 const uuid = z.uuid();
-
-/** The campaign, its state and its heroes, if the caller is its Loremaster. */
-async function loremasterCampaign(campaignId: string) {
-  if (!uuid.safeParse(campaignId).success) return null;
-  const supabase = await createClient();
-  const { data: claims } = await supabase.auth.getClaims();
-  const { data: members } = await supabase.from("campaign_members").select("user_id, role, character_id").eq("campaign_id", campaignId);
-  const me = (members ?? []).find((m) => m.user_id === claims?.claims?.sub);
-  if (me?.role !== "loremaster") return null;
-  const { data: row } = await supabase.from("campaigns").select("state").eq("id", campaignId).single();
-  const ids = (members ?? []).flatMap((m) => (m.character_id ? [m.character_id as string] : []));
-  const { data: rows } = ids.length ? await supabase.from("characters").select("id, data").in("id", ids) : { data: [] };
-  const heroes = (rows ?? []).flatMap((r) => {
-    const parsed = characterSchema.safeParse(r.data);
-    return parsed.success ? [{ id: r.id as string, character: parsed.data }] : [];
-  });
-  return { supabase, state: campaignStateSchema.parse(row?.state ?? {}), heroes };
-}
 
 export type FellowshipResult = { ok: boolean; error?: string; state?: CampaignState; errors?: Record<string, string> };
 

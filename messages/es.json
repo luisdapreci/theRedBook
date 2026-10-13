@@ -696,6 +696,30 @@
       }
     }
   },
+  "company": {
+    "title": "Acciones de la Compañía",
+    "shortRest": "Descanso corto para todos",
+    "prolongedRest": "Descanso prolongado para todos",
+    "safe": "Refugio seguro (−1 Fatiga)",
+    "rested": "La Compañía descansa.",
+    "award": "Conceder a cada héroe:",
+    "skill": "Habilidad",
+    "adventure": "Aventura",
+    "awardButton": "Conceder puntos",
+    "awarded": "Concedidos {skill} puntos de Habilidad y {adventure} de Aventura a cada héroe.",
+    "report": "Informe de la Compañía",
+    "hero": "Héroe",
+    "state": "Estado",
+    "points": "Puntos de Habilidad / Aventura",
+    "treasure": "Tesoro",
+    "poisoned": "Envenenado",
+    "errors": {
+      "invalid": "Eso no es válido.",
+      "notAllowed": "Solo el Maestro del Saber puede hacer eso.",
+      "failed": "No se pudo guardar el cambio.",
+      "poisonedNoRest": "envenenado, no puede descansar"
+    }
+  },
   "fellowship": {
     "title": "Comunidad",
     "rating": "Puntuación de Comunidad: {total}",

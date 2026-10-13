@@ -696,6 +696,30 @@
       }
     }
   },
+  "company": {
+    "title": "Company actions",
+    "shortRest": "Short rest for all",
+    "prolongedRest": "Prolonged rest for all",
+    "safe": "Safe refuge (−1 Fatigue)",
+    "rested": "The Company rests.",
+    "award": "Award to every hero:",
+    "skill": "Skill",
+    "adventure": "Adventure",
+    "awardButton": "Award points",
+    "awarded": "Awarded {skill} Skill and {adventure} Adventure points to every hero.",
+    "report": "Company report",
+    "hero": "Hero",
+    "state": "State",
+    "points": "Skill / Adventure points",
+    "treasure": "Treasure",
+    "poisoned": "Poisoned",
+    "errors": {
+      "invalid": "That is not valid.",
+      "notAllowed": "Only the Loremaster can do that.",
+      "failed": "Could not save the change.",
+      "poisonedNoRest": "poisoned, cannot rest"
+    }
+  },
   "fellowship": {
     "title": "Fellowship",
     "rating": "Fellowship rating: {total}",
