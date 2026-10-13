@@ -11,7 +11,7 @@ import type { Operation } from "@/rules/operations";
 import { localName, localText } from "@/lib/localize";
 import { awardPoints, deleteCharacter, runCharacterOperation, updateCharacterState, type OperationEvent } from "@/app/characters/actions";
 import { createClient } from "@/lib/supabase/client";
-import { postRoll } from "@/lib/roll-log";
+import { postNote, postRoll } from "@/lib/roll-log";
 import { AdvancementPanel } from "./advancement-panel";
 import { RollDialog, type RollIntent } from "./roll-dialog";
 import { DetailsPanel, RecoveryPanel, ShadowPanel, WoundsPanel } from "./sheet-panels";
@@ -404,6 +404,14 @@ export function CharacterSheet({
           onEye={(delta) => patchState({ eyeAwareness: Math.max(0, character.state.eyeAwareness + delta) })}
           onEncounter={active ? onEncounter : undefined}
           onActivity={activities ? onActivity : undefined}
+          onAnnounce={
+            campaignIds.length > 0
+              ? (label, note) => {
+                  const supabase = createClient();
+                  for (const campaignId of campaignIds) void postNote(supabase, { campaignId, characterId: id, label, note });
+                }
+              : undefined
+          }
           patrons={
             campaign && patrons.length
               ? {

@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { EYE, GANDALF, SUCCESS_ICON } from "@/rules/dice";
-import { parseRoll, type RollLogRow } from "@/lib/roll-log";
+import { parseNote, parseRoll, type RollLogRow } from "@/lib/roll-log";
 
 export function RollFeed({ rolls, nameFor }: { rolls: RollLogRow[]; nameFor: (row: RollLogRow) => string }) {
   const t = useTranslations("dice");
@@ -11,6 +11,13 @@ export function RollFeed({ rolls, nameFor }: { rolls: RollLogRow[]; nameFor: (ro
   return (
     <ul className="flex flex-col gap-1.5" aria-live="polite">
       {rolls.map((row) => {
+        const note = parseNote(row.roll);
+        if (note !== null)
+          return (
+            <li key={row.id} className="rounded-md border border-gold/30 bg-parchment-light px-3 py-2 text-sm">
+              <strong>{nameFor(row)}</strong> · {row.label}: <em>{note}</em>
+            </li>
+          );
         const roll = parseRoll(row.roll);
         if (!roll) return null;
         const r = roll.result;

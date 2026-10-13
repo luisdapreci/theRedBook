@@ -60,6 +60,38 @@ function setup(patch: (c: Character) => void = () => {}) {
 }
 
 describe("character sheet interactions", () => {
+  it("spends Success icons on Special Successes and shares them", () => {
+    setup();
+    cleanup();
+    // Every die shows its highest face: a rune and all 6s.
+    const spy = vi.spyOn(globalThis.crypto, "getRandomValues").mockImplementation(((buf: Uint32Array) => {
+      buf[0] = Math.floor(0.99 * 2 ** 32);
+      return buf;
+    }) as typeof crypto.getRandomValues);
+    const onAnnounce = vi.fn();
+    render(
+      <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
+        <RollDialog
+          intent={{ request: { kind: "skill", skill: "stealth" }, purpose: { kind: "plain" }, label: "Stealth" }}
+          character={stored}
+          content={content}
+          onClose={() => {}}
+          onRolled={() => {}}
+          onOperation={() => {}}
+          onWound={() => {}}
+          onAnnounce={onAnnounce}
+        />
+      </NextIntlClientProvider>,
+    );
+    const dialog = screen.getByRole("dialog", { name: "Stealth" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Roll" }));
+    spy.mockRestore();
+    fireEvent.click(within(dialog).getByRole("button", { name: "+ Go quietly" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "+ Make haste" }));
+    expect(within(dialog).getByText(/2\/\d+ icons spent/)).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Tell the Company" }));
+    expect(onAnnounce).toHaveBeenCalledWith("Stealth", "Go quietly, Make haste");
+  });
   it("spends a use of Elbereth Gilthoniel! to roll Inspired", () => {
     setup((c) => {
       c.virtues.push({ id: "elbereth-gilthoniel" });

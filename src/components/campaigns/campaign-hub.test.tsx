@@ -61,6 +61,7 @@ describe("CampaignHub", () => {
               roll: { options: { rating: 3, tn: 15 }, result: { featDice: [8], featKept: 8, successDice: [6, 2, 4], successValues: [6, 2, 4], total: 20, icons: 1, tn: 15, passed: true, degree: "great" } },
               created_at: "2026-10-13T16:00:00Z",
             },
+            { id: 2, user_id: "u2", character_id: "h1", label: "Stealth", roll: { note: "Go quietly, Make haste" }, created_at: "2026-10-13T16:01:00Z" },
           ]}
           myCharacters={[]}
           content={content}
@@ -74,6 +75,7 @@ describe("CampaignHub", () => {
     expect(html).toContain("Eye Awareness");
     expect(html).toContain("Folco");
     expect(html).toContain("Great success");
+    expect(html).toContain("Go quietly, Make haste");
     expect(html).toContain("Fellowship rating: 3");
     expect(html).toContain("Gandalf the Grey");
     expect(html).toContain("The Road Goes Ever On");

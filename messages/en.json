@@ -200,6 +200,19 @@
     "patronFavoured": "{name}: Favoured (1 Fellowship, {pool} left)",
     "patronReroll": "{name}: roll again (1 Fellowship, {pool} left)",
     "songLifted": "Lifted by a song (ignore Weary)",
+    "special": {
+      "title": "Special successes: {used}/{icons} icons spent",
+      "announce": "Tell the Company",
+      "announced": "Shared",
+      "options": {
+        "cancelFailure": { "name": "Cancel a failure", "text": "A companion who failed the same roll counts as successful." },
+        "additionalSuccess": { "name": "Additional success", "text": "Count one more success towards a task that needs several." },
+        "insight": { "name": "Gain insight", "text": "Learn something more, not necessarily about the task." },
+        "quietly": { "name": "Go quietly", "text": "Succeed without noise or drawing attention." },
+        "haste": { "name": "Make haste", "text": "Finish in about half the time." },
+        "widen": { "name": "Widen influence", "text": "Affect one more person or group." }
+      }
+    },
     "virtues": {
       "barukKhazad": "Baruk Khâzad!: Favoured (once per combat)",
       "elbereth": "Elbereth Gilthoniel!: Inspired ({left} left)",

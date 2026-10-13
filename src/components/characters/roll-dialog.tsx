@@ -54,9 +54,11 @@ type Props = {
   onActivity?: (step: ActivityStep, r: { passed: boolean; icons: number }) => void;
   /** The Company's Patrons and Fellowship pool (p. 52). */
   patrons?: { list: Patron[]; pool: number; spend: (points: number) => void };
+  /** Share a short note about this roll (e.g. Special Successes) with the Company. */
+  onAnnounce?: (label: string, note: string) => void;
 };
 
-export function RollDialog({ intent, character, content, onClose, onRolled, onOperation, onWound, onEye, onEncounter, onActivity, patrons }: Props) {
+export function RollDialog({ intent, character, content, onClose, onRolled, onOperation, onWound, onEye, onEncounter, onActivity, patrons, onAnnounce }: Props) {
   const t = useTranslations("sheet");
   const td = useTranslations("dice");
   const locale = useLocale();
@@ -311,6 +313,9 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
               <button type="button" onClick={() => reroll("foresight")} className="self-start rounded-md border border-ink/30 px-2 py-1 text-sm hover:border-blood">
                 {t("virtues.foresight", { left: foresightLeft })}
               </button>
+            )}
+            {intent.request.kind === "skill" && intent.purpose.kind === "plain" && result.passed && result.icons > 0 && (
+              <SpecialSuccesses key={rolled.id} icons={result.icons} onAnnounce={onAnnounce && ((note) => onAnnounce(intent.label, note))} />
             )}
             {virtue("art-of-disappearing") && intent.request.kind === "skill" && intent.request.skill === "stealth" && result.passed && result.icons > 0 && (
               <p className="text-sm text-blood">{t("virtues.artOfDisappearing")}</p>
@@ -623,6 +628,54 @@ function TaskResult({
   }
   if (!action && !op) return <p className="rounded-md border border-gold/50 bg-parchment-light p-3 text-sm">{text}</p>;
   return <ApplyBox text={text} action={t("apply")} onApply={() => onApply(action, op)} />;
+}
+
+/** Skill Special Success table (p. 19): one option per Success icon; spending icons does not lower the result. */
+const SPECIAL_SUCCESSES = ["cancelFailure", "additionalSuccess", "insight", "quietly", "haste", "widen"] as const;
+type SpecialSuccess = (typeof SPECIAL_SUCCESSES)[number];
+
+function SpecialSuccesses({ icons, onAnnounce }: { icons: number; onAnnounce?: (text: string) => void }) {
+  const t = useTranslations("sheet");
+  const [spent, setSpent] = useState<Partial<Record<SpecialSuccess, number>>>({});
+  const [announced, setAnnounced] = useState(false);
+  const used = Object.values(spent).reduce((a, b) => a + (b ?? 0), 0);
+  const summary = SPECIAL_SUCCESSES.filter((s) => spent[s])
+    .map((s) => `${t(`special.options.${s}.name`)}${spent[s]! > 1 ? ` ×${spent[s]}` : ""}`)
+    .join(", ");
+  return (
+    <div className="rounded-md border border-gold/50 bg-parchment-light p-3 text-sm">
+      <p className="font-semibold">{t("special.title", { used, icons })}</p>
+      <ul className="mt-1 flex flex-col gap-1">
+        {SPECIAL_SUCCESSES.map((s) => (
+          <li key={s} className="flex items-start gap-2">
+            <Stepper
+              label={t(`special.options.${s}.name`)}
+              value={spent[s] ?? 0}
+              onChange={(v) => {
+                if (v - (spent[s] ?? 0) > icons - used) return;
+                setSpent({ ...spent, [s]: v });
+                setAnnounced(false);
+              }}
+            />
+            <span className="text-xs text-ink/70">{t(`special.options.${s}.text`)}</span>
+          </li>
+        ))}
+      </ul>
+      {onAnnounce && used > 0 && (
+        <button
+          type="button"
+          className="mt-2 rounded-md border border-ink/30 px-2 py-1 hover:border-blood disabled:opacity-40"
+          disabled={announced}
+          onClick={() => {
+            onAnnounce(summary);
+            setAnnounced(true);
+          }}
+        >
+          {announced ? t("special.announced") : t("special.announce")}
+        </button>
+      )}
+    </div>
+  );
 }
 
 function ApplyBox({ text, action, onApply }: { text: string; action: string; onApply: () => void }) {

@@ -200,6 +200,19 @@
     "patronFavoured": "{name}: Favorecida (1 de Comunidad, quedan {pool})",
     "patronReroll": "{name}: repetir la tirada (1 de Comunidad, quedan {pool})",
     "songLifted": "Animado por una canción (ignora Agotado)",
+    "special": {
+      "title": "Éxitos especiales: {used}/{icons} iconos gastados",
+      "announce": "Contarlo a la Compañía",
+      "announced": "Compartido",
+      "options": {
+        "cancelFailure": { "name": "Anular un fallo", "text": "Un compañero que falló la misma tirada cuenta como exitoso." },
+        "additionalSuccess": { "name": "Éxito adicional", "text": "Cuenta un éxito más para una tarea que necesita varios." },
+        "insight": { "name": "Obtener información", "text": "Descubres algo más, no necesariamente sobre la tarea." },
+        "quietly": { "name": "Con sigilo", "text": "Lo logras sin ruido ni llamar la atención." },
+        "haste": { "name": "Con rapidez", "text": "Terminas en la mitad del tiempo, más o menos." },
+        "widen": { "name": "Ampliar la influencia", "text": "Afectas a una persona o grupo más." }
+      }
+    },
     "virtues": {
       "barukKhazad": "¡Baruk Khâzad!: Favorecida (una vez por combate)",
       "elbereth": "¡Elbereth Gilthoniel!: Inspirado (quedan {left})",
