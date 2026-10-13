@@ -141,7 +141,7 @@ export function ResultCard({ entry, t, large = false }: { entry: RollEntry; t: T
     >
       <div className="flex flex-wrap items-center gap-2">
         {r.featDice.map((f, i) => (
-          <FeatDie key={`f${i}`} face={f} kept={i === keptIndex} labels={{ eye: t("eye"), gandalf: t("gandalf") }} />
+          <FeatDie key={`f${i}`} face={f} kept={i === keptIndex} />
         ))}
         {r.successDice.map((d, i) => (
           <SuccessDie key={`s${i}`} face={d} dimmed={r.successValues[i] === 0} />

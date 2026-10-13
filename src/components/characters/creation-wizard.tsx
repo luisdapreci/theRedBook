@@ -14,6 +14,7 @@ import {
   previousExperiencePoints,
   previousExperienceSpent,
   startingStandard,
+  startingFavoured,
   validateCreation,
   weaponAllowed,
   type Creation,
@@ -21,6 +22,8 @@ import {
   type HeirContext,
 } from "@/rules/creation";
 import { createCharacter, deriveStats, type Character } from "@/rules/character";
+import { EVENT_SKILLS, EVENT_TN } from "@/rules/lifepath";
+import { MAJOR_EVENTS, SKILLS } from "@/rules/constants";
 import { heirContext } from "@/rules/heir";
 import { localName, localText } from "@/lib/localize";
 import { Chip, OptionCard, Section } from "@/components/ui/choice";
@@ -31,10 +34,10 @@ type Step = (typeof STEPS)[number];
 
 const STEP_FIELDS: Record<Step, string[]> = {
   culture: ["cultureId"],
-  attributes: ["kingsOfMenAttribute"],
+  attributes: ["kingsOfMenAttribute", "backstory"],
   skills: ["cultureFavouredSkill", "cultureProficiency", "extraProficiency", "distinctiveFeatures"],
   calling: ["callingId", "callingFavouredSkills", "enemyLore"],
-  experience: ["previousExperience", "heir"],
+  experience: ["previousExperience", "heir", "majorEvent"],
   gear: ["weapons", "armour", "shield", "usefulItems"],
   virtues: ["virtue", "reward"],
   review: ["name"],
@@ -45,6 +48,12 @@ const MAX_PE_SKILL = 4;
 const MAX_PE_PROFICIENCY = 3;
 
 type Parent = { id: string; character: Character };
+
+const randomInt = (n: number) => {
+  const buf = new Uint32Array(1);
+  crypto.getRandomValues(buf);
+  return buf[0] % n;
+};
 
 function defaultsFor(culture: Culture, striderMode: boolean, parent?: Parent): Creation {
   const [first] = culture.combatProficiencyOptions;
@@ -140,6 +149,17 @@ export function CreationWizard({ content, parent }: { content: CoreContent; pare
               <strong>{t("characters.wizard.strider")}</strong> — {t("characters.wizard.striderHelp")}
             </span>
           </label>
+          <button
+            type="button"
+            onClick={() => {
+              const ids = content.lifepaths.cultures;
+              const c = content.cultures.find((x) => x.id === ids[randomInt(ids.length)]);
+              if (c) setDraft(defaultsFor(c, strider, parent));
+            }}
+            className="self-start text-sm underline"
+          >
+            {t("characters.wizard.lifepath.rollCulture")}
+          </button>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {content.cultures.map((c) => (
               <OptionCard
@@ -159,7 +179,10 @@ export function CreationWizard({ content, parent }: { content: CoreContent; pare
       )}
 
       {draft && culture && step === "attributes" && (
-        <AttributesStep culture={culture} draft={draft} update={update} />
+        <>
+          <BackstorySection content={content} culture={culture} draft={draft} update={update} />
+          <AttributesStep culture={culture} draft={draft} update={update} />
+        </>
       )}
       {draft && culture && step === "skills" && (
         <SkillsStep content={content} culture={culture} draft={draft} update={update} />
@@ -168,6 +191,7 @@ export function CreationWizard({ content, parent }: { content: CoreContent; pare
       {draft && culture && step === "experience" && (
         <>
           {parent && heir && <HeirStep content={content} parent={parent.character} heir={heir} draft={draft} update={update} />}
+          <MajorEventSection content={content} draft={draft} update={update} heir={heir} />
           <ExperienceStep culture={culture} draft={draft} update={update} points={previousExperiencePoints(draft, heir)} />
         </>
       )}
@@ -219,6 +243,102 @@ export function CreationWizard({ content, parent }: { content: CoreContent; pare
 }
 
 type StepProps = { draft: Creation; update: (p: Partial<Creation>) => void };
+
+/** Character Lifepaths p. 3-8: a backstory fills in Attributes, Favoured Skill and Distinctive Features. */
+function BackstorySection({ content, culture, draft, update }: StepProps & { content: CoreContent; culture: Culture }) {
+  const t = useTranslations();
+  const stories = content.lifepaths.backstories.filter((b) => b.culture === culture.id);
+  if (stories.length === 0) return null;
+  const choose = (id: string) => {
+    const b = stories.find((x) => x.id === id)!;
+    const set = culture.attributeSets.findIndex((s) => s.strength === b.attributes.strength && s.heart === b.attributes.heart && s.wits === b.attributes.wits);
+    update({
+      backstory: b.id,
+      attributeSet: set >= 0 ? set : draft.attributeSet,
+      cultureFavouredSkill: b.favouredSkill,
+      distinctiveFeatures: [...b.features],
+    });
+  };
+  const featureName = (id: string) => content.distinctiveFeatures.find((f) => f.id === id)?.name ?? id;
+  return (
+    <Section title={t("characters.wizard.lifepath.backstory")}>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        {stories.map((b) => (
+          <OptionCard
+            key={b.id}
+            selected={draft.backstory === b.id}
+            onClick={() => (draft.backstory === b.id ? update({ backstory: undefined }) : choose(b.id))}
+            title={`${b.roll}. ${b.name}`}
+          >
+            {b.text}
+            <div className="mt-1 text-xs text-ink/60">
+              {ATTRIBUTES.map((a) => `${t(`terms.attributesShort.${a}`)} ${b.attributes[a]}`).join(" ")} · {t(`terms.skills.${b.favouredSkill}`)} ·{" "}
+              {b.features.map(featureName).join(", ")}
+            </div>
+          </OptionCard>
+        ))}
+      </div>
+      <button type="button" onClick={() => choose(stories[randomInt(stories.length)].id)} className="self-start text-sm underline">
+        {t("characters.wizard.lifepath.rollBackstory")}
+      </button>
+    </Section>
+  );
+}
+
+/** Character Lifepaths p. 9-10: an optional Major Event, rolled on the Feat die. */
+function MajorEventSection({ content, draft, update, heir }: StepProps & { content: CoreContent; heir?: HeirContext }) {
+  const t = useTranslations();
+  const event = draft.majorEvent;
+  const def = event && content.lifepaths.majorEvents.find((e) => e.id === event.id);
+  const raised = event && EVENT_TN[event.id];
+  const pick = event && EVENT_SKILLS[event.id];
+  const favoured = startingFavoured(draft, heir);
+  const choose = (id: (typeof MAJOR_EVENTS)[number]) => update({ majorEvent: { id, skills: [] } });
+  const toggleSkill = (s: SkillId) => {
+    if (!event || !pick) return;
+    const has = event.skills.includes(s);
+    const skills = has ? event.skills.filter((x) => x !== s) : event.skills.length < pick.count ? [...event.skills, s] : event.skills;
+    update({ majorEvent: { ...event, skills } });
+  };
+  return (
+    <Section title={t("characters.wizard.lifepath.majorEvent")}>
+      <div className="flex flex-wrap gap-2">
+        <Chip selected={!event} onClick={() => update({ majorEvent: undefined })}>
+          {t("characters.wizard.lifepath.noEvent")}
+        </Chip>
+        {content.lifepaths.majorEvents.map((e) => (
+          <Chip key={e.id} selected={event?.id === e.id} onClick={() => choose(e.id)}>
+            {e.name}
+          </Chip>
+        ))}
+      </div>
+      <button type="button" onClick={() => choose(MAJOR_EVENTS[randomInt(MAJOR_EVENTS.length)])} className="self-start text-sm underline">
+        {t("characters.wizard.lifepath.rollEvent")}
+      </button>
+      {def && <p className="text-sm">{def.text}</p>}
+      {event && raised && (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span>{t("characters.wizard.lifepath.lowerTn")}</span>
+          {ATTRIBUTES.filter((a) => a !== raised).map((a) => (
+            <Chip key={a} selected={event.attribute === a} onClick={() => update({ majorEvent: { ...event, attribute: a } })}>
+              {t(`terms.attributes.${a}`)}
+            </Chip>
+          ))}
+        </div>
+      )}
+      {event && pick && (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span>{t(pick.add ? "characters.wizard.lifepath.addSkill" : "characters.wizard.lifepath.dropSkills", { count: pick.count })}</span>
+          {SKILLS.filter((s) => favoured.has(s) !== pick.add).map((s) => (
+            <Chip key={s} selected={event.skills.includes(s)} onClick={() => toggleSkill(s)}>
+              {t(`terms.skills.${s}`)}
+            </Chip>
+          ))}
+        </div>
+      )}
+    </Section>
+  );
+}
 
 function AttributesStep({ culture, draft, update }: StepProps & { culture: Culture }) {
   const t = useTranslations();

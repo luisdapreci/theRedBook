@@ -10,6 +10,7 @@ import {
   type StandardOfLiving,
 } from "./constants";
 import type { CoreContent, Culture } from "@/content/schemas";
+import { EVENT_EXPERIENCE, EVENT_SKILLS, EVENT_STANDARD, EVENT_TN, majorEventSchema, shiftStandard } from "./lifepath";
 
 // Core Rulebook p. 46: previous experience costs per level reached.
 export const SKILL_LEVEL_COST = [0, 1, 2, 3, 5] as const;
@@ -83,19 +84,32 @@ export const creationSchema = z.object({
       heirlooms: z.array(z.string()).max(2).default([]),
     })
     .optional(),
+  /** Character Lifepaths backstory id, e.g. "hobbits-3". */
+  backstory: z.string().max(40).optional(),
+  majorEvent: majorEventSchema.optional(),
 });
 
 export type Creation = z.infer<typeof creationSchema>;
 
 export type CreationIssue = { field: string; code: string; params?: Record<string, string | number> };
 
-export function previousExperiencePoints(c: Pick<Creation, "striderMode" | "heir">, heir?: HeirContext): number {
-  if (c.heir && heir) return heir.reserve;
-  return c.striderMode ? STRIDER_EXPERIENCE_POINTS : PREVIOUS_EXPERIENCE_POINTS;
+export function previousExperiencePoints(c: Pick<Creation, "striderMode" | "heir" | "majorEvent">, heir?: HeirContext): number {
+  const base = c.heir && heir ? heir.reserve : c.striderMode ? STRIDER_EXPERIENCE_POINTS : PREVIOUS_EXPERIENCE_POINTS;
+  return Math.max(0, base + ((c.majorEvent && EVENT_EXPERIENCE[c.majorEvent.id]) ?? 0));
 }
 
-export function startingStandard(culture: Culture, c: Pick<Creation, "heir">, heir?: HeirContext): StandardOfLiving {
-  return c.heir && heir ? heir.standard : culture.standardOfLiving;
+export function startingStandard(culture: Culture, c: Pick<Creation, "heir" | "majorEvent">, heir?: HeirContext): StandardOfLiving {
+  const base = c.heir && heir ? heir.standard : culture.standardOfLiving;
+  return shiftStandard(base, (c.majorEvent && EVENT_STANDARD[c.majorEvent.id]) ?? 0);
+}
+
+/** Favoured Skills before a Major Event adds or removes any. */
+export function startingFavoured(c: Creation, heir?: HeirContext): Set<SkillId> {
+  const favoured = new Set<SkillId>([c.cultureFavouredSkill, ...c.callingFavouredSkills]);
+  if (c.virtue.id === "mastery") for (const s of c.virtue.skills ?? []) favoured.add(s);
+  // p. 57: the family heritage is a free, additional Favoured Skill.
+  if (c.heir && heir) favoured.add(c.heir.heritageSkill);
+  return favoured;
 }
 
 /** Blessings that add 1 to an Attribute of the player's choice: Kings of Men (p. 42), Elven-wise (Rivendell p. 10). */
@@ -209,6 +223,23 @@ export function validateCreation(content: CoreContent, c: Creation, heir?: HeirC
   const points = previousExperiencePoints(c, heir);
   if (spent > points) {
     issues.push({ field: "previousExperience", code: "overspent", params: { spent, max: points } });
+  }
+
+  if (c.backstory) {
+    const story = content.lifepaths.backstories.find((b) => b.id === c.backstory);
+    if (!story || story.culture !== culture.id) issues.push({ field: "backstory", code: "notAnOption" });
+  }
+  if (c.majorEvent) {
+    const e = c.majorEvent;
+    const raised = EVENT_TN[e.id];
+    if (raised && !e.attribute) issues.push({ field: "majorEvent", code: "required" });
+    if (raised && e.attribute === raised) issues.push({ field: "majorEvent", code: "notAnOption" });
+    const pick = EVENT_SKILLS[e.id];
+    const favoured = startingFavoured(c, heir);
+    if (pick && e.skills.length < pick.count) issues.push({ field: "majorEvent", code: "required" });
+    else if (pick && (new Set(e.skills).size !== pick.count || e.skills.some((s) => favoured.has(s) !== !pick.add))) {
+      issues.push({ field: "majorEvent", code: "notAnOption" });
+    }
   }
 
   const profs = finalProficiencies(c);

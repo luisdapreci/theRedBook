@@ -429,7 +429,8 @@
         "runeScoredArmour": "Rune-scored Armour: ignore Weary and Miserable",
         "runeScoredWeapon": "Rune-scored Weapon: ignore Weary and Miserable"
       },
-      "tnOverride": "TN set to {tn}"
+      "tnOverride": "TN set to {tn}",
+      "greyWizard": "Favoured by the Grey Wizard: a 1 on the Feat die counts as 11"
     },
     "events": {
       "hopeRegained": "Regained {points} Hope.",
@@ -841,7 +842,7 @@
     "hidden": "Eye Awareness {eye} / Hunt threshold {threshold}: hidden",
     "revealed": "Eye Awareness {eye} / Hunt threshold {threshold}: revealed! Play a Revelation episode.",
     "starting": "Starting score: {total}",
-    "startingParts": "culture {culture} + VALOUR 4+ {valour} + famous gear {famous}",
+    "startingParts": "culture {culture} + VALOUR 4+ {valour} + famous gear {famous} + Grey Wizard {greyWizard}",
     "reset": "Reset to starting",
     "raiseHelp": "+1 per Eye rolled and per Shadow point gained outside combat; +1 to +3 for displays of magic.",
     "region": "Region",
@@ -917,7 +918,7 @@
   "fellowship": {
     "title": "Fellowship",
     "rating": "Fellowship rating: {total}",
-    "parts": "{heroes} heroes + {breeBlood} Bree-blood + {threeIsCompany} Three is Company + {honeyCakes} Honey-cakes + {patron} Patron + {bonus} undertakings",
+    "parts": "{heroes} heroes + {breeBlood} Bree-blood + {threeIsCompany} Three is Company + {honeyCakes} Honey-cakes + {lifepath} lifepaths + {patron} Patron + {bonus} undertakings",
     "refresh": "Refresh the pool (end of session)",
     "done": "Done.",
     "ponderedNote": "Maps pondered: +1 to journey event rolls until the next Fellowship Phase.",
@@ -1256,6 +1257,8 @@
     "shadowScars": "Scars",
     "fatigue": "Fatigue",
     "parry": "Parry",
+    "rating": "Rating",
+    "tn": "TN",
     "protection": "Protection",
     "load": "Load",
     "treasure": "Treasure",
@@ -1270,6 +1273,8 @@
     "warGear": "War gear",
     "traits": "Traits",
     "distinctiveFeaturesLabel": "Distinctive Features",
+    "backstoryLabel": "Backstory",
+    "majorEventLabel": "Major Event",
     "usefulItemsLabel": "Useful items",
     "ageValue": "age {age}",
     "saveError": "Could not save your last change. Check your connection.",
@@ -1287,6 +1292,17 @@
       "saving": "Creating…",
       "chooseAttributes": "Choose an Attribute set",
       "rollAttributes": "Roll a Success die instead",
+      "lifepath": {
+        "rollCulture": "Roll a random culture (Character Lifepaths)",
+        "backstory": "Backstory (optional): fills in Attributes, Favoured Skill and Distinctive Features",
+        "rollBackstory": "Roll a Success die for a backstory",
+        "majorEvent": "Major Event (optional)",
+        "noEvent": "None",
+        "rollEvent": "Roll a Feat die for a Major Event",
+        "lowerTn": "Lower the TN of:",
+        "addSkill": "Extra Favoured Skill:",
+        "dropSkills": "No longer Favoured (choose {count}):"
+      },
       "blessingAttribute": "{blessing}: add 1 to",
       "cultureFavoured": "Favoured Skill from your culture",
       "cultureProficiency": "Cultural Combat Proficiency",

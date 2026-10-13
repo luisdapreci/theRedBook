@@ -7,6 +7,7 @@ import {
   finalSkills,
   rewardChoiceSchema,
   startingStandard,
+  startingFavoured,
   usefulItemSchema,
   virtueChoiceSchema,
   type Creation,
@@ -24,6 +25,7 @@ import {
   type FamousItem,
 } from "./treasure";
 import { CONDITIONS, INJURY_LEVELS, pendingTestSchema, STANCES } from "./combat-state";
+import { EVENT_SKILLS, EVENT_STATS, eventTn, majorEventSchema } from "./lifepath";
 
 const skillId = z.enum(SKILLS as [SkillId, ...SkillId[]]);
 const count = z.number().int().min(0);
@@ -107,6 +109,9 @@ export const characterSchema = z.object({
   highDestinyUsed: z.boolean().default(false),
   /** Fellowship Phases spent in Lórien so far (Living Memories, Realms p. 43). */
   lorienVisits: z.number().int().min(0).max(99).default(0),
+  /** Character Lifepaths backstory id and Major Event (TN choice kept; skill choices are already applied). */
+  backstory: z.string().max(40).optional(),
+  majorEvent: majorEventSchema.omit({ skills: true }).optional(),
   retired: z.boolean().default(false),
 });
 
@@ -214,6 +219,8 @@ export function deriveStats(content: CoreContent, c: Character): Derived {
   const cursed = curseTnPenalty(c);
   const tn = Object.fromEntries(ATTRIBUTES.map((a) => [a, tnBase - c.attributes[a] + (cursed[a] ?? 0)])) as Record<Attribute, number>;
   for (const v of c.virtues) if (v.id === "prowess" && v.attribute) tn[v.attribute] -= 1;
+  for (const [a, n] of Object.entries(eventTn(c.majorEvent)) as [Attribute, number][]) tn[a] += n;
+  const event = (c.majorEvent && EVENT_STATS[c.majorEvent.id]) ?? {};
 
   let load = 0;
   for (const ref of weaponRefs(c)) {
@@ -244,9 +251,11 @@ export function deriveStats(content: CoreContent, c: Character): Derived {
 
   // Errata (p. 80): Hardiness gives 2 or WISDOM, whichever is higher.
   const hardiness = c.virtues.some((v) => v.id === "hardiness") ? Math.max(2, c.wisdom) : 0;
-  const maxEndurance = c.attributes.strength + culture.derived.endurance + sumVirtueEffect(content, c, "maxEndurance") + hardiness;
-  const maxHope = c.attributes.heart + culture.derived.hope + sumVirtueEffect(content, c, "maxHope") + (c.highDestinyUsed ? 1 : 0);
-  const parry = c.attributes.wits + culture.derived.parry + sumVirtueEffect(content, c, "parry");
+  const maxEndurance =
+    c.attributes.strength + culture.derived.endurance + sumVirtueEffect(content, c, "maxEndurance") + hardiness + (event.endurance ?? 0);
+  const maxHope =
+    c.attributes.heart + culture.derived.hope + sumVirtueEffect(content, c, "maxHope") + (c.highDestinyUsed ? 1 : 0) + (event.hope ?? 0);
+  const parry = c.attributes.wits + culture.derived.parry + sumVirtueEffect(content, c, "parry") + (event.parry ?? 0);
   const totalLoad = load + c.state.fatigue;
   const taint = curseShadow(content, c);
   const totalShadow = c.state.shadow + c.state.shadowScars + taint;
@@ -291,10 +300,13 @@ export function createCharacter(content: CoreContent, creation: Creation, heir?:
   const standard = startingStandard(culture, creation, heir);
   const sol = content.standardsOfLiving.find((s) => s.id === standard);
 
-  const favoured = new Set<SkillId>([creation.cultureFavouredSkill, ...creation.callingFavouredSkills]);
-  if (creation.virtue.id === "mastery") for (const s of creation.virtue.skills ?? []) favoured.add(s);
-  // p. 57: the family heritage is a free, additional Favoured Skill.
-  if (creation.heir && heir) favoured.add(creation.heir.heritageSkill);
+  const favoured = startingFavoured(creation, heir);
+  const event = creation.majorEvent;
+  const pick = event && EVENT_SKILLS[event.id];
+  for (const s of pick ? event.skills : []) {
+    if (pick!.add) favoured.add(s);
+    else favoured.delete(s);
+  }
 
   const draft: Character = {
     schemaVersion: CHARACTER_SCHEMA_VERSION,
@@ -323,7 +335,7 @@ export function createCharacter(content: CoreContent, creation: Creation, heir?:
       endurance: 0,
       hope: 0,
       shadow: 0,
-      shadowScars: 0,
+      shadowScars: event?.id === "hounded" ? 1 : 0,
       fatigue: 0,
       wounded: false,
       injury: "",
@@ -350,10 +362,12 @@ export function createCharacter(content: CoreContent, creation: Creation, heir?:
     succumbed: false,
     magicalItems: [],
     striderMode: Boolean(creation.striderMode),
-    baseStandard: creation.heir && heir ? heir.standard : undefined,
+    baseStandard: standard !== culture.standardOfLiving ? standard : undefined,
     heir: { name: "", reserve: 0 },
     highDestinyUsed: false,
     lorienVisits: 0,
+    backstory: creation.backstory,
+    majorEvent: event && { id: event.id, attribute: event.attribute },
     retired: false,
   };
   const d = deriveStats(content, draft);

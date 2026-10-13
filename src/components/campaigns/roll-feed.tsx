@@ -1,8 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { EYE, GANDALF, SUCCESS_ICON } from "@/rules/dice";
 import { parseNote, parseRoll, type RollLogRow } from "@/lib/roll-log";
+import { FeatDie, SuccessDie } from "@/components/dice/die-face";
 
 export function RollFeed({ rolls, nameFor }: { rolls: RollLogRow[]; nameFor: (row: RollLogRow) => string }) {
   const t = useTranslations("dice");
@@ -21,7 +21,6 @@ export function RollFeed({ rolls, nameFor }: { rolls: RollLogRow[]; nameFor: (ro
         const roll = parseRoll(row.roll);
         if (!roll) return null;
         const r = roll.result;
-        const feat = r.featKept === null ? null : r.featKept === EYE ? "◉" : r.featKept === GANDALF ? "ᚷ" : String(r.featKept);
         const verdict =
           r.automatic === "failure" ? t("autoFailure") : r.passed === undefined ? null : r.passed ? (r.degree && r.degree !== "success" ? t(`degree.${r.degree}`) : t("passed")) : t("failed");
         return (
@@ -34,15 +33,10 @@ export function RollFeed({ rolls, nameFor }: { rolls: RollLogRow[]; nameFor: (ro
                 {new Date(row.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
               </time>
             </div>
-            <div className="mt-0.5 flex flex-wrap items-center gap-x-2">
-              {feat && <span className="rounded border border-blood px-1.5 font-display">{feat}</span>}
+            <div className="mt-0.5 flex flex-wrap items-center gap-x-1">
+              {r.featKept !== null && <FeatDie face={r.featKept} className="h-8 w-8" />}
               {r.successDice.map((d, i) => (
-                <span
-                  key={i}
-                  className={`rounded px-1.5 font-display ${d === SUCCESS_ICON ? "bg-gold/30 ring-1 ring-gold" : r.successValues[i] === 0 ? "text-ink/30 line-through" : "bg-ink text-parchment"}`}
-                >
-                  {d}
-                </span>
+                <SuccessDie key={i} face={d} dimmed={r.successValues[i] === 0} className="h-8 w-8" />
               ))}
               <span className="font-semibold">
                 = {r.total}

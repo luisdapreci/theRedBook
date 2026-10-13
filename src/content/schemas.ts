@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { COMBAT_PROFICIENCIES, SKILLS, STANDARDS_OF_LIVING, type SkillId } from "@/rules/constants";
+import { COMBAT_PROFICIENCIES, MAJOR_EVENTS, SKILLS, STANDARDS_OF_LIVING, type SkillId } from "@/rules/constants";
 import { BOOK_IDS } from "./books";
 
 const skillId = z.enum(SKILLS as [SkillId, ...SkillId[]]);
@@ -312,6 +312,25 @@ export const treasureSchema = z.object({
   source: sourceRef,
 });
 
+/** Character Lifepaths: a Success die backstory per culture and the Major Events Feat die table. */
+export const lifepathsSchema = z.object({
+  cultures: z.array(id).length(6),
+  source: sourceRef,
+  backstories: z.array(
+    namedText.extend({
+      culture: id,
+      roll: z.number().int().min(1).max(6),
+      attributes: z.object({ strength: rating, heart: rating, wits: rating }),
+      favouredSkill: skillId,
+      features: z.tuple([id, id]),
+      source: sourceRef,
+    }),
+  ),
+  majorEvents: z
+    .array(namedText.extend({ id: z.enum(MAJOR_EVENTS), roll: z.string(), source: sourceRef }))
+    .length(MAJOR_EVENTS.length),
+});
+
 export const coreContentSchema = z.object({
   cultures: z.array(cultureSchema),
   callings: z.array(callingSchema),
@@ -329,6 +348,7 @@ export const coreContentSchema = z.object({
   patrons: z.array(patronSchema),
   revelations: z.array(revelationSchema).length(10),
   treasures: z.array(treasureSchema).default([]),
+  lifepaths: lifepathsSchema,
 });
 
 export const LORE_KINDS = ["location", "npc", "adventure", "timeline", "faction", "other"] as const;
@@ -348,6 +368,7 @@ export type CoreContent = z.infer<typeof coreContentSchema>;
 export type Culture = z.infer<typeof cultureSchema>;
 export type Calling = z.infer<typeof callingSchema>;
 export type DistinctiveFeature = z.infer<typeof distinctiveFeatureSchema>;
+export type Lifepaths = z.infer<typeof lifepathsSchema>;
 export type Weapon = z.infer<typeof weaponSchema>;
 export type Armour = z.infer<typeof armourSchema>;
 export type Shield = z.infer<typeof shieldSchema>;

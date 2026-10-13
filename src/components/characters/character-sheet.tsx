@@ -28,8 +28,12 @@ import type { ActivityStep } from "./roll-dialog";
 import { GearPanel } from "./gear-panel";
 import { HeirPanel, TreasurePanel } from "./treasure-panel";
 import { StriderPanel } from "./strider-panel";
+import { AttributeDiamond } from "./attribute-diamond";
 
 type State = Character["state"];
+
+// The stat printed in each attribute's lower diamond on the official sheet.
+const SHEET_DERIVED = { strength: "endurance", heart: "hope", wits: "parry" } as const;
 
 export function CharacterSheet({
   id,
@@ -60,6 +64,8 @@ export function CharacterSheet({
   const spellSkills = new Set(character.virtues.filter((v) => v.id === "broken-spells").flatMap((v) => v.skills ?? []));
   const culture = content.cultures.find((c) => c.id === character.cultureId)!;
   const calling = content.callings.find((c) => c.id === character.callingId);
+  const backstory = content.lifepaths.backstories.find((b) => b.id === character.backstory);
+  const majorEvent = content.lifepaths.majorEvents.find((e) => e.id === character.majorEvent?.id);
 
   const flushPending = async () => {
     if (saveTimer.current) clearTimeout(saveTimer.current);
@@ -180,13 +186,19 @@ export function CharacterSheet({
         </div>
       )}
 
-      <section className="grid grid-cols-3 gap-2 text-center">
+      <section className="grid grid-cols-3 gap-2">
         {ATTRIBUTES.map((a) => (
-          <div key={a} className="rounded-lg border border-gold/50 bg-parchment-light p-2">
-            <div className="text-xs uppercase tracking-wide text-ink/60">{t(`terms.attributes.${a}`)}</div>
-            <div className="font-display text-2xl">{character.attributes[a]}</div>
-            <div className="text-xs">TN {d.tn[a]}</div>
-          </div>
+          <AttributeDiamond
+            key={a}
+            name={t(`terms.attributes.${a}`)}
+            tn={d.tn[a]}
+            rating={character.attributes[a]}
+            derived={{
+              label: t(`characters.${SHEET_DERIVED[a]}`),
+              value: a === "strength" ? d.maxEndurance : a === "heart" ? d.maxHope : d.parry,
+            }}
+            labels={{ tn: t("characters.tn"), rating: t("characters.rating") }}
+          />
         ))}
       </section>
 
@@ -339,6 +351,22 @@ export function CharacterSheet({
                 {character.enemyLore && ` (${t(`terms.enemies.${character.enemyLore}` as never)})`}
               </dd>
             </div>
+            {backstory && (
+              <div>
+                <dt className="font-semibold">{t("characters.backstoryLabel")}</dt>
+                <dd>
+                  <strong>{backstory.name}.</strong> {backstory.text}
+                </dd>
+              </div>
+            )}
+            {majorEvent && (
+              <div>
+                <dt className="font-semibold">{t("characters.majorEventLabel")}</dt>
+                <dd>
+                  <strong>{majorEvent.name}.</strong> {majorEvent.text}
+                </dd>
+              </div>
+            )}
             {character.flaws.length > 0 && calling && (
               <div>
                 <dt className="font-semibold text-blood">{ts("flaws")}</dt>

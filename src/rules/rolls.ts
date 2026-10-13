@@ -473,9 +473,22 @@ export function buildRoll(content: CoreContent, c: Character, req: RollRequest, 
     o.tn = choices.tn;
     notes.push({ code: "tnOverride", params: { tn: choices.tn } });
   }
+  const oneIsEleven = c.majorEvent?.id === "favoured-by-gandalf";
+  if (oneIsEleven) notes.push({ code: "greyWizard" });
 
   return {
-    options: { ...o, bonusDice: bonus, penaltyDice: penalty, spendHope, inspired, supported, magical: magical || voice, eldar, forceFeat: mirrorRune ? GANDALF : undefined },
+    options: {
+      ...o,
+      bonusDice: bonus,
+      penaltyDice: penalty,
+      spendHope,
+      inspired,
+      supported,
+      magical: magical || voice,
+      eldar,
+      forceFeat: mirrorRune ? GANDALF : undefined,
+      oneIsEleven,
+    },
     notes,
     magicalSource,
     usefulItems,

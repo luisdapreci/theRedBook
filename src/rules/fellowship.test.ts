@@ -47,7 +47,7 @@ describe("Fellowship rating (p. 54-55)", () => {
       make({ striderMode: true }),
     ];
     const r = fellowshipRating(heroes, patron("gandalf"), 1);
-    expect(r.parts).toEqual({ heroes: 3, breeBlood: 1, threeIsCompany: 1, honeyCakes: 0, patron: 2, bonus: 1 });
+    expect(r.parts).toEqual({ heroes: 3, breeBlood: 1, threeIsCompany: 1, honeyCakes: 0, lifepath: 0, patron: 2, bonus: 1 });
     expect(r.total).toBe(8);
   });
 });

@@ -3,6 +3,7 @@ import type { Patron } from "@/content/schemas";
 import { SONG_KINDS, type Song } from "@/lib/campaign";
 import type { Character } from "./character";
 import { EYE, GANDALF, type FeatFace } from "./dice";
+import { EVENT_FELLOWSHIP } from "./lifepath";
 import type { Operation } from "./operations";
 import { ELF_LANDS } from "./operations";
 import { newUid } from "./treasure";
@@ -39,6 +40,8 @@ export function fellowshipRating(heroes: Character[], patron: Patron | undefined
     threeIsCompany: active.filter((c) => c.virtues.some((v) => v.id === "three-is-company")).length,
     // Twice-baked Honey-cakes (Peoples of Wilderland p. 4).
     honeyCakes: active.filter((c) => c.virtues.some((v) => v.id === "twice-baked-honey-cakes")).length,
+    // Reclusive -1, Mirthful +1 (Character Lifepaths p. 9).
+    lifepath: active.reduce((n, c) => n + ((c.majorEvent && EVENT_FELLOWSHIP[c.majorEvent.id]) ?? 0), 0),
     patron: patron?.fellowship ?? 0,
     bonus,
   };

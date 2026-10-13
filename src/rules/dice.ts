@@ -28,6 +28,8 @@ export type RollOptions = {
   eldar?: boolean;
   /** The Feat die shows this face without rolling (Mirror of Galadriel). */
   forceFeat?: FeatFace;
+  /** Favoured by the Grey Wizard (Character Lifepaths p. 10): a 1 on the Feat die counts as 11. */
+  oneIsEleven?: boolean;
   /** Flat bonus to the total, e.g. Close-fitting (+2 on PROTECTION). */
   modifier?: number;
 };
@@ -99,10 +101,12 @@ export function rollTest(o: RollOptions, rng: Rng = cryptoRng): RollResult {
   const count = successDiceCount(o);
 
   const featDice: FeatFace[] = o.magical ? [] : o.forceFeat ? [o.forceFeat] : featMode === "normal" ? [roll(12, rng)] : [roll(12, rng), roll(12, rng)];
+  const eleven = Boolean(o.oneIsEleven) && side === "hero";
+  const rank = (face: FeatFace) => (eleven && face === 1 ? 10.5 : featRank(face, side));
   let featKept: FeatFace | null = null;
   if (featDice.length > 0) {
     featKept = featDice.reduce((a, b) => {
-      const better = featRank(b, side) > featRank(a, side);
+      const better = rank(b) > rank(a);
       return featMode === "ill-favoured" ? (better ? a : b) : better ? b : a;
     });
   }
@@ -110,7 +114,7 @@ export function rollTest(o: RollOptions, rng: Rng = cryptoRng): RollResult {
   const successDice = Array.from({ length: count }, () => roll(6, rng));
   const successValues = successDice.map((d) => (o.weary && d <= 3 ? 0 : d));
   const icons = successDice.filter((d) => d === SUCCESS_ICON).length;
-  const fv = featKept === null ? 0 : featValue(featKept, side);
+  const fv = featKept === null ? 0 : eleven && featKept === 1 ? 11 : featValue(featKept, side);
   const total = fv + successValues.reduce((a, b) => a + b, 0) + (o.modifier ?? 0);
 
   let automatic: RollResult["automatic"];

@@ -32,7 +32,7 @@ describe("Eye of Mordor (p. 169-173)", () => {
     expect(startingEye([make(), make()]).total).toBe(0);
     const famous = { uid: "sword00001", kind: "famous" as const, name: "Sting", slot: "weapon" as const, baseId: "short-sword", craftsmanship: "elven" as const, banes: [], qualities: [], awakened: 0, equipped: true, notes: "" };
     const party = [make({ cultureId: "dwarves" }), make({ cultureId: "rangers", valour: 4 }), make({ magicalItems: [famous] as unknown as Character["magicalItems"] })];
-    expect(startingEye(party).parts).toEqual({ culture: 2, valour: 1, famous: 1 });
+    expect(startingEye(party).parts).toEqual({ culture: 2, valour: 1, famous: 1, greyWizard: 0 });
     expect(startingEye(party).total).toBe(4);
   });
 

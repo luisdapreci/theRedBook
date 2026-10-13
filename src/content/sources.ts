@@ -47,6 +47,7 @@ import hobbitTalesFeatures from "../../content/hobbit-tales/distinctive-features
 import hobbitTalesAdversaries from "../../content/hobbit-tales/adversaries.json";
 import hobbitTalesTables from "../../content/hobbit-tales/tables.json";
 import hobbitTalesLore from "../../content/hobbit-tales/lore.json";
+import lifepaths from "../../content/lifepath/lifepaths.json";
 
 /** Content of one book, keyed like CoreContent (plus `tables` and `lore`); arrays from all books are concatenated. */
 export type BookPart = Record<string, unknown>;
@@ -113,5 +114,7 @@ const hobbitTales: BookPart = {
   lore: hobbitTalesLore,
 };
 
+const lifepath: BookPart = { lifepaths };
+
 /** Books in load order; supplements are appended here as they are added. */
-export const BOOK_PARTS: BookPart[] = [core, rivendell, moria, threeRings, wilderland, whiteWizard, ruins, loneLands, hobbitTales];
+export const BOOK_PARTS: BookPart[] = [core, rivendell, moria, threeRings, wilderland, whiteWizard, ruins, loneLands, hobbitTales, lifepath];

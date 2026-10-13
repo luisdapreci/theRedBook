@@ -429,7 +429,8 @@
         "runeScoredArmour": "Armadura rúnica: ignora Agotado y Abatido",
         "runeScoredWeapon": "Arma rúnica: ignora Agotado y Abatido"
       },
-      "tnOverride": "NO fijado en {tn}"
+      "tnOverride": "NO fijado en {tn}",
+      "greyWizard": "Favorecido por el Mago Gris: un 1 en el dado de Proeza cuenta como 11"
     },
     "events": {
       "hopeRegained": "Recuperas {points} de Esperanza.",
@@ -841,7 +842,7 @@
     "hidden": "Atención del Ojo {eye} / Umbral de Caza {threshold}: ocultos",
     "revealed": "Atención del Ojo {eye} / Umbral de Caza {threshold}: ¡revelados! Juega un episodio de Revelación.",
     "starting": "Puntuación inicial: {total}",
-    "startingParts": "cultura {culture} + VALOR 4+ {valour} + equipo famoso {famous}",
+    "startingParts": "cultura {culture} + VALOR 4+ {valour} + equipo famoso {famous} + Mago Gris {greyWizard}",
     "reset": "Volver a la inicial",
     "raiseHelp": "+1 por cada Ojo y por cada punto de Sombra ganado fuera de combate; de +1 a +3 por exhibiciones de magia.",
     "region": "Región",
@@ -917,7 +918,7 @@
   "fellowship": {
     "title": "Comunidad",
     "rating": "Puntuación de Comunidad: {total}",
-    "parts": "{heroes} héroes + {breeBlood} Sangre de Bree + {threeIsCompany} Tres son compañía + {honeyCakes} Tortas de miel + {patron} Patrón + {bonus} empresas",
+    "parts": "{heroes} héroes + {breeBlood} Sangre de Bree + {threeIsCompany} Tres son compañía + {honeyCakes} Tortas de miel + {lifepath} trasfondos + {patron} Patrón + {bonus} empresas",
     "refresh": "Rellenar la reserva (fin de sesión)",
     "done": "Hecho.",
     "ponderedNote": "Mapas estudiados: +1 a las tiradas de eventos de viaje hasta la próxima Fase de Comunidad.",
@@ -1256,6 +1257,8 @@
     "shadowScars": "Cicatrices",
     "fatigue": "Fatiga",
     "parry": "Parada",
+    "rating": "Valor",
+    "tn": "NO",
     "protection": "Protección",
     "load": "Carga",
     "treasure": "Tesoro",
@@ -1270,6 +1273,8 @@
     "warGear": "Equipo de guerra",
     "traits": "Rasgos",
     "distinctiveFeaturesLabel": "Rasgos distintivos",
+    "backstoryLabel": "Trasfondo",
+    "majorEventLabel": "Acontecimiento importante",
     "usefulItemsLabel": "Objetos útiles",
     "ageValue": "{age} años",
     "saveError": "No se pudo guardar el último cambio. Revisa tu conexión.",
@@ -1287,6 +1292,17 @@
       "saving": "Creando…",
       "chooseAttributes": "Elige un conjunto de Atributos",
       "rollAttributes": "O tira un dado de Éxito",
+      "lifepath": {
+        "rollCulture": "Cultura al azar (Trasfondos de personaje)",
+        "backstory": "Trasfondo (opcional): fija Atributos, Habilidad favorecida y Rasgos distintivos",
+        "rollBackstory": "Tira un dado de Éxito para el trasfondo",
+        "majorEvent": "Acontecimiento importante (opcional)",
+        "noEvent": "Ninguno",
+        "rollEvent": "Tira un dado de Proeza para el acontecimiento",
+        "lowerTn": "Reduce el NO de:",
+        "addSkill": "Habilidad favorecida adicional:",
+        "dropSkills": "Deja de estar favorecida (elige {count}):"
+      },
       "blessingAttribute": "{blessing}: suma 1 a",
       "cultureFavoured": "Habilidad Favorecida de tu cultura",
       "cultureProficiency": "Competencia de combate cultural",

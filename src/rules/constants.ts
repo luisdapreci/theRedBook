@@ -26,3 +26,20 @@ export const MAX_PROFICIENCY = 6;
 /** Supplement cultures that count as a core folk (adversary Hatred, starting Eye Awareness). */
 export const CULTURE_KIN: Record<string, string> = { "high-elves": "elves", lorien: "elves", mirkwood: "elves", "nogrod-belegost": "dwarves" };
 export const kinOf = (cultureId: string) => CULTURE_KIN[cultureId] ?? cultureId;
+
+/** Major Events table (Character Lifepaths p. 9-10), Feat die order Eye, 1-10, Gandalf. */
+export const MAJOR_EVENTS = [
+  "hounded",
+  "destitute",
+  "half-wise",
+  "grim",
+  "clumsy",
+  "reclusive",
+  "mirthful",
+  "slender",
+  "simple",
+  "vigorous",
+  "blessed",
+  "favoured-by-gandalf",
+] as const;
+export type MajorEvent = (typeof MAJOR_EVENTS)[number];

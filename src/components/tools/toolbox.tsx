@@ -5,16 +5,16 @@ import { useLocale, useTranslations } from "next-intl";
 import type { Culture, DistinctiveFeature, RollTable, Tables } from "@/content/schemas";
 import { BOOKS } from "@/content/books";
 import { localName } from "@/lib/localize";
-import { EYE, GANDALF, type FeatFace } from "@/rules/dice";
+import type { FeatFace } from "@/rules/dice";
 import { featEntry, generateNamelessThing, randomName, rollFeat, rollOdds, rollTable, type NamelessThing } from "@/rules/tools";
 import { Chip } from "@/components/ui/choice";
+import { FeatDie, SuccessDie } from "@/components/dice/die-face";
 
 const panel = "rounded-lg border border-gold/50 bg-parchment-light p-3";
 const btn = "rounded-md border border-ink/30 px-2 py-1 text-sm hover:border-blood disabled:opacity-40";
 const primary = "rounded-md bg-blood px-3 py-1.5 text-sm font-display text-parchment disabled:opacity-40";
 const input = "h-9 rounded-md border border-ink/30 bg-white/70 px-2 text-sm";
 const pct = (p: number) => `${Math.round(p * 1000) / 10}%`;
-const faceLabel = (f: FeatFace) => (f === GANDALF ? "ᚷ" : f === EYE ? "◉" : String(f));
 
 type Props = { cultures: Culture[]; features: DistinctiveFeature[]; tables: Tables };
 
@@ -90,8 +90,9 @@ function BookTables({ tables }: { tables: RollTable[] }) {
         <ul className="mt-2 flex flex-col gap-1 text-sm" role="status">
           {results.map((r, i) => (
             <li key={i} className="rounded-md border border-blood/40 bg-blood/5 p-2">
-              <p className="font-semibold">
-                {table.die === "feat" ? faceLabel(r.value as FeatFace) : r.value} · {r.name}
+              <p className="flex items-center gap-2 font-semibold">
+                {table.die === "feat" ? <FeatDie face={r.value as FeatFace} className="h-8 w-8" /> : <SuccessDie face={r.value} className="h-8 w-8" />}
+                {r.name}
               </p>
               {r.text && <p>{r.text}</p>}
             </li>
@@ -226,8 +227,9 @@ function EncounterTables({ tables }: { tables: Tables }) {
       </div>
       {entry && face && (
         <div className="mt-2 rounded-md border border-blood/40 bg-blood/5 p-2 text-sm" role="status">
-          <p className="font-semibold">
-            {faceLabel(face)} · {entry.name}
+          <p className="flex items-center gap-2 font-semibold">
+            <FeatDie face={face} className="h-8 w-8" />
+            {entry.name}
           </p>
           <p>{entry.text}</p>
         </div>
