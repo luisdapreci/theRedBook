@@ -10,7 +10,8 @@ const fromCore = <T extends { source: { book: string } }>(list: T[]) => list.fil
 describe("maps", () => {
   it("lists the uploaded maps with unique ids", () => {
     const ids = getMaps().map((m) => m.id);
-    expect(ids).toEqual(["eriador", "the-shire", "middle-earth", "landmarks", "landmarks-merp"]);
+    expect(ids).toHaveLength(21);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });
 

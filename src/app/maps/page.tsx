@@ -39,7 +39,8 @@ export default async function MapsPage({ searchParams }: PageProps<"/maps">) {
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- signed, private URLs */}
               <img src={url(`${m.id}-preview.webp`)} alt="" className="h-20 w-full object-cover" loading="lazy" />
-              <span className="truncate px-2 py-1">{localName(m, locale)}</span>
+              <span className="truncate px-2 pt-1">{localName(m, locale)}</span>
+              <span className="truncate px-2 pb-1 text-xs text-ink/60">{m.book ? BOOKS[m.book] : t("otherSource")}</span>
             </Link>
           ))}
         </nav>
@@ -57,7 +58,7 @@ export default async function MapsPage({ searchParams }: PageProps<"/maps">) {
         )}
         <p className="mt-2 text-xs text-ink/60">
           {t("help")}
-          {selected.book && ` · ${BOOKS[selected.book]}`}
+          {selected.book && ` · ${BOOKS[selected.book]}${selected.page ? ` p. ${selected.page}` : ""}`}
         </p>
       </main>
     </>

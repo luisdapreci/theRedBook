@@ -11,6 +11,7 @@ export const mapSchema = z.object({
   width: z.number().int().positive(),
   height: z.number().int().positive(),
   book: z.enum(BOOK_IDS).optional(),
+  page: z.number().int().positive().optional(),
 });
 export type MapInfo = z.infer<typeof mapSchema>;
 

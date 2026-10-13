@@ -59,7 +59,7 @@
       },
       "maps": {
         "title": "Maps",
-        "description": "Eriador, the Shire and Middle-earth, to pan and zoom."
+        "description": "Eriador, the Shire, Moria and the books' Loremaster and adventure maps, to pan and zoom."
       }
     }
   },
@@ -71,7 +71,8 @@
     "zoomOut": "Zoom out",
     "fit": "Fit to screen",
     "help": "Drag to pan; wheel, pinch or double-click to zoom; arrow keys and +/- also work, 0 fits the map.",
-    "unavailable": "The maps could not be loaded. Try again later."
+    "unavailable": "The maps could not be loaded. Try again later.",
+    "otherSource": "Other"
   },
   "compendium": {
     "title": "Compendium",

@@ -3,5 +3,21 @@
   { "id": "the-shire", "name": "The Shire", "es": { "name": "La Comarca" }, "width": 6000, "height": 4650, "book": "starter-set" },
   { "id": "middle-earth", "name": "Middle-earth", "es": { "name": "Tierra Media" }, "width": 6000, "height": 4375 },
   { "id": "landmarks", "name": "Landmarks (Loremaster)", "es": { "name": "Lugares notables (Maestro del Saber)" }, "width": 2562, "height": 1652 },
-  { "id": "landmarks-merp", "name": "Landmarks with MERP additions", "es": { "name": "Lugares notables con añadidos de MERP" }, "width": 2562, "height": 1652 }
+  { "id": "landmarks-merp", "name": "Landmarks with MERP additions", "es": { "name": "Lugares notables con añadidos de MERP" }, "width": 2562, "height": 1652 },
+  { "id": "core-loremaster", "name": "Eriador: Loremaster's map", "es": { "name": "Eriador: mapa del Maestro del Saber" }, "width": 6000, "height": 3875, "book": "core", "page": 242 },
+  { "id": "core-sketch", "name": "Eriador (line map)", "es": { "name": "Eriador (mapa de líneas)" }, "width": 4645, "height": 6000, "book": "core", "page": 205 },
+  { "id": "moria", "name": "Moria", "es": { "name": "Moria" }, "width": 6000, "height": 3875, "book": "moria" },
+  { "id": "three-rings-loremaster", "name": "Eriador: landmarks of the Three Rings", "es": { "name": "Eriador: lugares notables de los Tres Anillos" }, "width": 6000, "height": 3875, "book": "three-rings" },
+  { "id": "white-wizard", "name": "Lands of the White Wizard", "es": { "name": "Tierras del Mago Blanco" }, "width": 6000, "height": 3875, "book": "white-wizard" },
+  { "id": "white-wizard-loremaster", "name": "Lands of the White Wizard: Loremaster's map", "es": { "name": "Tierras del Mago Blanco: mapa del Maestro del Saber" }, "width": 6000, "height": 3875, "book": "white-wizard", "page": 146 },
+  { "id": "ruins-endpaper", "name": "Tharbad", "es": { "name": "Tharbad" }, "width": 6000, "height": 3875, "book": "ruins" },
+  { "id": "ruins-loremaster", "name": "Eriador: landmarks of the Lost Realm", "es": { "name": "Eriador: lugares notables del Reino Perdido" }, "width": 6000, "height": 3875, "book": "ruins", "page": 122 },
+  { "id": "lone-lands-loremaster", "name": "Eriador: landmarks of the Lone-lands", "es": { "name": "Eriador: lugares notables de las Tierras Solitarias" }, "width": 6000, "height": 3875, "book": "lone-lands", "page": 114 },
+  { "id": "isle-of-the-mother", "name": "The Isle of the Mother", "es": { "name": "La Isla de la Madre" }, "width": 4645, "height": 6000, "book": "lone-lands", "page": 35 },
+  { "id": "ruined-tower", "name": "The Ruined Tower", "es": { "name": "La Torre en Ruinas" }, "width": 4645, "height": 6000, "book": "lone-lands", "page": 51 },
+  { "id": "amon-guruthos", "name": "Amon Guruthos, the Hill of Fear", "es": { "name": "Amon Guruthos, la Colina del Miedo" }, "width": 4645, "height": 6000, "book": "lone-lands", "page": 105 },
+  { "id": "shire-hobbit-tales", "name": "The Shire (Hobbit Tales)", "es": { "name": "La Comarca (Cuentos hobbit)" }, "width": 6000, "height": 3875, "book": "hobbit-tales" },
+  { "id": "shire-line", "name": "The Shire (line map)", "es": { "name": "La Comarca (mapa de líneas)" }, "width": 4645, "height": 6000, "book": "hobbit-tales", "page": 17 },
+  { "id": "westfarthing", "name": "The Westfarthing", "es": { "name": "La Cuaderna del Oeste" }, "width": 4645, "height": 6000, "book": "hobbit-tales", "page": 18 },
+  { "id": "eastfarthing", "name": "The Eastfarthing", "es": { "name": "La Cuaderna del Este" }, "width": 4645, "height": 6000, "book": "hobbit-tales", "page": 36 }
 ]

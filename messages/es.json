@@ -59,7 +59,7 @@
       },
       "maps": {
         "title": "Mapas",
-        "description": "Eriador, la Comarca y la Tierra Media, con desplazamiento y zoom."
+        "description": "Eriador, la Comarca, Moria y los mapas del Maestro del Saber y de aventuras de los libros, con desplazamiento y zoom."
       }
     }
   },
@@ -71,7 +71,8 @@
     "zoomOut": "Alejar",
     "fit": "Ajustar a la pantalla",
     "help": "Arrastra para desplazarte; rueda, pellizco o doble clic para el zoom; también las flechas y +/-, y 0 ajusta el mapa.",
-    "unavailable": "No se pudieron cargar los mapas. Inténtalo más tarde."
+    "unavailable": "No se pudieron cargar los mapas. Inténtalo más tarde.",
+    "otherSource": "Otros"
   },
   "compendium": {
     "title": "Compendio",
