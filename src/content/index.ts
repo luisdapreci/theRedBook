@@ -6,12 +6,18 @@ import features from "../../content/core/distinctive-features.json";
 import gear from "../../content/core/gear.json";
 import abilities from "../../content/core/abilities.json";
 import virtues from "../../content/core/virtues.json";
+import enchantedRewards from "../../content/core/enchanted-rewards.json";
+import curses from "../../content/core/curses.json";
+import strider from "../../content/strider/tables.json";
 
 export const rawCoreContent = {
   cultures,
   callings,
   distinctiveFeatures: features,
   virtues,
+  enchantedRewards,
+  curses,
+  strider,
   ...gear,
   ...abilities,
 };

@@ -15,6 +15,23 @@ import type { CoreContent, Culture } from "@/content/schemas";
 export const SKILL_LEVEL_COST = [0, 1, 2, 3, 5] as const;
 export const PROFICIENCY_LEVEL_COST = [0, 2, 4, 6] as const;
 export const PREVIOUS_EXPERIENCE_POINTS = 10;
+/** Strider Mode p. 4: lone heroes get 15 points of previous experience. */
+export const STRIDER_EXPERIENCE_POINTS = 15;
+/** p. 56-57: an heir is ready at 10 reserve points; the reserve caps at 20. */
+export const HEIR_READY = 10;
+export const HEIR_MAX_RESERVE = 20;
+
+/** Facts about the retiring hero that shape the heir's creation (p. 57). */
+export type HeirContext = {
+  reserve: number;
+  standard: StandardOfLiving;
+  favouredSkills: SkillId[];
+  /** Ids of items that can be passed on as Heirlooms. */
+  heirlooms: string[];
+};
+
+/** p. 57: one Heirloom at 15+ reserve, two at 20. */
+export const heirloomAllowance = (reserve: number) => (reserve >= 20 ? 2 : reserve >= 15 ? 1 : 0);
 
 const skillId = z.enum(SKILLS as [SkillId, ...SkillId[]]);
 const attribute = z.enum(ATTRIBUTES);
@@ -57,11 +74,29 @@ export const creationSchema = z.object({
   usefulItems: z.array(usefulItemSchema).max(4),
   virtue: virtueChoiceSchema,
   reward: rewardChoiceSchema,
+  striderMode: z.boolean().optional(),
+  heir: z
+    .object({
+      of: z.uuid(),
+      /** The family heritage: a Favoured Skill of the retiring hero (p. 57). */
+      heritageSkill: skillId,
+      heirlooms: z.array(z.string()).max(2).default([]),
+    })
+    .optional(),
 });
 
 export type Creation = z.infer<typeof creationSchema>;
 
 export type CreationIssue = { field: string; code: string; params?: Record<string, string | number> };
+
+export function previousExperiencePoints(c: Pick<Creation, "striderMode" | "heir">, heir?: HeirContext): number {
+  if (c.heir && heir) return heir.reserve;
+  return c.striderMode ? STRIDER_EXPERIENCE_POINTS : PREVIOUS_EXPERIENCE_POINTS;
+}
+
+export function startingStandard(culture: Culture, c: Pick<Creation, "heir">, heir?: HeirContext): StandardOfLiving {
+  return c.heir && heir ? heir.standard : culture.standardOfLiving;
+}
 
 export function baseAttributes(culture: Culture, c: Pick<Creation, "attributeSet" | "kingsOfMenAttribute">) {
   const attrs = { ...culture.attributeSets[c.attributeSet] };
@@ -123,12 +158,25 @@ export function weaponAllowed(culture: Culture, weaponId: string): boolean {
   return !culture.weaponsForbidden.includes(weaponId);
 }
 
-export function validateCreation(content: CoreContent, c: Creation): CreationIssue[] {
+export function validateCreation(content: CoreContent, c: Creation, heir?: HeirContext): CreationIssue[] {
   const issues: CreationIssue[] = [];
   const culture = content.cultures.find((x) => x.id === c.cultureId);
   const calling = content.callings.find((x) => x.id === c.callingId);
   if (!culture) return [{ field: "cultureId", code: "unknown" }];
   if (!calling) issues.push({ field: "callingId", code: "unknown" });
+
+  if (c.heir) {
+    if (!heir) issues.push({ field: "heir", code: "unknown" });
+    else {
+      if (heir.reserve < HEIR_READY) issues.push({ field: "heir", code: "heirNotReady", params: { reserve: heir.reserve, ready: HEIR_READY } });
+      if (!heir.favouredSkills.includes(c.heir.heritageSkill)) issues.push({ field: "heir", code: "notAnOption" });
+      const allowance = heirloomAllowance(heir.reserve);
+      if (c.heir.heirlooms.length > allowance) issues.push({ field: "heir", code: "tooManyHeirlooms", params: { max: allowance } });
+      if (new Set(c.heir.heirlooms).size !== c.heir.heirlooms.length || c.heir.heirlooms.some((h) => !heir.heirlooms.includes(h))) {
+        issues.push({ field: "heir", code: "notAnOption" });
+      }
+    }
+  }
 
   if (culture.blessing.id === "kings-of-men" && !c.kingsOfMenAttribute) {
     issues.push({ field: "kingsOfMenAttribute", code: "required" });
@@ -152,8 +200,9 @@ export function validateCreation(content: CoreContent, c: Creation): CreationIss
   }
 
   const spent = previousExperienceSpent(culture, c);
-  if (spent > PREVIOUS_EXPERIENCE_POINTS) {
-    issues.push({ field: "previousExperience", code: "overspent", params: { spent, max: PREVIOUS_EXPERIENCE_POINTS } });
+  const points = previousExperiencePoints(c, heir);
+  if (spent > points) {
+    issues.push({ field: "previousExperience", code: "overspent", params: { spent, max: points } });
   }
 
   const profs = finalProficiencies(c);
@@ -173,7 +222,7 @@ export function validateCreation(content: CoreContent, c: Creation): CreationIss
     if (w.proficiency !== "brawling") seen.add(w.proficiency);
   }
 
-  const standard = culture.standardOfLiving;
+  const standard = startingStandard(culture, c, heir);
   if (c.armour) {
     const a = content.armour.find((x) => x.id === c.armour && x.kind === "armour");
     if (!a) issues.push({ field: "armour", code: "unknown" });

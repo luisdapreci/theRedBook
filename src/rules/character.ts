@@ -1,15 +1,28 @@
 import { z } from "zod";
 import { ATTRIBUTES, COMBAT_PROFICIENCIES, SKILLS, STANDARDS_OF_LIVING, type Attribute, type SkillId, type StandardOfLiving } from "./constants";
-import type { CoreContent } from "@/content/schemas";
+import type { Armour, CoreContent, Shield, Weapon } from "@/content/schemas";
 import {
   baseAttributes,
   finalProficiencies,
   finalSkills,
   rewardChoiceSchema,
+  startingStandard,
   usefulItemSchema,
   virtueChoiceSchema,
   type Creation,
+  type HeirContext,
 } from "./creation";
+import {
+  activeQualities,
+  curseShadow,
+  curseTnPenalty,
+  equippedFamous,
+  famousByRef,
+  famousRef,
+  itemsInUse,
+  magicalItemSchema,
+  type FamousItem,
+} from "./treasure";
 
 const skillId = z.enum(SKILLS as [SkillId, ...SkillId[]]);
 const count = z.number().int().min(0);
@@ -33,7 +46,8 @@ export const characterSchema = z.object({
   virtues: z.array(virtueChoiceSchema),
   rewards: z.array(rewardChoiceSchema),
   gear: z.object({
-    weapons: z.array(z.string()),
+    /** Ordinary weapon ids; famous weapons live in magicalItems. */
+    weapons: z.array(z.string()).max(12),
     armour: z.string().nullable(),
     helm: z.boolean(),
     shield: z.string().nullable(),
@@ -56,18 +70,33 @@ export const characterSchema = z.object({
     injuryDays: count.default(0),
     dying: z.boolean().default(false),
     firstAidUsed: z.boolean().default(false),
+    /** Treasure carried on the hero's person counts as Load (p. 49, 159). */
+    carriedTreasure: count.default(0),
+    /** Strider Mode: the lone hero's own Eye Awareness (Strider p. 13). */
+    eyeAwareness: count.default(0),
   }),
   notes: z.string().max(5000).default(""),
   travellingGear: z.string().max(2000).default(""),
   fellowshipFocus: z.string().max(80).default(""),
   journeyRole: z.enum(["", "guide", "hunter", "look-out", "scout"]).default(""),
   succumbed: z.boolean().default(false),
+  magicalItems: z.array(magicalItemSchema).max(20).default([]),
+  /** Strider Mode solo play: TN 18 - Attribute, Strider feature, no Fellowship Focus. */
+  striderMode: z.boolean().default(false),
+  /** Heirs start at the retiring hero's Standard of Living (p. 57). */
+  baseStandard: z.enum(STANDARDS_OF_LIVING).optional(),
+  heir: z.object({ name: z.string().max(60), reserve: z.number().int().min(0).max(20) }).default({ name: "", reserve: 0 }),
+  /** Barding High Destiny has been fulfilled (+2 maximum Hope). */
+  highDestinyUsed: z.boolean().default(false),
+  retired: z.boolean().default(false),
 });
 
 export type Character = z.infer<typeof characterSchema>;
 
 export type Derived = {
   tn: Record<Attribute, number>;
+  /** 20, or 18 in Strider Mode (Strider p. 8; core p. 18 alternative). */
+  tnBase: number;
   maxEndurance: number;
   maxHope: number;
   parry: number;
@@ -79,6 +108,8 @@ export type Derived = {
   /** p. 137: Shadow reaching maximum Hope makes every roll Ill-favoured until a bout of madness. */
   illFavoured: boolean;
   totalShadow: number;
+  /** Permanent Shadow from a Shadow Taint curse (p. 169). */
+  curseShadow: number;
   standardOfLiving: StandardOfLiving;
   mountVigour: number;
 };
@@ -86,60 +117,119 @@ export type Derived = {
 const sumVirtueEffect = (content: CoreContent, c: Pick<Character, "virtues">, key: "maxHope" | "maxEndurance" | "parry") =>
   c.virtues.reduce((n, v) => n + (content.virtues.find((x) => x.id === v.id)?.effects?.[key] ?? 0), 0);
 
-/** Load per worn item after Cunning Make (-2) and the Dwarves' Redoubtable halving (p. 34, p. 79). */
-function itemLoad(base: number, cunning: boolean, redoubtable: boolean): number {
-  let load = cunning ? Math.max(0, base - 2) : base;
-  if (redoubtable) load = Math.ceil(load / 2);
+/** A piece of war gear with its Rewards: ordinary ones and, for famous items, the awakened Enchanted ones. */
+export type Resolved<T> = { ref: string; def: T; famous?: FamousItem; rewards: string[]; enchanted: string[] };
+
+function resolveFamous<T>(content: CoreContent, item: FamousItem, def: T): Resolved<T> {
+  const active = activeQualities(item);
+  const isEnchanted = (id: string) => content.enchantedRewards.some((e) => e.id === id);
+  return { ref: famousRef(item.uid), def, famous: item, rewards: active.filter((q) => !isEnchanted(q)), enchanted: active.filter(isEnchanted) };
+}
+
+/** Weapon by ref: an ordinary weapon id or `famous:<uid>`. */
+export function resolveWeapon(content: CoreContent, c: Character, ref: string): Resolved<Weapon> | undefined {
+  const famous = famousByRef(c, ref);
+  if (famous) {
+    const def = content.weapons.find((w) => w.id === famous.baseId);
+    return def && resolveFamous(content, famous, def);
+  }
+  const def = content.weapons.find((w) => w.id === ref);
+  return def && { ref, def, rewards: c.rewards.filter((r) => r.target === ref).map((r) => r.id), enchanted: [] };
+}
+
+/** Weapons the hero carries: ordinary ones plus equipped famous weapons. */
+export const weaponRefs = (c: Character) => [...c.gear.weapons, ...equippedFamous(c, "weapon").map((i) => famousRef(i.uid))];
+
+export function resolveArmour(content: CoreContent, c: Character, slot: "armour" | "helm"): Resolved<Armour> | undefined {
+  const famous = equippedFamous(c, slot)[0];
+  if (famous) {
+    const def = content.armour.find((a) => a.id === famous.baseId);
+    return def && resolveFamous(content, famous, def);
+  }
+  const worn = slot === "armour" ? c.gear.armour : c.gear.helm ? "helm" : null;
+  const def = worn ? content.armour.find((a) => (slot === "armour" ? a.id === worn : a.kind === "helm")) : undefined;
+  return def && { ref: slot, def, rewards: c.rewards.filter((r) => r.target === slot).map((r) => r.id), enchanted: [] };
+}
+
+export function resolveShield(content: CoreContent, c: Character): Resolved<Shield> | undefined {
+  const famous = equippedFamous(c, "shield")[0];
+  if (famous) {
+    const def = content.shields.find((s) => s.id === famous.baseId);
+    return def && resolveFamous(content, famous, def);
+  }
+  const def = c.gear.shield ? content.shields.find((s) => s.id === c.gear.shield) : undefined;
+  return def && { ref: "shield", def, rewards: c.rewards.filter((r) => r.target === "shield").map((r) => r.id), enchanted: [] };
+}
+
+/**
+ * Load of a worn item (p. 79, 165-166): Mithril sets the base, then Ancient Cunning Make (-3 or VALOUR)
+ * or Cunning Make (-2), then the Dwarves' Redoubtable halving (p. 34, armour and helms only).
+ */
+export function itemLoad(item: Resolved<Armour | Shield>, valour: number, redoubtable: boolean): number {
+  let load = item.def.load;
+  if (item.enchanted.includes("mithril-armour")) load = item.def.id === "coat-of-mail" ? 6 : 3;
+  if (item.enchanted.includes("ancient-cunning-make")) load = Math.max(0, load - Math.max(3, valour));
+  else if (item.rewards.includes("cunning-make")) load = Math.max(0, load - 2);
+  if (redoubtable && "kind" in item.def) load = Math.ceil(load / 2);
   return load;
+}
+
+/** Shield Parry bonus with Reinforced (+1) or Superior Reinforced (+2, Elven/Númenórean +1), p. 79, 165. */
+export function shieldParry(item: Resolved<Shield>, valour: number, bane = false): number {
+  let parry = item.def.parry + (item.rewards.includes("reinforced") ? 1 : 0);
+  if (item.enchanted.includes("superior-reinforced")) {
+    const craft = item.famous?.craftsmanship;
+    parry += craft === "elven" || craft === "numenorean" ? (bane ? Math.max(1, valour) : 1) : 2;
+  }
+  return parry;
 }
 
 export function deriveStats(content: CoreContent, c: Character): Derived {
   const culture = content.cultures.find((x) => x.id === c.cultureId);
   if (!culture) throw new Error(`Unknown culture ${c.cultureId}`);
   const redoubtable = culture.blessing.id === "redoubtable";
-  const hasReward = (id: string, target: string) => c.rewards.some((r) => r.id === id && r.target === target);
 
-  const tn = Object.fromEntries(ATTRIBUTES.map((a) => [a, 20 - c.attributes[a]])) as Record<Attribute, number>;
+  const tnBase = c.striderMode ? 18 : 20;
+  const cursed = curseTnPenalty(c);
+  const tn = Object.fromEntries(ATTRIBUTES.map((a) => [a, tnBase - c.attributes[a] + (cursed[a] ?? 0)])) as Record<Attribute, number>;
   for (const v of c.virtues) if (v.id === "prowess" && v.attribute) tn[v.attribute] -= 1;
 
   let load = 0;
-  for (const id of c.gear.weapons) load += content.weapons.find((w) => w.id === id)?.load ?? 0;
+  for (const ref of weaponRefs(c)) load += resolveWeapon(content, c, ref)?.def.load ?? 0;
 
   let protection = 0;
-  const armour = c.gear.armour ? content.armour.find((a) => a.id === c.gear.armour) : undefined;
-  if (armour) {
-    protection += armour.protection;
-    load += itemLoad(armour.load, hasReward("cunning-make", "armour"), redoubtable);
+  for (const slot of ["armour", "helm"] as const) {
+    const worn = resolveArmour(content, c, slot);
+    if (!worn) continue;
+    protection += worn.def.protection;
+    load += itemLoad(worn, c.valour, redoubtable);
   }
-  if (c.gear.helm) {
-    const helm = content.armour.find((a) => a.kind === "helm");
-    if (helm) {
-      protection += helm.protection;
-      load += itemLoad(helm.load, hasReward("cunning-make", "helm"), redoubtable);
-    }
-  }
-  let shieldParry = 0;
-  const shield = c.gear.shield ? content.shields.find((s) => s.id === c.gear.shield) : undefined;
+  let parryBonus = 0;
+  const shield = resolveShield(content, c);
   if (shield) {
-    shieldParry = shield.parry + (hasReward("reinforced", "shield") ? 1 : 0);
-    load += itemLoad(shield.load, hasReward("cunning-make", "shield"), false);
+    parryBonus = shieldParry(shield, c.valour);
+    load += itemLoad(shield, c.valour, false);
   }
+  // p. 159: each carried point of Treasure, Artefact or Wondrous Item is 1 Load.
+  load += itemsInUse(c).filter((i) => i.kind === "artefact").length + c.state.carriedTreasure;
 
   const maxEndurance = c.attributes.strength + culture.derived.endurance + sumVirtueEffect(content, c, "maxEndurance");
-  const maxHope = c.attributes.heart + culture.derived.hope + sumVirtueEffect(content, c, "maxHope");
+  const maxHope = c.attributes.heart + culture.derived.hope + sumVirtueEffect(content, c, "maxHope") + (c.highDestinyUsed ? 2 : 0);
   const parry = c.attributes.wits + culture.derived.parry + sumVirtueEffect(content, c, "parry");
   const totalLoad = load + c.state.fatigue;
-  const totalShadow = c.state.shadow + c.state.shadowScars;
-  const standardOfLiving = currentStandard(content, culture.standardOfLiving, c.treasure);
+  const taint = curseShadow(content, c);
+  const totalShadow = c.state.shadow + c.state.shadowScars + taint;
+  const standardOfLiving = currentStandard(content, c.baseStandard ?? culture.standardOfLiving, c.treasure);
   const sol = content.standardsOfLiving.find((s) => s.id === standardOfLiving);
   const mountVigour = c.virtues.some((v) => v.id === "bree-pony") ? 4 : (sol?.mountVigour ?? 0);
 
   return {
     tn,
+    tnBase,
     maxEndurance,
     maxHope,
     parry,
-    shieldParry,
+    shieldParry: parryBonus,
     protection,
     load,
     // p. 71: Weary when current Endurance <= Load (Fatigue counts toward Load).
@@ -148,6 +238,7 @@ export function deriveStats(content: CoreContent, c: Character): Derived {
     miserable: totalShadow >= c.state.hope,
     illFavoured: totalShadow >= maxHope,
     totalShadow,
+    curseShadow: taint,
     standardOfLiving,
     mountVigour,
   };
@@ -163,13 +254,16 @@ export function currentStandard(content: CoreContent, base: StandardOfLiving, tr
   return best;
 }
 
-export function createCharacter(content: CoreContent, creation: Creation): Character {
+export function createCharacter(content: CoreContent, creation: Creation, heir?: HeirContext): Character {
   const culture = content.cultures.find((x) => x.id === creation.cultureId);
   if (!culture) throw new Error(`Unknown culture ${creation.cultureId}`);
-  const sol = content.standardsOfLiving.find((s) => s.id === culture.standardOfLiving);
+  const standard = startingStandard(culture, creation, heir);
+  const sol = content.standardsOfLiving.find((s) => s.id === standard);
 
   const favoured = new Set<SkillId>([creation.cultureFavouredSkill, ...creation.callingFavouredSkills]);
   if (creation.virtue.id === "mastery") for (const s of creation.virtue.skills ?? []) favoured.add(s);
+  // p. 57: the family heritage is a free, additional Favoured Skill.
+  if (creation.heir && heir) favoured.add(creation.heir.heritageSkill);
 
   const draft: Character = {
     schemaVersion: CHARACTER_SCHEMA_VERSION,
@@ -181,7 +275,8 @@ export function createCharacter(content: CoreContent, creation: Creation): Chara
     skills: finalSkills(culture, creation),
     favouredSkills: [...favoured],
     proficiencies: finalProficiencies(creation),
-    distinctiveFeatures: creation.distinctiveFeatures,
+    // Strider Mode p. 5: solo heroes gain the extra Distinctive Feature Strider.
+    distinctiveFeatures: creation.striderMode ? [...creation.distinctiveFeatures, "strider"] : creation.distinctiveFeatures,
     enemyLore: creation.enemyLore,
     flaws: [],
     virtues: [creation.virtue],
@@ -193,12 +288,31 @@ export function createCharacter(content: CoreContent, creation: Creation): Chara
     treasure: sol?.treasure ?? 0,
     skillPoints: 0,
     adventurePoints: 0,
-    state: { endurance: 0, hope: 0, shadow: 0, shadowScars: 0, fatigue: 0, wounded: false, injury: "", injuryDays: 0, dying: false, firstAidUsed: false },
+    state: {
+      endurance: 0,
+      hope: 0,
+      shadow: 0,
+      shadowScars: 0,
+      fatigue: 0,
+      wounded: false,
+      injury: "",
+      injuryDays: 0,
+      dying: false,
+      firstAidUsed: false,
+      carriedTreasure: 0,
+      eyeAwareness: 0,
+    },
     notes: "",
     travellingGear: "",
     fellowshipFocus: "",
     journeyRole: "",
     succumbed: false,
+    magicalItems: [],
+    striderMode: Boolean(creation.striderMode),
+    baseStandard: creation.heir && heir ? heir.standard : undefined,
+    heir: { name: "", reserve: 0 },
+    highDestinyUsed: false,
+    retired: false,
   };
   const d = deriveStats(content, draft);
   draft.state.endurance = d.maxEndurance;

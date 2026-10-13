@@ -8,11 +8,12 @@ describe("core content", () => {
   it("parses against the schemas", () => {
     expect(content.cultures).toHaveLength(6);
     expect(content.callings).toHaveLength(6);
-    expect(content.distinctiveFeatures).toHaveLength(24);
+    expect(content.distinctiveFeatures).toHaveLength(25);
   });
 
   it("has unique ids per collection", () => {
     for (const list of Object.values(content)) {
+      if (!Array.isArray(list)) continue;
       const ids = list.map((x: { id: string }) => x.id);
       expect(new Set(ids).size).toBe(ids.length);
     }

@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent } from "@/content/schemas";
-import type { Character } from "@/rules/character";
+import { resolveWeapon, type Character } from "@/rules/character";
 import { EYE, rollTest, successDiceCount, type RollResult } from "@/rules/dice";
 import { analyzeAttack, buildRoll, firstAidDays, shadowReduction, type RollChoices, type RollRequest } from "@/rules/rolls";
-import { localName } from "@/lib/localize";
+import { featTableEntry, fortuneFor, rollFeatDie } from "@/rules/strider";
+import { localName, localText } from "@/lib/localize";
 import { ResultCard, type DiceT } from "@/components/dice/dice-roller";
 import { Chip } from "@/components/ui/choice";
 import type { Operation } from "@/rules/operations";
@@ -29,9 +30,11 @@ type Props = {
   onRolled: (r: { result: RollResult; options: ReturnType<typeof buildRoll>["options"]; label: string; spend: Operation | null }) => void;
   onOperation: (op: Operation) => void;
   onWound: () => void;
+  /** Strider Mode: adjust the hero's Eye Awareness. */
+  onEye?: (delta: number) => void;
 };
 
-export function RollDialog({ intent, character, content, onClose, onRolled, onOperation, onWound }: Props) {
+export function RollDialog({ intent, character, content, onClose, onRolled, onOperation, onWound, onEye }: Props) {
   const t = useTranslations("sheet");
   const td = useTranslations("dice");
   const locale = useLocale();
@@ -39,13 +42,15 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
   const [rolled, setRolled] = useState<{ id: number; options: ReturnType<typeof buildRoll>["options"]; result: RollResult } | null>(null);
   const result = rolled?.result ?? null;
   const [applied, setApplied] = useState(false);
+  const [fortune, setFortune] = useState<string | null>(null);
+  const [eyeNoted, setEyeNoted] = useState(false);
   const counter = useRef(0);
   const dialogRef = useRef<HTMLDivElement>(null);
 
   const built = useMemo(() => buildRoll(content, character, intent.request, choices), [content, character, intent.request, choices]);
   const set = (patch: Partial<RollChoices>) => setChoices((c) => ({ ...c, ...patch }));
   const hopeLeft = character.state.hope;
-  const canSpendHope = hopeLeft - (choices.magical ? 1 : 0) > 0;
+  const canSpendHope = hopeLeft - (choices.magical ? 1 : 0) > 0 && !built.noHope;
 
   useEffect(() => {
     dialogRef.current?.focus();
@@ -60,13 +65,24 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
     counter.current += 1;
     setRolled({ id: counter.current, options: built.options, result: r });
     setApplied(false);
+    setFortune(null);
+    setEyeNoted(false);
     const spend: Operation | null = built.hopeCost || built.shadowCost ? { type: "spendRoll", hope: built.hopeCost, shadow: built.shadowCost } : null;
     onRolled({ result: r, options: built.options, label: intent.label, spend });
   };
 
   const attack = intent.request.kind === "attack" ? intent.request : null;
-  const outcome = attack && result ? analyzeAttack(content, character, attack.weaponId, Boolean(attack.twoHanded), result) : null;
+  const outcome = attack && result ? analyzeAttack(content, character, attack.weaponId, Boolean(attack.twoHanded), result, Boolean(attack.bane)) : null;
   const usefulItems = built.usefulItems;
+  const combat = intent.request.kind === "attack" || intent.request.kind === "protection";
+  const fortuneKind = character.striderMode && result ? fortuneFor(result) : null;
+  const rollFortune = () => {
+    if (!fortuneKind) return;
+    const f = rollFeatDie();
+    setFortune(featTableEntry(content.strider[fortuneKind], f));
+    // Strider p. 8: an Eye on the Ill-fortune table raises Eye Awareness by 2.
+    if (fortuneKind === "illFortune" && f === EYE) onEye?.(2);
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50 sm:items-center" onClick={onClose}>
@@ -112,9 +128,29 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
           <Chip selected={Boolean(choices.inspired)} onClick={() => set({ inspired: !choices.inspired })}>
             {t("inspiredByFeature")}
           </Chip>
-          <Chip selected={Boolean(choices.supported)} onClick={() => set({ supported: !choices.supported })}>
+          <Chip selected={Boolean(choices.supported)} onClick={() => set({ supported: !choices.supported, supportedByFocus: false })}>
             {td("supported")}
           </Chip>
+          {!character.striderMode && (
+            <Chip selected={Boolean(choices.supportedByFocus)} onClick={() => set({ supportedByFocus: !choices.supportedByFocus, supported: false })}>
+              {t("supportedByFocus")}
+            </Chip>
+          )}
+          {built.offers.journeying && (
+            <Chip selected={Boolean(choices.journeying)} onClick={() => set({ journeying: !choices.journeying })}>
+              {t("journeying")}
+            </Chip>
+          )}
+          {built.offers.darken && (
+            <Chip selected={Boolean(choices.darkened)} onClick={() => set({ darkened: !choices.darkened })}>
+              {t("darkened")}
+            </Chip>
+          )}
+          {built.offers.council && (
+            <Chip selected={Boolean(choices.council)} onClick={() => set({ council: !choices.council })}>
+              {t("council")}
+            </Chip>
+          )}
           {built.magicalSource && (
             <Chip selected={Boolean(choices.magical)} disabled={hopeLeft === 0 && !choices.magical} onClick={() => set({ magical: !choices.magical })}>
               {td("magical")} (−1 {t("hopeShort")})
@@ -209,7 +245,43 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
                 ) : (
                   <p>{t("attack.miss")}</p>
                 )}
+                {outcome.enchanted.length > 0 && (
+                  <ul className="mt-1 text-xs text-ink/70">
+                    {outcome.enchanted.map((id) => {
+                      const def = content.enchantedRewards.find((e) => e.id === id);
+                      return def ? (
+                        <li key={id}>
+                          <strong>{localName(def, locale)}:</strong> {localText(def, locale)}
+                        </li>
+                      ) : null;
+                    })}
+                  </ul>
+                )}
               </div>
+            )}
+
+            {fortuneKind && (
+              <div className="rounded-md border border-gold/50 bg-parchment-light p-3 text-sm">
+                <p>{t(`strider.reading.${fortuneKind}`)}</p>
+                {fortune ? (
+                  <p className="mt-1 font-semibold">{fortune}</p>
+                ) : (
+                  <button type="button" className="mt-1 rounded-md border border-ink/30 px-3 py-1 text-sm" onClick={rollFortune}>
+                    {t(`strider.tables.${fortuneKind}`)}
+                  </button>
+                )}
+              </div>
+            )}
+
+            {character.striderMode && result.featDice.includes(EYE) && !combat && !eyeNoted && (
+              <ApplyBox
+                text={t("strider.eyeRolled")}
+                action="+1"
+                onApply={() => {
+                  onEye?.(1);
+                  setEyeNoted(true);
+                }}
+              />
             )}
 
             {intent.purpose.kind === "shadowTest" && !applied && (
@@ -272,7 +344,10 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
 
         {attack && (
           <p className="mt-3 text-xs text-ink/60">
-            {localName(content.weapons.find((w) => w.id === attack.weaponId) ?? { name: attack.weaponId }, locale)}
+            {(() => {
+              const w = resolveWeapon(content, character, attack.weaponId);
+              return w?.famous ? `${w.famous.name} (${localName(w.def, locale)})` : localName(w?.def ?? { name: attack.weaponId }, locale);
+            })()}
           </p>
         )}
       </div>

@@ -1,0 +1,93 @@
+{
+  "fortune": {
+    "eye": "The Eye of the Enemy focuses elsewhere. Decrease Eye Awareness by 1.",
+    "rows": [
+      "You may bypass a threat without attracting notice",
+      "You gain the attention of a potential ally",
+      "An enemy inadvertently reveals their position",
+      "You gain favoured ground",
+      "Enemies run afoul of danger",
+      "You locate or learn of a useful item",
+      "Your success instils new hope or renewed resolve",
+      "You find a moment of comfort or safety",
+      "You learn or realize something which gives helpful insight into your mission",
+      "You encounter an opportunity suited to your nature or abilities"
+    ],
+    "gandalf": "An unexpected ally appears or sends aid",
+    "source": { "book": "strider", "page": 8 }
+  },
+  "illFortune": {
+    "eye": "Your actions catch the Eye of the Enemy. Increase Eye Awareness by 2.",
+    "rows": [
+      "You draw unwanted attention",
+      "Your actions are observed by someone of ill-intent",
+      "Unexpected enemies emerge or are sighted",
+      "You are hindered by difficult terrain or an unfavourable environment",
+      "You find yourself ill-equipped for the circumstances",
+      "A favoured weapon or item is lost, broken, or sacrificed",
+      "You are plagued by troubling visions or thoughts",
+      "An old injury or stress resurfaces",
+      "You learn or realize something which adds a new complication to your mission",
+      "You face a test which is contrary to your nature or abilities"
+    ],
+    "gandalf": "An ally becomes a hindrance or liability",
+    "source": { "book": "strider", "page": 8 }
+  },
+  "telling": {
+    "thresholds": { "certain": 1, "likely": 4, "middling": 6, "doubtful": 8, "unthinkable": 10 },
+    "source": { "book": "strider", "page": 10 }
+  },
+  "lore": {
+    "eye": [
+      ["Abandon", "Corrupted", "Curse"], ["Attack", "Cruel", "Despair"], ["Betray", "Deceptive", "Enemy"],
+      ["Corrupt", "Fell", "Fear"], ["Defeat", "Ruined", "Shadow"], ["Weaken", "Treacherous", "War"]
+    ],
+    "gandalf": [
+      ["Believe", "Flourishing", "Courage"], ["Bolster", "Beautiful", "Duty"], ["Defend", "Good", "Fellowship"],
+      ["Forgive", "Kind", "Hope"], ["Resist", "Gentle", "Love"], ["Strengthen", "Wondrous", "Peace"]
+    ],
+    "numbers": [
+      [["Aid", "Active", "Battle"], ["Arrive", "Ancient", "Border"], ["Await", "Bold", "Burden"], ["Breach", "Bright", "Council"], ["Break", "Broken", "Court"], ["Capture", "Cheerless", "Creature"]],
+      [["Change", "Cold", "Darkness"], ["Chase", "Concealed", "Death"], ["Command", "Dangerous", "Defence"], ["Control", "Dark", "Depths"], ["Create", "Dead", "Doubt"], ["Defy", "Defended", "Dreams"]],
+      [["Demand", "Desolate", "Fate"], ["Discover", "Destroyed", "Fire"], ["Disguise", "Dreadful", "Folk"], ["Endure", "Empty", "Followers"], ["Escape", "Evil", "Greed"], ["Evade", "Faded", "Haven"]],
+      [["Explore", "Far-reaching", "History"], ["Find", "Fierce", "Honour"], ["Focus", "Foreboding", "Journey"], ["Gather", "Forgotten", "Kindred"], ["Guard", "Fragile", "Knowledge"], ["Guide", "Ghastly", "Land"]],
+      [["Hide", "Gloomy", "Leader"], ["Hinder", "Growing", "Legend"], ["Hoard", "Hidden", "Life"], ["Hold", "Ill-fated", "Light"], ["Hunt", "Impenetrable", "Luck"], ["Journey", "Inspiring", "Memory"]],
+      [["Lead", "Isolated", "Message"], ["Learn", "Lofty", "Might"], ["Leave", "Lost", "Nature"], ["Lose", "Menacing", "Pain"], ["Mourn", "Mighty", "Path"], ["Move", "Mysterious", "Patron"]],
+      [["Persist", "Noble", "Peril"], ["Preserve", "Obstructed", "Plan"], ["Prevent", "Old", "Power"], ["Refuse", "Ominous", "Prophecy"], ["Reject", "Open", "Quest"], ["Remove", "Peaceful", "Refuge"]],
+      [["Replenish", "Restored", "Riddle"], ["Restore", "Sheltered", "Ruins"], ["Scheme", "Silent", "Rumour"], ["Search", "Simple", "Secret"], ["Seize", "Small", "Skill"], ["Share", "Sombre", "Song"]],
+      [["Slay", "Stony", "Story"], ["Steal", "Stout", "Strength"], ["Summon", "Stricken", "Time"], ["Surrender", "Stubborn", "Tool"], ["Surround", "Twisted", "Treasure"], ["Threaten", "Unnatural", "Trust"]],
+      [["Transform", "Veiled", "Truth"], ["Trap", "Vigorous", "Vengeance"], ["Trick", "Weary", "Wealth"], ["Uncover", "Wild", "Weapon"], ["Uphold", "Wretched", "Wilds"], ["Withstand", "Young", "Wish"]]
+    ],
+    "source": { "book": "strider", "page": 11 }
+  },
+  "revelation": {
+    "eye": "Internal strife or an external threat puts your Safe Haven in peril",
+    "rows": [
+      "Unexpected danger arises on the path ahead, forcing you to seek a new route",
+      "Nature is corrupted and turns against you",
+      "Spies of the Enemy carry word of your mission",
+      "Enemy minions launch an ambush or lay a trap",
+      "Enemy minions pick up your trail",
+      "An important location is overtaken by an enemy",
+      "An item you carry holds a curse, or is hunted by an enemy",
+      "You are tempted by something greatly desired, to the detriment of your mission",
+      "Malicious lies cause others to mistrust or fear you",
+      "Conflict brews between allies"
+    ],
+    "gandalf": "An important ally is put in danger",
+    "source": { "book": "strider", "page": 14 }
+  },
+  "milestones": [
+    { "id": "accept-mission", "name": "Accept a mission from a patron", "adventure": 1, "skill": 0 },
+    { "id": "personal-goal", "name": "Achieve a notable personal goal", "adventure": 1, "skill": 1 },
+    { "id": "complete-mission", "name": "Complete a patron's mission", "adventure": 1, "skill": 1 },
+    { "id": "journey", "name": "Complete a meaningful journey", "adventure": 0, "skill": 2 },
+    { "id": "noteworthy-encounter", "name": "Face a Noteworthy Encounter during a journey", "adventure": 0, "skill": 1 },
+    { "id": "discovery", "name": "Reveal a significant location or discovery", "adventure": 1, "skill": 0 },
+    { "id": "obstacle", "name": "Overcome a tricky obstacle", "adventure": 0, "skill": 1 },
+    { "id": "council", "name": "Participate in a Council", "adventure": 0, "skill": 1 },
+    { "id": "combat", "name": "Survive a dangerous combat", "adventure": 1, "skill": 0 },
+    { "id": "revelation", "name": "Face a Revelation Episode", "adventure": 1, "skill": 0 }
+  ],
+  "huntThresholds": { "border": 18, "wild": 16, "dark": 14 }
+}

@@ -122,6 +122,40 @@ export const standardOfLivingSchema = z.object({
   source: sourceRef,
 });
 
+export const CRAFTSMANSHIPS = ["elven", "dwarven", "numenorean"] as const;
+
+/** Enchanted Rewards for Famous Weapons and Armour (p. 165-167). */
+export const enchantedRewardSchema = namedText.extend({
+  source: sourceRef,
+  craftsmanship: z.array(z.enum(CRAFTSMANSHIPS)).min(1),
+  /** weapon = any weapon; close/ranged/bow narrow it; mail = mail armour. */
+  appliesTo: z.array(z.enum(["weapon", "close", "ranged", "bow", "armour", "mail", "helm", "shield"])).min(1),
+  /** none; required; or required only for the named craftsmanship(s). */
+  bane: z.enum(["none", "required", "elven", "numenorean", "elven-numenorean"]),
+  /** Ordinary Reward this enhances; both cannot be on the same item. */
+  replaces: id.optional(),
+});
+
+export const curseSchema = namedText.extend({ source: sourceRef });
+
+const featTable = z.object({ eye: z.string(), rows: z.array(z.string()).length(10), gandalf: z.string(), source: sourceRef });
+const loreRow = z.tuple([z.string(), z.string(), z.string()]);
+const loreSection = z.array(loreRow).length(6);
+
+/** Strider Mode solo tables (Strider Mode p. 7-14). */
+export const striderTablesSchema = z.object({
+  fortune: featTable,
+  illFortune: featTable,
+  telling: z.object({
+    thresholds: z.object({ certain: z.number(), likely: z.number(), middling: z.number(), doubtful: z.number(), unthinkable: z.number() }),
+    source: sourceRef,
+  }),
+  lore: z.object({ eye: loreSection, gandalf: loreSection, numbers: z.array(loreSection).length(10), source: sourceRef }),
+  revelation: featTable,
+  milestones: z.array(z.object({ id, name: z.string(), adventure: z.number().int(), skill: z.number().int() })),
+  huntThresholds: z.object({ border: z.number(), wild: z.number(), dark: z.number() }),
+});
+
 export const coreContentSchema = z.object({
   cultures: z.array(cultureSchema),
   callings: z.array(callingSchema),
@@ -132,6 +166,9 @@ export const coreContentSchema = z.object({
   virtues: z.array(virtueSchema),
   rewards: z.array(rewardSchema),
   standardsOfLiving: z.array(standardOfLivingSchema),
+  enchantedRewards: z.array(enchantedRewardSchema),
+  curses: z.array(curseSchema),
+  strider: striderTablesSchema,
 });
 
 export type CoreContent = z.infer<typeof coreContentSchema>;
@@ -144,3 +181,6 @@ export type Shield = z.infer<typeof shieldSchema>;
 export type Virtue = z.infer<typeof virtueSchema>;
 export type Reward = z.infer<typeof rewardSchema>;
 export type StandardOfLivingEntry = z.infer<typeof standardOfLivingSchema>;
+export type EnchantedReward = z.infer<typeof enchantedRewardSchema>;
+export type Craftsmanship = (typeof CRAFTSMANSHIPS)[number];
+export type StriderTables = z.infer<typeof striderTablesSchema>;

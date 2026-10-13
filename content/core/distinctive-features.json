@@ -22,5 +22,6 @@
   { "id": "tall", "name": "Tall", "text": "You tower above most of your folk.", "source": { "book": "core", "page": 69 } },
   { "id": "true-hearted", "name": "True-hearted", "text": "You are sincere, and your words and actions show your honest intentions.", "source": { "book": "core", "page": 69 } },
   { "id": "wary", "name": "Wary", "text": "You are always mindful of your surroundings and observant of the speech and behaviour of strangers.", "source": { "book": "core", "page": 69 } },
-  { "id": "wilful", "name": "Wilful", "text": "You are firm in temperament and belief, and usually base your actions solely on your own judgement.", "source": { "book": "core", "page": 69 } }
+  { "id": "wilful", "name": "Wilful", "text": "You are firm in temperament and belief, and usually base your actions solely on your own judgement.", "source": { "book": "core", "page": 69 } },
+  { "id": "strider", "name": "Strider", "text": "Strider Mode: while journeying, you are considered Inspired on skill rolls.", "source": { "book": "strider", "page": 5 } }
 ]

@@ -27,9 +27,9 @@ describe("every rules code has a translation", () => {
     ...codesIn("../../rules/rolls.ts", /code: [`"]([a-zA-Z.]+)[`"]/g),
     ...codesIn("../../rules/rolls.ts", /favour(?:With)?\("([a-zA-Z]+)"\)/g).map((c) => `favoured.${c}`),
     ...codesIn("../../rules/rolls.ts", /addDie\("([a-zA-Z]+)"\)/g).map((c) => `bonus.${c}`),
-    ...["elvenSkill", "brokenSpells", "waysOfTheWild"].map((c) => `magical.${c}`),
+    ...["elvenSkill", "brokenSpells", "waysOfTheWild", "blessing"].map((c) => `magical.${c}`),
   ].filter((c) => !c.endsWith("."));
-  const eventCodes = codesIn("../../rules/operations.ts", /code: "([a-zA-Z]+)"/g);
+  const eventCodes = [...codesIn("../../rules/operations.ts", /code: "([a-zA-Z]+)"/g), ...codesIn("./character-sheet.tsx", /code: "([a-zA-Z]+)"/g)];
   const errorCodes = codesIn("../../rules/operations.ts", /error: "([a-zA-Z]+)"/g);
 
   it.each(["en", "es"] as const)("%s", (locale) => {
@@ -64,6 +64,30 @@ const hero = createCharacter(content, {
   reward: { id: "close-fitting", target: "armour" },
 });
 hero.virtues.push({ id: "broken-spells", skills: ["craft", "travel", "lore"] }, { id: "stone-hard" });
+
+const treasured = structuredClone(hero);
+treasured.striderMode = true;
+treasured.distinctiveFeatures.push("strider");
+treasured.heir = { name: "Gimli", reserve: 16 };
+treasured.magicalItems = [
+  {
+    uid: "axe0000001",
+    kind: "famous",
+    name: "Durin's Bane-axe",
+    slot: "weapon",
+    baseId: "axe",
+    craftsmanship: "dwarven",
+    banes: [],
+    qualities: [
+      { id: "superior-grievous", active: true },
+      { id: "rune-scored-weapon", active: false },
+    ],
+    curse: { id: "malice", active: true },
+    equipped: true,
+    notes: "",
+  },
+  { uid: "ring000001", kind: "artefact", name: "Ring of Whispers", blessings: ["stealth", "awareness"], curse: { id: "darken", active: true }, carried: true, notes: "" },
+];
 
 const requests: RollRequest[] = [
   { kind: "skill", skill: "scan" },
@@ -107,5 +131,21 @@ describe.each(["en", "es"] as const)("RollDialog renders without missing message
 
   it("renders the full sheet", () => {
     expect(render(<CharacterSheet id="00000000-0000-0000-0000-000000000000" initial={hero} content={content} />)).toContain("Gimra");
+  });
+
+  it("renders a Strider hero with magical treasure and an heir", () => {
+    const html = render(<CharacterSheet id="00000000-0000-0000-0000-000000000000" initial={treasured} content={content} />);
+    expect(html).toContain("Durin&#x27;s Bane-axe");
+    expect(html).toContain("Ring of Whispers");
+  });
+
+  it.each([
+    { kind: "attack", weaponId: "famous:axe0000001", parry: 1, bane: true },
+    { kind: "skill", skill: "stealth" },
+    { kind: "protection", injury: 18 },
+  ] satisfies RollRequest[])("renders a treasure roll: $kind", (request) => {
+    render(
+      <RollDialog intent={{ request, purpose: { kind: "plain" }, label: "T" }} character={treasured} content={content} onClose={() => {}} onRolled={() => {}} onOperation={() => {}} onWound={() => {}} />,
+    );
   });
 });

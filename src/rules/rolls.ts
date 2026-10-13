@@ -1,7 +1,8 @@
 import type { CoreContent } from "@/content/schemas";
 import { COMBAT_PROFICIENCIES, skillAttribute, type SkillId } from "./constants";
-import { deriveStats, type Character, type Derived } from "./character";
+import { deriveStats, resolveArmour, resolveWeapon, type Character, type Derived } from "./character";
 import { EYE, GANDALF, type RollOptions, type RollResult } from "./dice";
+import { activeCurses, hasCurse, itemsInUse, type Artefact, type MagicalItem } from "./treasure";
 
 export type ShadowSource = "dread" | "greed" | "sorcery" | "misdeed";
 
@@ -11,13 +12,32 @@ export type RollRequest =
   | { kind: "wisdom" }
   | { kind: "shadow"; source: ShadowSource; spirit?: boolean }
   | { kind: "protection"; injury: number }
-  | { kind: "attack"; weaponId: string; parry: number; twoHanded?: boolean; targetMight?: number };
+  | {
+      kind: "attack";
+      /** Ordinary weapon id or `famous:<uid>`. */
+      weaponId: string;
+      parry: number;
+      twoHanded?: boolean;
+      targetMight?: number;
+      /** The target is one of the weapon's Bane creatures. */
+      bane?: boolean;
+      /** Strider Mode Skirmish stance: ranged attacks lose (1d). */
+      skirmish?: boolean;
+    };
 
 export type RollChoices = {
   spendHope?: boolean;
   /** Invoking a Distinctive Feature (p. 67). */
   inspired?: boolean;
   supported?: boolean;
+  /** The supporter's Fellowship Focus is this hero: (2d) instead of (1d) (p. 55). */
+  supportedByFocus?: boolean;
+  /** Strider Mode: journeying makes the Strider feature apply. */
+  journeying?: boolean;
+  /** A Darken item is revealed. */
+  darkened?: boolean;
+  /** The roll is made during a Council (Ill-omen). */
+  council?: boolean;
   /** Index into character.usefulItems. */
   usefulItem?: number;
   magical?: boolean;
@@ -39,11 +59,22 @@ export type BuiltRoll = {
   usefulItems: number[];
   hopeCost: number;
   shadowCost: number;
+  /** Malice: Hope cannot be spent on this roll. */
+  noHope: boolean;
+  /** Situational options worth offering in the dialog. */
+  offers: { journeying: boolean; darken: boolean; council: boolean };
 };
 
 const has = (c: Character, virtueId: string) => c.virtues.some((v) => v.id === virtueId);
 
-function base(content: CoreContent, c: Character, d: Derived, req: RollRequest, notes: Note[]): RollOptions {
+type Ctx = { notes: Note[]; ignoreConditions: boolean; item?: MagicalItem };
+
+/** Carried artefacts blessing a skill (p. 161). */
+export const blessingsFor = (c: Character, skill: SkillId) =>
+  itemsInUse(c).filter((i): i is Artefact => i.kind === "artefact" && i.blessings.includes(skill));
+
+function base(content: CoreContent, c: Character, d: Derived, req: RollRequest, ctx: Ctx): RollOptions {
+  const notes = ctx.notes;
   const culture = content.cultures.find((x) => x.id === c.cultureId);
   const blessing = culture?.blessing.id;
   const favour = (code: string) => notes.push({ code: `favoured.${code}` });
@@ -52,7 +83,15 @@ function base(content: CoreContent, c: Character, d: Derived, req: RollRequest, 
     case "skill": {
       const favoured = c.favouredSkills.includes(req.skill);
       if (favoured) favour("skill");
-      return { rating: c.skills[req.skill], tn: d.tn[skillAttribute(req.skill)], favoured };
+      const o: RollOptions = { rating: c.skills[req.skill], tn: d.tn[skillAttribute(req.skill)], favoured };
+      // A Blessing grants (2d); several items blessing the same skill don't stack.
+      const blessed = blessingsFor(c, req.skill)[0];
+      if (blessed) {
+        o.bonusDice = 2;
+        ctx.item = blessed;
+        notes.push({ code: "bonus.blessing", params: { name: blessed.name } });
+      }
+      return o;
     }
     case "valour": {
       const favoured = blessing === "stout-hearted";
@@ -95,15 +134,28 @@ function base(content: CoreContent, c: Character, d: Derived, req: RollRequest, 
         o.favoured = true;
         favour("stoneHard");
       }
-      const closeFitting = c.rewards.filter((r) => r.id === "close-fitting" && ((r.target === "armour" && c.gear.armour) || (r.target === "helm" && c.gear.helm))).length;
-      if (closeFitting) {
-        o.modifier = 2 * closeFitting;
-        notes.push({ code: "modifier.closeFitting", params: { value: o.modifier } });
+      let modifier = 0;
+      for (const slot of ["armour", "helm"] as const) {
+        const worn = resolveArmour(content, c, slot);
+        if (!worn) continue;
+        // Ancient Close Fitting: +3 or VALOUR (p. 165); Close-fitting: +2 (p. 79).
+        if (worn.enchanted.includes("ancient-close-fitting")) modifier += Math.max(3, c.valour);
+        else if (worn.rewards.includes("close-fitting")) modifier += 2;
+        if (slot === "armour" && worn.enchanted.includes("rune-scored-armour")) {
+          ctx.ignoreConditions = true;
+          notes.push({ code: "magical.runeScoredArmour" });
+        }
+        if (worn.famous) ctx.item ??= worn.famous;
+      }
+      if (modifier) {
+        o.modifier = modifier;
+        notes.push({ code: "modifier.closeFitting", params: { value: modifier } });
       }
       return o;
     }
     case "attack": {
-      const weapon = content.weapons.find((w) => w.id === req.weaponId);
+      const resolved = resolveWeapon(content, c, req.weaponId);
+      const weapon = resolved?.def;
       const o: RollOptions = { rating: 0, tn: d.tn.strength + req.parry };
       notes.push({ code: "attackTn", params: { strength: d.tn.strength, parry: req.parry } });
       if (!weapon) return o;
@@ -119,6 +171,16 @@ function base(content: CoreContent, c: Character, d: Derived, req: RollRequest, 
         o.favoured = true;
         favour(has(c, "dragon-slayer") && (req.targetMight ?? 1) >= 2 ? "dragonSlayer" : "sureAtTheMark");
       }
+      // Strider Mode p. 15: ranged attacks in the Skirmish stance lose (1d).
+      if (req.skirmish && weapon.ranged) {
+        o.penaltyDice = (o.penaltyDice ?? 0) + 1;
+        notes.push({ code: "penalty.skirmish" });
+      }
+      if (resolved.enchanted.includes("rune-scored-weapon")) {
+        ctx.ignoreConditions = true;
+        notes.push({ code: "magical.runeScoredWeapon" });
+      }
+      if (resolved.famous) ctx.item = resolved.famous;
       return o;
     }
   }
@@ -127,17 +189,24 @@ function base(content: CoreContent, c: Character, d: Derived, req: RollRequest, 
 export function buildRoll(content: CoreContent, c: Character, req: RollRequest, choices: RollChoices = {}): BuiltRoll {
   const d = deriveStats(content, c);
   const notes: Note[] = [];
-  const o = base(content, c, d, req, notes);
+  const ctx: Ctx = { notes, ignoreConditions: false };
+  const o = base(content, c, d, req, ctx);
   let bonus = o.bonusDice ?? 0;
   let penalty = o.penaltyDice ?? 0;
 
-  o.weary = d.weary;
-  o.miserable = d.miserable;
-  if (d.weary) notes.push({ code: "condition.weary" });
-  if (d.miserable) notes.push({ code: "condition.miserable" });
+  // Rune-scored gear ignores Weary and Miserable for its own rolls (p. 166-167).
+  o.weary = d.weary && !ctx.ignoreConditions;
+  o.miserable = d.miserable && !ctx.ignoreConditions;
+  if (o.weary) notes.push({ code: "condition.weary" });
+  if (o.miserable) notes.push({ code: "condition.miserable" });
   if (d.illFavoured) {
     o.illFavoured = true;
     notes.push({ code: "illFavoured.shadow" });
+  }
+  // Ill-luck (p. 168): an Eye is an automatic failure, as if Miserable.
+  if (hasCurse(c, "ill-luck") && !o.miserable) {
+    o.miserable = true;
+    notes.push({ code: "curse.illLuck" });
   }
 
   let inspired = Boolean(choices.inspired);
@@ -145,6 +214,12 @@ export function buildRoll(content: CoreContent, c: Character, req: RollRequest, 
   if (has(c, "brave-at-a-pinch") && (d.miserable || d.weary || c.state.wounded)) {
     inspired = true;
     notes.push({ code: "inspired.braveAtAPinch" });
+  }
+  // Strider Mode p. 5: the Strider feature makes skill rolls Inspired while journeying.
+  const canJourney = req.kind === "skill" && c.distinctiveFeatures.includes("strider");
+  if (canJourney && choices.journeying && !inspired) {
+    inspired = true;
+    notes.push({ code: "inspired.strider" });
   }
 
   const usefulItems = req.kind === "skill" ? c.usefulItems.flatMap((u, i) => (u.skill === req.skill ? [i] : [])) : [];
@@ -159,13 +234,19 @@ export function buildRoll(content: CoreContent, c: Character, req: RollRequest, 
     if (blessing === "elven-skill" && !d.miserable) magicalSource = "elvenSkill";
     else if (c.virtues.some((v) => v.id === "broken-spells" && v.skills?.includes(req.skill))) magicalSource = "brokenSpells";
     else if (has(c, "ways-of-the-wild") && ["explore", "hunting", "travel"].includes(req.skill)) magicalSource = "waysOfTheWild";
+    // p. 161: a Blessing also allows a Magical success.
+    else if (blessingsFor(c, req.skill).length > 0) magicalSource = "blessing";
   }
   const magical = Boolean(choices.magical && magicalSource);
   if (magical) notes.push({ code: `magical.${magicalSource}` });
 
+  // Malice (p. 169): no Hope for bonus dice on rolls concerning the item.
+  const noHope = ctx.item?.curse?.active === true && ctx.item.curse.id === "malice";
+  if (noHope) notes.push({ code: "curse.malice", params: { name: ctx.item!.name } });
+
   let hopeCost = magical ? 1 : 0;
   let shadowCost = 0;
-  const spendHope = Boolean(choices.spendHope);
+  const spendHope = Boolean(choices.spendHope) && !noHope;
   if (spendHope) {
     hopeCost += 1;
     if (choices.desperateCourage && has(c, "desperate-courage")) {
@@ -175,7 +256,24 @@ export function buildRoll(content: CoreContent, c: Character, req: RollRequest, 
     }
     notes.push({ code: inspired ? "bonus.hopeInspired" : "bonus.hope" });
   }
-  if (choices.supported) notes.push({ code: "bonus.supported" });
+  const supported = Boolean(choices.supported || choices.supportedByFocus);
+  if (choices.supportedByFocus) {
+    // p. 55: supporting your Fellowship Focus gives (2d) instead of (1d).
+    bonus += 1;
+    notes.push({ code: "bonus.supportedFocus" });
+  } else if (supported) notes.push({ code: "bonus.supported" });
+
+  const curses = activeCurses(c).map((x) => x.curse.id);
+  const offers = { journeying: canJourney, darken: curses.includes("darken"), council: curses.includes("ill-omen") };
+  if (offers.darken && choices.darkened) {
+    penalty += 1;
+    notes.push({ code: "penalty.darken" });
+  }
+  if (offers.council && choices.council) {
+    penalty += 1;
+    notes.push({ code: "penalty.illOmen" });
+  }
+
   if (choices.bonusDice) {
     bonus += choices.bonusDice;
     notes.push({ code: "bonus.manual", params: { dice: choices.bonusDice } });
@@ -198,12 +296,14 @@ export function buildRoll(content: CoreContent, c: Character, req: RollRequest, 
   }
 
   return {
-    options: { ...o, bonusDice: bonus, penaltyDice: penalty, spendHope, inspired, supported: choices.supported, magical },
+    options: { ...o, bonusDice: bonus, penaltyDice: penalty, spendHope, inspired, supported, magical },
     notes,
     magicalSource,
     usefulItems,
     hopeCost,
     shadowCost,
+    noHope,
+    offers,
   };
 }
 
@@ -212,7 +312,7 @@ export type AttackOutcome = {
   damage: number;
   injury: number | null;
   piercingBlow: boolean;
-  /** Feat value needed for a Piercing Blow (10, or 9 with Keen). */
+  /** Feat value needed for a Piercing Blow (10, 9 with Keen, lower with Superior Keen). */
   piercingAt: number;
   /** Feat-die bonus per Success icon spent on Pierce (p. 99). */
   pierceStep: number;
@@ -220,18 +320,30 @@ export type AttackOutcome = {
   heavyBlow: number;
   /** Parry bonus per icon spent on Fend Off. */
   fendOff: number;
+  /** Awakened Enchanted Rewards of a famous weapon, as reminders. */
+  enchanted: string[];
 };
 
-// p. 98-99 and Rewards p. 79.
-export function analyzeAttack(content: CoreContent, c: Character, weaponId: string, twoHanded: boolean, r: RollResult): AttackOutcome {
-  const weapon = content.weapons.find((w) => w.id === weaponId);
-  const rewards = c.rewards.filter((x) => x.target === weaponId).map((x) => x.id);
+// p. 98-99, Rewards p. 79 and Enchanted Rewards p. 165-167.
+export function analyzeAttack(content: CoreContent, c: Character, weaponId: string, twoHanded: boolean, r: RollResult, bane = false): AttackOutcome {
+  const resolved = resolveWeapon(content, c, weaponId);
+  const weapon = resolved?.def;
+  const rewards = resolved?.rewards ?? [];
+  const enchanted = resolved?.enchanted ?? [];
+  const craft = resolved?.famous?.craftsmanship;
   const dour = has(c, "dour-handed") ? 1 : 0;
-  const keen = rewards.includes("keen");
-  const piercingAt = keen ? 9 : 10;
+
+  let piercingAt = rewards.includes("keen") ? 9 : 10;
+  if (enchanted.includes("superior-keen")) piercingAt = Math.min(piercingAt, craft === "dwarven" ? 8 : bane ? Math.min(9, 10 - c.valour) : 9);
+
+  let injuryBonus = rewards.includes("fell") ? 2 : 0;
+  if (enchanted.includes("superior-fell")) injuryBonus += craft === "elven" ? 4 : bane ? Math.max(2, c.valour) : 2;
+  let damageBonus = rewards.includes("grievous") ? 1 : 0;
+  if (enchanted.includes("superior-grievous")) damageBonus += craft === "dwarven" ? 2 : bane ? Math.max(1, c.valour) : 1;
+
   const baseInjury = weapon ? (twoHanded && weapon.injury2h ? weapon.injury2h : weapon.injury) : null;
-  const injury = baseInjury === null ? null : baseInjury + (rewards.includes("fell") ? 2 : 0);
-  const damage = (weapon?.damage ?? 1) + (rewards.includes("grievous") ? 1 : 0);
+  const injury = baseInjury === null ? null : baseInjury + injuryBonus;
+  const damage = (weapon?.damage ?? 1) + damageBonus;
   const proficiency = weapon?.proficiency;
   const pierceStep = (proficiency === "swords" ? 1 : proficiency === "bows" ? 2 : proficiency === "spears" ? 3 : 0) + (proficiency && proficiency !== "axes" && proficiency !== "brawling" ? dour : 0);
   const isTwoHanded = weapon?.grip === "two-handed" || (weapon?.grip === "versatile" && twoHanded);
@@ -247,6 +359,7 @@ export function analyzeAttack(content: CoreContent, c: Character, weaponId: stri
     pierceStep,
     heavyBlow: c.attributes.strength + (isTwoHanded ? 1 : 0) + dour,
     fendOff: proficiency === "spears" ? 3 : proficiency === "swords" ? 2 : weapon?.ranged ? 0 : 1,
+    enchanted,
   };
 }
 

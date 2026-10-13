@@ -9,8 +9,18 @@ import { characterSchema, createCharacter, type Character } from "@/rules/charac
 import { creationSchema, validateCreation, type CreationIssue } from "@/rules/creation";
 import { advancementSchema, applyAdvancement, validateAdvancement, type AdvancementIssue } from "@/rules/advancement";
 import { applyOperation, operationSchema } from "@/rules/operations";
+import { applyHeirlooms, heirContext } from "@/rules/heir";
 
 export type CreateResult = { issues: CreationIssue[] };
+
+/** The retiring hero an heir is created from (RLS: only characters the user can read). */
+async function loadParent(id: string) {
+  if (!z.uuid().safeParse(id).success) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.from("characters").select("data").eq("id", id).maybeSingle();
+  const parsed = characterSchema.safeParse(data?.data);
+  return parsed.success ? parsed.data : null;
+}
 
 export async function createCharacterAction(input: unknown): Promise<CreateResult> {
   const parsed = creationSchema.safeParse(input);
@@ -18,19 +28,24 @@ export async function createCharacterAction(input: unknown): Promise<CreateResul
     return { issues: parsed.error.issues.map((i) => ({ field: String(i.path[0] ?? ""), code: "invalid" })) };
   }
   const content = getCoreContent();
-  const issues = validateCreation(content, parsed.data);
+  const creation = parsed.data;
+  const parent = creation.heir ? await loadParent(creation.heir.of) : null;
+  if (creation.heir && !parent) return { issues: [{ field: "heir", code: "unknown" }] };
+  const heir = parent ? heirContext(content, parent) : undefined;
+  const issues = validateCreation(content, creation, heir);
   if (issues.length > 0) return { issues };
 
+  let character = createCharacter(content, creation, heir);
+  if (parent && creation.heir) character = applyHeirlooms(character, parent, creation.heir.heirlooms);
+
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("characters")
-    .insert({ data: createCharacter(content, parsed.data) })
-    .select("id")
-    .single();
+  const { data, error } = await supabase.from("characters").insert({ data: character }).select("id").single();
   if (error || !data) {
     console.error("insert character failed:", error?.message);
     return { issues: [{ field: "", code: "saveFailed" }] };
   }
+  // The retiring hero leaves active play; heirlooms have passed on.
+  if (creation.heir) await mutateCharacter(creation.heir.of, (c) => ({ ...c, retired: true }));
   revalidatePath("/characters");
   redirect(`/characters/${data.id}`);
 }

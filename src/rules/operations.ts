@@ -1,10 +1,14 @@
 import { z } from "zod";
 import type { CoreContent } from "@/content/schemas";
-import { SKILLS, type SkillId } from "./constants";
+import { ATTRIBUTES, SKILLS, STANDARDS_OF_LIVING, type SkillId } from "./constants";
 import { deriveStats, type Character } from "./character";
+import { HEIR_MAX_RESERVE, HEIR_READY, weaponAllowed } from "./creation";
+import { awaken, CURSE_IDS, equippedFamous, magicalItemSchema, validateFamousItem, type FamousItem } from "./treasure";
+import { striderStartingEye } from "./strider";
 
 const skillId = z.enum(SKILLS as [SkillId, ...SkillId[]]);
 const small = z.number().int().min(0).max(30);
+const gearId = z.string().regex(/^[a-z0-9-]+$/);
 
 export const operationSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("shortRest") }),
@@ -38,15 +42,54 @@ export const operationSchema = z.discriminatedUnion("type", [
         fellowshipFocus: z.string().max(80),
         journeyRole: z.enum(["", "guide", "hunter", "look-out", "scout"]),
         usefulItems: z.array(z.object({ name: z.string().trim().min(1).max(80), skill: skillId })).max(12),
+        striderMode: z.boolean(),
+        retired: z.boolean(),
       })
       .partial(),
   }),
+  // War gear found, bought or lost after creation (p. 49, 79).
+  z.object({ type: z.literal("addWeapon"), id: gearId }),
+  z.object({ type: z.literal("removeWeapon"), id: gearId }),
+  z.object({ type: z.literal("setArmour"), id: gearId.nullable() }),
+  z.object({ type: z.literal("setHelm"), value: z.boolean() }),
+  z.object({ type: z.literal("setShield"), id: gearId.nullable() }),
+  // Treasure (p. 158-169).
+  z.object({ type: z.literal("addTreasure"), points: z.number().int().min(1).max(1000), carried: z.boolean() }),
+  z.object({ type: z.literal("addMagicalItem"), item: magicalItemSchema, shadow: z.number().int().min(0).max(3).default(0) }),
+  z.object({
+    type: z.literal("updateMagicalItem"),
+    uid: z.string(),
+    patch: z
+      .object({
+        name: z.string().trim().min(1).max(80),
+        notes: z.string().max(1000),
+        carried: z.boolean(),
+        equipped: z.boolean(),
+        blessings: z.array(skillId).min(1).max(2),
+        curse: z.object({ id: z.enum(CURSE_IDS), attribute: z.enum(ATTRIBUTES).optional(), active: z.boolean() }).nullable(),
+      })
+      .partial(),
+  }),
+  z.object({ type: z.literal("removeMagicalItem"), uid: z.string() }),
+  /** Visit the Treasury: gift rewarded gear to awaken as many qualities (p. 164). */
+  z.object({ type: z.literal("treasury"), uid: z.string(), target: z.string() }),
+  // Raise an Heir (Yule undertaking, p. 56, 121).
+  z.object({ type: z.literal("raiseHeir"), name: z.string().trim().max(60).default(""), points: z.number().int().min(1).max(5) }),
 ]);
 
 export type Operation = z.infer<typeof operationSchema>;
 export type OperationResult = { character: Character; events: { code: string; params?: Record<string, string | number> }[] } | { error: string };
 
 const has = (c: Character, id: string) => c.virtues.some((v) => v.id === id);
+const standardRank = (s: string) => (STANDARDS_OF_LIVING as readonly string[]).indexOf(s);
+const hasRewards = (c: Character, target: string) => c.rewards.some((r) => r.target === target);
+
+/** Can this famous item be worn or wielded without doubling up a slot? */
+function slotFree(c: Character, item: FamousItem): boolean {
+  if (item.slot === "weapon") return true;
+  const ordinary = item.slot === "armour" ? c.gear.armour : item.slot === "helm" ? c.gear.helm : c.gear.shield;
+  return !ordinary && equippedFamous(c, item.slot).every((i) => i.uid === item.uid);
+}
 
 export function applyOperation(content: CoreContent, input: Character, op: Operation): OperationResult {
   const c: Character = structuredClone(input);
@@ -114,6 +157,10 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
       c.state.injury = "";
       c.state.injuryDays = 0;
       c.state.firstAidUsed = false;
+      // Treasure brought home no longer weighs on the hero.
+      c.state.carriedTreasure = 0;
+      // Strider Mode p. 13: Eye Awareness resets to its starting value.
+      if (c.striderMode) c.state.eyeAwareness = striderStartingEye(c);
       if (op.yule) {
         c.skillPoints += c.attributes.wits;
         events.push({ code: "yuleSkillPoints", params: { points: c.attributes.wits } });
@@ -155,6 +202,17 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
     }
     case "wound": {
       if (c.state.wounded || op.severity.kind === "grievous") {
+        // High Destiny (p. 82): the first deadly wound leaves the hero Wounded but alive, +2 maximum Hope.
+        if (has(c, "high-destiny") && !c.highDestinyUsed) {
+          c.highDestinyUsed = true;
+          if (!c.state.wounded) {
+            c.state.wounded = true;
+            c.state.injury = "moderate";
+            c.state.injuryDays = 0;
+          }
+          events.push({ code: "highDestiny" });
+          break;
+        }
         // p. 101: a second Wound or a Grievous Injury leaves the hero Dying at zero Endurance.
         c.state.endurance = 0;
         c.state.dying = true;
@@ -224,6 +282,137 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
       const { age, ...rest } = op.patch;
       Object.assign(c, rest);
       if (age !== undefined) c.age = age ?? undefined;
+      if (op.patch.striderMode !== undefined) {
+        const features = c.distinctiveFeatures.filter((f) => f !== "strider");
+        c.distinctiveFeatures = op.patch.striderMode ? [...features, "strider"] : features;
+      }
+      break;
+    }
+    case "addWeapon": {
+      const w = content.weapons.find((x) => x.id === op.id);
+      if (!w || w.id === "unarmed") return { error: "unknownItem" };
+      if (culture && !weaponAllowed(culture, w.id)) return { error: "forbiddenItem" };
+      if (c.gear.weapons.includes(w.id)) return { error: "alreadyCarried" };
+      if (c.gear.weapons.length >= 12) return { error: "tooManyItems" };
+      c.gear.weapons.push(w.id);
+      events.push({ code: "gearChanged" });
+      break;
+    }
+    case "removeWeapon": {
+      if (!c.gear.weapons.includes(op.id)) return { error: "unknownItem" };
+      // p. 79: items upgraded with Rewards enjoy 'plot immunity'.
+      if (hasRewards(c, op.id)) return { error: "itemHasReward" };
+      c.gear.weapons = c.gear.weapons.filter((w) => w !== op.id);
+      events.push({ code: "gearChanged" });
+      break;
+    }
+    case "setArmour":
+    case "setShield": {
+      const slot = op.type === "setArmour" ? "armour" : "shield";
+      const current = slot === "armour" ? c.gear.armour : c.gear.shield;
+      if (current === op.id) break;
+      if (current && hasRewards(c, slot)) return { error: "itemHasReward" };
+      if (op.id) {
+        const def = slot === "armour" ? content.armour.find((a) => a.id === op.id && a.kind === "armour") : content.shields.find((s) => s.id === op.id);
+        if (!def) return { error: "unknownItem" };
+        if (slot === "shield" && culture?.shieldsForbidden.includes(def.id)) return { error: "forbiddenItem" };
+        // p. 100: the better armour and shields need a minimum Standard of Living.
+        if (def.minStandard && standardRank(d.standardOfLiving) < standardRank(def.minStandard)) return { error: "standardTooLow" };
+        if (equippedFamous(c, slot).length) return { error: "slotOccupied" };
+      }
+      if (slot === "armour") c.gear.armour = op.id;
+      else c.gear.shield = op.id;
+      events.push({ code: "gearChanged" });
+      break;
+    }
+    case "setHelm": {
+      if (c.gear.helm === op.value) break;
+      if (!op.value && hasRewards(c, "helm")) return { error: "itemHasReward" };
+      if (op.value && equippedFamous(c, "helm").length) return { error: "slotOccupied" };
+      c.gear.helm = op.value;
+      events.push({ code: "gearChanged" });
+      break;
+    }
+    case "addTreasure": {
+      c.treasure += op.points;
+      if (op.carried) c.state.carriedTreasure += op.points;
+      events.push({ code: "treasureGained", params: { points: op.points } });
+      break;
+    }
+    case "addMagicalItem": {
+      const item = structuredClone(op.item);
+      if (c.magicalItems.some((i) => i.uid === item.uid)) return { error: "invalidItem" };
+      if (c.magicalItems.length >= 20) return { error: "tooManyItems" };
+      if (item.kind === "famous") {
+        if (validateFamousItem(content, item)) return { error: "invalidItem" };
+        // p. 164: only the first quality shows on discovery.
+        item.qualities = item.qualities.map((q, i) => ({ ...q, active: i === 0 }));
+        item.equipped = item.equipped && slotFree(c, item);
+      }
+      c.magicalItems.push(item);
+      events.push({ code: "itemFound", params: { name: item.name } });
+      if (op.shadow) {
+        // p. 159: treasure found on an Eye brings Greed Shadow.
+        const room = Math.max(0, d.maxHope - d.totalShadow);
+        const gained = Math.min(op.shadow, room);
+        c.state.shadow += gained;
+        events.push({ code: "shadowGained", params: { points: gained } });
+      }
+      break;
+    }
+    case "updateMagicalItem": {
+      const item = c.magicalItems.find((i) => i.uid === op.uid);
+      if (!item) return { error: "unknownItem" };
+      const { name, notes, carried, equipped, blessings, curse } = op.patch;
+      if (name !== undefined) item.name = name;
+      if (notes !== undefined) item.notes = notes;
+      if (curse !== undefined) item.curse = curse;
+      if (item.kind === "artefact") {
+        if (carried !== undefined) item.carried = carried;
+        if (blessings !== undefined) item.blessings = blessings;
+      } else if (equipped !== undefined) {
+        if (equipped && !slotFree(c, item)) return { error: "slotOccupied" };
+        item.equipped = equipped;
+      }
+      events.push({ code: "gearChanged" });
+      break;
+    }
+    case "removeMagicalItem": {
+      if (!c.magicalItems.some((i) => i.uid === op.uid)) return { error: "unknownItem" };
+      c.magicalItems = c.magicalItems.filter((i) => i.uid !== op.uid);
+      events.push({ code: "gearChanged" });
+      break;
+    }
+    case "treasury": {
+      const item = c.magicalItems.find((i): i is FamousItem => i.kind === "famous" && i.uid === op.uid);
+      if (!item) return { error: "unknownItem" };
+      const traded = c.rewards.filter((r) => r.target === op.target).length;
+      const dormant = item.qualities.filter((q) => !q.active).length;
+      if (!traded) return { error: "noRewardsToTrade" };
+      if (!dormant) return { error: "nothingDormant" };
+      // The rewarded gear stays behind as a cultural treasure.
+      c.rewards = c.rewards.filter((r) => r.target !== op.target);
+      if (op.target === "armour") c.gear.armour = null;
+      else if (op.target === "helm") c.gear.helm = false;
+      else if (op.target === "shield") c.gear.shield = null;
+      else c.gear.weapons = c.gear.weapons.filter((w) => w !== op.target);
+      const count = Math.min(traded, dormant);
+      awaken(item, count);
+      events.push({ code: "qualitiesAwakened", params: { name: item.name, count } });
+      break;
+    }
+    case "raiseHeir": {
+      if (!c.heir.name && !op.name) return { error: "heirNeedsName" };
+      const points = Math.min(op.points, HEIR_MAX_RESERVE - c.heir.reserve);
+      if (points <= 0) return { error: "heirReserveFull" };
+      if (c.treasure < points) return { error: "notEnoughTreasure" };
+      if (c.adventurePoints < points) return { error: "notEnoughAdventurePoints" };
+      c.treasure -= points;
+      c.state.carriedTreasure = Math.min(c.state.carriedTreasure, c.treasure);
+      c.adventurePoints -= points;
+      c.heir = { name: op.name || c.heir.name, reserve: c.heir.reserve + points };
+      events.push({ code: "heirRaised", params: { name: c.heir.name, reserve: c.heir.reserve } });
+      if (c.heir.reserve >= HEIR_READY) events.push({ code: "heirReady" });
       break;
     }
   }

@@ -3,6 +3,7 @@ import type { CoreContent } from "@/content/schemas";
 import { ATTRIBUTES, COMBAT_PROFICIENCIES, MAX_PROFICIENCY, MAX_SKILL, SKILLS, skillAttribute, type CombatProficiency, type SkillId } from "./constants";
 import { rewardChoiceSchema, virtueChoiceSchema } from "./creation";
 import type { Character } from "./character";
+import { awaken, type FamousItem } from "./treasure";
 
 // Core Rulebook p. 119: cost of reaching each new level/rank (index = new level).
 export const EXPERIENCE_COST = [0, 4, 8, 12, 20, 26, 30] as const;
@@ -18,6 +19,8 @@ export const advancementSchema = z.object({
   rank: z
     .discriminatedUnion("kind", [
       z.object({ kind: z.literal("valour"), reward: rewardChoiceSchema }),
+      /** p. 164: instead of a Reward, awaken the next quality of a Famous Weapon or Armour. */
+      z.object({ kind: z.literal("valourQuality"), uid: z.string() }),
       z.object({ kind: z.literal("wisdom"), virtue: virtueChoiceSchema }),
     ])
     .optional(),
@@ -26,12 +29,18 @@ export const advancementSchema = z.object({
 export type Advancement = z.infer<typeof advancementSchema>;
 export type AdvancementIssue = { field: string; code: string; params?: Record<string, string | number> };
 
+const rankRating = (c: Character, kind: NonNullable<Advancement["rank"]>["kind"]) => (kind === "wisdom" ? c.wisdom : c.valour);
+
 export function advancementCost(c: Character, a: Advancement) {
   const skillCost = a.skills.reduce((n, s) => n + (EXPERIENCE_COST[c.skills[s] + 1] ?? Infinity), 0);
   let adventureCost = a.proficiencies.reduce((n, p) => n + (EXPERIENCE_COST[c.proficiencies[p] + 1] ?? Infinity), 0);
-  if (a.rank) adventureCost += EXPERIENCE_COST[(a.rank.kind === "valour" ? c.valour : c.wisdom) + 1] ?? Infinity;
+  if (a.rank) adventureCost += EXPERIENCE_COST[rankRating(c, a.rank.kind) + 1] ?? Infinity;
   return { skillCost, adventureCost };
 }
+
+/** Famous items with a dormant quality that a new VALOUR rank could awaken. */
+export const dormantFamous = (c: Character) =>
+  c.magicalItems.filter((i): i is FamousItem => i.kind === "famous" && i.qualities.some((q) => !q.active));
 
 /** Virtues a hero may take on reaching WISDOM `newWisdom` (p. 80-81). */
 export function availableVirtues(content: CoreContent, c: Character, newWisdom: number) {
@@ -65,9 +74,11 @@ export function validateAdvancement(content: CoreContent, c: Character, a: Advan
 
   const rank = a.rank;
   if (rank) {
-    const current = rank.kind === "valour" ? c.valour : c.wisdom;
-    if (current >= MAX_RANK) issues.push({ field: "rank", code: "atMaximum", params: { id: rank.kind } });
-    if (rank.kind === "wisdom") {
+    const current = rankRating(c, rank.kind);
+    if (current >= MAX_RANK) issues.push({ field: "rank", code: "atMaximum", params: { id: rank.kind === "wisdom" ? "wisdom" : "valour" } });
+    if (rank.kind === "valourQuality") {
+      if (!dormantFamous(c).some((i) => i.uid === rank.uid)) issues.push({ field: "rank", code: "nothingDormant" });
+    } else if (rank.kind === "wisdom") {
       const allowed = availableVirtues(content, c, c.wisdom + 1).some((v) => v.id === rank.virtue.id);
       const problem = allowed ? validateVirtueChoice(content, rank.virtue) : "virtueNotAvailable";
       if (problem) issues.push({ field: "rank", code: problem });
@@ -101,6 +112,11 @@ export function applyAdvancement(c: Character, a: Advancement): Character {
   if (a.rank?.kind === "valour") {
     next.valour += 1;
     next.rewards.push(a.rank.reward);
+  } else if (a.rank?.kind === "valourQuality") {
+    next.valour += 1;
+    const uid = a.rank.uid;
+    const item = next.magicalItems.find((i): i is FamousItem => i.kind === "famous" && i.uid === uid);
+    if (item) awaken(item, 1);
   } else if (a.rank?.kind === "wisdom") {
     next.wisdom += 1;
     next.virtues.push(a.rank.virtue);

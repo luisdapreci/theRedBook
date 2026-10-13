@@ -5,7 +5,8 @@ import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent } from "@/content/schemas";
 import { ATTRIBUTES, COMBAT_PROFICIENCIES, MAX_PROFICIENCY, MAX_SKILL, SKILLS_BY_ATTRIBUTE, skillAttribute, type Attribute, type SkillId } from "@/rules/constants";
 import type { Character } from "@/rules/character";
-import { advancementCost, availableVirtues, EXPERIENCE_COST, MAX_RANK, SESSION_POINTS, validateAdvancement, type Advancement } from "@/rules/advancement";
+import { advancementCost, availableVirtues, dormantFamous, EXPERIENCE_COST, MAX_RANK, SESSION_POINTS, validateAdvancement, type Advancement } from "@/rules/advancement";
+import { qualityDef } from "@/rules/treasure";
 import { localName, localText } from "@/lib/localize";
 import { Chip, OptionCard, Section } from "@/components/ui/choice";
 import { advanceCharacter, awardPoints } from "@/app/characters/actions";
@@ -31,16 +32,26 @@ export function AdvancementPanel({
   const [rankKind, setRankKind] = useState<"" | "valour" | "wisdom">("");
   const [virtue, setVirtue] = useState<VirtueChoice>({ id: "" });
   const [reward, setReward] = useState({ id: "", target: "" });
+  /** Instead of a Reward: awaken the next quality of this famous item (p. 164). */
+  const [awakenUid, setAwakenUid] = useState("");
   const [error, setError] = useState(false);
   const [pending, startTransition] = useTransition();
+  const dormant = dormantFamous(character);
 
   const advancement: Advancement = useMemo(
     () => ({
       skills,
       proficiencies: profs,
-      rank: rankKind === "valour" ? { kind: "valour", reward } : rankKind === "wisdom" ? { kind: "wisdom", virtue } : undefined,
+      rank:
+        rankKind === "valour"
+          ? awakenUid
+            ? { kind: "valourQuality", uid: awakenUid }
+            : { kind: "valour", reward }
+          : rankKind === "wisdom"
+            ? { kind: "wisdom", virtue }
+            : undefined,
     }),
-    [skills, profs, rankKind, reward, virtue],
+    [skills, profs, rankKind, reward, virtue, awakenUid],
   );
   const cost = advancementCost(character, advancement);
   const issues = validateAdvancement(content, character, advancement);
@@ -52,6 +63,7 @@ export function AdvancementPanel({
     setRankKind("");
     setVirtue({ id: "" });
     setReward({ id: "", target: "" });
+    setAwakenUid("");
   };
 
   const award = (skill: number, adventure: number) =>
@@ -177,14 +189,32 @@ export function AdvancementPanel({
 
           {rankKind === "valour" && (
             <Section title={t("advancement.newReward")}>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {content.rewards.map((r) => (
-                  <OptionCard key={r.id} selected={reward.id === r.id} onClick={() => setReward({ id: r.id, target: "" })} title={localName(r, locale)}>
-                    {localText(r, locale)}
-                  </OptionCard>
-                ))}
-              </div>
-              {rewardDef && (
+              {dormant.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  <Chip selected={!awakenUid} onClick={() => setAwakenUid("")}>
+                    {t("advancement.takeReward")}
+                  </Chip>
+                  {dormant.map((item) => {
+                    const next = item.qualities.find((q) => !q.active)!;
+                    const def = qualityDef(content, next.id)?.def;
+                    return (
+                      <Chip key={item.uid} selected={awakenUid === item.uid} onClick={() => setAwakenUid(item.uid)}>
+                        {t("advancement.awaken", { item: item.name, quality: def ? localName(def, locale) : next.id })}
+                      </Chip>
+                    );
+                  })}
+                </div>
+              )}
+              {!awakenUid && (
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {content.rewards.map((r) => (
+                    <OptionCard key={r.id} selected={reward.id === r.id} onClick={() => setReward({ id: r.id, target: "" })} title={localName(r, locale)}>
+                      {localText(r, locale)}
+                    </OptionCard>
+                  ))}
+                </div>
+              )}
+              {rewardDef && !awakenUid && (
                 <select className="h-10 rounded-md border border-ink/30 bg-white/70 px-2" value={reward.target} onChange={(e) => setReward({ ...reward, target: e.target.value })}>
                   <option value="">{t("characters.wizard.rewardTarget")}</option>
                   {rewardTargets.map((x) => (

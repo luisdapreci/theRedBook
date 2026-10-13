@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent } from "@/content/schemas";
-import type { Character, Derived } from "@/rules/character";
+import { resolveWeapon, weaponRefs, type Character, type Derived } from "@/rules/character";
 import type { Operation } from "@/rules/operations";
 import type { ShadowSource } from "@/rules/rolls";
+import { STRIDER_FELLOWSHIP } from "@/rules/strider";
 import { localName, localText } from "@/lib/localize";
 import { Chip } from "@/components/ui/choice";
 import type { RollIntent } from "./roll-dialog";
@@ -27,13 +28,20 @@ type PanelProps = {
 export function CombatPanel({ character, derived, content, openRoll }: PanelProps) {
   const t = useTranslations("sheet");
   const locale = useLocale();
-  const [weaponId, setWeaponId] = useState(character.gear.weapons[0] ?? "dagger");
+  const refs = [...weaponRefs(character), "dagger", "unarmed"].filter((w, i, a) => a.indexOf(w) === i);
+  const [weaponId, setWeaponId] = useState(refs[0]);
   const [parry, setParry] = useState(0);
   const [might, setMight] = useState(1);
   const [twoHanded, setTwoHanded] = useState(false);
+  const [bane, setBane] = useState(false);
+  const [skirmish, setSkirmish] = useState(false);
   const [injury, setInjury] = useState(14);
-  const weapons = [...character.gear.weapons, "dagger", "unarmed"].filter((w, i, a) => a.indexOf(w) === i);
-  const weapon = content.weapons.find((w) => w.id === weaponId);
+  const resolved = resolveWeapon(content, character, weaponId);
+  const weapon = resolved?.def;
+  const label = (ref: string) => {
+    const r = resolveWeapon(content, character, ref);
+    return r?.famous ? `★ ${r.famous.name}` : r ? localName(r.def, locale) : ref;
+  };
 
   return (
     <section className={panel}>
@@ -42,14 +50,11 @@ export function CombatPanel({ character, derived, content, openRoll }: PanelProp
         <label className="flex flex-col">
           {t("combat.weapon")}
           <select className={input} value={weaponId} onChange={(e) => setWeaponId(e.target.value)}>
-            {weapons.map((w) => {
-              const def = content.weapons.find((x) => x.id === w);
-              return def ? (
-                <option key={w} value={w}>
-                  {localName(def, locale)}
-                </option>
-              ) : null;
-            })}
+            {refs.map((w) => (
+              <option key={w} value={w}>
+                {label(w)}
+              </option>
+            ))}
           </select>
         </label>
         <NumberField label={t("combat.targetParry")} value={parry} onChange={setParry} />
@@ -60,14 +65,26 @@ export function CombatPanel({ character, derived, content, openRoll }: PanelProp
             {t("combat.twoHanded")}
           </label>
         )}
+        {resolved?.famous && resolved.famous.banes.length > 0 && (
+          <label className="flex items-center gap-1 pb-2">
+            <input type="checkbox" className="h-4 w-4" checked={bane} onChange={(e) => setBane(e.target.checked)} />
+            {t("combat.bane")}
+          </label>
+        )}
+        {character.striderMode && weapon?.ranged && (
+          <label className="flex items-center gap-1 pb-2">
+            <input type="checkbox" className="h-4 w-4" checked={skirmish} onChange={(e) => setSkirmish(e.target.checked)} />
+            {t("combat.skirmish")}
+          </label>
+        )}
         <button
           type="button"
           className={primary}
           onClick={() =>
             openRoll({
-              request: { kind: "attack", weaponId, parry, targetMight: might, twoHanded },
+              request: { kind: "attack", weaponId, parry, targetMight: might, twoHanded, bane, skirmish: skirmish && Boolean(weapon?.ranged) },
               purpose: { kind: "plain" },
-              label: t("combat.attackWith", { weapon: weapon ? localName(weapon, locale) : weaponId }),
+              label: t("combat.attackWith", { weapon: label(weaponId) }),
             })
           }
         >
@@ -108,6 +125,7 @@ export function ShadowPanel({ character, derived, content, busy, run, openRoll }
       <h2 className="font-display text-xl">{t("shadow.title")}</h2>
       <p className="text-sm">
         {t("shadow.status", { shadow: character.state.shadow, scars: character.state.shadowScars, max: derived.maxHope })}
+        {derived.curseShadow > 0 && ` ${t("shadow.taint", { points: derived.curseShadow })}`}
       </p>
       <div className="mt-2 flex flex-wrap items-end gap-2 text-sm">
         <label className="flex flex-col">
@@ -156,6 +174,11 @@ export function ShadowPanel({ character, derived, content, busy, run, openRoll }
         <button type="button" className={btn} disabled={busy || !derived.illFavoured} onClick={() => confirm(t("shadow.confirmMadness")) && run({ type: "boutOfMadness" })}>
           {t("shadow.boutOfMadness")}
         </button>
+        {character.fellowshipFocus && !character.striderMode && (
+          <button type="button" className={btn} disabled={busy} onClick={() => run({ type: "gainShadow", points: 1, scars: 0 })} title={t("shadow.focusHelp")}>
+            {t("shadow.focusHarmed", { name: character.fellowshipFocus })}
+          </button>
+        )}
       </div>
       {calling && (
         <div className="mt-3 text-sm">
@@ -294,6 +317,7 @@ export function DetailsPanel({ character, derived, content, busy, run }: PanelPr
     travellingGear: character.travellingGear,
     notes: character.notes,
     usefulItems: character.usefulItems,
+    striderMode: character.striderMode,
   }));
   const sol = content.standardsOfLiving.find((s) => s.id === derived.standardOfLiving);
 
@@ -311,7 +335,11 @@ export function DetailsPanel({ character, derived, content, busy, run }: PanelPr
           <Item label={t("details.standard")} value={sol ? tt(`standards.${sol.id}`) : "—"} />
           <Item label={t("details.mount")} value={derived.mountVigour ? t("details.vigour", { vigour: derived.mountVigour }) : "—"} />
           <Item label={t("details.journeyRole")} value={character.journeyRole ? t(`roles.${character.journeyRole}`) : "—"} />
-          <Item label={t("details.fellowshipFocus")} value={character.fellowshipFocus || "—"} />
+          {character.striderMode ? (
+            <Item label={t("details.fellowshipScore")} value={t("details.striderFellowship", { value: STRIDER_FELLOWSHIP })} />
+          ) : (
+            <Item label={t("details.fellowshipFocus")} value={character.fellowshipFocus || "—"} />
+          )}
         </dl>
         {character.travellingGear && <p className="mt-2 whitespace-pre-wrap text-sm"><strong>{t("details.travellingGear")}:</strong> {character.travellingGear}</p>}
         {character.notes && <p className="mt-2 whitespace-pre-wrap text-sm"><strong>{t("details.notes")}:</strong> {character.notes}</p>}
@@ -342,7 +370,11 @@ export function DetailsPanel({ character, derived, content, busy, run }: PanelPr
         </label>
         <label className="flex flex-col sm:col-span-2">
           {t("details.fellowshipFocus")}
-          <input className={input} maxLength={80} value={draft.fellowshipFocus} onChange={(e) => setDraft({ ...draft, fellowshipFocus: e.target.value })} />
+          <input className={input} maxLength={80} value={draft.fellowshipFocus} disabled={draft.striderMode} onChange={(e) => setDraft({ ...draft, fellowshipFocus: e.target.value })} />
+        </label>
+        <label className="flex items-center gap-2 sm:col-span-2">
+          <input type="checkbox" className="h-4 w-4" checked={draft.striderMode} onChange={(e) => setDraft({ ...draft, striderMode: e.target.checked })} />
+          {t("details.striderMode")}
         </label>
         <label className="flex flex-col sm:col-span-2">
           {t("details.travellingGear")}

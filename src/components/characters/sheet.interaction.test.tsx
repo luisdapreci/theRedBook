@@ -26,7 +26,7 @@ vi.mock("@/app/characters/actions", () => ({
 
 afterEach(cleanup);
 
-function setup() {
+function setup(patch: (c: Character) => void = () => {}) {
   stored = createCharacter(content, {
     name: "Bell",
     cultureId: "hobbits",
@@ -47,6 +47,7 @@ function setup() {
     virtue: { id: "confidence" },
     reward: { id: "keen", target: "bow" },
   });
+  patch(stored);
   render(
     <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
       <CharacterSheet id="00000000-0000-0000-0000-000000000000" initial={stored} content={content} />
@@ -105,5 +106,57 @@ describe("character sheet interactions", () => {
     expect(within(dialog).getByText(/TN = STRENGTH TN/)).toBeTruthy();
     fireEvent.click(within(dialog).getByRole("button", { name: "Roll" }));
     expect(within(dialog).getByText(/Hit:|Miss\./)).toBeTruthy();
+  });
+
+  it("adds and removes war gear, keeping rewarded items", async () => {
+    setup();
+    fireEvent.click(screen.getByRole("button", { name: "Change gear" }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Add weapon" }), { target: { value: "spear" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add weapon" }));
+    await waitFor(() => expect(stored.gear.weapons).toContain("spear"));
+    expect((screen.getByRole("button", { name: "Remove Bow" }) as HTMLButtonElement).disabled).toBe(true);
+    const remove = screen.getByRole("button", { name: "Remove Short Sword" }) as HTMLButtonElement;
+    await waitFor(() => expect(remove.disabled).toBe(false));
+    fireEvent.click(remove);
+    await waitFor(() => expect(stored.gear.weapons).not.toContain("short-sword"));
+  });
+
+  it("records a blessed artefact and uses it on rolls", async () => {
+    setup();
+    fireEvent.click(screen.getByRole("button", { name: "Add item" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Name" }), { target: { value: "Horn of Rohan" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add to treasure" }));
+    await waitFor(() => expect(stored.magicalItems).toHaveLength(1));
+    expect(await screen.findByText(/Horn of Rohan added/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /^Awe/ }));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByText("Horn of Rohan (Blessing): +2d")).toBeTruthy();
+    expect(within(dialog).getByRole("button", { name: /Magical success/ })).toBeTruthy();
+  });
+
+  it("raises an heir at Yule", async () => {
+    setup((c) => {
+      c.adventurePoints = 5;
+    });
+    fireEvent.change(screen.getByRole("textbox", { name: "Heir's name" }), { target: { value: "Pippin" } });
+    fireEvent.change(screen.getByRole("combobox", { name: "Treasure + Adventure points" }), { target: { value: "3" } });
+    fireEvent.click(screen.getByRole("button", { name: "Raise an Heir (Yule)" }));
+    await waitFor(() => expect(stored.heir).toEqual({ name: "Pippin", reserve: 3 }));
+    expect(stored.adventurePoints).toBe(2);
+  });
+
+  it("offers Strider Mode tools", () => {
+    setup((c) => {
+      c.striderMode = true;
+      c.distinctiveFeatures.push("strider");
+    });
+    expect(screen.getByText("Strider Mode", { selector: "h2" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Ask the Telling Table" }));
+    expect(screen.getByText(/^(Yes|No)(,| \()/, { selector: "p" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /^Travel/ }));
+    const dialog = screen.getByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: /Journeying/ }));
+    expect(within(dialog).getByText("Strider, journeying: Inspired")).toBeTruthy();
+    expect(within(dialog).queryByRole("button", { name: /Focus/ })).toBeNull();
   });
 });

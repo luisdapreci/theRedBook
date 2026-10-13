@@ -8,14 +8,18 @@ import {
   baseAttributes,
   baseProficiencies,
   baseSkills,
-  PREVIOUS_EXPERIENCE_POINTS,
+  heirloomAllowance,
+  previousExperiencePoints,
   previousExperienceSpent,
+  startingStandard,
   validateCreation,
   weaponAllowed,
   type Creation,
   type CreationIssue,
+  type HeirContext,
 } from "@/rules/creation";
-import { createCharacter, deriveStats } from "@/rules/character";
+import { createCharacter, deriveStats, type Character } from "@/rules/character";
+import { heirContext } from "@/rules/heir";
 import { localName, localText } from "@/lib/localize";
 import { Chip, OptionCard, Section } from "@/components/ui/choice";
 import { createCharacterAction } from "@/app/characters/actions";
@@ -28,7 +32,7 @@ const STEP_FIELDS: Record<Step, string[]> = {
   attributes: ["kingsOfMenAttribute"],
   skills: ["cultureFavouredSkill", "cultureProficiency", "extraProficiency", "distinctiveFeatures"],
   calling: ["callingId", "callingFavouredSkills", "enemyLore"],
-  experience: ["previousExperience"],
+  experience: ["previousExperience", "heir"],
   gear: ["weapons", "armour", "shield", "usefulItems"],
   virtues: ["virtue", "reward"],
   review: ["name"],
@@ -38,7 +42,9 @@ const ENEMY_LORE = ["evil-men", "orcs", "spiders", "trolls", "wargs", "undead"] 
 const MAX_PE_SKILL = 4;
 const MAX_PE_PROFICIENCY = 3;
 
-function defaultsFor(culture: Culture): Creation {
+type Parent = { id: string; character: Character };
+
+function defaultsFor(culture: Culture, striderMode: boolean, parent?: Parent): Creation {
   const [first] = culture.combatProficiencyOptions;
   return {
     name: "",
@@ -59,25 +65,29 @@ function defaultsFor(culture: Culture): Creation {
     usefulItems: [],
     virtue: { id: "" },
     reward: { id: "", target: "" },
+    striderMode,
+    heir: parent ? { of: parent.id, heritageSkill: parent.character.favouredSkills[0], heirlooms: [] } : undefined,
   };
 }
 
-export function CreationWizard({ content }: { content: CoreContent }) {
+export function CreationWizard({ content, parent }: { content: CoreContent; parent?: Parent }) {
   const t = useTranslations();
   const locale = useLocale();
   const [step, setStep] = useState<Step>("culture");
+  const [strider, setStrider] = useState(parent?.character.striderMode ?? false);
   const [draft, setDraft] = useState<Creation | null>(null);
   const [serverIssues, setServerIssues] = useState<CreationIssue[]>([]);
   const [saving, startSaving] = useTransition();
+  const heir = useMemo(() => (parent ? heirContext(content, parent.character) : undefined), [content, parent]);
 
   const culture = draft ? content.cultures.find((c) => c.id === draft.cultureId) : undefined;
   const issues = useMemo(() => {
     if (!draft) return [{ field: "cultureId", code: "required" }] as CreationIssue[];
-    const list = validateCreation(content, draft);
+    const list = validateCreation(content, draft, heir);
     if (!draft.name.trim()) list.push({ field: "name", code: "required" });
     if (draft.distinctiveFeatures.length < 2) list.push({ field: "distinctiveFeatures", code: "required" });
     return list;
-  }, [content, draft]);
+  }, [content, draft, heir]);
 
   const stepIssues = (s: Step) => issues.filter((i) => STEP_FIELDS[s].includes(i.field));
   const index = STEPS.indexOf(step);
@@ -113,20 +123,36 @@ export function CreationWizard({ content }: { content: CoreContent }) {
       </ol>
 
       {step === "culture" && (
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {content.cultures.map((c) => (
-            <OptionCard
-              key={c.id}
-              selected={draft?.cultureId === c.id}
-              onClick={() => setDraft(defaultsFor(c))}
-              title={localName(c, locale)}
-            >
-              <strong>{localName(c.blessing, locale)}:</strong> {localText(c.blessing, locale)}
-              <div className="mt-1 text-xs text-ink/60">
-                {t(`terms.standards.${c.standardOfLiving}`)} · {t("characters.sourcePage", { page: c.source.page })}
-              </div>
-            </OptionCard>
-          ))}
+        <div className="flex flex-col gap-3">
+          <label className="flex items-start gap-2 rounded-lg border border-gold/50 bg-parchment-light p-3 text-sm">
+            <input
+              type="checkbox"
+              className="mt-0.5 h-5 w-5"
+              checked={strider}
+              onChange={(e) => {
+                setStrider(e.target.checked);
+                update({ striderMode: e.target.checked });
+              }}
+            />
+            <span>
+              <strong>{t("characters.wizard.strider")}</strong> — {t("characters.wizard.striderHelp")}
+            </span>
+          </label>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {content.cultures.map((c) => (
+              <OptionCard
+                key={c.id}
+                selected={draft?.cultureId === c.id}
+                onClick={() => setDraft(defaultsFor(c, strider, parent))}
+                title={localName(c, locale)}
+              >
+                <strong>{localName(c.blessing, locale)}:</strong> {localText(c.blessing, locale)}
+                <div className="mt-1 text-xs text-ink/60">
+                  {t(`terms.standards.${c.standardOfLiving}`)} · {t("characters.sourcePage", { page: c.source.page })}
+                </div>
+              </OptionCard>
+            ))}
+          </div>
         </div>
       )}
 
@@ -137,11 +163,16 @@ export function CreationWizard({ content }: { content: CoreContent }) {
         <SkillsStep content={content} culture={culture} draft={draft} update={update} />
       )}
       {draft && step === "calling" && <CallingStep content={content} draft={draft} update={update} />}
-      {draft && culture && step === "experience" && <ExperienceStep culture={culture} draft={draft} update={update} />}
-      {draft && culture && step === "gear" && <GearStep content={content} culture={culture} draft={draft} update={update} />}
+      {draft && culture && step === "experience" && (
+        <>
+          {parent && heir && <HeirStep content={content} parent={parent.character} heir={heir} draft={draft} update={update} />}
+          <ExperienceStep culture={culture} draft={draft} update={update} points={previousExperiencePoints(draft, heir)} />
+        </>
+      )}
+      {draft && culture && step === "gear" && <GearStep content={content} culture={culture} draft={draft} update={update} heir={heir} />}
       {draft && step === "virtues" && <VirtuesStep content={content} draft={draft} update={update} />}
       {draft && culture && step === "review" && (
-        <ReviewStep content={content} culture={culture} draft={draft} update={update} />
+        <ReviewStep content={content} culture={culture} draft={draft} update={update} heir={heir} />
       )}
 
       {[...stepIssues(step), ...serverIssues].length > 0 && draft && (
@@ -232,7 +263,7 @@ function AttributesStep({ culture, draft, update }: StepProps & { culture: Cultu
       <p className="text-sm">
         {ATTRIBUTES.map((a) => (
           <span key={a} className="mr-3">
-            {t(`terms.attributes.${a}`)} <strong>{attrs[a]}</strong> (TN {20 - attrs[a]})
+            {t(`terms.attributes.${a}`)} <strong>{attrs[a]}</strong> (TN {(draft.striderMode ? 18 : 20) - attrs[a]})
           </span>
         ))}
       </p>
@@ -356,12 +387,58 @@ function CallingStep({ content, draft, update }: StepProps & { content: CoreCont
   );
 }
 
-function ExperienceStep({ culture, draft, update }: StepProps & { culture: Culture }) {
+function HeirStep({ content, parent, heir, draft, update }: StepProps & { content: CoreContent; parent: Character; heir: HeirContext }) {
+  const t = useTranslations();
+  const locale = useLocale();
+  const choice = draft.heir!;
+  const allowance = heirloomAllowance(heir.reserve);
+  const label = (id: string) => {
+    const item = parent.magicalItems.find((i) => id.endsWith(`:${i.uid}`));
+    if (item) return item.name;
+    if (id === "armour") return localName(content.armour.find((a) => a.id === parent.gear.armour) ?? { name: id }, locale);
+    if (id === "helm") return t("characters.wizard.helm");
+    if (id === "shield") return localName(content.shields.find((s) => s.id === parent.gear.shield) ?? { name: id }, locale);
+    return localName(content.weapons.find((w) => w.id === id) ?? { name: id }, locale);
+  };
+  const toggle = (id: string) =>
+    update({
+      heir: { ...choice, heirlooms: choice.heirlooms.includes(id) ? choice.heirlooms.filter((h) => h !== id) : [...choice.heirlooms, id] },
+    });
+  return (
+    <div className="mb-4 flex flex-col gap-4">
+      <p className="text-sm">{t("characters.wizard.heirHelp", { name: parent.name, reserve: heir.reserve, standard: t(`terms.standards.${heir.standard}`) })}</p>
+      <Section title={t("characters.wizard.heritage")}>
+        <div className="flex flex-wrap gap-2">
+          {heir.favouredSkills.map((s) => (
+            <Chip key={s} selected={choice.heritageSkill === s} onClick={() => update({ heir: { ...choice, heritageSkill: s } })}>
+              {t(`terms.skills.${s}`)}
+            </Chip>
+          ))}
+        </div>
+      </Section>
+      <Section title={t("characters.wizard.heirlooms", { count: choice.heirlooms.length, max: allowance })}>
+        {heir.heirlooms.length === 0 || allowance === 0 ? (
+          <p className="text-sm text-ink/60">{t("characters.wizard.noHeirlooms")}</p>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {heir.heirlooms.map((id) => (
+              <Chip key={id} selected={choice.heirlooms.includes(id)} disabled={!choice.heirlooms.includes(id) && choice.heirlooms.length >= allowance} onClick={() => toggle(id)}>
+                {label(id)}
+              </Chip>
+            ))}
+          </div>
+        )}
+      </Section>
+    </div>
+  );
+}
+
+function ExperienceStep({ culture, draft, update, points }: StepProps & { culture: Culture; points: number }) {
   const t = useTranslations();
   const skills = baseSkills(culture);
   const profs = baseProficiencies(draft);
   const spent = previousExperienceSpent(culture, draft);
-  const left = PREVIOUS_EXPERIENCE_POINTS - spent;
+  const left = points - spent;
 
   const skillValue = (s: SkillId) => Math.max(skills[s], draft.skillRaises[s] ?? 0);
   const profValue = (p: CombatProficiency) => Math.max(profs[p], draft.proficiencyRaises[p] ?? 0);
@@ -371,7 +448,7 @@ function ExperienceStep({ culture, draft, update }: StepProps & { culture: Cultu
   return (
     <div className="flex flex-col gap-4">
       <p className={`font-display text-lg ${left < 0 ? "text-blood" : ""}`}>
-        {t("characters.wizard.pointsLeft", { left, max: PREVIOUS_EXPERIENCE_POINTS })}
+        {t("characters.wizard.pointsLeft", { left, max: points })}
       </p>
       <div className="grid grid-cols-1 gap-x-6 sm:grid-cols-3">
         {ATTRIBUTES.map((a) => (
@@ -428,12 +505,12 @@ function RatingRow({ label, value, min, max, onChange }: { label: string; value:
   );
 }
 
-function GearStep({ content, culture, draft, update }: StepProps & { content: CoreContent; culture: Culture }) {
+function GearStep({ content, culture, draft, update, heir }: StepProps & { content: CoreContent; culture: Culture; heir?: HeirContext }) {
   const t = useTranslations();
   const locale = useLocale();
   const profs = { ...baseProficiencies(draft) };
   for (const [p, v] of Object.entries(draft.proficiencyRaises) as [CombatProficiency, number][]) profs[p] = Math.max(profs[p], v);
-  const sol = content.standardsOfLiving.find((s) => s.id === culture.standardOfLiving)!;
+  const sol = content.standardsOfLiving.find((s) => s.id === startingStandard(culture, draft, heir))!;
 
   const weaponFor = (p: CombatProficiency) =>
     draft.weapons.find((id) => content.weapons.find((w) => w.id === id)?.proficiency === p) ?? "";
@@ -603,16 +680,16 @@ function VirtuesStep({ content, draft, update }: StepProps & { content: CoreCont
   );
 }
 
-function ReviewStep({ content, culture, draft, update }: StepProps & { content: CoreContent; culture: Culture }) {
+function ReviewStep({ content, culture, draft, update, heir }: StepProps & { content: CoreContent; culture: Culture; heir?: HeirContext }) {
   const t = useTranslations();
   const preview = useMemo(() => {
     try {
-      const c = createCharacter(content, draft);
+      const c = createCharacter(content, draft, heir);
       return { c, d: deriveStats(content, c) };
     } catch {
       return null;
     }
-  }, [content, draft]);
+  }, [content, draft, heir]);
   const names = culture.names;
   const suggest = () => {
     const pool = [...names.male, ...names.female];

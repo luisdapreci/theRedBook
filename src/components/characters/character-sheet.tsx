@@ -9,12 +9,15 @@ import { rollTest } from "@/rules/dice";
 import { woundSeverity } from "@/rules/rolls";
 import type { Operation } from "@/rules/operations";
 import { localName, localText } from "@/lib/localize";
-import { deleteCharacter, runCharacterOperation, updateCharacterState, type OperationEvent } from "@/app/characters/actions";
+import { awardPoints, deleteCharacter, runCharacterOperation, updateCharacterState, type OperationEvent } from "@/app/characters/actions";
 import { createClient } from "@/lib/supabase/client";
 import { postRoll } from "@/lib/roll-log";
 import { AdvancementPanel } from "./advancement-panel";
 import { RollDialog, type RollIntent } from "./roll-dialog";
 import { CombatPanel, DetailsPanel, RecoveryPanel, ShadowPanel, WoundsPanel } from "./sheet-panels";
+import { GearPanel } from "./gear-panel";
+import { HeirPanel, TreasurePanel } from "./treasure-panel";
+import { StriderPanel } from "./strider-panel";
 
 type State = Character["state"];
 
@@ -84,6 +87,15 @@ export function CharacterSheet({
     run({ type: "wound", severity: woundSeverity(severityRoll.featKept!) });
   };
 
+  const award = (skill: number, adventure: number) =>
+    startOperation(async () => {
+      await flushPending();
+      const res = await awardPoints(id, { skill, adventure });
+      setSaveError(!res.ok);
+      if (res.character) setCharacter(res.character);
+      setEvents([{ code: "pointsAwarded", params: { skill, adventure } }]);
+    });
+
   const openSkill = (skill: SkillId) =>
     setIntent({ request: { kind: "skill", skill }, purpose: { kind: "plain" }, label: t(`terms.skills.${skill}`) });
 
@@ -110,6 +122,8 @@ export function CharacterSheet({
           )}
           {character.state.dying && <Badge>{ts("dying")}</Badge>}
           {character.succumbed && <Badge>{ts("succumbed")}</Badge>}
+          {character.striderMode && <Badge>{ts("striderBadge")}</Badge>}
+          {character.retired && <Badge>{ts("retired")}</Badge>}
         </div>
       </header>
 
@@ -212,6 +226,9 @@ export function CharacterSheet({
         <ShadowPanel character={character} derived={d} content={content} busy={busy} run={run} openRoll={setIntent} />
         <WoundsPanel character={character} derived={d} content={content} busy={busy} run={run} openRoll={setIntent} onTakeWound={takeWound} />
         <RecoveryPanel character={character} derived={d} content={content} busy={busy} run={run} openRoll={setIntent} />
+        {character.striderMode && (
+          <StriderPanel character={character} content={content} busy={busy} onEye={(v) => patchState({ eyeAwareness: Math.max(0, v) })} onAward={award} />
+        )}
       </div>
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -224,43 +241,7 @@ export function CharacterSheet({
               </li>
             ))}
           </ul>
-          <h3 className="mb-1 mt-3 font-display">{t("characters.warGear")}</h3>
-          <ul className="text-sm">
-            {character.gear.weapons.map((wid) => {
-              const w = content.weapons.find((x) => x.id === wid);
-              if (!w) return null;
-              const rewards = character.rewards.filter((r) => r.target === wid);
-              return (
-                <li key={wid} className="border-b border-ink/10 py-1">
-                  <strong>{localName(w, locale)}</strong>{" "}
-                  {t("characters.weaponStats", {
-                    damage: w.damage + (rewards.some((r) => r.id === "grievous") ? 1 : 0),
-                    injury: [w.injury, w.injury2h].filter((x) => x != null).map((x) => x! + (rewards.some((r) => r.id === "fell") ? 2 : 0)).join("/") || "—",
-                    load: w.load,
-                  })}
-                  {rewards.length > 0 && <span className="text-gold"> · {rewards.map((r) => localName(content.rewards.find((x) => x.id === r.id)!, locale)).join(", ")}</span>}
-                </li>
-              );
-            })}
-            {character.gear.armour && (
-              <li className="border-b border-ink/10 py-1">
-                {localName(content.armour.find((a) => a.id === character.gear.armour)!, locale)}
-                <RewardTags character={character} target="armour" content={content} locale={locale} />
-              </li>
-            )}
-            {character.gear.helm && (
-              <li className="border-b border-ink/10 py-1">
-                {t("characters.wizard.helm")}
-                <RewardTags character={character} target="helm" content={content} locale={locale} />
-              </li>
-            )}
-            {character.gear.shield && (
-              <li className="border-b border-ink/10 py-1">
-                {localName(content.shields.find((s) => s.id === character.gear.shield)!, locale)}
-                <RewardTags character={character} target="shield" content={content} locale={locale} />
-              </li>
-            )}
-          </ul>
+          <GearPanel character={character} derived={d} content={content} busy={busy} run={run} />
         </div>
         <div>
           <h2 className="mb-2 font-display text-xl">{t("characters.traits")}</h2>
@@ -316,7 +297,12 @@ export function CharacterSheet({
         </div>
       </section>
 
-      <DetailsPanel key={JSON.stringify([character.name, character.notes, character.treasure, character.usefulItems])} character={character} derived={d} content={content} busy={busy} run={run} openRoll={setIntent} />
+      <DetailsPanel key={JSON.stringify([character.name, character.notes, character.treasure, character.usefulItems, character.striderMode])} character={character} derived={d} content={content} busy={busy} run={run} openRoll={setIntent} />
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <TreasurePanel character={character} derived={d} content={content} busy={busy} run={run} onCarried={(v) => patchState({ carriedTreasure: Math.max(0, v) })} />
+        <HeirPanel id={id} character={character} busy={busy} run={run} />
+      </div>
 
       <AdvancementPanel id={id} character={character} content={content} onChange={setCharacter} />
 
@@ -353,16 +339,11 @@ export function CharacterSheet({
           }}
           onOperation={run}
           onWound={takeWound}
+          onEye={(delta) => patchState({ eyeAwareness: Math.max(0, character.state.eyeAwareness + delta) })}
         />
       )}
     </div>
   );
-}
-
-function RewardTags({ character, target, content, locale }: { character: Character; target: string; content: CoreContent; locale: string }) {
-  const rewards = character.rewards.filter((r) => r.target === target);
-  if (!rewards.length) return null;
-  return <span className="text-gold"> · {rewards.map((r) => localName(content.rewards.find((x) => x.id === r.id)!, locale)).join(", ")}</span>;
 }
 
 function Badge({ children }: { children: React.ReactNode }) {
