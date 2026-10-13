@@ -21,6 +21,10 @@
     "welcome": "Well met, {name}.",
     "comingSoon": "Coming soon",
     "modules": {
+      "campaigns": {
+        "title": "Campaigns",
+        "description": "Gather the Company, share rolls, track Fellowship."
+      },
       "characters": {
         "title": "Characters",
         "description": "Build heroes and keep their sheets up to date."
@@ -85,7 +89,10 @@
       "extraordinary": "Extraordinary success"
     },
     "history": "Recent rolls",
-    "clear": "Clear"
+    "clear": "Clear",
+    "shareTo": "Share with",
+    "dontShare": "Only me",
+    "noRolls": "No rolls yet."
   },
   "terms": {
     "attributes": { "strength": "Strength", "heart": "Heart", "wits": "Wits" },
@@ -98,6 +105,42 @@
     "proficiencies": { "axes": "Axes", "bows": "Bows", "spears": "Spears", "swords": "Swords", "brawling": "Brawling" },
     "standards": { "poor": "Poor", "frugal": "Frugal", "common": "Common", "prosperous": "Prosperous", "rich": "Rich", "very-rich": "Very Rich" },
     "enemies": { "evil-men": "Evil Men", "orcs": "Orcs", "spiders": "Spiders", "trolls": "Trolls", "wargs": "Wargs", "undead": "Undead" }
+  },
+  "campaigns": {
+    "title": "Campaigns",
+    "empty": "You are not part of any campaign yet.",
+    "create": "Start a campaign",
+    "createHelp": "You become its Loremaster and get a join code for your players.",
+    "namePlaceholder": "e.g. Tales of Eriador",
+    "createButton": "Create",
+    "join": "Join a campaign",
+    "joinHelp": "Enter the 8-character code your Loremaster shared.",
+    "joinButton": "Join",
+    "errors": {
+      "invalid": "Check what you typed.",
+      "notFound": "No campaign has that code.",
+      "failed": "Something went wrong. Try again."
+    },
+    "roles": { "loremaster": "Loremaster", "player": "Player" },
+    "joinCode": "Join code",
+    "fellowship": "Fellowship",
+    "fellowshipMax": "Fellowship rating",
+    "eyeAwareness": "Eye Awareness",
+    "when": "Season & year",
+    "season": "Season",
+    "year": "Year",
+    "seasons": { "spring": "Spring", "summer": "Summer", "autumn": "Autumn", "winter": "Winter" },
+    "company": "The Company",
+    "online": "Online",
+    "offline": "Offline",
+    "noCharacter": "No hero chosen yet.",
+    "myCharacter": "Your hero in this campaign",
+    "none": "None",
+    "rollLog": "Roll log",
+    "delete": "Delete campaign",
+    "leave": "Leave campaign",
+    "confirmDelete": "Delete {name} for everyone? This cannot be undone.",
+    "confirmLeave": "Leave {name}?"
   },
   "characters": {
     "title": "Characters",

@@ -9,10 +9,22 @@ import { rollTest } from "@/rules/dice";
 import { localName, localText } from "@/lib/localize";
 import { ResultCard, type DiceT, type RollEntry } from "@/components/dice/dice-roller";
 import { deleteCharacter, updateCharacterState } from "@/app/characters/actions";
+import { createClient } from "@/lib/supabase/client";
+import { postRoll } from "@/lib/roll-log";
 
 type State = Character["state"];
 
-export function CharacterSheet({ id, initial, content }: { id: string; initial: Character; content: CoreContent }) {
+export function CharacterSheet({
+  id,
+  initial,
+  content,
+  campaignIds = [],
+}: {
+  id: string;
+  initial: Character;
+  content: CoreContent;
+  campaignIds?: string[];
+}) {
   const t = useTranslations();
   const td = useTranslations("dice");
   const locale = useLocale();
@@ -55,7 +67,13 @@ export function CharacterSheet({ id, initial, content }: { id: string; initial: 
       miserable: d.miserable,
     };
     rollCount.current += 1;
-    setLastRoll({ id: rollCount.current, options, result: rollTest(options) });
+    const result = rollTest(options);
+    setLastRoll({ id: rollCount.current, options, result });
+    if (campaignIds.length > 0) {
+      const supabase = createClient();
+      const label = t(`terms.skills.${skill}`) + (hopeSpent ? ` (+${td("spendHope")})` : "");
+      for (const campaignId of campaignIds) void postRoll(supabase, { campaignId, characterId: id, label, options, result });
+    }
     if (hopeSpent) {
       patchState({ hope: character.state.hope - 1 });
       setSpendHope(false);

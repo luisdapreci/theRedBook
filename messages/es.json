@@ -21,6 +21,10 @@
     "welcome": "Bien hallado, {name}.",
     "comingSoon": "Próximamente",
     "modules": {
+      "campaigns": {
+        "title": "Campañas",
+        "description": "Reúne a la Compañía, comparte tiradas y lleva la Comunidad."
+      },
       "characters": {
         "title": "Personajes",
         "description": "Crea héroes y mantén sus hojas al día."
@@ -85,7 +89,10 @@
       "extraordinary": "Éxito extraordinario"
     },
     "history": "Tiradas recientes",
-    "clear": "Borrar"
+    "clear": "Borrar",
+    "shareTo": "Compartir con",
+    "dontShare": "Solo yo",
+    "noRolls": "Aún no hay tiradas."
   },
   "terms": {
     "attributes": { "strength": "Fuerza", "heart": "Corazón", "wits": "Ingenio" },
@@ -98,6 +105,42 @@
     "proficiencies": { "axes": "Hachas", "bows": "Arcos", "spears": "Lanzas", "swords": "Espadas", "brawling": "Pelea" },
     "standards": { "poor": "Pobre", "frugal": "Frugal", "common": "Común", "prosperous": "Próspero", "rich": "Rico", "very-rich": "Muy rico" },
     "enemies": { "evil-men": "Hombres malvados", "orcs": "Orcos", "spiders": "Arañas", "trolls": "Trolls", "wargs": "Huargos", "undead": "No muertos" }
+  },
+  "campaigns": {
+    "title": "Campañas",
+    "empty": "Aún no participas en ninguna campaña.",
+    "create": "Iniciar una campaña",
+    "createHelp": "Serás su Maestro del Saber y obtendrás un código para tus jugadores.",
+    "namePlaceholder": "p. ej. Relatos de Eriador",
+    "createButton": "Crear",
+    "join": "Unirse a una campaña",
+    "joinHelp": "Introduce el código de 8 caracteres que te dio tu Maestro del Saber.",
+    "joinButton": "Unirse",
+    "errors": {
+      "invalid": "Revisa lo que escribiste.",
+      "notFound": "Ninguna campaña tiene ese código.",
+      "failed": "Algo salió mal. Inténtalo de nuevo."
+    },
+    "roles": { "loremaster": "Maestro del Saber", "player": "Jugador" },
+    "joinCode": "Código",
+    "fellowship": "Comunidad",
+    "fellowshipMax": "Puntuación de Comunidad",
+    "eyeAwareness": "Atención del Ojo",
+    "when": "Estación y año",
+    "season": "Estación",
+    "year": "Año",
+    "seasons": { "spring": "Primavera", "summer": "Verano", "autumn": "Otoño", "winter": "Invierno" },
+    "company": "La Compañía",
+    "online": "Conectado",
+    "offline": "Desconectado",
+    "noCharacter": "Aún no ha elegido héroe.",
+    "myCharacter": "Tu héroe en esta campaña",
+    "none": "Ninguno",
+    "rollLog": "Registro de tiradas",
+    "delete": "Eliminar campaña",
+    "leave": "Abandonar campaña",
+    "confirmDelete": "¿Eliminar {name} para todos? No se puede deshacer.",
+    "confirmLeave": "¿Abandonar {name}?"
   },
   "characters": {
     "title": "Personajes",

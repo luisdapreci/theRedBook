@@ -13,7 +13,18 @@ async function load(id: string) {
   const supabase = await createClient();
   const { data } = await supabase.from("characters").select("id, data").eq("id", id).maybeSingle();
   const parsed = characterSchema.safeParse(data?.data);
-  return parsed.success ? { id: data!.id as string, character: parsed.data } : null;
+  if (!parsed.success) return null;
+  const { data: claims } = await supabase.auth.getClaims();
+  const { data: memberships } = await supabase
+    .from("campaign_members")
+    .select("campaign_id")
+    .eq("character_id", id)
+    .eq("user_id", claims?.claims?.sub ?? "");
+  return {
+    id: data!.id as string,
+    character: parsed.data,
+    campaignIds: (memberships ?? []).map((m) => m.campaign_id as string),
+  };
 }
 
 export async function generateMetadata({ params }: PageProps<"/characters/[id]">): Promise<Metadata> {
@@ -28,7 +39,7 @@ export default async function CharacterPage({ params }: PageProps<"/characters/[
     <>
       <AppHeader />
       <main className="mx-auto w-full max-w-4xl flex-1 p-4">
-        <CharacterSheet id={row.id} initial={row.character} content={getCoreContent()} />
+        <CharacterSheet id={row.id} initial={row.character} content={getCoreContent()} campaignIds={row.campaignIds} />
       </main>
     </>
   );

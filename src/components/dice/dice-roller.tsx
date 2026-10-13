@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { rollTest, successDiceCount, type RollOptions, type RollResult } from "@/rules/dice";
+import { createClient } from "@/lib/supabase/client";
+import { postRoll } from "@/lib/roll-log";
 import { FeatDie, SuccessDie } from "./die-face";
 
 export type RollEntry = { id: number; options: RollOptions; result: RollResult };
@@ -19,11 +21,12 @@ const TOGGLES = [
   "magical",
 ] as const;
 
-export function DiceRoller() {
+export function DiceRoller({ campaigns = [] }: { campaigns?: { id: string; name: string }[] }) {
   const t = useTranslations("dice");
   const [options, setOptions] = useState<RollOptions>({ rating: 2 });
   const [tnText, setTnText] = useState("14");
   const [history, setHistory] = useState<Entry[]>([]);
+  const [shareTo, setShareTo] = useState(campaigns[0]?.id ?? "");
 
   const set = <K extends keyof RollOptions>(key: K, value: RollOptions[K]) =>
     setOptions((o) => ({ ...o, [key]: value }));
@@ -31,7 +34,11 @@ export function DiceRoller() {
   const doRoll = () => {
     const tn = Number.parseInt(tnText, 10);
     const opts = { ...options, tn: Number.isFinite(tn) ? tn : undefined };
-    setHistory((h) => [{ id: Date.now(), options: opts, result: rollTest(opts) }, ...h].slice(0, 20));
+    const result = rollTest(opts);
+    setHistory((h) => [{ id: Date.now(), options: opts, result }, ...h].slice(0, 20));
+    if (shareTo) {
+      void postRoll(createClient(), { campaignId: shareTo, label: t("title"), options: opts, result });
+    }
   };
 
   const [latest, ...older] = history;
@@ -64,6 +71,20 @@ export function DiceRoller() {
             onChange={(v) => set("side", v ? "shadow" : "hero")}
           />
         </fieldset>
+
+        {campaigns.length > 0 && (
+          <label className="col-span-2 flex items-center gap-2 text-sm">
+            {t("shareTo")}
+            <select value={shareTo} onChange={(e) => setShareTo(e.target.value)} className="h-9 flex-1 rounded-md border border-ink/30 bg-white/70 px-2">
+              <option value="">{t("dontShare")}</option>
+              {campaigns.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
 
         <button
           type="button"
