@@ -200,6 +200,12 @@ export const patronSchema = namedText.extend({
   source: sourceRef,
 });
 
+/** Example Revelation episodes (p. 173), rolled on a d10 by the Loremaster. */
+export const revelationSchema = namedText.extend({
+  effect: z.enum(["none", "penalty", "council", "shadow", "weary"]),
+  source: sourceRef,
+});
+
 export const coreContentSchema = z.object({
   cultures: z.array(cultureSchema),
   callings: z.array(callingSchema),
@@ -215,6 +221,7 @@ export const coreContentSchema = z.object({
   strider: striderTablesSchema,
   adversaries: z.array(adversarySchema),
   patrons: z.array(patronSchema),
+  revelations: z.array(revelationSchema).length(10),
 });
 
 export type CoreContent = z.infer<typeof coreContentSchema>;
@@ -232,4 +239,5 @@ export type Craftsmanship = (typeof CRAFTSMANSHIPS)[number];
 export type StriderTables = z.infer<typeof striderTablesSchema>;
 export type Adversary = z.infer<typeof adversarySchema>;
 export type Patron = z.infer<typeof patronSchema>;
+export type Revelation = z.infer<typeof revelationSchema>;
 export type AdversaryAttack = Adversary["attacks"][number];

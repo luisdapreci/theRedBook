@@ -81,6 +81,7 @@ describe("CampaignHub", () => {
     expect(html).toContain("The Road Goes Ever On");
     expect(html).toContain("Run Fellowship Phase");
     expect(html).toContain("Company actions");
+    expect(html).toContain("Eye of Mordor");
   });
 
   it("hides the join code and Eye Awareness from players", () => {
@@ -91,6 +92,7 @@ describe("CampaignHub", () => {
     expect(html).toContain("Gandalf the Grey");
     expect(html).not.toContain("Run Fellowship Phase");
     expect(html).not.toContain("Company actions");
+    expect(html).not.toContain("Eye of Mordor");
   });
 });
 

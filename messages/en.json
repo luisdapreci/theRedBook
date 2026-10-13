@@ -696,6 +696,27 @@
       }
     }
   },
+  "eye": {
+    "title": "Eye of Mordor",
+    "tracking": "Track Eye Awareness",
+    "trackingHelp": "Optional rules. When on, heroes' Eye results and Shadow gained outside combat raise Eye Awareness automatically.",
+    "hidden": "Eye Awareness {eye} / Hunt threshold {threshold}: hidden",
+    "revealed": "Eye Awareness {eye} / Hunt threshold {threshold}: revealed! Play a Revelation episode.",
+    "starting": "Starting score: {total}",
+    "startingParts": "culture {culture} + VALOUR 4+ {valour} + famous gear {famous}",
+    "reset": "Reset to starting",
+    "raiseHelp": "+1 per Eye rolled and per Shadow point gained outside combat; +1 to +3 for displays of magic.",
+    "region": "Region",
+    "regions": { "border": "Border Land ({value})", "wild": "Wild Land ({value})", "dark": "Dark Land ({value})" },
+    "modifiers": { "blessing": "Wizard's blessing ({value})", "discreet": "Discreet ({value})", "renown": "Great renown ({value})", "hunted": "Hunted ({value})" },
+    "rollRevelation": "Roll a Revelation episode",
+    "episode": "Revelation episode",
+    "hero": "Hero",
+    "applyShadow": "Shadow test: 3 (Greed)",
+    "shadowQueued": "{name} must make a Shadow test (3, Greed).",
+    "failed": "Could not save the change.",
+    "played": "Episode played: reset Eye Awareness"
+  },
   "company": {
     "title": "Company actions",
     "shortRest": "Short rest for all",

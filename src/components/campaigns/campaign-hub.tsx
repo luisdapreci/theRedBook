@@ -18,6 +18,7 @@ import { CombatTracker } from "./combat-tracker";
 import { ActivitiesPanel } from "./activities-panel";
 import { FellowshipPanel } from "./fellowship-panel";
 import { CompanyPanel } from "./company-panel";
+import { EyePanel } from "./eye-panel";
 
 export type HubMember = {
   userId: string;
@@ -204,6 +205,18 @@ export function CampaignHub({ campaign, me, members, initialRolls, myCharacters,
         })}
         content={content}
       />
+
+      {isLm && (
+        <EyePanel
+          state={state}
+          patchState={patchState}
+          party={members.flatMap((m) => {
+            const character = m.characterId ? characters.get(m.characterId) : undefined;
+            return character && m.characterId ? [{ id: m.characterId, name: character.name, character }] : [];
+          })}
+          content={content}
+        />
+      )}
 
       <ActivitiesPanel
         campaignId={campaign.id}

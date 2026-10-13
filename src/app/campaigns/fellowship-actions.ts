@@ -5,6 +5,7 @@ import { getCoreContent } from "@/content";
 import { createClient } from "@/lib/supabase/server";
 import type { CampaignState } from "@/lib/campaign";
 import { fellowshipRating, phaseEffects, phasePlanSchema, validatePlan } from "@/rules/fellowship";
+import { startingEye } from "@/rules/eye";
 import { applyToHeroes, loremasterCampaign } from "./hero-updates";
 
 const uuid = z.uuid();
@@ -46,6 +47,8 @@ export async function runFellowshipPhase(campaignId: string, input: unknown): Pr
     // Songs can be sung again in the next Adventuring Phase (p. 123).
     songs: [...state.songs.map((s) => ({ ...s, used: false })), ...effects.songs].slice(-40),
     year: plan.data.yule ? state.year + 1 : state.year,
+    // p. 172: Eye Awareness starts again from the starting score in the next Adventuring Phase.
+    eyeAwareness: startingEye(heroes.map((h) => h.character)).total,
     phases: [
       ...state.phases,
       { year: state.year, season: state.season, yule: plan.data.yule, undertakings: plan.data.picks.map((p) => ({ id: p.id, by: p.by, free: p.free })) },
@@ -87,4 +90,12 @@ export async function spendFellowship(campaignId: string, points: number): Promi
   const { data, error } = await supabase.rpc("spend_fellowship", { cid: campaignId, points });
   if (error || data === null) return { ok: false };
   return { ok: true, left: data as number };
+}
+
+/** A player's Eye result or Shadow gain outside combat raises Eye Awareness (p. 170); ignored unless the Loremaster tracks it. */
+export async function raiseEyeAwareness(campaignId: string, points: number): Promise<{ ok: boolean }> {
+  if (!uuid.safeParse(campaignId).success || !Number.isInteger(points) || points < 1 || points > 10) return { ok: false };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("raise_eye_awareness", { cid: campaignId, points });
+  return { ok: !error && data === true };
 }

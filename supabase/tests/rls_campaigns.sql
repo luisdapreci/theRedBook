@@ -160,6 +160,19 @@ begin
   select (state->>'fellowship')::int into n from public.campaigns where id = cid;
   assert n = 1, 'pool is 1';
 
+  -- Eye Awareness: members raise it only while the Loremaster tracks it
+  perform set_config('request.jwt.claims', json_build_object('sub', pl, 'role', 'authenticated')::text, true);
+  assert not public.raise_eye_awareness(cid, 1), 'not tracked: no change';
+  perform set_config('request.jwt.claims', json_build_object('sub', lm, 'role', 'authenticated')::text, true);
+  update public.campaigns set state = state || '{"eyeTracking": true, "eyeAwareness": 3}' where id = cid;
+  perform set_config('request.jwt.claims', json_build_object('sub', pl, 'role', 'authenticated')::text, true);
+  assert public.raise_eye_awareness(cid, 2), 'player raises Eye Awareness';
+  perform set_config('request.jwt.claims', json_build_object('sub', outsider, 'role', 'authenticated')::text, true);
+  assert not public.raise_eye_awareness(cid, 1), 'outsider cannot';
+  perform set_config('request.jwt.claims', json_build_object('sub', lm, 'role', 'authenticated')::text, true);
+  select (state->>'eyeAwareness')::int into n from public.campaigns where id = cid;
+  assert n = 5, 'Eye Awareness is 5';
+
   raise exception 'RLS_OK';
 end;
 $$;

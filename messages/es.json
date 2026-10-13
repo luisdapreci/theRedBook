@@ -696,6 +696,27 @@
       }
     }
   },
+  "eye": {
+    "title": "El Ojo de Mordor",
+    "tracking": "Llevar la cuenta de la Atención del Ojo",
+    "trackingHelp": "Reglas opcionales. Si está activo, los Ojos sacados por los héroes y la Sombra ganada fuera de combate suben la Atención del Ojo automáticamente.",
+    "hidden": "Atención del Ojo {eye} / Umbral de Caza {threshold}: ocultos",
+    "revealed": "Atención del Ojo {eye} / Umbral de Caza {threshold}: ¡revelados! Juega un episodio de Revelación.",
+    "starting": "Puntuación inicial: {total}",
+    "startingParts": "cultura {culture} + VALOR 4+ {valour} + equipo famoso {famous}",
+    "reset": "Volver a la inicial",
+    "raiseHelp": "+1 por cada Ojo y por cada punto de Sombra ganado fuera de combate; de +1 a +3 por exhibiciones de magia.",
+    "region": "Región",
+    "regions": { "border": "Tierra fronteriza ({value})", "wild": "Tierra salvaje ({value})", "dark": "Tierra oscura ({value})" },
+    "modifiers": { "blessing": "Bendición de un Mago ({value})", "discreet": "Discretos ({value})", "renown": "Gran renombre ({value})", "hunted": "Perseguidos ({value})" },
+    "rollRevelation": "Tirar un episodio de Revelación",
+    "episode": "Episodio de Revelación",
+    "hero": "Héroe",
+    "applyShadow": "Prueba de Sombra: 3 (Codicia)",
+    "shadowQueued": "{name} debe hacer una prueba de Sombra (3, Codicia).",
+    "failed": "No se pudo guardar el cambio.",
+    "played": "Episodio jugado: reiniciar la Atención del Ojo"
+  },
   "company": {
     "title": "Acciones de la Compañía",
     "shortRest": "Descanso corto para todos",

@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent } from "@/content/schemas";
 import { ATTRIBUTES, COMBAT_PROFICIENCIES, SKILLS_BY_ATTRIBUTE, type SkillId } from "@/rules/constants";
 import { deriveStats, type Character } from "@/rules/character";
-import { rollTest } from "@/rules/dice";
+import { EYE, rollTest } from "@/rules/dice";
 import { woundSeverity } from "@/rules/rolls";
 import type { Operation } from "@/rules/operations";
 import { localName, localText } from "@/lib/localize";
@@ -19,7 +19,7 @@ import { CombatPanel } from "./combat-panel";
 import { useCampaignEncounter } from "./use-encounter";
 import { runEncounterAction } from "@/app/campaigns/encounter-actions";
 import { runActivityAction } from "@/app/campaigns/activity-actions";
-import { spendFellowship } from "@/app/campaigns/fellowship-actions";
+import { raiseEyeAwareness, spendFellowship } from "@/app/campaigns/fellowship-actions";
 import type { EncounterAction } from "@/rules/combat";
 import type { ActivityKind } from "@/rules/activities";
 import { LIMITED_VIRTUES, virtueUsesLeft, type LimitedVirtue } from "@/rules/virtues";
@@ -83,6 +83,12 @@ export function CharacterSheet({
     }, 600);
   };
 
+  // p. 170: outside combat, an Eye on a roll or Shadow gained raises the Company's Eye Awareness.
+  const raiseEye = (points: number) => {
+    if (points <= 0 || active || character.striderMode || !campaign?.state.eyeTracking) return;
+    for (const campaignId of campaignIds) void raiseEyeAwareness(campaignId, Math.min(points, 10));
+  };
+
   const run = (op: Operation) =>
     startOperation(async () => {
       await flushPending();
@@ -90,6 +96,7 @@ export function CharacterSheet({
       setSaveError(!res.ok && !res.error);
       if (res.character) setCharacter(res.character);
       setEvents(res.error ? [{ code: `error.${res.error}` }] : (res.events ?? []));
+      raiseEye((res.events ?? []).reduce((n, e) => n + (e.code === "shadowGained" ? Number(e.params?.points ?? 0) : 0), 0));
     });
 
   const onEncounter = (action: EncounterAction) => {
@@ -395,6 +402,7 @@ export function CharacterSheet({
               if (intent.request.snakeLike && intent.target) onEncounter({ type: "consumeSnakeLike", uid: intent.target.uid });
             }
             if (campaignIds.length > 0) {
+              if (result.featKept === EYE && intent.request.kind !== "attack" && intent.request.kind !== "protection") raiseEye(1);
               const supabase = createClient();
               for (const campaignId of campaignIds) void postRoll(supabase, { campaignId, characterId: id, label, options, result });
             }
