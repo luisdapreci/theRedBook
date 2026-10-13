@@ -1,0 +1,54 @@
+{
+  "app": {
+    "name": "The Red Book Companion",
+    "tagline": "Un compañero para el juego de rol El Anillo Único"
+  },
+  "nav": {
+    "home": "Inicio",
+    "signOut": "Cerrar sesión",
+    "language": "Idioma"
+  },
+  "login": {
+    "title": "Entra en el Libro Rojo",
+    "description": "Inicia sesión con el correo al que te invitó tu Maestro del Saber. Te enviaremos un enlace mágico.",
+    "email": "Correo electrónico",
+    "submit": "Enviar enlace mágico",
+    "sent": "Si este correo está registrado, el enlace mágico va en camino. Revisa tu bandeja de entrada.",
+    "invalidEmail": "Introduce un correo electrónico válido.",
+    "linkError": "El enlace de acceso no es válido o ha caducado. Solicita uno nuevo."
+  },
+  "home": {
+    "welcome": "Bien hallado, {name}.",
+    "comingSoon": "Próximamente",
+    "modules": {
+      "characters": {
+        "title": "Personajes",
+        "description": "Crea héroes y mantén sus hojas al día."
+      },
+      "dice": {
+        "title": "Dados",
+        "description": "Dados de Proeza y de Éxito, Esperanza y registro de tiradas compartido."
+      },
+      "compendium": {
+        "title": "Compendio",
+        "description": "Busca reglas, estados y tablas."
+      },
+      "combat": {
+        "title": "Combate",
+        "description": "Posiciones, enfrentamientos y adversarios."
+      },
+      "journeys": {
+        "title": "Viajes y Consejos",
+        "description": "Planifica rutas, asigna funciones y tira eventos."
+      },
+      "fellowship": {
+        "title": "Comunidad",
+        "description": "Fase de Comunidad, empresas y Modo Montaraz."
+      },
+      "soundboard": {
+        "title": "Música",
+        "description": "Música y ambientación para el Maestro del Saber."
+      }
+    }
+  }
+}

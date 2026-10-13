@@ -1,0 +1,54 @@
+{
+  "app": {
+    "name": "The Red Book Companion",
+    "tagline": "A companion for The One Ring roleplaying game"
+  },
+  "nav": {
+    "home": "Home",
+    "signOut": "Sign out",
+    "language": "Language"
+  },
+  "login": {
+    "title": "Enter the Red Book",
+    "description": "Sign in with the email your Loremaster invited. We'll send you a magic link.",
+    "email": "Email",
+    "submit": "Send magic link",
+    "sent": "If this email is registered, a magic link is on its way. Check your inbox.",
+    "invalidEmail": "Please enter a valid email address.",
+    "linkError": "That sign-in link is invalid or has expired. Request a new one."
+  },
+  "home": {
+    "welcome": "Well met, {name}.",
+    "comingSoon": "Coming soon",
+    "modules": {
+      "characters": {
+        "title": "Characters",
+        "description": "Build heroes and keep their sheets up to date."
+      },
+      "dice": {
+        "title": "Dice",
+        "description": "Feat and Success dice, Hope, and a shared roll log."
+      },
+      "compendium": {
+        "title": "Compendium",
+        "description": "Search rules, conditions and tables."
+      },
+      "combat": {
+        "title": "Combat",
+        "description": "Stances, engagement and adversaries."
+      },
+      "journeys": {
+        "title": "Journeys & Councils",
+        "description": "Plan routes, assign roles, roll events."
+      },
+      "fellowship": {
+        "title": "Fellowship",
+        "description": "Fellowship phase, undertakings and Strider Mode."
+      },
+      "soundboard": {
+        "title": "Soundboard",
+        "description": "Music and ambience cues for the Loremaster."
+      }
+    }
+  }
+}
