@@ -1,0 +1,140 @@
+import { z } from "zod";
+import { COMBAT_PROFICIENCIES, SKILLS, STANDARDS_OF_LIVING } from "@/rules/constants";
+
+const skillId = z.enum(SKILLS as [string, ...string[]]);
+const proficiency = z.enum(COMBAT_PROFICIENCIES);
+const standard = z.enum(STANDARDS_OF_LIVING);
+const id = z.string().regex(/^[a-z0-9-]+$/);
+const rating = z.number().int().min(0).max(7);
+
+export const sourceRef = z.object({ book: z.string(), page: z.number().int().positive() });
+
+/** Optional Spanish overrides for translatable fields. */
+const es = z.object({ name: z.string().optional(), text: z.string().optional() }).optional();
+
+const namedText = z.object({ id, name: z.string(), text: z.string(), es });
+
+export const cultureSchema = z.object({
+  id,
+  name: z.string(),
+  source: sourceRef,
+  es,
+  blessing: namedText,
+  limitations: z.array(namedText).default([]),
+  standardOfLiving: standard,
+  attributeSets: z
+    .array(z.object({ strength: rating, heart: rating, wits: rating }))
+    .length(6),
+  derived: z.object({ endurance: z.number().int(), hope: z.number().int(), parry: z.number().int() }),
+  skills: z.record(skillId, rating).refine((s) => Object.keys(s).length === SKILLS.length, "all 18 skills"),
+  favouredSkillOptions: z.tuple([skillId, skillId]),
+  combatProficiencyOptions: z.tuple([proficiency, proficiency]),
+  distinctiveFeatures: z.array(id).length(8),
+  /** Weapon ids this culture cannot use, or the exhaustive list it can. */
+  weaponsForbidden: z.array(id).default([]),
+  weaponsAllowed: z.array(id).optional(),
+  shieldsForbidden: z.array(id).default([]),
+  adventuringAge: z.string(),
+  names: z.object({
+    male: z.array(z.string()),
+    female: z.array(z.string()),
+    family: z.array(z.string()).optional(),
+  }),
+});
+
+export const callingSchema = z.object({
+  id,
+  name: z.string(),
+  source: sourceRef,
+  es,
+  text: z.string(),
+  favouredSkills: z.tuple([skillId, skillId, skillId]),
+  feature: namedText,
+  shadowPath: namedText,
+});
+
+export const distinctiveFeatureSchema = namedText.extend({ source: sourceRef });
+
+export const weaponSchema = z.object({
+  id,
+  name: z.string(),
+  es,
+  damage: z.number().int(),
+  /** Injury TN; for versatile weapons this is the one-handed value. */
+  injury: z.number().int().nullable(),
+  injury2h: z.number().int().optional(),
+  load: z.number().int(),
+  proficiency: z.union([proficiency, z.literal("brawling")]),
+  grip: z.enum(["one-handed", "two-handed", "versatile"]),
+  thrown: z.boolean().default(false),
+  ranged: z.boolean().default(false),
+  noPiercingBlow: z.boolean().default(false),
+  source: sourceRef,
+});
+
+export const armourSchema = z.object({
+  id,
+  name: z.string(),
+  es,
+  kind: z.enum(["armour", "helm"]),
+  protection: z.number().int(),
+  load: z.number().int(),
+  type: z.enum(["leather", "mail", "headgear"]),
+  minStandard: standard.nullable(),
+  source: sourceRef,
+});
+
+export const shieldSchema = z.object({
+  id,
+  name: z.string(),
+  es,
+  parry: z.number().int(),
+  load: z.number().int(),
+  minStandard: standard.nullable(),
+  source: sourceRef,
+});
+
+export const virtueSchema = namedText.extend({
+  source: sourceRef,
+  /** Generic virtues are available at creation; cultural ones from WISDOM 2. */
+  culture: id.nullable(),
+});
+
+export const rewardSchema = namedText.extend({
+  source: sourceRef,
+  appliesTo: z.array(z.enum(["weapon", "armour", "helm", "shield"])).min(1),
+});
+
+export const standardOfLivingSchema = z.object({
+  id: standard,
+  name: z.string(),
+  es,
+  treasure: z.number().int(),
+  usefulItems: z.number().int(),
+  mountVigour: z.number().int(),
+  text: z.string(),
+  source: sourceRef,
+});
+
+export const coreContentSchema = z.object({
+  cultures: z.array(cultureSchema),
+  callings: z.array(callingSchema),
+  distinctiveFeatures: z.array(distinctiveFeatureSchema),
+  weapons: z.array(weaponSchema),
+  armour: z.array(armourSchema),
+  shields: z.array(shieldSchema),
+  virtues: z.array(virtueSchema),
+  rewards: z.array(rewardSchema),
+  standardsOfLiving: z.array(standardOfLivingSchema),
+});
+
+export type CoreContent = z.infer<typeof coreContentSchema>;
+export type Culture = z.infer<typeof cultureSchema>;
+export type Calling = z.infer<typeof callingSchema>;
+export type DistinctiveFeature = z.infer<typeof distinctiveFeatureSchema>;
+export type Weapon = z.infer<typeof weaponSchema>;
+export type Armour = z.infer<typeof armourSchema>;
+export type Shield = z.infer<typeof shieldSchema>;
+export type Virtue = z.infer<typeof virtueSchema>;
+export type Reward = z.infer<typeof rewardSchema>;
+export type StandardOfLivingEntry = z.infer<typeof standardOfLivingSchema>;

@@ -1,0 +1,219 @@
+import { z } from "zod";
+import {
+  ATTRIBUTES,
+  COMBAT_PROFICIENCIES,
+  SKILLS,
+  STANDARDS_OF_LIVING,
+  type Attribute,
+  type CombatProficiency,
+  type SkillId,
+  type StandardOfLiving,
+} from "./constants";
+import type { CoreContent, Culture } from "@/content/schemas";
+
+// Core Rulebook p. 46: previous experience costs per level reached.
+export const SKILL_LEVEL_COST = [0, 1, 2, 3, 5] as const;
+export const PROFICIENCY_LEVEL_COST = [0, 2, 4, 6] as const;
+export const PREVIOUS_EXPERIENCE_POINTS = 10;
+
+const skillId = z.enum(SKILLS as [SkillId, ...SkillId[]]);
+const attribute = z.enum(ATTRIBUTES);
+const proficiency = z.enum(COMBAT_PROFICIENCIES);
+
+export const virtueChoiceSchema = z.object({
+  id: z.string(),
+  skills: z.array(skillId).optional(),
+  attribute: attribute.optional(),
+});
+
+export const rewardChoiceSchema = z.object({
+  id: z.string(),
+  /** "armour" | "helm" | "shield" or a weapon id. */
+  target: z.string(),
+});
+
+export const usefulItemSchema = z.object({ name: z.string().min(1).max(80), skill: skillId });
+
+/** Choices made in the creation wizard; everything else is derived from them. */
+export const creationSchema = z.object({
+  name: z.string().trim().min(1).max(60),
+  age: z.number().int().min(1).max(999).optional(),
+  cultureId: z.string(),
+  attributeSet: z.number().int().min(0).max(5),
+  kingsOfMenAttribute: attribute.optional(),
+  cultureFavouredSkill: skillId,
+  cultureProficiency: proficiency,
+  extraProficiency: proficiency,
+  distinctiveFeatures: z.array(z.string()).length(2),
+  callingId: z.string(),
+  callingFavouredSkills: z.array(skillId).length(2),
+  enemyLore: z.enum(["evil-men", "orcs", "spiders", "trolls", "wargs", "undead"]).optional(),
+  skillRaises: z.partialRecord(skillId, z.number().int().min(0).max(4)).default({}),
+  proficiencyRaises: z.partialRecord(proficiency, z.number().int().min(0).max(3)).default({}),
+  weapons: z.array(z.string()).max(4),
+  armour: z.string().nullable(),
+  helm: z.boolean(),
+  shield: z.string().nullable(),
+  usefulItems: z.array(usefulItemSchema).max(4),
+  virtue: virtueChoiceSchema,
+  reward: rewardChoiceSchema,
+});
+
+export type Creation = z.infer<typeof creationSchema>;
+
+export type CreationIssue = { field: string; code: string; params?: Record<string, string | number> };
+
+export function baseAttributes(culture: Culture, c: Pick<Creation, "attributeSet" | "kingsOfMenAttribute">) {
+  const attrs = { ...culture.attributeSets[c.attributeSet] };
+  if (culture.blessing.id === "kings-of-men" && c.kingsOfMenAttribute) attrs[c.kingsOfMenAttribute] += 1;
+  return attrs as Record<Attribute, number>;
+}
+
+/** Cost to raise a rating from `from` to `to` using a per-level cost table. */
+export function raiseCost(table: readonly number[], from: number, to: number): number {
+  let cost = 0;
+  for (let level = from + 1; level <= to; level++) {
+    const step = table[level];
+    if (step === undefined) return Number.POSITIVE_INFINITY;
+    cost += step;
+  }
+  return cost;
+}
+
+export function baseSkills(culture: Culture) {
+  return culture.skills as Record<SkillId, number>;
+}
+
+export function baseProficiencies(c: Pick<Creation, "cultureProficiency" | "extraProficiency">) {
+  const p = Object.fromEntries(COMBAT_PROFICIENCIES.map((x) => [x, 0])) as Record<CombatProficiency, number>;
+  p[c.cultureProficiency] = 2;
+  if (c.extraProficiency !== c.cultureProficiency) p[c.extraProficiency] = 1;
+  return p;
+}
+
+export function previousExperienceSpent(culture: Culture, c: Creation): number {
+  const skills = baseSkills(culture);
+  const profs = baseProficiencies(c);
+  let spent = 0;
+  for (const [s, to] of Object.entries(c.skillRaises) as [SkillId, number][]) {
+    if (to > skills[s]) spent += raiseCost(SKILL_LEVEL_COST, skills[s], to);
+  }
+  for (const [p, to] of Object.entries(c.proficiencyRaises) as [CombatProficiency, number][]) {
+    if (to > profs[p]) spent += raiseCost(PROFICIENCY_LEVEL_COST, profs[p], to);
+  }
+  return spent;
+}
+
+export function finalSkills(culture: Culture, c: Creation) {
+  const out = { ...baseSkills(culture) };
+  for (const [s, to] of Object.entries(c.skillRaises) as [SkillId, number][]) out[s] = Math.max(out[s], to);
+  return out;
+}
+
+export function finalProficiencies(c: Creation) {
+  const out = baseProficiencies(c);
+  for (const [p, to] of Object.entries(c.proficiencyRaises) as [CombatProficiency, number][]) out[p] = Math.max(out[p], to);
+  return out;
+}
+
+const standardRank = (s: StandardOfLiving) => STANDARDS_OF_LIVING.indexOf(s);
+
+export function weaponAllowed(culture: Culture, weaponId: string): boolean {
+  if (culture.weaponsAllowed) return culture.weaponsAllowed.includes(weaponId);
+  return !culture.weaponsForbidden.includes(weaponId);
+}
+
+export function validateCreation(content: CoreContent, c: Creation): CreationIssue[] {
+  const issues: CreationIssue[] = [];
+  const culture = content.cultures.find((x) => x.id === c.cultureId);
+  const calling = content.callings.find((x) => x.id === c.callingId);
+  if (!culture) return [{ field: "cultureId", code: "unknown" }];
+  if (!calling) issues.push({ field: "callingId", code: "unknown" });
+
+  if (culture.blessing.id === "kings-of-men" && !c.kingsOfMenAttribute) {
+    issues.push({ field: "kingsOfMenAttribute", code: "required" });
+  }
+  if (!culture.favouredSkillOptions.includes(c.cultureFavouredSkill)) {
+    issues.push({ field: "cultureFavouredSkill", code: "notAnOption" });
+  }
+  if (!culture.combatProficiencyOptions.includes(c.cultureProficiency)) {
+    issues.push({ field: "cultureProficiency", code: "notAnOption" });
+  }
+  if (c.extraProficiency === c.cultureProficiency) {
+    issues.push({ field: "extraProficiency", code: "duplicate" });
+  }
+  if (new Set(c.distinctiveFeatures).size !== 2 || !c.distinctiveFeatures.every((f) => culture.distinctiveFeatures.includes(f))) {
+    issues.push({ field: "distinctiveFeatures", code: "notAnOption" });
+  }
+  if (calling) {
+    const ok = new Set(c.callingFavouredSkills).size === 2 && c.callingFavouredSkills.every((s) => calling.favouredSkills.includes(s));
+    if (!ok) issues.push({ field: "callingFavouredSkills", code: "notAnOption" });
+    if (calling.feature.id === "enemy-lore" && !c.enemyLore) issues.push({ field: "enemyLore", code: "required" });
+  }
+
+  const spent = previousExperienceSpent(culture, c);
+  if (spent > PREVIOUS_EXPERIENCE_POINTS) {
+    issues.push({ field: "previousExperience", code: "overspent", params: { spent, max: PREVIOUS_EXPERIENCE_POINTS } });
+  }
+
+  const profs = finalProficiencies(c);
+  const seen = new Set<string>();
+  for (const id of c.weapons) {
+    const w = content.weapons.find((x) => x.id === id);
+    if (!w) {
+      issues.push({ field: "weapons", code: "unknown", params: { id } });
+      continue;
+    }
+    if (!weaponAllowed(culture, id)) issues.push({ field: "weapons", code: "forbidden", params: { id } });
+    if (w.proficiency === "brawling" || profs[w.proficiency] === 0) {
+      issues.push({ field: "weapons", code: "noProficiency", params: { id } });
+    } else if (seen.has(w.proficiency)) {
+      issues.push({ field: "weapons", code: "onePerProficiency", params: { proficiency: w.proficiency } });
+    }
+    if (w.proficiency !== "brawling") seen.add(w.proficiency);
+  }
+
+  const standard = culture.standardOfLiving;
+  if (c.armour) {
+    const a = content.armour.find((x) => x.id === c.armour && x.kind === "armour");
+    if (!a) issues.push({ field: "armour", code: "unknown" });
+    else if (a.minStandard && standardRank(standard) < standardRank(a.minStandard)) {
+      issues.push({ field: "armour", code: "standardOfLiving", params: { required: a.minStandard } });
+    }
+  }
+  if (c.shield) {
+    const s = content.shields.find((x) => x.id === c.shield);
+    if (!s) issues.push({ field: "shield", code: "unknown" });
+    else {
+      if (culture.shieldsForbidden.includes(s.id)) issues.push({ field: "shield", code: "forbidden" });
+      if (s.minStandard && standardRank(standard) < standardRank(s.minStandard)) {
+        issues.push({ field: "shield", code: "standardOfLiving", params: { required: s.minStandard } });
+      }
+    }
+  }
+
+  const sol = content.standardsOfLiving.find((x) => x.id === standard);
+  if (sol && c.usefulItems.length > sol.usefulItems) {
+    issues.push({ field: "usefulItems", code: "tooMany", params: { max: sol.usefulItems } });
+  }
+
+  const virtue = content.virtues.find((v) => v.id === c.virtue.id && v.culture === null);
+  if (!virtue) issues.push({ field: "virtue", code: "unknown" });
+  else if (virtue.id === "mastery" && new Set(c.virtue.skills ?? []).size !== 2) {
+    issues.push({ field: "virtue", code: "masteryNeedsTwoSkills" });
+  } else if (virtue.id === "prowess" && !c.virtue.attribute) {
+    issues.push({ field: "virtue", code: "prowessNeedsAttribute" });
+  }
+
+  const reward = content.rewards.find((r) => r.id === c.reward.id);
+  if (!reward) issues.push({ field: "reward", code: "unknown" });
+  else {
+    const t = c.reward.target;
+    const kind = t === "armour" || t === "helm" || t === "shield" ? t : "weapon";
+    const present =
+      (kind === "armour" && c.armour) || (kind === "helm" && c.helm) || (kind === "shield" && c.shield) || (kind === "weapon" && c.weapons.includes(t));
+    if (!reward.appliesTo.includes(kind) || !present) issues.push({ field: "reward", code: "invalidTarget" });
+  }
+
+  return issues;
+}

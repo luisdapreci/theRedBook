@@ -1,0 +1,62 @@
+[
+  {
+    "id": "captain",
+    "name": "Captain",
+    "es": { "name": "Capitán" },
+    "source": { "book": "core", "page": 44 },
+    "text": "You have chosen to put your judgement to the service of others, to guide them in this dark hour.",
+    "favouredSkills": ["battle", "enhearten", "persuade"],
+    "feature": { "id": "leadership", "name": "Leadership", "text": "You possess the ability to direct others to action. When under pressure, other people naturally turn to you for guidance." },
+    "shadowPath": { "id": "lure-of-power", "name": "Lure of Power", "text": "Power is the quintessential temptation, and provides the Shadow with an easy way to win the hearts of those who desire it." }
+  },
+  {
+    "id": "champion",
+    "name": "Champion",
+    "es": { "name": "Campeón" },
+    "source": { "book": "core", "page": 44 },
+    "text": "You deem that there is but one way to oppose the return of the Shadow, and that it is to conquer it by strength of arms.",
+    "favouredSkills": ["athletics", "awe", "hunting"],
+    "feature": { "id": "enemy-lore", "name": "Enemy-lore", "text": "Choose the type of enemies it applies to: Evil Men, Orcs, Spiders, Trolls, Wargs, or Undead. You know their characteristics, habits, strengths, and weaknesses." },
+    "shadowPath": { "id": "curse-of-vengeance", "name": "Curse of Vengeance", "text": "Those who live by the sword are ever tempted to draw it when their will is thwarted or their honour impugned." }
+  },
+  {
+    "id": "messenger",
+    "name": "Messenger",
+    "es": { "name": "Mensajero" },
+    "source": { "book": "core", "page": 45 },
+    "text": "You have decided that it is your duty to travel to distant lands, carrying tidings and warning people of the coming danger.",
+    "favouredSkills": ["courtesy", "song", "travel"],
+    "feature": { "id": "folk-lore", "name": "Folk-lore", "text": "You possess some knowledge of the traditional customs, beliefs, and stories of the various communities of the Free Peoples." },
+    "shadowPath": { "id": "wandering-madness", "name": "Wandering-madness", "text": "Travelling afar carries the risk of never finding a place to fight for." }
+  },
+  {
+    "id": "scholar",
+    "name": "Scholar",
+    "es": { "name": "Erudito" },
+    "source": { "book": "core", "page": 45 },
+    "text": "For you, knowledge makes the wild world a less threatening place.",
+    "favouredSkills": ["craft", "lore", "riddle"],
+    "feature": { "id": "rhymes-of-lore", "name": "Rhymes of Lore", "text": "Short verses created by many Cultures to help them remember significant facts from ancient history." },
+    "shadowPath": { "id": "lure-of-secrets", "name": "Lure of Secrets", "text": "Secrets are dangerous, as the very desire of uncovering them may corrupt the heart." }
+  },
+  {
+    "id": "treasure-hunter",
+    "name": "Treasure Hunter",
+    "es": { "name": "Cazador de Tesoros" },
+    "source": { "book": "core", "page": 45 },
+    "text": "You seek to recover what is lost, even when it means braving unspeakable dangers.",
+    "favouredSkills": ["explore", "scan", "stealth"],
+    "feature": { "id": "burglary", "name": "Burglary", "text": "Pickpocketing, lock picking and, in general, any shadowy way to get hold of the possessions of others or access protected areas." },
+    "shadowPath": { "id": "dragon-sickness", "name": "Dragon-sickness", "text": "As the Shadow tightens its grip, the world shrinks around them and their closely guarded possessions." }
+  },
+  {
+    "id": "warden",
+    "name": "Warden",
+    "es": { "name": "Guardián" },
+    "source": { "book": "core", "page": 46 },
+    "text": "You have sworn to defend all who cannot defend themselves.",
+    "favouredSkills": ["awareness", "healing", "insight"],
+    "feature": { "id": "shadow-lore", "name": "Shadow-lore", "text": "You have recognised the hidden thread unifying most of what is malicious, dark, and terrible in Middle-earth." },
+    "shadowPath": { "id": "path-of-despair", "name": "Path of Despair", "text": "Self-doubt is often the way that the Shadow chooses to reach the heart of those who oppose it." }
+  }
+]

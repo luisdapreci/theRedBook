@@ -1,0 +1,141 @@
+import { describe, expect, it } from "vitest";
+import { getCoreContent } from "@/content";
+import { createCharacter, deriveStats } from "./character";
+import { previousExperienceSpent, raiseCost, SKILL_LEVEL_COST, validateCreation, type Creation } from "./creation";
+
+const content = getCoreContent();
+const culture = (id: string) => content.cultures.find((c) => c.id === id)!;
+
+const hobbit: Creation = {
+  name: "Folco Boffin",
+  cultureId: "hobbits",
+  attributeSet: 0, // STR 3, HEART 6, WITS 5
+  cultureFavouredSkill: "stealth",
+  cultureProficiency: "bows",
+  extraProficiency: "swords",
+  distinctiveFeatures: ["merry", "inquisitive"],
+  callingId: "treasure-hunter",
+  callingFavouredSkills: ["explore", "scan"],
+  skillRaises: { lore: 2 },
+  proficiencyRaises: {},
+  weapons: ["bow", "short-sword"],
+  armour: "leather-shirt",
+  helm: false,
+  shield: "buckler",
+  usefulItems: [{ name: "Pipe", skill: "insight" }],
+  virtue: { id: "hardiness" },
+  reward: { id: "keen", target: "short-sword" },
+};
+
+describe("previous experience (p. 46)", () => {
+  it("matches the book example: LORE 1 -> 4 costs 10", () => {
+    expect(raiseCost(SKILL_LEVEL_COST, 1, 4)).toBe(10);
+  });
+
+  it("counts only raises above the culture rating", () => {
+    expect(previousExperienceSpent(culture("hobbits"), hobbit)).toBe(3); // LORE 0 -> 2 = 1 + 2
+  });
+
+  it("cannot buy a skill above 4", () => {
+    expect(raiseCost(SKILL_LEVEL_COST, 0, 5)).toBe(Infinity);
+  });
+});
+
+describe("validateCreation", () => {
+  it("accepts a valid Hobbit", () => {
+    expect(validateCreation(content, hobbit)).toEqual([]);
+  });
+
+  it("enforces culture weapon limits and one weapon per proficiency", () => {
+    const issues = validateCreation(content, { ...hobbit, weapons: ["great-bow", "bow"] });
+    expect(issues.map((i) => i.code)).toEqual(expect.arrayContaining(["forbidden", "onePerProficiency"]));
+  });
+
+  it("enforces Standard of Living for mail", () => {
+    const issues = validateCreation(content, { ...hobbit, armour: "coat-of-mail" });
+    expect(issues).toContainEqual(expect.objectContaining({ field: "armour", code: "standardOfLiving" }));
+  });
+
+  it("rejects overspent previous experience", () => {
+    const issues = validateCreation(content, { ...hobbit, skillRaises: { lore: 4, athletics: 2 } });
+    expect(issues).toContainEqual(expect.objectContaining({ code: "overspent" }));
+  });
+
+  it("requires Kings of Men attribute for Rangers", () => {
+    const ranger: Creation = {
+      ...hobbit,
+      cultureId: "rangers",
+      cultureFavouredSkill: "hunting",
+      cultureProficiency: "swords",
+      extraProficiency: "bows",
+      distinctiveFeatures: ["bold", "stern"],
+      weapons: ["long-sword", "bow"],
+      reward: { id: "keen", target: "long-sword" },
+    };
+    expect(validateCreation(content, ranger)).toContainEqual(expect.objectContaining({ field: "kingsOfMenAttribute" }));
+    expect(validateCreation(content, { ...ranger, kingsOfMenAttribute: "heart" })).toEqual([]);
+  });
+});
+
+describe("createCharacter / deriveStats (p. 29-30, 38, 69-71)", () => {
+  it("derives Hobbit stats", () => {
+    const c = createCharacter(content, hobbit);
+    const d = deriveStats(content, c);
+    expect(d.tn).toEqual({ strength: 17, heart: 14, wits: 15 });
+    expect(d.maxEndurance).toBe(3 + 18 + 2); // + Hardiness
+    expect(d.maxHope).toBe(6 + 10);
+    expect(d.parry).toBe(5 + 12);
+    expect(d.shieldParry).toBe(1);
+    expect(d.load).toBe(2 + 1 + 3 + 2); // bow, short sword, leather shirt, buckler
+    expect(c.skills.lore).toBe(2);
+    expect(c.favouredSkills.sort()).toEqual(["explore", "scan", "stealth"]);
+    expect(c.treasure).toBe(30);
+    expect(c.state.endurance).toBe(d.maxEndurance);
+    expect(d.weary).toBe(false);
+    expect(d.miserable).toBe(false);
+  });
+
+  it("halves Dwarf armour Load, rounding up, but not shields", () => {
+    const dwarf = createCharacter(content, {
+      ...hobbit,
+      cultureId: "dwarves",
+      cultureFavouredSkill: "craft",
+      cultureProficiency: "axes",
+      extraProficiency: "bows",
+      distinctiveFeatures: ["proud", "stern"],
+      weapons: ["axe"],
+      armour: "mail-shirt",
+      helm: true,
+      shield: "shield",
+      reward: { id: "keen", target: "axe" },
+    });
+    // axe 2 + mail 9->5 + helm 4->2 + shield 4
+    expect(deriveStats(content, dwarf).load).toBe(13);
+  });
+
+  it("applies Prowess, Nimbleness and Kings of Men", () => {
+    const c = createCharacter(content, {
+      ...hobbit,
+      cultureId: "rangers",
+      kingsOfMenAttribute: "strength",
+      attributeSet: 4, // 5/5/4
+      virtue: { id: "prowess", attribute: "wits" },
+    });
+    const d = deriveStats(content, c);
+    expect(c.attributes.strength).toBe(6);
+    expect(d.tn.wits).toBe(20 - 4 - 1);
+    expect(d.maxEndurance).toBe(6 + 20);
+  });
+
+  it("flags Weary and Miserable from current state", () => {
+    const c = createCharacter(content, hobbit);
+    const d0 = deriveStats(content, c);
+    c.state.endurance = d0.load;
+    c.state.shadow = 3;
+    c.state.shadowScars = 1;
+    c.state.hope = 4;
+    const d = deriveStats(content, c);
+    expect(d.weary).toBe(true);
+    expect(d.miserable).toBe(true);
+  });
+});

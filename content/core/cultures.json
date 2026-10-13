@@ -1,0 +1,202 @@
+[
+  {
+    "id": "bardings",
+    "name": "Bardings",
+    "es": { "name": "Bárdidos" },
+    "source": { "book": "core", "page": 32 },
+    "blessing": { "id": "stout-hearted", "name": "Stout-hearted", "text": "Your VALOUR rolls are Favoured." },
+    "limitations": [],
+    "standardOfLiving": "prosperous",
+    "attributeSets": [
+      { "strength": 5, "heart": 7, "wits": 2 },
+      { "strength": 4, "heart": 7, "wits": 3 },
+      { "strength": 5, "heart": 6, "wits": 3 },
+      { "strength": 4, "heart": 6, "wits": 4 },
+      { "strength": 5, "heart": 5, "wits": 4 },
+      { "strength": 6, "heart": 6, "wits": 2 }
+    ],
+    "derived": { "endurance": 20, "hope": 8, "parry": 12 },
+    "skills": {
+      "awe": 1, "athletics": 1, "awareness": 0, "hunting": 2, "song": 1, "craft": 1,
+      "enhearten": 2, "travel": 1, "insight": 2, "healing": 0, "courtesy": 2, "battle": 2,
+      "persuade": 3, "stealth": 0, "scan": 1, "explore": 1, "riddle": 0, "lore": 1
+    },
+    "favouredSkillOptions": ["enhearten", "athletics"],
+    "combatProficiencyOptions": ["bows", "swords"],
+    "distinctiveFeatures": ["bold", "eager", "fair", "fierce", "generous", "proud", "tall", "wilful"],
+    "adventuringAge": "18–40s",
+    "names": {
+      "male": ["Aegir", "Arn", "Brandulf", "Domarr", "Egil", "Erland", "Farald", "Finn", "Gautarr", "Hafgrim", "Hjalmar", "Ingolf", "Jofur", "Kolbeinn", "Leiknir", "Lomund", "Munan", "Nari", "Nefstan", "Ottarr", "Ragnarr", "Reinald", "Sigmarr", "Steinarr", "Thorald", "Torwald", "Ulfarr", "Unnarr", "Vandil", "Varinn"],
+      "female": ["Aldis", "Asfrid", "Bera", "Bergdis", "Dagmar", "Eilif", "Erna", "Frida", "Geira", "Gudrun", "Halla", "Hild", "Ingirun", "Ingrith", "Lif", "Linhild", "Kelda", "Runa", "Saldis", "Sigga", "Sigrun", "Thora", "Thordis", "Thorhild", "Ulfhild", "Ulfrun", "Una", "Valdis", "Vigdis", "Walda"]
+    }
+  },
+  {
+    "id": "dwarves",
+    "name": "Dwarves of Durin's Folk",
+    "es": { "name": "Enanos del Pueblo de Durin" },
+    "source": { "book": "core", "page": 34 },
+    "blessing": { "id": "redoubtable", "name": "Redoubtable", "text": "You halve the Load rating of any armour you're wearing (rounding fractions up), including helms (but not shields)." },
+    "limitations": [
+      { "id": "naugrim", "name": "Naugrim", "text": "Dwarven adventurers cannot use the following pieces of war gear: great bow, great spear, and great shield." }
+    ],
+    "standardOfLiving": "prosperous",
+    "attributeSets": [
+      { "strength": 7, "heart": 2, "wits": 5 },
+      { "strength": 7, "heart": 3, "wits": 4 },
+      { "strength": 6, "heart": 3, "wits": 5 },
+      { "strength": 6, "heart": 4, "wits": 4 },
+      { "strength": 5, "heart": 4, "wits": 5 },
+      { "strength": 6, "heart": 2, "wits": 6 }
+    ],
+    "derived": { "endurance": 22, "hope": 8, "parry": 10 },
+    "skills": {
+      "awe": 2, "athletics": 1, "awareness": 0, "hunting": 0, "song": 1, "craft": 2,
+      "enhearten": 0, "travel": 3, "insight": 0, "healing": 0, "courtesy": 1, "battle": 1,
+      "persuade": 0, "stealth": 0, "scan": 3, "explore": 2, "riddle": 2, "lore": 1
+    },
+    "favouredSkillOptions": ["travel", "craft"],
+    "combatProficiencyOptions": ["axes", "swords"],
+    "distinctiveFeatures": ["cunning", "fierce", "lordly", "proud", "secretive", "stern", "wary", "wilful"],
+    "weaponsForbidden": ["great-bow", "great-spear"],
+    "shieldsForbidden": ["great-shield"],
+    "adventuringAge": "50–90s",
+    "names": {
+      "male": ["Ai", "Anar", "Beli", "Bláin", "Borin", "Burin", "Bruni", "Farin", "Flói", "Frár", "Frerin", "Frór", "Ginar", "Gróin", "Grór", "Hanar", "Hepti", "Iari", "Lófar", "Lóni", "Náli", "Nár", "Niping", "Nói", "Núr", "Nýrád", "Ónar", "Póri", "Regin", "Svior", "Veig", "Vidar"],
+      "female": ["Adís", "Afrid", "Agda", "Bersa", "Birna", "Dagrún", "Dís", "Drífa", "Edda", "Elin", "Fenja", "Frida", "Geira", "Gísla", "Hadda", "Hón", "Ida", "Ilmr", "Jóra", "Kára", "Kóna", "Líf", "Línhild", "Már", "Mist", "Nál", "Oda", "Ósk", "Rán", "Rinda", "Sefa", "Syn", "Tóra", "Trana", "Úlfrún", "Vírún", "Yrr"]
+    }
+  },
+  {
+    "id": "elves",
+    "name": "Elves of Lindon",
+    "es": { "name": "Elfos de Lindon" },
+    "source": { "book": "core", "page": 36 },
+    "blessing": { "id": "elven-skill", "name": "Elven-skill", "text": "If you are not Miserable, you can spend 1 point of Hope to achieve a Magical success on a skill roll." },
+    "limitations": [
+      { "id": "the-long-defeat", "name": "The Long Defeat", "text": "When it is time to remove accumulated Shadow during the Fellowship Phase, you can only remove a maximum of 1 point." }
+    ],
+    "standardOfLiving": "frugal",
+    "attributeSets": [
+      { "strength": 5, "heart": 2, "wits": 7 },
+      { "strength": 4, "heart": 3, "wits": 7 },
+      { "strength": 5, "heart": 3, "wits": 6 },
+      { "strength": 4, "heart": 4, "wits": 6 },
+      { "strength": 5, "heart": 4, "wits": 5 },
+      { "strength": 6, "heart": 2, "wits": 6 }
+    ],
+    "derived": { "endurance": 20, "hope": 8, "parry": 12 },
+    "skills": {
+      "awe": 2, "athletics": 2, "awareness": 2, "hunting": 0, "song": 2, "craft": 2,
+      "enhearten": 1, "travel": 0, "insight": 0, "healing": 1, "courtesy": 0, "battle": 0,
+      "persuade": 0, "stealth": 3, "scan": 0, "explore": 0, "riddle": 0, "lore": 3
+    },
+    "favouredSkillOptions": ["song", "lore"],
+    "combatProficiencyOptions": ["bows", "spears"],
+    "distinctiveFeatures": ["fair", "keen-eyed", "lordly", "merry", "patient", "subtle", "swift", "wary"],
+    "adventuringAge": "100–300",
+    "names": {
+      "male": ["Amras", "Aredhel", "Beleganor", "Belegon", "Calanhir", "Carmagor", "Dagorhir", "Durandir", "Edrahil", "Ellahir", "Fincalan", "Fuindor", "Galdagor", "Galdor", "Hallas", "Hirimlad", "Ithildir", "Lascalan", "Linaith", "Mablin", "Malanor", "Nauros", "Orgalad", "Pelegorn", "Sargon"],
+      "female": ["Anórel", "Aranel", "Arbereth", "Baraniel", "Calanril", "Celebrindal", "Celenneth", "Elanor", "Elwing", "Eraniel", "Fimbrethil", "Gloredhel", "Idril", "Irilde", "Laurelin", "Lôrwend", "Lothíriel", "Meneloth", "Moriel", "Narieth", "Narniel", "Nimloth", "Nimrodel", "Níniel", "Tarandis"]
+    }
+  },
+  {
+    "id": "hobbits",
+    "name": "Hobbits of the Shire",
+    "es": { "name": "Hobbits de la Comarca" },
+    "source": { "book": "core", "page": 38 },
+    "blessing": { "id": "hobbit-sense", "name": "Hobbit-sense", "text": "Your WISDOM rolls are Favoured, and you gain (1d) on all Shadow Tests made to resist the effects of Greed." },
+    "limitations": [
+      { "id": "halflings", "name": "Halflings", "text": "The weapons available to Hobbits are: axe, bow, club, cudgel, dagger, short sword, short spear, spear. Additionally, Hobbits cannot use a great shield." }
+    ],
+    "standardOfLiving": "common",
+    "attributeSets": [
+      { "strength": 3, "heart": 6, "wits": 5 },
+      { "strength": 3, "heart": 7, "wits": 4 },
+      { "strength": 2, "heart": 7, "wits": 5 },
+      { "strength": 4, "heart": 6, "wits": 4 },
+      { "strength": 4, "heart": 5, "wits": 5 },
+      { "strength": 2, "heart": 6, "wits": 6 }
+    ],
+    "derived": { "endurance": 18, "hope": 10, "parry": 12 },
+    "skills": {
+      "awe": 0, "athletics": 0, "awareness": 2, "hunting": 0, "song": 2, "craft": 1,
+      "enhearten": 0, "travel": 0, "insight": 2, "healing": 1, "courtesy": 2, "battle": 0,
+      "persuade": 2, "stealth": 3, "scan": 0, "explore": 0, "riddle": 3, "lore": 0
+    },
+    "favouredSkillOptions": ["stealth", "courtesy"],
+    "combatProficiencyOptions": ["bows", "swords"],
+    "distinctiveFeatures": ["eager", "fair-spoken", "faithful", "honourable", "inquisitive", "keen-eyed", "merry", "rustic"],
+    "weaponsAllowed": ["axe", "bow", "club", "cudgel", "dagger", "short-sword", "short-spear", "spear", "unarmed"],
+    "shieldsForbidden": ["great-shield"],
+    "adventuringAge": "tweens–33+",
+    "names": {
+      "male": ["Andwise", "Berilac", "Bungo", "Cottar", "Doderic", "Dudo", "Erling", "Fastred", "Ferumbras", "Folco", "Gorhendad", "Griffo", "Halfred", "Hamson", "Ilberic", "Isembold", "Isengar", "Longo", "Marmadas", "Marroc", "Mungo", "Odo", "Orgulas", "Otho", "Posco", "Reginard", "Robin", "Rudigar", "Sadoc", "Saradas", "Tobold", "Tolman"],
+      "female": ["Adaldrida", "Amaranth", "Asphodel", "Belba", "Bell", "Berylla", "Camellia", "Daisy", "Eglantine", "Estella", "Gilly", "Hanna", "Lily", "Malva", "Marigold", "May", "Melilot", "Menegilda", "Mentha", "Mirabella", "Myrtle", "Pearl", "Peony", "Pervinca", "Pimpernel", "Primrose", "Primula", "Prisca", "Rosamunda", "Ruby", "Salvia"],
+      "family": ["Baggins", "Boffin", "Bolger", "Bracegirdle", "Brandybuck", "Brown", "Brownlock", "Bunce", "Burrows", "Cotton", "Gamgee", "Gardner", "Goldworthy", "Goodbody", "Goodchild", "Grubb", "Headstrong", "Hornblower", "Maggot", "Noakes", "North-tooks", "Proudfoot", "Puddifoot", "Roper", "Rumble", "Sackville", "Smallburrow", "Took", "Twofoot", "Whitfoot"]
+    }
+  },
+  {
+    "id": "men-of-bree",
+    "name": "Men of Bree",
+    "es": { "name": "Hombres de Bree" },
+    "source": { "book": "core", "page": 40 },
+    "blessing": { "id": "bree-blood", "name": "Bree-blood", "text": "Each Man of Bree in the Company increases the Fellowship Rating by 1 point." },
+    "limitations": [],
+    "standardOfLiving": "common",
+    "attributeSets": [
+      { "strength": 2, "heart": 5, "wits": 7 },
+      { "strength": 3, "heart": 4, "wits": 7 },
+      { "strength": 3, "heart": 5, "wits": 6 },
+      { "strength": 4, "heart": 4, "wits": 6 },
+      { "strength": 4, "heart": 5, "wits": 5 },
+      { "strength": 2, "heart": 6, "wits": 6 }
+    ],
+    "derived": { "endurance": 20, "hope": 10, "parry": 10 },
+    "skills": {
+      "awe": 0, "athletics": 1, "awareness": 1, "hunting": 1, "song": 1, "craft": 2,
+      "enhearten": 2, "travel": 1, "insight": 2, "healing": 0, "courtesy": 3, "battle": 0,
+      "persuade": 2, "stealth": 1, "scan": 1, "explore": 1, "riddle": 2, "lore": 0
+    },
+    "favouredSkillOptions": ["insight", "riddle"],
+    "combatProficiencyOptions": ["axes", "spears"],
+    "distinctiveFeatures": ["cunning", "fair-spoken", "faithful", "generous", "inquisitive", "patient", "rustic", "true-hearted"],
+    "adventuringAge": "youth–40",
+    "names": {
+      "male": ["Alfred", "Artie", "Bill", "Bob", "Carl", "Ed", "Fred", "Giles", "Herb", "Larry", "Nob", "Oswald", "Percy", "Perry", "Sid", "Tom", "Harry"],
+      "female": ["Daisy", "Emma", "Etta", "Fay", "Fern", "Flora", "Gert", "Holly", "Lily", "Myrtle", "Poppy", "Rose", "Sage", "Tilly", "Violet"],
+      "family": ["Appledore", "Asterfire", "Bellsap", "Briarcleave", "Butterbur", "Cherryborn", "Chesterstout", "Droverwind", "Ferny", "Foxglow", "Goatleaf", "Hardybough", "Heathertoes", "Hedgedon", "Kettlegrass", "Lilyhawk", "Mossburn", "Mugworts", "Oakstout", "Pickthorn", "Pollenroad", "Rushlight", "Shrubrose", "Sweetroot", "Thistlewool", "Wayward"]
+    }
+  },
+  {
+    "id": "rangers",
+    "name": "Rangers of the North",
+    "es": { "name": "Montaraces del Norte" },
+    "source": { "book": "core", "page": 42 },
+    "blessing": { "id": "kings-of-men", "name": "Kings of Men", "text": "Add 1 point to one Attribute of your choice." },
+    "limitations": [
+      { "id": "allegiance-of-the-dunedain", "name": "Allegiance of the Dúnedain", "text": "During the Fellowship phase you recover a maximum number of Hope points equal to half your HEART score (rounding fractions up)." }
+    ],
+    "standardOfLiving": "frugal",
+    "attributeSets": [
+      { "strength": 7, "heart": 5, "wits": 2 },
+      { "strength": 7, "heart": 4, "wits": 3 },
+      { "strength": 6, "heart": 5, "wits": 3 },
+      { "strength": 6, "heart": 4, "wits": 4 },
+      { "strength": 5, "heart": 5, "wits": 4 },
+      { "strength": 6, "heart": 6, "wits": 2 }
+    ],
+    "derived": { "endurance": 20, "hope": 6, "parry": 14 },
+    "skills": {
+      "awe": 1, "athletics": 2, "awareness": 2, "hunting": 2, "song": 0, "craft": 0,
+      "enhearten": 0, "travel": 2, "insight": 0, "healing": 2, "courtesy": 0, "battle": 2,
+      "persuade": 0, "stealth": 2, "scan": 1, "explore": 2, "riddle": 0, "lore": 2
+    },
+    "favouredSkillOptions": ["hunting", "lore"],
+    "combatProficiencyOptions": ["spears", "swords"],
+    "distinctiveFeatures": ["bold", "honourable", "secretive", "stern", "subtle", "swift", "tall", "true-hearted"],
+    "adventuringAge": "20–50s",
+    "names": {
+      "male": ["Adrahil", "Amlaith", "Arvegil", "Baranor", "Belecthor", "Bergil", "Celepharn", "Cirion", "Damrod", "Dírhael", "Duinhir", "Egalmoth", "Eradan", "Findemir", "Forlong", "Golasdan", "Hallas", "Hirluin", "Ingold", "Iorlas", "Malvegil", "Ohtar", "Orodreth", "Tarannon", "Targon"],
+      "female": ["Anwen", "Arbereth", "Berúthiel", "Baraniel", "Calanril", "Celenneth", "Elnith", "Eraniel", "Finduilas", "Gilraen", "Gilraeth", "Gloredhel", "Idril", "Ioreth", "Ivorwen", "Lôrwend", "Lothíriel", "Luindis", "Meneloth", "Moriel", "Morwen", "Narieth", "Narniel", "Orothêl", "Tarandis"]
+    }
+  }
+]

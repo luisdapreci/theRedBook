@@ -1,0 +1,26 @@
+{
+  "virtues": [
+    { "id": "confidence", "name": "Confidence", "culture": null, "text": "Raise your maximum Hope rating by 2 points.", "source": { "book": "core", "page": 80 } },
+    { "id": "dour-handed", "name": "Dour-handed", "culture": null, "text": "When inflicting Special Damage in combat, add +1 to your STRENGTH rating on a Heavy Blow, and +1 to the Feat Die numerical result on a Pierce.", "source": { "book": "core", "page": 80 } },
+    { "id": "hardiness", "name": "Hardiness", "culture": null, "text": "Raise your maximum Endurance rating by 2 points.", "source": { "book": "core", "page": 80 } },
+    { "id": "mastery", "name": "Mastery", "culture": null, "text": "Choose two Skills and make them Favoured.", "source": { "book": "core", "page": 80 } },
+    { "id": "nimbleness", "name": "Nimbleness", "culture": null, "text": "Raise your Parry rating by 1 point.", "source": { "book": "core", "page": 80 } },
+    { "id": "prowess", "name": "Prowess", "culture": null, "text": "Lower one of your Attribute TNs by 1.", "source": { "book": "core", "page": 80 } }
+  ],
+  "rewards": [
+    { "id": "close-fitting", "name": "Close-fitting", "appliesTo": ["armour", "helm"], "text": "When you make a PROTECTION roll while wearing a close-fitting armour or helm you add +2 to the result.", "source": { "book": "core", "page": 79 } },
+    { "id": "cunning-make", "name": "Cunning Make", "appliesTo": ["armour", "helm", "shield"], "text": "Reduce the Load rating of the selected item by 2 (to a minimum of 0 Load).", "source": { "book": "core", "page": 79 } },
+    { "id": "fell", "name": "Fell", "appliesTo": ["weapon"], "text": "Add 2 to the Injury rating of the selected weapon (both ratings if it can be wielded with one or two hands).", "source": { "book": "core", "page": 79 } },
+    { "id": "grievous", "name": "Grievous", "appliesTo": ["weapon"], "text": "Add 1 to the Damage rating of the selected weapon.", "source": { "book": "core", "page": 79 } },
+    { "id": "keen", "name": "Keen", "appliesTo": ["weapon"], "text": "Attack rolls made with a Keen weapon score a Piercing Blow also on a result of 9 on the Feat die.", "source": { "book": "core", "page": 79 } },
+    { "id": "reinforced", "name": "Reinforced", "appliesTo": ["shield"], "text": "Add 1 to your shield's Parry bonus.", "source": { "book": "core", "page": 79 } }
+  ],
+  "standardsOfLiving": [
+    { "id": "poor", "name": "Poor", "treasure": 0, "usefulItems": 0, "mountVigour": 0, "text": "Struggling every day to find what they need to survive.", "source": { "book": "core", "page": 72 } },
+    { "id": "frugal", "name": "Frugal", "treasure": 0, "usefulItems": 1, "mountVigour": 0, "text": "Can rarely afford to pay for anything, and prefer to find or make what they need.", "source": { "book": "core", "page": 72 } },
+    { "id": "common", "name": "Common", "treasure": 30, "usefulItems": 2, "mountVigour": 1, "text": "Enough resources to pay for simple accommodation and meals.", "source": { "book": "core", "page": 72 } },
+    { "id": "prosperous", "name": "Prosperous", "treasure": 90, "usefulItems": 3, "mountVigour": 2, "text": "Can pay their share of out-of-pocket expenses, and might even pay for another member of the Company.", "source": { "book": "core", "page": 72 } },
+    { "id": "rich", "name": "Rich", "treasure": 180, "usefulItems": 4, "mountVigour": 3, "text": "Live amidst many luxuries, though much of their wealth is not portable.", "source": { "book": "core", "page": 73 } },
+    { "id": "very-rich", "name": "Very Rich", "treasure": 300, "usefulItems": 4, "mountVigour": 3, "text": "Can afford anything that might take their fancy.", "source": { "book": "core", "page": 73 } }
+  ]
+}
