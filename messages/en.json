@@ -974,7 +974,9 @@
       "strengthen-fellowship": { "name": "Strengthen Fellowship", "text": "+1 Fellowship rating until the next Fellowship Phase. Free for a Captain." },
       "study-magical-items": { "name": "Study Magical Items", "text": "Learn all the qualities of the Company's Marvellous Artefacts and Wondrous Items. Free for a Treasure Hunter." },
       "write-song": { "name": "Write a Song", "text": "Add a Lay, Song of Victory or Walking-song to the Company's songs. Free for a Champion." },
-      "fortify-halls": { "name": "Fortify the Ancient Halls", "text": "In or near Moria, at a Landmark cleansed of foes: its Hunt Threshold rises by 4 until the Enemy retakes it (turn on Fortified hall in the Eye panel there)." }
+      "fortify-halls": { "name": "Fortify the Ancient Halls", "text": "In or near Moria, at a Landmark cleansed of foes: its Hunt Threshold rises by 4 until the Enemy retakes it (turn on Fortified hall in the Eye panel there)." },
+      "stone-of-the-hapless": { "name": "Journey to the Stone of the Hapless", "text": "At the graves on the Isle of the Mother: recover Hope equal to your Shadow Scars." },
+      "hunt-with-the-lossoth": { "name": "Hunt with the Lossoth", "text": "Hunt along the Ice-bay of Forochel: the Lossoth summer camp counts as a safe haven for the next Adventuring Phase." }
     },
     "errors": {
       "tooManyFree": "Only one free undertaking.",

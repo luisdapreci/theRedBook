@@ -1,0 +1,158 @@
+[
+  {
+    "id": "nelly-longarms", "name": "Nelly Longarms", "family": "trolls", "features": ["Cruel", "Cunning"], "size": "large",
+    "attributeLevel": 9, "endurance": 70, "might": 2, "hate": 9, "hateType": "hate", "parry": 0, "armour": 3,
+    "attacks": [{ "name": "Crush", "rating": 3, "damage": 6, "injury": 12, "special": ["seize"] }],
+    "abilities": [
+      { "id": "sudden-strike", "name": "Sudden Strike", "text": "Her attack rolls in the first round of any combat are Favoured." },
+      { "id": "horrible-strength", "name": "Horrible Strength", "text": "If she scores a Piercing Blow, spend 1 Hate to make the target's Protection roll Ill-favoured." },
+      { "id": "mother-knows-best", "name": "Mother Knows Best", "text": "Spend 1 Hate to make a nearby Troll's attack Favoured." },
+      { "id": "troll-fog", "name": "Dreadful Spells: Troll-fog", "text": "Spend 1 Hate: a thick mist rises from her lake, shielding the Trolls from the sun; all attacks inside it are Ill-favoured for one round." }
+    ],
+    "source": { "book": "lone-lands", "page": 21 }
+  },
+  {
+    "id": "vampire-bats", "name": "Vampire Bats", "family": "beasts", "features": ["Fierce", "Quick"],
+    "attributeLevel": 2, "endurance": 8, "might": 1, "hate": 2, "hateType": "hate", "parry": 0, "armour": 1,
+    "attacks": [{ "name": "Fangs (Bitten)", "rating": 3, "damage": 2, "injury": 14, "special": ["seize"] }],
+    "abilities": [
+      { "id": "bitten", "name": "Bitten", "text": "Works like Seize, but a Seized victim also loses 2 Endurance at the end of each round." },
+      { "id": "fear-of-fire", "name": "Fear of Fire", "text": "Loses 1 Hate at the start of each round it is engaged in close combat with someone wielding a torch or other burning item." },
+      { "id": "ghastly-wings", "name": "Ghastly Wings", "text": "Can attack any hero in any combat stance, including Rearward." },
+      { "id": "snake-like-speed", "name": "Snake-like Speed", "text": "When targeted by an attack, spend 1 Hate to make the attack roll Ill-favoured." }
+    ],
+    "source": { "book": "lone-lands", "page": 32 }
+  },
+  {
+    "id": "wood-wight", "name": "Wood-wight", "family": "undead", "features": ["Dreadful", "Rotten"],
+    "attributeLevel": 4, "endurance": 16, "might": 1, "hate": 4, "hateType": "hate", "parry": 0, "armour": 2,
+    "attacks": [{ "name": "Claws", "rating": 3, "damage": 4, "injury": 14, "special": ["seize"] }],
+    "abilities": [
+      { "id": "denizen-of-the-dark", "name": "Denizen of the Dark", "text": "All attack rolls are Favoured while in darkness." },
+      { "id": "fear-of-fire", "name": "Fear of Fire", "text": "Loses 1 Hate at the start of each round it is engaged in close combat with someone wielding a torch or other burning item." },
+      { "id": "deathless", "name": "Deathless", "text": "Spend 1 Hate to cancel a Wound, or to reset to full Endurance at zero. Useless against a Bane of the Undead." },
+      { "id": "heartless", "name": "Heartless", "text": "Not affected by the Intimidate Foe combat task, unless a Magical success is obtained." },
+      { "id": "thing-of-terror", "name": "Thing of Terror", "value": 2, "text": "At the start of the first round, every hero in sight gains 2 Shadow points (Dread); those who fail are daunted and cannot spend Hope for the rest of the fight." }
+    ],
+    "source": { "book": "lone-lands", "page": 38 }
+  },
+  {
+    "id": "unhoused-wraith", "name": "Unhoused Wraith", "family": "undead", "features": ["Hungry", "Fierce"],
+    "attributeLevel": 1, "endurance": 4, "might": 1, "hate": 4, "hateType": "hate", "parry": 0, "armour": 0,
+    "attacks": [],
+    "abilities": [
+      { "id": "bodiless", "name": "Bodyless", "text": "Cancels all Endurance loss and Wounds except from fire or a Bane of the Undead." },
+      { "id": "fear-of-fire", "name": "Fear of Fire", "text": "Loses 1 Hate at the start of each round it is engaged in close combat with someone wielding a torch or other burning item." },
+      { "id": "heartless", "name": "Heartless", "text": "Not affected by the Intimidate Foe combat task, unless a Magical success is obtained." },
+      { "id": "invisible", "name": "Invisible", "text": "AWARENESS, HUNTING, SCAN and attack rolls against it lose (2d) and are Ill-favoured. A Magical success on AWARENESS or SCAN lets a hero see it for the rest of the fight." },
+      { "id": "strike-fear", "name": "Strike Fear", "value": 2, "text": "Spend 1 Hate: every hero in sight gains 2 Shadow points (Dread). Those who fail are daunted and cannot spend Hope for the rest of the fight." }
+    ],
+    "source": { "book": "lone-lands", "page": 38 }
+  },
+  {
+    "id": "lossoth-hunter", "name": "Lossoth Hunter", "family": "men", "features": ["Tough", "Wary"],
+    "attributeLevel": 4, "endurance": 16, "might": 1, "hate": 4, "hateType": "resolve", "parry": 1, "armour": 2,
+    "attacks": [{ "name": "Spear", "rating": 3, "damage": 4, "injury": 14, "special": ["pierce"] }],
+    "abilities": [{ "id": "thick-hide", "name": "Thick Hide", "text": "Spend 1 Resolve to gain (2d) on a Protection roll." }],
+    "source": { "book": "lone-lands", "page": 39 }
+  },
+  {
+    "id": "fastitocalon", "name": "Fastitocalon", "family": "beasts", "features": ["Fierce", "Vengeful"], "size": "large",
+    "attributeLevel": 10, "endurance": 120, "might": 3, "hate": 10, "hateType": "resolve", "parry": 0, "armour": 4,
+    "attacks": [
+      { "name": "Bite", "rating": 3, "damage": 6, "injury": 20, "special": ["pierce"] },
+      { "name": "Thrash", "rating": 3, "damage": 10, "injury": 12, "special": ["break-shield"] }
+    ],
+    "abilities": [
+      { "id": "hideous-toughness", "name": "Hideous Toughness", "text": "Damage that would take it to zero Endurance causes a Piercing Blow instead; if it survives, it returns to full Endurance." },
+      { "id": "horrible-strength", "name": "Horrible Strength", "text": "If it scores a Piercing Blow, spend 1 Resolve to make the target's Protection roll Ill-favoured." },
+      { "id": "thick-hide", "name": "Thick Hide", "text": "Spend 1 Resolve to gain (2d) on a Protection roll." }
+    ],
+    "source": { "book": "lone-lands", "page": 40 }
+  },
+  {
+    "id": "osmer", "name": "Osmer the \"Wizard\"", "family": "evil-men", "features": ["Charlatan", "Cunning"],
+    "attributeLevel": 4, "endurance": 16, "might": 1, "hate": 4, "hateType": "resolve", "parry": 1, "armour": 1,
+    "attacks": [
+      { "name": "Staff", "rating": 3, "damage": 3, "injury": 12, "special": [] },
+      { "name": "Sword", "rating": 3, "damage": 4, "injury": 16, "special": ["pierce"] }
+    ],
+    "abilities": [
+      { "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Resolve to restore 1 Resolve to all Evil Men in the fight." },
+      { "id": "fireworks", "name": "Fireworks!", "text": "Spend 1 Resolve: a severe Endurance loss from fire to all heroes in close combat (or Rearward). Those who lose Endurance catch fire: a moderate loss at the end of each round until they spend a main action putting it out." }
+    ],
+    "source": { "book": "lone-lands", "page": 52 }
+  },
+  {
+    "id": "gwendaith", "name": "Long-dead Gwendaith", "family": "undead", "features": ["Cunning", "Vengeful"],
+    "attributeLevel": 5, "endurance": 20, "might": 1, "hate": 5, "hateType": "hate", "parry": 0, "armour": 2,
+    "attacks": [{ "name": "Chilling Touch", "rating": 2, "damage": 5, "injury": 12, "special": ["seize"] }],
+    "abilities": [
+      { "id": "denizen-of-the-dark", "name": "Denizen of the Dark", "text": "All attack rolls are Favoured while in darkness." },
+      { "id": "dreadful-spells", "name": "Dreadful Spells", "value": 3, "text": "Spend 1 Hate: one hero gains 3 Shadow points (Sorcery). Those who fail or are Miserable fall unconscious, roused only by a SONG roll." },
+      { "id": "hate-sunlight", "name": "Hate Sunlight", "text": "Loses 1 Hate at the start of each round it is exposed to the full light of the sun." },
+      { "id": "deathless", "name": "Deathless", "text": "Spend 1 Hate to cancel a Wound, or to reset to full Endurance at zero. Useless against a Bane of the Undead." },
+      { "id": "heartless", "name": "Heartless", "text": "Not affected by the Intimidate Foe combat task, unless a Magical success is obtained." },
+      { "id": "thing-of-terror", "name": "Thing of Terror", "value": 2, "text": "At the start of the first round, every hero in sight gains 2 Shadow points (Dread); those who fail are daunted and cannot spend Hope for the rest of the fight." }
+    ],
+    "source": { "book": "lone-lands", "page": 54 }
+  },
+  {
+    "id": "hultmar", "name": "Hultmar Manyhanded", "family": "orcs", "features": ["Bold", "Cunning"],
+    "attributeLevel": 7, "endurance": 56, "might": 2, "hate": 7, "hateType": "hate", "parry": 3, "armour": 4,
+    "attacks": [
+      { "name": "Heavy Scimitar", "rating": 3, "damage": 5, "injury": 18, "special": ["break-shield"] },
+      { "name": "Broad-headed Spear", "rating": 3, "damage": 5, "injury": 16, "special": ["pierce"] }
+    ],
+    "abilities": [
+      { "id": "hatred", "name": "Hatred (Dwarves)", "value": "dwarves", "text": "All attacks against Dwarves are Favoured." },
+      { "id": "horrible-strength", "name": "Horrible Strength", "text": "If he scores a Piercing Blow in close combat, spend 1 Hate to make the target's Protection roll Ill-favoured." },
+      { "id": "snake-like-speed", "name": "Snake-like Speed", "text": "When targeted by an attack, spend 1 Hate to make the attack roll Ill-favoured." },
+      { "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Hate to restore 1 Hate to all other Orcs in the fight." },
+      { "id": "strike-fear", "name": "Horrible Hands", "value": 2, "text": "Spend 1 Hate: every hero in sight gains 2 Shadow points (Dread). Those who fail are daunted and cannot spend Hope for the rest of the fight." }
+    ],
+    "source": { "book": "lone-lands", "page": 86 }
+  },
+  {
+    "id": "snava", "name": "Snava the Orc", "family": "orcs", "features": ["Cunning", "Wary"],
+    "attributeLevel": 6, "endurance": 48, "might": 2, "hate": 6, "hateType": "hate", "parry": 4, "armour": 4,
+    "attacks": [{ "name": "Great Spear", "rating": 3, "damage": 5, "injury": 16, "special": ["pierce"] }],
+    "abilities": [
+      { "id": "bodiless-wight", "name": "Dreadful Spells: Bodiless Wight", "text": "Spend 1 Hate: one hero gains 3 Shadow points (Sorcery). Those who fail or are Miserable are assaulted by a bodiless wight and lose (1d) on all rolls for the rest of the fight.", "shadow": { "points": 3, "source": "sorcery", "targets": "one" } },
+      { "id": "snake-like-speed", "name": "Snake-like Speed", "text": "When targeted by an attack, spend 1 Hate to make the attack roll Ill-favoured." },
+      { "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Hate to restore 1 Hate to all other Orcs and Undead in the fight." }
+    ],
+    "source": { "book": "lone-lands", "page": 101 }
+  },
+  {
+    "id": "hill-wight", "name": "Hill-wight", "family": "undead", "features": ["Hungry", "Vengeful"],
+    "attributeLevel": 5, "endurance": 20, "might": 1, "hate": 6, "hateType": "hate", "parry": 0, "armour": 2,
+    "attacks": [{ "name": "Ancient Sword", "rating": 3, "damage": 5, "injury": 16, "special": ["pierce"] }],
+    "abilities": [
+      { "id": "denizen-of-the-dark", "name": "Denizen of the Dark", "text": "All attack rolls are Favoured while in darkness." },
+      { "id": "hate-sunlight", "name": "Hate Sunlight", "text": "Loses 1 Hate at the start of each round it is exposed to the full light of the sun." },
+      { "id": "deathless", "name": "Deathless", "text": "Spend 1 Hate to cancel a Wound, or to reset to full Endurance at zero. Useless against a Bane of the Undead." },
+      { "id": "heartless", "name": "Heartless", "text": "Not affected by the Intimidate Foe combat task, unless a Magical success is obtained." },
+      { "id": "thing-of-terror", "name": "Thing of Terror", "value": 3, "text": "At the start of the first round, every hero in sight gains 3 Shadow points (Dread); those who fail are daunted and cannot spend Hope for the rest of the fight." },
+      { "id": "fell-presence", "name": "Fell Presence", "text": "Spend 1 Hate when a hero attempts a combat task to give them a (−1d) penalty." }
+    ],
+    "source": { "book": "lone-lands", "page": 109 }
+  },
+  {
+    "id": "worm-wight", "name": "Worm-wight", "family": "undead", "features": ["Fierce", "Vengeful"], "size": "large",
+    "attributeLevel": 10, "endurance": 120, "might": 3, "hate": 10, "hateType": "hate", "parry": 0, "armour": 5,
+    "attacks": [
+      { "name": "Bite", "rating": 3, "damage": 6, "injury": 20, "special": ["pierce"] },
+      { "name": "Tail", "rating": 2, "damage": 10, "injury": 12, "special": ["break-shield"] }
+    ],
+    "abilities": [
+      { "id": "deathless", "name": "Deathless", "text": "Spend 1 Hate to cancel a Wound, or to reset to full Endurance at zero. Useless against a Bane of the Undead." },
+      { "id": "hate-sunlight", "name": "Hate Sunlight", "text": "Loses 1 Hate at the start of each round it is exposed to the full light of the sun." },
+      { "id": "heartless", "name": "Heartless", "text": "Not affected by the Intimidate Foe combat task, unless a Magical success is obtained." },
+      { "id": "horrible-strength", "name": "Horrible Strength", "text": "If it scores a Piercing Blow, spend 1 Hate to make the target's Protection roll Ill-favoured." },
+      { "id": "thing-of-terror", "name": "Thing of Terror", "value": 4, "text": "At the start of the first round, every hero in sight gains 4 Shadow points (Dread); those who fail are daunted and cannot spend Hope for the rest of the fight." },
+      { "id": "weak-spot", "name": "Weak Spot", "text": "In any stance, a hero can make a LORE or SCAN roll as main action: on a success the Worm-wight loses (1d) on its next Protection roll, plus (1d) per Success icon." }
+    ],
+    "source": { "book": "lone-lands", "page": 110 }
+  }
+]

@@ -21,6 +21,9 @@ export const UNDERTAKINGS = {
   "strengthen-fellowship": { yule: false, free: "captain" },
   "study-magical-items": { yule: false, free: "treasure-hunter" },
   "write-song": { yule: false, free: "champion" },
+  // Tales from the Lone-lands p. 40.
+  "stone-of-the-hapless": { yule: false, free: null },
+  "hunt-with-the-lossoth": { yule: false, free: null },
 } as const;
 export type UndertakingId = keyof typeof UNDERTAKINGS;
 export const UNDERTAKING_IDS = Object.keys(UNDERTAKINGS) as UndertakingId[];
@@ -104,6 +107,11 @@ export function phaseEffects(plan: PhasePlan, patrons: Patron[]) {
     if (p.id === "meet-patron" && p.patron === "cirdan") everyHero.push({ type: "loseShadow", points: 1 });
     if (p.id === "write-song" && p.song) songs.push({ uid: newUid(), title: p.song.title, kind: p.song.kind, used: false });
     if (p.id === "heal-scars" && p.by) heroOps.push({ characterId: p.by, op: { type: "healScars" } });
+    // Journey to the Stone of the Hapless: Hope equal to one's Shadow Scars.
+    if (p.id === "stone-of-the-hapless") {
+      if (p.by) heroOps.push({ characterId: p.by, op: { type: "scarHope" } });
+      else everyHero.push({ type: "scarHope" });
+    }
   }
   return {
     bonus,

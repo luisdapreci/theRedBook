@@ -79,6 +79,8 @@ export const operationSchema = z.discriminatedUnion("type", [
   // The Black Shadow (Hands of the White Wizard p. 136): a day passes, or a cure.
   z.object({ type: z.literal("blackShadowDay") }),
   z.object({ type: z.literal("blackShadowCured") }),
+  // Journey to the Stone of the Hapless (Tales from the Lone-lands p. 40).
+  z.object({ type: z.literal("scarHope") }),
   z.object({
     type: z.literal("details"),
     patch: z
@@ -443,6 +445,9 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
       }
       break;
     }
+    case "scarHope":
+      gainHope(c.state.shadowScars);
+      break;
     case "blackShadowCured":
       if (c.state.blackShadow === 0) return { error: "invalid" };
       c.state.blackShadow = 0;

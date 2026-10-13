@@ -39,6 +39,10 @@ import ruinsAdversaries from "../../content/ruins/adversaries.json";
 import ruinsTreasures from "../../content/ruins/treasures.json";
 import ruinsTables from "../../content/ruins/tables.json";
 import ruinsLore from "../../content/ruins/lore.json";
+import loneLandsAdversaries from "../../content/lone-lands/adversaries.json";
+import loneLandsTreasures from "../../content/lone-lands/treasures.json";
+import loneLandsTables from "../../content/lone-lands/tables.json";
+import loneLandsLore from "../../content/lone-lands/lore.json";
 
 /** Content of one book, keyed like CoreContent (plus `tables` and `lore`); arrays from all books are concatenated. */
 export type BookPart = Record<string, unknown>;
@@ -95,5 +99,7 @@ const whiteWizard: BookPart = {
 // Ruins' Saruman Patron and its Zoril and Usapthon are superseded by Hands of the White Wizard.
 const ruins: BookPart = { adversaries: ruinsAdversaries, treasures: ruinsTreasures, tables: ruinsTables, lore: ruinsLore };
 
+const loneLands: BookPart = { adversaries: loneLandsAdversaries, treasures: loneLandsTreasures, tables: loneLandsTables, lore: loneLandsLore };
+
 /** Books in load order; supplements are appended here as they are added. */
-export const BOOK_PARTS: BookPart[] = [core, rivendell, moria, threeRings, wilderland, whiteWizard, ruins];
+export const BOOK_PARTS: BookPart[] = [core, rivendell, moria, threeRings, wilderland, whiteWizard, ruins, loneLands];

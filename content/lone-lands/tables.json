@@ -1,0 +1,33 @@
+{
+  "rolls": [
+    {
+      "id": "voyage-events", "name": "Voyage Events", "group": "lone-lands", "use": "", "die": "feat", "source": { "book": "lone-lands", "page": 31 },
+      "rows": [
+        { "roll": "eye", "name": "Terrible Accident", "text": "Someone overboard or falling from the mast, a fire aboard, running aground: if the roll fails, the target is Wounded. Fatigue 3." },
+        { "roll": "1", "name": "Attacked", "text": "A sea monster, foes on the shore or pirates: if the roll fails, everyone makes a Protection roll (TN 12) or is Wounded. Fatigue 2." },
+        { "roll": "2-3", "name": "Bad Weather", "text": "Storm, foul winds, a maelstrom or grinding ice: if the roll fails, everyone gains 1 Fatigue. Fatigue 2." },
+        { "roll": "4-7", "name": "Becalmed", "text": "No wind: if the roll fails, the target gains 1 Shadow (Dread). Fatigue 1." },
+        { "roll": "8-9", "name": "Fair Weather", "text": "If the roll succeeds, no Fatigue is gained. Fatigue 1." },
+        { "roll": "10", "name": "Favourable Circumstances", "text": "If the roll succeeds, no Fatigue and the next roll on this table is Favoured. Fatigue 1." },
+        { "roll": "gandalf", "name": "Joyful Sight", "text": "If the roll succeeds, everyone regains 1 Hope. No Fatigue." }
+      ]
+    },
+    {
+      "id": "northern-waste-events", "name": "Northern Waste Events", "group": "lone-lands", "use": "", "die": "feat", "source": { "book": "lone-lands", "page": 95 },
+      "rows": [
+        { "roll": "eye", "name": "Snava's Malice", "text": "Snava spots the Company and calls down Orcs or the spirits of the Hill to delay them." },
+        { "roll": "1", "name": "Dreams of the Hill", "text": "The Hill of Fear rises like a dark wave in everyone's dreams: 2 Shadow (Dread) each." },
+        { "roll": "2", "name": "Snowstorms", "text": "Severe cold, or moderate for those in Lossoth furs." },
+        { "roll": "3", "name": "Not Welcome Here", "text": "A warning icon of branches and bones: 1 Shadow (Dread) each." },
+        { "roll": "4", "name": "Perilous Crevasse", "text": "The Scout rolls EXPLORE or falls into a hidden chasm: a grievous fall." },
+        { "roll": "5", "name": "Fell Shades on the Wind", "text": "Wraiths from the Hill of Fear torment the heroes." },
+        { "roll": "6", "name": "Hunter Ambush", "text": "Hunters lie in wait in the woods or under the snow." },
+        { "roll": "7", "name": "Ancient Ruins of Angmar", "text": "A ruined keep of Angmar offers shelter, but evil sleeps in its stones." },
+        { "roll": "8", "name": "Chance-meeting", "text": "A distant figure in an empty land: a Lossoth, a messenger, Aya of the Unwilling, or a ghost." },
+        { "roll": "9", "name": "Shadow of the Hunters", "text": "A pack of hunters pursues the Company: hide, fight or outrun them?" },
+        { "roll": "10", "name": "Wonder of the North", "text": "A great elk, a glittering glacier, a river of ice: one hero recovers 1 Hope." },
+        { "roll": "gandalf", "name": "A Light in the North", "text": "The light of Eärendil shines from the west: every hero may reduce their Shadow by 2." }
+      ]
+    }
+  ]
+}

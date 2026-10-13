@@ -974,7 +974,9 @@
       "strengthen-fellowship": { "name": "Fortalecer la Comunidad", "text": "+1 a la puntuación de Comunidad hasta la próxima Fase de Comunidad. Gratuita para un Capitán." },
       "study-magical-items": { "name": "Estudiar objetos mágicos", "text": "Descubre todas las cualidades de los Artefactos maravillosos y Objetos prodigiosos de la Compañía. Gratuita para un Cazatesoros." },
       "write-song": { "name": "Escribir una canción", "text": "Añade una Balada, Canción de victoria o Canción de camino a las canciones de la Compañía. Gratuita para un Campeón." },
-      "fortify-halls": { "name": "Fortificar las antiguas salas", "text": "En Moria o cerca, en un Hito limpio de enemigos: su Umbral de Caza sube 4 hasta que el Enemigo lo recupere (activa Sala fortificada en el panel del Ojo allí)." }
+      "fortify-halls": { "name": "Fortificar las antiguas salas", "text": "En Moria o cerca, en un Hito limpio de enemigos: su Umbral de Caza sube 4 hasta que el Enemigo lo recupere (activa Sala fortificada en el panel del Ojo allí)." },
+      "stone-of-the-hapless": { "name": "Viaje a la Piedra de los Desdichados", "text": "Ante las tumbas de la Isla de la Madre: recupera Esperanza igual a tus Cicatrices de Sombra." },
+      "hunt-with-the-lossoth": { "name": "Cazar con los Lossoth", "text": "Caza a orillas de la Bahía de Hielo de Forochel: el campamento de verano de los Lossoth cuenta como refugio seguro durante la próxima Fase de Aventura." }
     },
     "errors": {
       "tooManyFree": "Solo una empresa gratuita.",
