@@ -341,7 +341,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, logR
     const hit: Operation = {
       type: "takeHit",
       damage,
-      test: piercing
+      test: piercing && outcome.injury > 0
         ? { kind: "protection", injury: outcome.injury, illFavoured: horrible, deadly: hasAbility(adv, "deadly-wound"), poison: hasAbility(adv, "orc-poison"), from: foe.name }
         : undefined,
       conditions: [...(breakShield ? (["shield-smashed"] as const) : []), ...(seize || drained ? (["seized"] as const) : [])],
@@ -386,7 +386,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, logR
     })();
 
   // Frost Breath, Foul Dust, Breath of Smoke (Moria p. 109, Realms p. 101, 114): Endurance loss from a source of injury.
-  const breathe = (heroes: PartyHero[], source: "cold" | "fire" | "poison", level: "moderate" | "severe" | "grievous") => {
+  const breathe = (heroes: PartyHero[], source: "cold" | "fire" | "poison" | "suffocation", level: "moderate" | "severe" | "grievous") => {
     for (const h of heroes) heroOp(h.id, injuryOperation(h.character, source, level));
     act({ type: "spendHate", uid: foe.uid, points: 1 });
   };
@@ -593,7 +593,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, logR
                     : fell(() => queueOnHeroes(party, Number(a.value ?? 3), "dread", "daunted"))
                 }
                 onSpell={(hero) => fell(() => queueOnHeroes([hero], Number(a.value ?? 3), "sorcery", a.id === "dreadful-spells" ? "unconscious" : ""))()}
-                onFrost={(hero) => fell(() => breathe([hero], "cold", levelOf(a.value)))()}
+                onFrost={(hero) => fell(() => breathe([hero], a.id === "drown" ? "suffocation" : "cold", levelOf(a.value)))()}
                 onBreath={fell(() => breathe(closeCombat, a.id === "foul-dust" ? "poison" : "fire", levelOf(a.value)))}
                 onShadow={(hero) => shadowAbility(a, hero)}
                 onDevilry={devilry}
@@ -678,7 +678,8 @@ function AbilityButton(props: {
     case "dreadful-spells-deception":
     case "dreadful-spells-fire":
     case "dreadful-spells-madness":
-    case "frost-breath": {
+    case "frost-breath":
+    case "drown": {
       const hero = party.find((p) => p.id === props.spellTarget) ?? party[0];
       if (!hero) return null;
       return (
@@ -690,7 +691,7 @@ function AbilityButton(props: {
               </option>
             ))}
           </select>
-          {b(t("use"), () => (id === "frost-breath" ? props.onFrost(hero) : id === "shadow-one" ? props.onShadow(hero) : id === "devilry-of-saruman" ? props.onDevilry(hero) : props.onSpell(hero)))}
+          {b(t("use"), () => (id === "frost-breath" || id === "drown" ? props.onFrost(hero) : id === "shadow-one" ? props.onShadow(hero) : id === "devilry-of-saruman" ? props.onDevilry(hero) : props.onSpell(hero)))}
         </span>
       );
     }

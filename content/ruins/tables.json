@@ -1,0 +1,29 @@
+{
+  "rolls": [
+    {
+      "id": "lost-in-mount-gram", "name": "Lost in Mount Gram", "group": "ruins", "use": "", "die": "feat", "source": { "book": "ruins", "page": 106 },
+      "rows": [
+        { "roll": "eye", "name": "Radgul", "text": "The Company has drawn the attention of the Orc-chieftain of Mount Gram." },
+        { "roll": "1", "name": "Grisly Remains", "text": "Chambers of beheaded, mummified Dwarves, stripped of every valuable." },
+        { "roll": "2", "name": "Skulls for the Orc-king", "text": "Hundreds of marked Dwarven heads piled in a round chamber." },
+        { "roll": "3-4", "name": "Orc-warrens", "text": "Windows onto pits teeming with thousands of Orcs: 1 Shadow (Dread)." },
+        { "roll": "5", "name": "Bottomless Pit", "text": "A chasm across the passage, crossed only by a narrow stone bridge." },
+        { "roll": "6-7", "name": "Orc Patrols", "text": "A singing patrol (1 Orc Soldier per hero); if attacked, it sounds the alarm after 2 rounds." },
+        { "roll": "8", "name": "A Little Footpad", "text": "Something follows the Company; unless spotted (AWARENESS or HUNTING) it steals something valuable at the first rest." },
+        { "roll": "9", "name": "Torture Chambers", "text": "High-vaulted halls full of the Orcs' cruel contraptions." },
+        { "roll": "10", "name": "The Haunted Dungeons", "text": "The prison quarters: 2 Shadow (Dread) on arrival and 1 per day spent there." },
+        { "roll": "gandalf", "name": "A Riddle Solved", "text": "Hidden Dwarven sigils; read with RIDDLE, they lead out by a secret exit." }
+      ]
+    },
+    {
+      "id": "wise-women-disposition", "name": "The Wise-women at the Hill of the Sleeper", "group": "ruins", "use": "", "die": "success", "source": { "book": "ruins", "page": 95 },
+      "rows": [
+        { "roll": "1-2", "name": "None present", "text": "No Wise-women at the Hill, but they respond with fury if they learn of intruders." },
+        { "roll": "3", "name": "One studying", "text": "One Wise-woman studies in the Chamber of Healing." },
+        { "roll": "4", "name": "One healing", "text": "One Wise-woman tends a wounded Swanfleeter in the Chamber of Healing." },
+        { "roll": "5", "name": "Three in council", "text": "Three Wise-women discuss marsh matters in the Chamber of Memories." },
+        { "roll": "6", "name": "All six", "text": "All six are present for a ceremony: an offering to the Sleeper or choosing a new Ghost Bird." }
+      ]
+    }
+  ]
+}

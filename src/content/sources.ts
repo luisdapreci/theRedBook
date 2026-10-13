@@ -35,6 +35,10 @@ import whiteWizardAdversaries from "../../content/white-wizard/adversaries.json"
 import whiteWizardTreasures from "../../content/white-wizard/treasures.json";
 import whiteWizardTables from "../../content/white-wizard/tables.json";
 import whiteWizardLore from "../../content/white-wizard/lore.json";
+import ruinsAdversaries from "../../content/ruins/adversaries.json";
+import ruinsTreasures from "../../content/ruins/treasures.json";
+import ruinsTables from "../../content/ruins/tables.json";
+import ruinsLore from "../../content/ruins/lore.json";
 
 /** Content of one book, keyed like CoreContent (plus `tables` and `lore`); arrays from all books are concatenated. */
 export type BookPart = Record<string, unknown>;
@@ -88,5 +92,8 @@ const whiteWizard: BookPart = {
   lore: whiteWizardLore,
 };
 
+// Ruins' Saruman Patron and its Zoril and Usapthon are superseded by Hands of the White Wizard.
+const ruins: BookPart = { adversaries: ruinsAdversaries, treasures: ruinsTreasures, tables: ruinsTables, lore: ruinsLore };
+
 /** Books in load order; supplements are appended here as they are added. */
-export const BOOK_PARTS: BookPart[] = [core, rivendell, moria, threeRings, wilderland, whiteWizard];
+export const BOOK_PARTS: BookPart[] = [core, rivendell, moria, threeRings, wilderland, whiteWizard, ruins];

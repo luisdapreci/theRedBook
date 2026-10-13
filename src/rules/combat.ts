@@ -173,11 +173,13 @@ export function foeAttackRoll(
     penalty += 1;
     notes.push({ code: "foe.defensive" });
   }
-  if (!attack.ranged && stance === "rearward" && !hasAbility(adv, "great-leap") && !hasAbility(adv, "ghastly-wings")) {
+  // Ghastly Wings (Moria) and Wooden Stilts (Ruins of the Lost Realm p. 95) reach Rearward heroes for free.
+  const freeReach = hasAbility(adv, "ghastly-wings") || hasAbility(adv, "wooden-stilts");
+  if (!attack.ranged && stance === "rearward" && !hasAbility(adv, "great-leap") && !freeReach) {
     reaches = false;
     notes.push({ code: "foe.rearward" });
   }
-  if (!attack.ranged && stance === "rearward" && hasAbility(adv, "ghastly-wings")) {
+  if (!attack.ranged && stance === "rearward" && freeReach) {
     notes.push({ code: "foe.ghastlyWings" });
   } else if (!attack.ranged && stance === "rearward" && hasAbility(adv, "great-leap")) {
     hateCost += 1;
