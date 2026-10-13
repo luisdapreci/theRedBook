@@ -48,6 +48,8 @@ import hobbitTalesAdversaries from "../../content/hobbit-tales/adversaries.json"
 import hobbitTalesTables from "../../content/hobbit-tales/tables.json";
 import hobbitTalesLore from "../../content/hobbit-tales/lore.json";
 import lifepaths from "../../content/lifepath/lifepaths.json";
+import indexTreasures from "../../content/treasure-index/treasures.json";
+import indexFamous from "../../content/treasure-index/famous.json";
 
 /** Content of one book, keyed like CoreContent (plus `tables` and `lore`); arrays from all books are concatenated. */
 export type BookPart = Record<string, unknown>;
@@ -116,5 +118,8 @@ const hobbitTales: BookPart = {
 
 const lifepath: BookPart = { lifepaths };
 
+// The two sample Magical Treasure Indexes (The Quest for Erebor, Tales from the Lone-lands).
+const treasureIndex: BookPart = { treasures: indexTreasures, famousItems: indexFamous };
+
 /** Books in load order; supplements are appended here as they are added. */
-export const BOOK_PARTS: BookPart[] = [core, rivendell, moria, threeRings, wilderland, whiteWizard, ruins, loneLands, hobbitTales, lifepath];
+export const BOOK_PARTS: BookPart[] = [core, rivendell, moria, threeRings, wilderland, whiteWizard, ruins, loneLands, hobbitTales, lifepath, treasureIndex];

@@ -312,6 +312,21 @@ export const treasureSchema = z.object({
   source: sourceRef,
 });
 
+/** A ready-made Famous Weapon or Armour from a treasure index; qualities in awakening order. */
+export const famousTemplateSchema = z.object({
+  id,
+  name: z.string(),
+  es,
+  slot: z.enum(["weapon", "armour", "helm", "shield"]),
+  baseId: id,
+  craftsmanship: z.enum(CRAFTSMANSHIPS),
+  banes: z.array(id).max(2).default([]),
+  qualities: z.array(id).min(1).max(3),
+  curse: id.optional(),
+  text: z.string(),
+  source: sourceRef,
+});
+
 /** Character Lifepaths: a Success die backstory per culture and the Major Events Feat die table. */
 export const lifepathsSchema = z.object({
   cultures: z.array(id).length(6),
@@ -348,6 +363,7 @@ export const coreContentSchema = z.object({
   patrons: z.array(patronSchema),
   revelations: z.array(revelationSchema).length(10),
   treasures: z.array(treasureSchema).default([]),
+  famousItems: z.array(famousTemplateSchema).default([]),
   lifepaths: lifepathsSchema,
 });
 
@@ -386,4 +402,5 @@ export type Saruman = z.infer<typeof sarumanSchema>;
 export type RollTable = z.infer<typeof rollTableSchema>;
 export type LoreEntry = z.infer<typeof loreEntrySchema>;
 export type Treasure = z.infer<typeof treasureSchema>;
+export type FamousTemplate = z.infer<typeof famousTemplateSchema>;
 export type AdversaryAttack = Adversary["attacks"][number];

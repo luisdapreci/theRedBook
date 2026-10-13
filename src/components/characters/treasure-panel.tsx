@@ -422,6 +422,37 @@ function ItemForm({
         </label>
       )}
 
+      {d.kind === "famous" && content.famousItems.length > 0 && (
+        <label className="flex flex-col">
+          {t("fromIndex")}
+          <select
+            className={input}
+            value=""
+            onChange={(e) => {
+              const x = content.famousItems.find((i) => i.id === e.target.value);
+              if (!x) return;
+              set({
+                name: localName(x, locale),
+                slot: x.slot,
+                baseId: x.baseId,
+                craftsmanship: x.craftsmanship,
+                banes: x.banes as FamousItem["banes"],
+                qualities: x.qualities,
+                curse: (x.curse ?? "") as Draft["curse"],
+                notes: x.text.slice(0, 1000),
+              });
+            }}
+          >
+            <option value="">—</option>
+            {content.famousItems.map((x) => (
+              <option key={x.id} value={x.id}>
+                {localName(x, locale)} ({t(`crafts.${x.craftsmanship}`)})
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+
       {d.kind === "artefact" &&
         d.blessings.map((s, i) => (
           <div key={i} className="flex flex-wrap items-center gap-2">
