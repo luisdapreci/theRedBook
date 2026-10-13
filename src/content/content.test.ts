@@ -1,25 +1,32 @@
 import { describe, expect, it } from "vitest";
-import { getCoreContent } from "./index";
+import { getCoreContent, getLore, getTables, mergeParts } from "./index";
 import { SKILLS } from "@/rules/constants";
 
 const content = getCoreContent();
+const fromCore = <T extends { source: { book: string } }>(list: T[]) => list.filter((x) => x.source.book === "core");
 
 describe("core content", () => {
   it("parses against the schemas", () => {
-    expect(content.cultures).toHaveLength(6);
-    expect(content.callings).toHaveLength(6);
-    expect(content.distinctiveFeatures).toHaveLength(25);
+    expect(fromCore(content.cultures)).toHaveLength(6);
+    expect(fromCore(content.callings)).toHaveLength(6);
+    expect(content.distinctiveFeatures.filter((f) => f.source.book === "core")).toHaveLength(24);
+    expect(getTables().encounters.length).toBeGreaterThanOrEqual(3);
+    expect(Array.isArray(getLore())).toBe(true);
   });
 
   it("has unique ids per collection", () => {
-    for (const list of Object.values(content)) {
+    for (const list of [...Object.values(content), getTables().encounters, getLore()]) {
       if (!Array.isArray(list)) continue;
       const ids = list.map((x: { id: string }) => x.id);
       expect(new Set(ids).size).toBe(ids.length);
     }
   });
 
-  it("references existing features, skills and gear", () => {
+  it("references existing cultures, callings, features, skills and gear", () => {
+    const cultures = new Set(content.cultures.map((c) => c.id));
+    const callings = new Set(content.callings.map((c) => c.id));
+    for (const v of content.virtues) if (v.culture) expect(cultures, `virtue ${v.id}`).toContain(v.culture);
+    for (const p of content.patrons) for (const c of p.callings) expect(callings, `patron ${p.id}`).toContain(c);
     const features = new Set(content.distinctiveFeatures.map((f) => f.id));
     const weapons = new Set(content.weapons.map((w) => w.id));
     const shields = new Set(content.shields.map((s) => s.id));
@@ -30,5 +37,13 @@ describe("core content", () => {
       expect(Object.keys(c.skills).sort()).toEqual([...SKILLS].sort());
       for (const set of c.attributeSets) expect(set.strength + set.heart + set.wits).toBe(14);
     }
+  });
+
+  it("merges books: arrays concatenate, objects merge, first scalar wins", () => {
+    expect(mergeParts([{ a: [1], o: { x: [1], s: "core" } }, { a: [2], o: { x: [2], s: "book" }, b: true }])).toEqual({
+      a: [1, 2],
+      o: { x: [1, 2], s: "core" },
+      b: true,
+    });
   });
 });

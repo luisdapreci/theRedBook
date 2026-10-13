@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { COMBAT_PROFICIENCIES, SKILLS, STANDARDS_OF_LIVING, type SkillId } from "@/rules/constants";
+import { BOOK_IDS } from "./books";
 
 const skillId = z.enum(SKILLS as [SkillId, ...SkillId[]]);
 const proficiency = z.enum(COMBAT_PROFICIENCIES);
@@ -7,7 +8,7 @@ const standard = z.enum(STANDARDS_OF_LIVING);
 const id = z.string().regex(/^[a-z0-9-]+$/);
 const rating = z.number().int().min(0).max(7);
 
-export const sourceRef = z.object({ book: z.string(), page: z.number().int().positive() });
+export const sourceRef = z.object({ book: z.enum(BOOK_IDS), page: z.number().int().positive() });
 
 /** Optional Spanish overrides for translatable fields. */
 const es = z.object({ name: z.string().optional(), text: z.string().optional() }).optional();
@@ -254,7 +255,19 @@ export const coreContentSchema = z.object({
   adversaries: z.array(adversarySchema),
   patrons: z.array(patronSchema),
   revelations: z.array(revelationSchema).length(10),
-  tables: tablesSchema,
+});
+
+export const LORE_KINDS = ["location", "npc", "adventure", "timeline", "faction", "other"] as const;
+
+/** A short summary of setting material, pointing to the book page for the full text. */
+export const loreEntrySchema = z.object({
+  id,
+  kind: z.enum(LORE_KINDS),
+  title: z.string(),
+  region: z.string().default(""),
+  summary: z.string(),
+  tags: z.array(z.string()).default([]),
+  source: sourceRef,
 });
 
 export type CoreContent = z.infer<typeof coreContentSchema>;
@@ -274,4 +287,5 @@ export type Adversary = z.infer<typeof adversarySchema>;
 export type Patron = z.infer<typeof patronSchema>;
 export type Revelation = z.infer<typeof revelationSchema>;
 export type Tables = z.infer<typeof tablesSchema>;
+export type LoreEntry = z.infer<typeof loreEntrySchema>;
 export type AdversaryAttack = Adversary["attacks"][number];

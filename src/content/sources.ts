@@ -1,0 +1,36 @@
+import "server-only";
+import cultures from "../../content/core/cultures.json";
+import callings from "../../content/core/callings.json";
+import features from "../../content/core/distinctive-features.json";
+import gear from "../../content/core/gear.json";
+import abilities from "../../content/core/abilities.json";
+import virtues from "../../content/core/virtues.json";
+import enchantedRewards from "../../content/core/enchanted-rewards.json";
+import curses from "../../content/core/curses.json";
+import strider from "../../content/strider/tables.json";
+import adversaries from "../../content/core/adversaries.json";
+import patrons from "../../content/core/patrons.json";
+import revelations from "../../content/core/revelations.json";
+import tables from "../../content/core/tables.json";
+
+/** Content of one book, keyed like CoreContent (plus `tables` and `lore`); arrays from all books are concatenated. */
+export type BookPart = Record<string, unknown>;
+
+const core: BookPart = {
+  cultures,
+  callings,
+  distinctiveFeatures: features,
+  virtues,
+  enchantedRewards,
+  curses,
+  strider,
+  adversaries,
+  patrons,
+  revelations,
+  tables,
+  ...gear,
+  ...abilities,
+};
+
+/** Books in load order; supplements are appended here as they are added. */
+export const BOOK_PARTS: BookPart[] = [core];

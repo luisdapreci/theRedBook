@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getCoreContent } from "@/content";
+import { getCoreContent, getTables } from "@/content";
 import { EYE, GANDALF, rollTest, type Rng } from "./dice";
 import { featEntry, generateNamelessThing, randomName, rollOdds } from "./tools";
 
@@ -45,7 +45,7 @@ describe("roll odds", () => {
 
 describe("generators", () => {
   it("reads Feat-die tables: rune, 1-10, Eye", () => {
-    const chetwood = content.tables.encounters.find((x) => x.id === "chetwood")!;
+    const chetwood = getTables().encounters.find((x) => x.id === "chetwood")!;
     expect(featEntry(chetwood, GANDALF).name).toBe("Fitch Talltree");
     expect(featEntry(chetwood, 7).name).toBe("Sinkhole");
     expect(featEntry(chetwood, EYE).name).toBe("Troll of the Weather Hills");
@@ -53,7 +53,7 @@ describe("generators", () => {
 
   it("creates a Nameless Thing with two attack forms and its Fell abilities", () => {
     for (let seed = 1; seed < 30; seed++) {
-      const thing = generateNamelessThing(content.tables.namelessThing, lcg(seed));
+      const thing = generateNamelessThing(getTables().namelessThing, lcg(seed));
       expect(thing.attacks).toHaveLength(2);
       expect(thing.attacks[0].name).not.toBe(thing.attacks[1].name);
       expect(thing.abilities).toHaveLength(thing.stats.abilities + 2);

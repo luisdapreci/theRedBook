@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { AppHeader } from "@/components/app-header";
 import { Toolbox } from "@/components/tools/toolbox";
-import { getCoreContent } from "@/content";
+import { getCoreContent, getTables } from "@/content";
 import { getCurrentUser } from "@/lib/auth";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,7 +20,7 @@ export default async function ToolsPage() {
         <Toolbox
           cultures={content.cultures}
           features={content.distinctiveFeatures.filter((f) => f.id !== "strider")}
-          tables={content.tables}
+          tables={getTables()}
         />
       </main>
     </>

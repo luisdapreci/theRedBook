@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { NextIntlClientProvider } from "next-intl";
 import en from "../../../messages/en.json";
 import es from "../../../messages/es.json";
-import { getCoreContent } from "@/content";
+import { getCoreContent, getTables } from "@/content";
 import { Toolbox } from "./toolbox";
 
 const content = getCoreContent();
@@ -13,7 +13,7 @@ describe.each(["en", "es"] as const)("Toolbox (%s)", (locale) => {
     const errors: string[] = [];
     const html = renderToStaticMarkup(
       <NextIntlClientProvider locale={locale} messages={{ en, es }[locale]} timeZone="UTC" onError={(e) => errors.push(e.message)}>
-        <Toolbox cultures={content.cultures} features={content.distinctiveFeatures} tables={content.tables} />
+        <Toolbox cultures={content.cultures} features={content.distinctiveFeatures} tables={getTables()} />
       </NextIntlClientProvider>,
     );
     expect(errors).toEqual([]);
