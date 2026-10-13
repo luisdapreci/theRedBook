@@ -156,6 +156,39 @@ export const striderTablesSchema = z.object({
   huntThresholds: z.object({ border: z.number(), wild: z.number(), dark: z.number() }),
 });
 
+export const ADVERSARY_FAMILIES = ["evil-men", "orcs", "trolls", "undead", "wolves"] as const;
+
+/** Adversary stat block (p. 143-157). `hate` holds Hate or Resolve depending on `hateType`. */
+export const adversarySchema = z.object({
+  id,
+  name: z.string(),
+  es,
+  family: z.enum(ADVERSARY_FAMILIES),
+  features: z.array(z.string()),
+  attributeLevel: z.number().int().min(1),
+  endurance: z.number().int().min(1),
+  might: z.number().int().min(1),
+  hate: z.number().int().min(0),
+  hateType: z.enum(["hate", "resolve"]),
+  parry: z.number().int(),
+  armour: z.number().int().min(0),
+  size: z.enum(["human", "large"]).default("human"),
+  attacks: z
+    .array(
+      z.object({
+        name: z.string(),
+        rating: z.number().int(),
+        damage: z.number().int(),
+        injury: z.number().int(),
+        special: z.array(z.enum(["pierce", "break-shield", "seize"])),
+        ranged: z.boolean().default(false),
+      }),
+    )
+    .min(1),
+  abilities: z.array(z.object({ id, name: z.string(), text: z.string(), value: z.union([z.number(), z.string()]).optional() })),
+  source: sourceRef,
+});
+
 export const coreContentSchema = z.object({
   cultures: z.array(cultureSchema),
   callings: z.array(callingSchema),
@@ -169,6 +202,7 @@ export const coreContentSchema = z.object({
   enchantedRewards: z.array(enchantedRewardSchema),
   curses: z.array(curseSchema),
   strider: striderTablesSchema,
+  adversaries: z.array(adversarySchema),
 });
 
 export type CoreContent = z.infer<typeof coreContentSchema>;
@@ -184,3 +218,5 @@ export type StandardOfLivingEntry = z.infer<typeof standardOfLivingSchema>;
 export type EnchantedReward = z.infer<typeof enchantedRewardSchema>;
 export type Craftsmanship = (typeof CRAFTSMANSHIPS)[number];
 export type StriderTables = z.infer<typeof striderTablesSchema>;
+export type Adversary = z.infer<typeof adversarySchema>;
+export type AdversaryAttack = Adversary["attacks"][number];

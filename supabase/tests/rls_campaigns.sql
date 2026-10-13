@@ -94,6 +94,32 @@ begin
   end;
   assert ok, 'outsider cannot post rolls';
   assert public.join_campaign('NOPE0000') is null, 'bad code joins nothing';
+  select count(*) into n from public.encounters where campaign_id = cid;
+  assert n = 0, 'outsider: encounter hidden';
+  update public.encounters set data = '{}' where campaign_id = cid;
+  get diagnostics n = row_count;
+  assert n = 0, 'outsider cannot change the encounter';
+
+  -- Encounters: only the Loremaster starts or ends one; members see it and apply hits
+  perform set_config('request.jwt.claims', json_build_object('sub', pl, 'role', 'authenticated')::text, true);
+  ok := false;
+  begin
+    insert into public.encounters (campaign_id, data) values (cid, '{}');
+  exception when insufficient_privilege then ok := true;
+  end;
+  assert ok, 'player cannot start an encounter';
+  perform set_config('request.jwt.claims', json_build_object('sub', lm, 'role', 'authenticated')::text, true);
+  insert into public.encounters (campaign_id, data) values (cid, '{"round":0}');
+  perform set_config('request.jwt.claims', json_build_object('sub', pl, 'role', 'authenticated')::text, true);
+  update public.encounters set data = '{"round":1}' where campaign_id = cid;
+  get diagnostics n = row_count;
+  assert n = 1, 'player can update the encounter';
+  delete from public.encounters where campaign_id = cid;
+  get diagnostics n = row_count;
+  assert n = 0, 'player cannot end the encounter';
+  perform set_config('request.jwt.claims', json_build_object('sub', outsider, 'role', 'authenticated')::text, true);
+  select count(*) into n from public.encounters where campaign_id = cid;
+  assert n = 0, 'outsider: live encounter hidden';
 
   raise exception 'RLS_OK';
 end;

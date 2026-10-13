@@ -5,8 +5,9 @@ import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent } from "@/content/schemas";
 import { resolveWeapon, type Character } from "@/rules/character";
 import { EYE, rollTest, successDiceCount, type RollResult } from "@/rules/dice";
-import { analyzeAttack, buildRoll, firstAidDays, shadowReduction, type RollChoices, type RollRequest } from "@/rules/rolls";
+import { analyzeAttack, buildRoll, firstAidDays, shadowReduction, woundSeverity, type RollChoices, type RollRequest } from "@/rules/rolls";
 import { featTableEntry, fortuneFor, rollFeatDie } from "@/rules/strider";
+import { intimidateReach, rallyStances, taskDice, type CombatTask, type EncounterAction, type PendingTest } from "@/rules/combat";
 import { localName, localText } from "@/lib/localize";
 import { ResultCard, type DiceT } from "@/components/dice/dice-roller";
 import { Chip } from "@/components/ui/choice";
@@ -17,9 +18,20 @@ export type RollPurpose =
   | { kind: "shadowTest"; points: number }
   | { kind: "firstAid" }
   | { kind: "saveDying" }
-  | { kind: "arrival" };
+  | { kind: "arrival" }
+  | { kind: "pending"; index: number; test: PendingTest }
+  | { kind: "task"; task: CombatTask; targetId?: string; foeUid?: string }
+  | { kind: "curePoison" };
 
-export type RollIntent = { request: RollRequest; purpose: RollPurpose; label: string };
+export type RollIntent = {
+  request: RollRequest;
+  purpose: RollPurpose;
+  label: string;
+  /** Pre-selected choices, e.g. the encounter's advantage or complication. */
+  defaults?: RollChoices;
+  /** Foe targeted by an attack in the live encounter. */
+  target?: { uid: string; name: string };
+};
 
 type Props = {
   intent: RollIntent;
@@ -32,13 +44,15 @@ type Props = {
   onWound: () => void;
   /** Strider Mode: adjust the hero's Eye Awareness. */
   onEye?: (delta: number) => void;
+  /** Apply a result to the live encounter. */
+  onEncounter?: (action: EncounterAction) => void;
 };
 
-export function RollDialog({ intent, character, content, onClose, onRolled, onOperation, onWound, onEye }: Props) {
+export function RollDialog({ intent, character, content, onClose, onRolled, onOperation, onWound, onEye, onEncounter }: Props) {
   const t = useTranslations("sheet");
   const td = useTranslations("dice");
   const locale = useLocale();
-  const [choices, setChoices] = useState<RollChoices>({});
+  const [choices, setChoices] = useState<RollChoices>(intent.defaults ?? {});
   const [rolled, setRolled] = useState<{ id: number; options: ReturnType<typeof buildRoll>["options"]; result: RollResult } | null>(null);
   const result = rolled?.result ?? null;
   const [applied, setApplied] = useState(false);
@@ -218,6 +232,73 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
           <div className="mt-4 flex flex-col gap-2">
             <ResultCard entry={rolled} t={td as DiceT} large />
 
+            {outcome?.hit && intent.target && onEncounter && !applied && (
+              <FoeHit
+                key={rolled.id}
+                name={intent.target.name}
+                damage={outcome.damage}
+                heavyBlow={outcome.heavyBlow}
+                icons={result.icons}
+                injury={outcome.injury}
+                piercing={outcome.piercingBlow || (outcome.pierceStep > 0 && result.featKept !== EYE && result.featValue + outcome.pierceStep * result.icons >= outcome.piercingAt)}
+                onApply={(damage, injury) => {
+                  onEncounter({ type: "hitFoe", uid: intent.target!.uid, damage, injury });
+                  setApplied(true);
+                }}
+              />
+            )}
+
+            {intent.purpose.kind === "task" && !applied && (
+              <TaskResult
+                purpose={intent.purpose}
+                result={result}
+                magical={Boolean(rolled.options.magical)}
+                onApply={(action, op) => {
+                  if (action) onEncounter?.(action);
+                  if (op) onOperation(op);
+                  setApplied(true);
+                }}
+              />
+            )}
+
+            {intent.purpose.kind === "pending" && !applied && (
+              <ApplyBox
+                text={
+                  intent.purpose.test.kind === "protection"
+                    ? t(result.passed ? "pending.protectionPassed" : "pending.protectionFailed")
+                    : t("shadow.result", {
+                        gained: Math.max(0, intent.purpose.test.points - shadowReduction(result)),
+                        cancelled: Math.min(intent.purpose.test.points, shadowReduction(result)),
+                      })
+                }
+                action={t("apply")}
+                onApply={() => {
+                  if (intent.purpose.kind !== "pending") return;
+                  const { index, test } = intent.purpose;
+                  if (test.kind === "protection") {
+                    // Tough as Old Tree-roots favours the severity roll; Deadly Wound makes it Ill-favoured.
+                    const tough = character.virtues.some((v) => v.id === "tough-as-old-tree-roots");
+                    const severity = woundSeverity(rollTest({ rating: 0, favoured: tough, illFavoured: test.deadly }).featKept!);
+                    onOperation({ type: "resolveTest", index, passed: Boolean(result.passed), severity: result.passed ? undefined : severity });
+                  } else {
+                    onOperation({ type: "resolveTest", index, passed: Boolean(result.passed), shadow: Math.max(0, test.points - shadowReduction(result)) });
+                  }
+                  setApplied(true);
+                }}
+              />
+            )}
+
+            {intent.purpose.kind === "curePoison" && result.passed && !applied && (
+              <ApplyBox
+                text={t("poison.cured")}
+                action={t("apply")}
+                onApply={() => {
+                  onOperation({ type: "curePoison" });
+                  setApplied(true);
+                }}
+              />
+            )}
+
             {outcome && (
               <div className="rounded-md border border-gold/50 bg-parchment-light p-3 text-sm">
                 {outcome.hit ? (
@@ -296,7 +377,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
               />
             )}
 
-            {intent.request.kind === "protection" && !result.passed && !applied && (
+            {intent.request.kind === "protection" && intent.purpose.kind === "plain" && !result.passed && !applied && (
               <ApplyBox
                 text={t("protection.failed")}
                 action={t("wounds.take")}
@@ -353,6 +434,107 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
       </div>
     </div>
   );
+}
+
+/** Endurance loss applied to the targeted foe: Heavy Blows add STRENGTH (+1 two-handed) each (p. 99). */
+function FoeHit({
+  name,
+  damage,
+  heavyBlow,
+  icons,
+  injury,
+  piercing,
+  onApply,
+}: {
+  name: string;
+  damage: number;
+  heavyBlow: number;
+  icons: number;
+  injury: number | null;
+  piercing: boolean;
+  onApply: (damage: number, injury: number | null) => void;
+}) {
+  const t = useTranslations("sheet");
+  const [heavy, setHeavy] = useState(0);
+  const [pierce, setPierce] = useState(piercing && injury !== null);
+  const total = damage + heavy * heavyBlow;
+  return (
+    <div className="flex flex-wrap items-center gap-2 rounded-md border border-blood/40 bg-blood/5 p-2 text-sm">
+      <span>{t("foeHit.title", { name })}</span>
+      {icons > 0 && (
+        <label className="flex items-center gap-1">
+          {t("foeHit.heavy")}
+          <select className="h-8 rounded border border-ink/30 bg-white/70 px-1" value={heavy} onChange={(e) => setHeavy(Number(e.target.value))}>
+            {Array.from({ length: icons + 1 }, (_, i) => (
+              <option key={i} value={i}>
+                {i}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {injury !== null && (
+        <label className="flex items-center gap-1">
+          <input type="checkbox" className="h-4 w-4" checked={pierce} onChange={(e) => setPierce(e.target.checked)} />
+          {t("foeHit.piercing", { injury })}
+        </label>
+      )}
+      <button type="button" className="rounded-md bg-blood px-3 py-1 text-parchment" onClick={() => onApply(total, pierce ? injury : null)}>
+        {t("foeHit.apply", { damage: total })}
+      </button>
+    </div>
+  );
+}
+
+/** Combat task outcomes (p. 102-103; Strider p. 15; Dull-witted p. 151). */
+function TaskResult({
+  purpose,
+  result,
+  magical,
+  onApply,
+}: {
+  purpose: Extract<RollPurpose, { kind: "task" }>;
+  result: RollResult;
+  magical: boolean;
+  onApply: (action: EncounterAction | null, op: Operation | null) => void;
+}) {
+  const t = useTranslations("sheet");
+  if (!result.passed) return <p className="text-sm">{t("tasks.failed")}</p>;
+  const dice = taskDice(result);
+  const icons = result.icons;
+  let text: string;
+  let action: EncounterAction | null = null;
+  let op: Operation | null = null;
+  switch (purpose.task) {
+    case "intimidate": {
+      const reach = intimidateReach(icons);
+      text = reach === Infinity ? t("tasks.intimidateAll") : t("tasks.intimidate", { might: reach });
+      action = { type: "intimidate", icons, magical };
+      break;
+    }
+    case "rally":
+      text = t("tasks.rally", { stances: rallyStances(icons).map((s) => t(`stances.${s}`)).join(", ") });
+      action = { type: "rally", icons };
+      break;
+    case "protect":
+      text = t("tasks.protect", { dice });
+      action = purpose.targetId ? { type: "protect", characterId: purpose.targetId, dice } : null;
+      break;
+    case "prepareShot":
+    case "gainGround":
+      text = t("tasks.prepared", { dice });
+      op = { type: "setCombat", attackBonus: dice };
+      break;
+    case "riddle":
+      text = t("tasks.riddle", { points: dice });
+      action = purpose.foeUid ? { type: "riddle", uid: purpose.foeUid, points: dice } : null;
+      break;
+    case "battle":
+      text = t(icons > 0 ? "tasks.battleFight" : "tasks.battleNext");
+      break;
+  }
+  if (!action && !op) return <p className="rounded-md border border-gold/50 bg-parchment-light p-3 text-sm">{text}</p>;
+  return <ApplyBox text={text} action={t("apply")} onApply={() => onApply(action, op)} />;
 }
 
 function ApplyBox({ text, action, onApply }: { text: string; action: string; onApply: () => void }) {

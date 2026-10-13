@@ -10,6 +10,7 @@ import { campaignStateSchema, type CampaignRole } from "@/lib/campaign";
 import type { RollLogRow } from "@/lib/roll-log";
 import { createClient } from "@/lib/supabase/server";
 import { characterSchema } from "@/rules/character";
+import { encounterSchema } from "@/rules/combat";
 
 async function load(id: string) {
   if (!z.uuid().safeParse(id).success) return null;
@@ -17,10 +18,11 @@ async function load(id: string) {
   const { data: campaign } = await supabase.from("campaigns").select("id, name, join_code, owner_id, state").eq("id", id).maybeSingle();
   if (!campaign) return null;
 
-  const [{ data: members }, { data: rolls }, { data: mine }] = await Promise.all([
+  const [{ data: members }, { data: rolls }, { data: mine }, { data: encounterRow }] = await Promise.all([
     supabase.from("campaign_members").select("user_id, role, character_id").eq("campaign_id", id),
     supabase.from("roll_log").select("id, user_id, character_id, label, roll, created_at").eq("campaign_id", id).order("created_at", { ascending: false }).limit(50),
     supabase.from("characters").select("id, name").eq("owner_id", user.id).order("name"),
+    supabase.from("encounters").select("data").eq("campaign_id", id).maybeSingle(),
   ]);
 
   const userIds = (members ?? []).map((m) => m.user_id as string);
@@ -61,6 +63,7 @@ async function load(id: string) {
     members: hubMembers,
     rolls: (rolls ?? []) as RollLogRow[],
     myCharacters: (mine ?? []).map((c) => ({ id: c.id as string, name: c.name as string })),
+    encounter: encounterRow ? (encounterSchema.safeParse(encounterRow.data).data ?? null) : null,
   };
 }
 
@@ -87,6 +90,7 @@ export default async function CampaignPage({ params }: PageProps<"/campaigns/[id
           initialRolls={data.rolls}
           myCharacters={data.myCharacters}
           content={getCoreContent()}
+          initialEncounter={data.encounter}
         />
       </main>
     </>

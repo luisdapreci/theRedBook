@@ -1,0 +1,463 @@
+import { z } from "zod";
+import type { Adversary, AdversaryAttack, CoreContent } from "@/content/schemas";
+import { cryptoRng, EYE, featValue, GANDALF, type FeatFace, type Rng, type RollOptions, type RollResult } from "./dice";
+import { resolveShield, type Character, type Derived } from "./character";
+import { STANCES, type InjuryLevel, type Stance } from "./combat-state";
+
+export * from "./combat-state";
+
+// Core Rulebook p. 94-103 (combat) and p. 142-157 (adversaries).
+
+export const CLOSE_STANCES: Stance[] = ["forward", "open", "defensive"];
+
+// ---- Hero side ----
+
+/** Combat-task outcomes (p. 102-103; Strider p. 15; Dull-witted p. 151). */
+export type CombatTask = "intimidate" | "rally" | "protect" | "prepareShot" | "gainGround" | "riddle" | "battle";
+export const TASK_SKILL = {
+  intimidate: "awe",
+  rally: "enhearten",
+  protect: "battle",
+  prepareShot: "scan",
+  gainGround: "athletics",
+  riddle: "riddle",
+  battle: "battle",
+} as const;
+export const TASK_STANCE: Record<CombatTask, Stance | null> = {
+  intimidate: "forward",
+  rally: "open",
+  protect: "defensive",
+  prepareShot: "rearward",
+  gainGround: "skirmish",
+  riddle: "forward",
+  battle: null,
+};
+
+/** Highest Might affected by a successful Intimidate Foe. */
+export const intimidateReach = (icons: number) => (icons >= 2 ? Infinity : icons === 1 ? 2 : 1);
+/** Stances whose attacks gain (1d) after a successful Rally Comrades. */
+export const rallyStances = (icons: number): Stance[] => (icons >= 2 ? ["forward", "open", "defensive"] : icons === 1 ? ["forward", "open"] : ["forward"]);
+/** Bonus dice from Protect Companion, Prepare Shot, Gain Ground, or Hate lost to a riddle. */
+export const taskDice = (r: RollResult) => (r.passed ? 1 + r.icons : 0);
+
+// ---- Adversaries ----
+
+export const foeSchema = z.object({
+  uid: z.string().regex(/^[a-z0-9]{4,16}$/),
+  adversaryId: z.string(),
+  name: z.string().trim().min(1).max(60),
+  endurance: z.number().int().min(0).max(999),
+  hate: z.number().int().min(0).max(99),
+  wounds: z.number().int().min(0).max(9),
+  out: z.boolean().default(false),
+  /** Character ids engaged in close combat with this foe. */
+  engaged: z.array(z.string()).max(6).default([]),
+  /** Intimidated or pushed back: Weary on its next attack. */
+  weary: z.boolean().default(false),
+  /** Snake-like Speed readied: the next attack against it is Ill-favoured. */
+  snakeLike: z.boolean().default(false),
+  /** Piercing Blows awaiting a Protection roll; `toughness` marks Hideous Toughness. */
+  protection: z.array(z.object({ injury: z.number().int().min(1).max(40), toughness: z.boolean().default(false) })).max(10).default([]),
+  notes: z.string().max(500).default(""),
+});
+export type Foe = z.infer<typeof foeSchema>;
+
+export const encounterSchema = z.object({
+  name: z.string().trim().max(80).default(""),
+  /** 0 = Opening Volleys, then Close Quarters rounds. */
+  round: z.number().int().min(0).max(999).default(0),
+  light: z.enum(["normal", "darkness", "sunlight"]).default("normal"),
+  /** Advantage (+) or complication (−) dice for the heroes' rolls (p. 101-102). */
+  modifier: z.number().int().min(-2).max(2).default(0),
+  rally: z.object({ round: z.number().int(), stances: z.array(z.enum(STANCES)) }).nullable().default(null),
+  protect: z.array(z.object({ characterId: z.string(), dice: z.number().int().min(1).max(6) })).max(12).default([]),
+  foes: z.array(foeSchema).max(30).default([]),
+});
+export type Encounter = z.infer<typeof encounterSchema>;
+
+export const hasAbility = (adv: Adversary, id: string) => adv.abilities.some((a) => a.id === id);
+export const abilityValue = (adv: Adversary, id: string) => adv.abilities.find((a) => a.id === id)?.value;
+
+export function newFoe(adv: Adversary, uid: string, name = adv.name): Foe {
+  return { uid, adversaryId: adv.id, name, endurance: adv.endurance, hate: adv.hate, wounds: 0, out: false, engaged: [], weary: false, snakeLike: false, protection: [], notes: "" };
+}
+
+export type FoeAttackOptions = {
+  /** Spend 1 Hate/Resolve for (1d) (p. 143). */
+  spendHate?: boolean;
+  /** Fierce Folk: spend 1 Resolve for (1d) and a Favoured roll. */
+  fierce?: boolean;
+  bonusDice?: number;
+  penaltyDice?: number;
+};
+
+export type FoeAttackRoll = { options: RollOptions; notes: { code: string; params?: Record<string, string | number> }[]; hateCost: number; reaches: boolean };
+
+/** Attack by an adversary against a hero (p. 98, 143-144): TN = the hero's Parry plus shield. */
+export function foeAttackRoll(
+  adv: Adversary,
+  foe: Foe,
+  attack: AdversaryAttack,
+  target: { characterId: string; character: Character; derived: Derived; runeShield: boolean },
+  encounter: Pick<Encounter, "round" | "light" | "protect">,
+  opt: FoeAttackOptions = {},
+): FoeAttackRoll {
+  const notes: FoeAttackRoll["notes"] = [];
+  const { character: hero, derived: d } = target;
+  const stance = hero.state.stance;
+  // p. 94: a shield's Parry bonus doubles against opening volleys.
+  const shield = encounter.round === 0 && attack.ranged ? d.shieldParry * 2 : d.shieldParry;
+  const o: RollOptions = { rating: attack.rating, tn: d.parry + shield, side: "shadow" };
+  notes.push({ code: "foe.tn", params: { parry: d.parry, shield } });
+  let bonus = opt.bonusDice ?? 0;
+  let penalty = opt.penaltyDice ?? 0;
+  let hateCost = 0;
+
+  // p. 96: Forward heroes are easier to hit in close combat, Defensive ones harder; Rearward only by ranged attacks.
+  let reaches = true;
+  if (!attack.ranged && stance === "forward") {
+    bonus += 1;
+    notes.push({ code: "foe.forward" });
+  }
+  if (!attack.ranged && stance === "defensive") {
+    penalty += 1;
+    notes.push({ code: "foe.defensive" });
+  }
+  if (!attack.ranged && stance === "rearward" && !hasAbility(adv, "great-leap")) {
+    reaches = false;
+    notes.push({ code: "foe.rearward" });
+  }
+  if (!attack.ranged && stance === "rearward" && hasAbility(adv, "great-leap")) {
+    hateCost += 1;
+    notes.push({ code: "foe.greatLeap" });
+  }
+  // Strider p. 15: melee attacks against a hero in Skirmish stance lose (1d).
+  if (!attack.ranged && stance === "skirmish") {
+    penalty += 1;
+    notes.push({ code: "foe.skirmish" });
+  }
+  const protect = encounter.protect.find((p) => p.characterId === target.characterId);
+  if (protect) {
+    penalty += protect.dice;
+    notes.push({ code: "foe.protected", params: { dice: protect.dice } });
+  }
+  if (opt.spendHate) {
+    bonus += 1;
+    hateCost += 1;
+    notes.push({ code: "foe.hate" });
+  }
+  if (opt.fierce && hasAbility(adv, "fierce-folk")) {
+    bonus += 1;
+    hateCost += 1;
+    o.favoured = true;
+    notes.push({ code: "foe.fierce" });
+  }
+  const hatred = abilityValue(adv, "hatred");
+  if (typeof hatred === "string" && hero.cultureId === hatred) {
+    o.favoured = true;
+    notes.push({ code: "foe.hatred" });
+  }
+  if (encounter.light === "darkness" && hasAbility(adv, "denizen-of-the-dark")) {
+    o.favoured = true;
+    notes.push({ code: "foe.denizen" });
+  }
+  // p. 143: no Hate left at the start of the round, or intimidated; Rune-scored Shield (p. 166).
+  if (foe.hate === 0 || foe.weary || target.runeShield) {
+    o.weary = true;
+    notes.push({ code: foe.weary ? "foe.intimidated" : foe.hate === 0 ? "foe.noHate" : "foe.runeShield" });
+  }
+  o.bonusDice = bonus;
+  o.penaltyDice = penalty;
+  return { options: o, notes, hateCost, reaches };
+}
+
+export const heroHasRuneShield = (content: CoreContent, c: Character) => Boolean(resolveShield(content, c)?.enchanted.includes("rune-scored-shield"));
+
+export type FoeAttackOutcome = {
+  hit: boolean;
+  damage: number;
+  piercing: boolean;
+  /** Injury TN of the attack. */
+  injury: number;
+  icons: number;
+  /** Extra Endurance per Heavy Blow (Attribute Level). */
+  heavyBlow: number;
+  /** Icons needed to turn the hit into a Piercing Blow with Pierce (+2 each). */
+  pierceIcons: number | null;
+  breakShield: boolean;
+  seize: boolean;
+};
+
+/** p. 144: the Eye is the adversary's best result; Piercing Blow on 10 or the Eye. */
+export function analyzeFoeAttack(adv: Adversary, attack: AdversaryAttack, r: RollResult): FoeAttackOutcome {
+  const value = r.featKept === null ? 0 : featValue(r.featKept, "shadow");
+  const piercing = Boolean(r.passed) && (r.featKept === EYE || value >= 10);
+  const needed = attack.special.includes("pierce") && !piercing && r.passed ? Math.ceil((10 - value) / 2) : null;
+  return {
+    hit: Boolean(r.passed),
+    damage: attack.damage,
+    piercing,
+    injury: attack.injury,
+    icons: r.passed ? r.icons : 0,
+    heavyBlow: adv.attributeLevel,
+    pierceIcons: needed !== null && needed <= r.icons ? needed : null,
+    breakShield: attack.special.includes("break-shield"),
+    seize: attack.special.includes("seize"),
+  };
+}
+
+/** Endurance loss on a foe; a Piercing Blow queues its Protection roll (p. 99, 143; Hideous Toughness p. 151). */
+export function damageFoe(adv: Adversary, foe: Foe, damage: number, injury: number | null): { foe: Foe; events: string[] } {
+  const next = structuredClone(foe);
+  const events: string[] = [];
+  if (next.out) return { foe: next, events };
+  if (next.endurance - damage <= 0 && hasAbility(adv, "hideous-toughness")) {
+    next.protection.push({ injury: injury ?? adv.attacks[0].injury, toughness: true });
+    events.push("hideousToughness");
+    return { foe: next, events };
+  }
+  next.endurance = Math.max(0, next.endurance - damage);
+  if (next.endurance === 0) {
+    next.out = true;
+    events.push("foeDown");
+    return { foe: next, events };
+  }
+  if (injury !== null) {
+    next.protection.push({ injury, toughness: false });
+    events.push("foeProtection");
+  }
+  return { foe: next, events };
+}
+
+/** The adversary's Protection roll against a queued Piercing Blow. */
+export function foeProtectionRoll(adv: Adversary, foe: Foe, injury: number, opt: { thickHide?: boolean; illFavoured?: boolean } = {}): RollOptions {
+  return {
+    rating: adv.armour,
+    tn: injury,
+    side: "shadow",
+    bonusDice: opt.thickHide ? 2 : 0,
+    illFavoured: opt.illFavoured,
+    weary: foe.hate === 0,
+  };
+}
+
+/** Failed Protection = a Wound; Might Wounds slay the foe (p. 143). Hideous Toughness restores full Endurance if it survives. */
+export function resolveFoeProtection(adv: Adversary, foe: Foe, index: number, passed: boolean): { foe: Foe; events: string[] } {
+  const next = structuredClone(foe);
+  const [test] = next.protection.splice(index, 1);
+  if (!test) return { foe: next, events: [] };
+  const events: string[] = [];
+  if (!passed) {
+    next.wounds += 1;
+    events.push("foeWounded");
+    if (next.wounds >= adv.might) {
+      next.out = true;
+      events.push("foeSlain");
+    }
+  }
+  if (test.toughness && !next.out) {
+    next.endurance = adv.endurance;
+    events.push("toughnessRestored");
+  }
+  return { foe: next, events };
+}
+
+// ---- Encounter reducer ----
+
+export const encounterActionSchema = z.discriminatedUnion("type", [
+  // Loremaster
+  z.object({ type: z.literal("addFoes"), adversaryId: z.string(), count: z.number().int().min(1).max(12), uids: z.array(z.string().regex(/^[a-z0-9]{4,16}$/)).max(12) }),
+  z.object({ type: z.literal("removeFoe"), uid: z.string() }),
+  z.object({
+    type: z.literal("setFoe"),
+    uid: z.string(),
+    patch: foeSchema.pick({ name: true, endurance: true, hate: true, wounds: true, out: true, engaged: true, weary: true, snakeLike: true, notes: true }).partial(),
+  }),
+  z.object({ type: z.literal("settings"), patch: encounterSchema.pick({ name: true, light: true, modifier: true }).partial() }),
+  z.object({ type: z.literal("nextRound") }),
+  z.object({ type: z.literal("foeProtection"), uid: z.string(), index: z.number().int().min(0), passed: z.boolean() }),
+  z.object({ type: z.literal("deathless"), uid: z.string() }),
+  z.object({ type: z.literal("yell"), uid: z.string() }),
+  z.object({ type: z.literal("spendHate"), uid: z.string(), points: z.number().int().min(1).max(5) }),
+  // Any member
+  z.object({ type: z.literal("hitFoe"), uid: z.string(), damage: z.number().int().min(0).max(99), injury: z.number().int().min(1).max(40).nullable() }),
+  z.object({ type: z.literal("intimidate"), icons: z.number().int().min(0).max(12), magical: z.boolean().default(false) }),
+  z.object({ type: z.literal("rally"), icons: z.number().int().min(0).max(12) }),
+  z.object({ type: z.literal("protect"), characterId: z.string(), dice: z.number().int().min(1).max(6) }),
+  z.object({ type: z.literal("riddle"), uid: z.string(), points: z.number().int().min(1).max(12) }),
+  z.object({ type: z.literal("consumeProtect"), characterId: z.string() }),
+  z.object({ type: z.literal("consumeSnakeLike"), uid: z.string() }),
+]);
+export type EncounterAction = z.infer<typeof encounterActionSchema>;
+export const LM_ACTIONS = new Set(["addFoes", "removeFoe", "setFoe", "settings", "nextRound", "foeProtection", "deathless", "yell", "spendHate"]);
+
+export type EncounterEvent = { code: string; params?: Record<string, string | number> };
+export type EncounterResult = { encounter: Encounter; events: EncounterEvent[] } | { error: string };
+
+export function applyEncounterAction(content: CoreContent, input: Encounter, action: EncounterAction): EncounterResult {
+  const enc = structuredClone(input);
+  const events: EncounterEvent[] = [];
+  const adversaryOf = (foe: Foe) => content.adversaries.find((a) => a.id === foe.adversaryId);
+  const find = (uid: string) => enc.foes.find((f) => f.uid === uid);
+  const replace = (foe: Foe) => (enc.foes = enc.foes.map((f) => (f.uid === foe.uid ? foe : f)));
+  const withFoe = (uid: string, fn: (adv: Adversary, foe: Foe) => EncounterResult | void): EncounterResult | void => {
+    const foe = find(uid);
+    const adv = foe && adversaryOf(foe);
+    if (!foe || !adv) return { error: "unknownFoe" };
+    return fn(adv, foe);
+  };
+
+  switch (action.type) {
+    case "addFoes": {
+      const adv = content.adversaries.find((a) => a.id === action.adversaryId);
+      if (!adv || action.uids.length < action.count) return { error: "unknownFoe" };
+      if (enc.foes.length + action.count > 30) return { error: "tooManyFoes" };
+      const same = enc.foes.filter((f) => f.adversaryId === adv.id).length;
+      for (let i = 0; i < action.count; i++) {
+        const n = same + i + 1;
+        enc.foes.push(newFoe(adv, action.uids[i], same + action.count > 1 ? `${adv.name} ${n}` : adv.name));
+      }
+      break;
+    }
+    case "removeFoe":
+      enc.foes = enc.foes.filter((f) => f.uid !== action.uid);
+      break;
+    case "setFoe": {
+      const foe = find(action.uid);
+      if (!foe) return { error: "unknownFoe" };
+      replace({ ...foe, ...action.patch });
+      break;
+    }
+    case "settings":
+      Object.assign(enc, action.patch);
+      break;
+    case "nextRound": {
+      enc.round += 1;
+      enc.protect = [];
+      for (const foe of enc.foes) {
+        foe.weary = false;
+        foe.snakeLike = false;
+        const adv = adversaryOf(foe);
+        // Craven (Orc Soldier): flees at zero Hate if unengaged.
+        if (adv && !foe.out && foe.hate === 0 && foe.engaged.length === 0 && hasAbility(adv, "craven-flee")) {
+          foe.out = true;
+          events.push({ code: "foeFled", params: { name: foe.name } });
+        }
+      }
+      events.push({ code: "newRound", params: { round: enc.round } });
+      break;
+    }
+    case "foeProtection": {
+      const r = withFoe(action.uid, (adv, foe) => {
+        const out = resolveFoeProtection(adv, foe, action.index, action.passed);
+        replace(out.foe);
+        events.push(...out.events.map((code) => ({ code, params: { name: foe.name } })));
+      });
+      if (r) return r;
+      break;
+    }
+    case "deathless": {
+      const r = withFoe(action.uid, (adv, foe) => {
+        if (!hasAbility(adv, "deathless") || foe.hate < 1) return { error: "notAllowed" };
+        // Cancel a Wound first, otherwise return to full Endurance (p. 154).
+        if (foe.wounds > 0) foe.wounds -= 1;
+        else foe.endurance = adv.endurance;
+        foe.hate -= 1;
+        foe.out = foe.wounds >= adv.might;
+        replace(foe);
+        events.push({ code: "deathless", params: { name: foe.name } });
+      });
+      if (r) return r;
+      break;
+    }
+    case "yell": {
+      const r = withFoe(action.uid, (adv, foe) => {
+        if (foe.hate < 1) return { error: "notAllowed" };
+        foe.hate -= 1;
+        for (const other of enc.foes) {
+          const o = adversaryOf(other);
+          if (other.uid !== foe.uid && !other.out && o?.family === adv.family) other.hate = Math.min(o.hate, other.hate + 1);
+        }
+        replace(foe);
+        events.push({ code: "yell", params: { name: foe.name } });
+      });
+      if (r) return r;
+      break;
+    }
+    case "spendHate": {
+      const foe = find(action.uid);
+      if (!foe) return { error: "unknownFoe" };
+      foe.hate = Math.max(0, foe.hate - action.points);
+      break;
+    }
+    case "hitFoe": {
+      const r = withFoe(action.uid, (adv, foe) => {
+        const out = damageFoe(adv, foe, action.damage, action.injury);
+        replace(out.foe);
+        events.push(...out.events.map((code) => ({ code, params: { name: foe.name } })));
+      });
+      if (r) return r;
+      break;
+    }
+    case "intimidate": {
+      const reach = intimidateReach(action.icons);
+      for (const foe of enc.foes) {
+        const adv = adversaryOf(foe);
+        if (!adv || foe.out || adv.might > reach) continue;
+        if (hasAbility(adv, "heartless") && !action.magical) continue;
+        foe.weary = true;
+        if (hasAbility(adv, "craven")) foe.hate = Math.max(0, foe.hate - 1);
+      }
+      events.push({ code: "intimidated" });
+      break;
+    }
+    case "rally":
+      enc.rally = { round: enc.round + 1, stances: rallyStances(action.icons) };
+      events.push({ code: "rallied" });
+      break;
+    case "protect":
+      enc.protect = [...enc.protect.filter((p) => p.characterId !== action.characterId), { characterId: action.characterId, dice: action.dice }];
+      break;
+    case "riddle": {
+      const r = withFoe(action.uid, (adv, foe) => {
+        if (!hasAbility(adv, "dull-witted")) return { error: "notAllowed" };
+        foe.hate = Math.max(0, foe.hate - action.points);
+        replace(foe);
+        events.push({ code: "riddled", params: { name: foe.name, points: action.points } });
+      });
+      if (r) return r;
+      break;
+    }
+    case "consumeProtect":
+      enc.protect = enc.protect.filter((p) => p.characterId !== action.characterId);
+      break;
+    case "consumeSnakeLike": {
+      const foe = find(action.uid);
+      if (foe) foe.snakeLike = false;
+      break;
+    }
+  }
+  return { encounter: enc, events };
+}
+
+/** Number of foes engaging a hero (Defensive stance penalty, p. 96). */
+export const engagedBy = (enc: Encounter | null, characterId: string) =>
+  enc ? enc.foes.filter((f) => !f.out && f.engaged.includes(characterId)).length : 0;
+
+/** Rally Comrades bonus applies in the following round to the listed stances. */
+export const rallied = (enc: Encounter | null, stance: Stance | "") =>
+  Boolean(enc?.rally && enc.rally.round === enc.round && stance && enc.rally.stances.includes(stance));
+
+/**
+ * Endurance-loss Feat die for sources of injury (p. 134): moderate is Favoured, grievous Ill-favoured.
+ * "Better" means less harm: the rune (unscathed), then lower numbers; the Eye (knocked out) is worst.
+ */
+export function injuryRoll(level: InjuryLevel, rng: Rng = cryptoRng): FeatFace {
+  const d = () => Math.floor(rng() * 12) + 1;
+  if (level === "severe") return d();
+  const rank = (f: FeatFace) => (f === GANDALF ? 100 : f === EYE ? -1 : 11 - f);
+  const a = d();
+  const b = d();
+  const [better, worse] = rank(a) >= rank(b) ? [a, b] : [b, a];
+  return level === "moderate" ? better : worse;
+}

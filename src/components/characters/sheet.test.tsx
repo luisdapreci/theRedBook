@@ -31,6 +31,11 @@ describe("every rules code has a translation", () => {
   ].filter((c) => !c.endsWith("."));
   const eventCodes = [...codesIn("../../rules/operations.ts", /code: "([a-zA-Z]+)"/g), ...codesIn("./character-sheet.tsx", /code: "([a-zA-Z]+)"/g)];
   const errorCodes = codesIn("../../rules/operations.ts", /error: "([a-zA-Z]+)"/g);
+  const encounterEvents = [
+    ...codesIn("../../rules/combat.ts", /code: "([a-zA-Z]+)"/g),
+    ...codesIn("../../rules/combat.ts", /events\.push\("([a-zA-Z]+)"\)/g),
+  ];
+  const encounterErrors = codesIn("../../rules/combat.ts", /error: "([a-zA-Z]+)"/g);
 
   it.each(["en", "es"] as const)("%s", (locale) => {
     const m = messages[locale];
@@ -38,8 +43,19 @@ describe("every rules code has a translation", () => {
       ...noteCodes.map((c) => `sheet.notes.${c}`),
       ...eventCodes.map((c) => `sheet.events.${c}`),
       ...errorCodes.map((c) => `sheet.events.error.${c}`),
+      ...encounterEvents.flatMap((c) => [`sheet.events.encounter.${c}`, `combat.events.${c}`]),
+      ...encounterErrors.flatMap((c) => [`sheet.events.error.${c}`, `combat.errors.${c}`]),
     ].filter((k) => typeof lookup(m, k) !== "string");
     expect(missing).toEqual([]);
+  });
+
+  it("has the same keys in English and Spanish", () => {
+    const keys = (o: unknown, prefix = ""): string[] =>
+      o && typeof o === "object" ? Object.entries(o).flatMap(([k, v]) => keys(v, prefix ? `${prefix}.${k}` : k)) : [prefix];
+    const es_ = new Set(keys(es));
+    const en_ = new Set(keys(en));
+    expect([...en_].filter((k) => !es_.has(k))).toEqual([]);
+    expect([...es_].filter((k) => !en_.has(k))).toEqual([]);
   });
 });
 

@@ -1,0 +1,265 @@
+"use client";
+
+import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import type { CoreContent } from "@/content/schemas";
+import { resolveWeapon, weaponRefs, type Character, type Derived } from "@/rules/character";
+import type { Operation } from "@/rules/operations";
+import { CONDITIONS, engagedBy, hasAbility, rallied, STANCES, TASK_SKILL, TASK_STANCE, type CombatTask, type Condition } from "@/rules/combat";
+import { localName } from "@/lib/localize";
+import { Chip } from "@/components/ui/choice";
+import type { RollIntent } from "./roll-dialog";
+import type { ActiveEncounter, PartyMember } from "./use-encounter";
+
+const panel = "rounded-lg border border-gold/50 bg-parchment-light p-3";
+const btn = "rounded-md border border-ink/30 px-3 py-1.5 text-sm hover:border-blood disabled:opacity-40";
+const primary = "rounded-md bg-blood px-3 py-1.5 text-sm font-display text-parchment disabled:opacity-40";
+const input = "h-9 rounded-md border border-ink/30 bg-white/70 px-2";
+
+type Props = {
+  characterId: string;
+  character: Character;
+  derived: Derived;
+  content: CoreContent;
+  busy: boolean;
+  run: (op: Operation) => void;
+  openRoll: (intent: RollIntent) => void;
+  active: ActiveEncounter | null;
+  party: PartyMember[];
+};
+
+export function CombatPanel({ characterId, character, derived, content, busy, run, openRoll, active, party }: Props) {
+  const t = useTranslations("sheet");
+  const locale = useLocale();
+  const enc = active?.encounter ?? null;
+  const refs = [...weaponRefs(character), "dagger", "unarmed"].filter((w, i, a) => a.indexOf(w) === i);
+  const [weaponId, setWeaponId] = useState(refs[0]);
+  const [parry, setParry] = useState(0);
+  const [might, setMight] = useState(1);
+  const [twoHanded, setTwoHanded] = useState(false);
+  const [bane, setBane] = useState(false);
+  const [targetUid, setTargetUid] = useState("");
+  const [injury, setInjury] = useState(14);
+  const [protectId, setProtectId] = useState("");
+
+  const stance = character.state.stance;
+  const conditions = character.state.conditions;
+  const resolved = resolveWeapon(content, character, weaponId);
+  const weapon = resolved?.def;
+  const foes = enc?.foes.filter((f) => !f.out) ?? [];
+  const engagedFoes = foes.filter((f) => f.engaged.includes(characterId));
+  const target = foes.find((f) => f.uid === targetUid) ?? engagedFoes[0] ?? (enc ? foes[0] : undefined);
+  const targetAdv = target ? content.adversaries.find((a) => a.id === target.adversaryId) : undefined;
+  const situation = enc?.modifier ? { situation: enc.modifier } : undefined;
+  const label = (ref: string) => {
+    const r = resolveWeapon(content, character, ref);
+    return r?.famous ? `★ ${r.famous.name}` : r ? localName(r.def, locale) : ref;
+  };
+  const toggleCondition = (c: Condition) =>
+    run({ type: "setCombat", conditions: conditions.includes(c) ? conditions.filter((x) => x !== c) : [...conditions, c] });
+  const stances = STANCES.filter((s) => s !== "skirmish" || character.striderMode);
+  const tasks = (Object.keys(TASK_STANCE) as CombatTask[]).filter((task) => {
+    if (task === "battle") return true;
+    if (task === "riddle") return stance === "forward" && targetAdv && hasAbility(targetAdv, "dull-witted");
+    return TASK_STANCE[task] === stance;
+  });
+  const companions = party.filter((p) => p.id !== characterId);
+
+  const openTask = (task: CombatTask) => {
+    // Gain Ground uses ATHLETICS or SCAN: take the better one.
+    const skill = task === "gainGround" && character.skills.scan > character.skills.athletics ? "scan" : TASK_SKILL[task];
+    openRoll({
+      request: { kind: "skill", skill },
+      purpose: { kind: "task", task, targetId: task === "protect" ? protectId || companions[0]?.id : undefined, foeUid: task === "riddle" ? target?.uid : undefined },
+      label: t(`tasks.names.${task}`),
+      defaults: situation,
+    });
+  };
+
+  return (
+    <section className={panel}>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="font-display text-xl">{t("combat.title")}</h2>
+        {enc && (
+          <span className="text-sm text-blood">
+            {enc.name && `${enc.name} · `}
+            {enc.round === 0 ? t("combat.volleys") : t("combat.round", { round: enc.round })}
+            {enc.modifier !== 0 && ` · ${enc.modifier > 0 ? `+${enc.modifier}d` : `${enc.modifier}d`}`}
+          </span>
+        )}
+      </div>
+
+      <div className="mt-2 flex flex-wrap items-center gap-1 text-sm" role="group" aria-label={t("combat.stance")}>
+        <span className="mr-1 font-semibold">{t("combat.stance")}</span>
+        {stances.map((s) => (
+          <Chip key={s} selected={stance === s} disabled={busy} onClick={() => run({ type: "setCombat", stance: stance === s ? "" : s })}>
+            {t(`stances.${s}`)}
+          </Chip>
+        ))}
+      </div>
+      {stance && <p className="mt-1 text-xs text-ink/70">{t(`stanceHelp.${stance}`)}</p>}
+
+      <div className="mt-2 flex flex-wrap items-center gap-1 text-xs" role="group" aria-label={t("combat.conditions")}>
+        {CONDITIONS.map((c) => (
+          <Chip key={c} selected={conditions.includes(c)} disabled={busy} onClick={() => toggleCondition(c)}>
+            {t(`conditions.${c}`)}
+          </Chip>
+        ))}
+      </div>
+
+      {character.state.pending.length > 0 && (
+        <ul className="mt-3 flex flex-col gap-1 rounded-md border border-blood/40 bg-blood/5 p-2 text-sm" aria-label={t("pending.title")}>
+          {character.state.pending.map((test, index) => (
+            <li key={index} className="flex flex-wrap items-center justify-between gap-2">
+              <span>
+                {test.kind === "protection"
+                  ? t("pending.protection", { injury: test.injury })
+                  : t("pending.shadow", { points: test.points, source: t(`shadow.sources.${test.source}`) })}
+                {test.from && <span className="text-ink/60"> · {test.from}</span>}
+                {test.kind === "protection" && test.illFavoured && <span className="text-blood"> · {t("pending.illFavoured")}</span>}
+              </span>
+              <button
+                type="button"
+                className={primary}
+                onClick={() =>
+                  openRoll({
+                    request: test.kind === "protection" ? { kind: "protection", injury: test.injury, illFavoured: test.illFavoured } : { kind: "shadow", source: test.source },
+                    purpose: { kind: "pending", index, test },
+                    label: test.kind === "protection" ? t("combat.protection", { dice: derived.protection }) : t("shadow.testLabel", { source: t(`shadow.sources.${test.source}`) }),
+                  })
+                }
+              >
+                {t("pending.roll")}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <div className="mt-3 flex flex-wrap items-end gap-2 text-sm">
+        <label className="flex flex-col">
+          {t("combat.weapon")}
+          <select className={input} value={weaponId} onChange={(e) => setWeaponId(e.target.value)}>
+            {refs.map((w) => (
+              <option key={w} value={w}>
+                {label(w)}
+              </option>
+            ))}
+          </select>
+        </label>
+        {enc && foes.length > 0 ? (
+          <label className="flex flex-col">
+            {t("combat.target")}
+            <select className={input} value={target?.uid ?? ""} onChange={(e) => setTargetUid(e.target.value)}>
+              {foes.map((f) => (
+                <option key={f.uid} value={f.uid}>
+                  {f.name}
+                  {f.engaged.includes(characterId) ? " ⚔" : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <>
+            <NumberField label={t("combat.targetParry")} value={parry} onChange={setParry} />
+            <NumberField label={t("combat.targetMight")} value={might} onChange={setMight} min={1} />
+          </>
+        )}
+        {weapon?.grip === "versatile" && (
+          <label className="flex items-center gap-1 pb-2">
+            <input type="checkbox" className="h-4 w-4" checked={twoHanded} onChange={(e) => setTwoHanded(e.target.checked)} />
+            {t("combat.twoHanded")}
+          </label>
+        )}
+        {resolved?.famous && resolved.famous.banes.length > 0 && (
+          <label className="flex items-center gap-1 pb-2">
+            <input type="checkbox" className="h-4 w-4" checked={bane} onChange={(e) => setBane(e.target.checked)} />
+            {t("combat.bane")}
+          </label>
+        )}
+        <button
+          type="button"
+          className={primary}
+          onClick={() =>
+            openRoll({
+              request: {
+                kind: "attack",
+                weaponId,
+                parry: targetAdv ? targetAdv.parry : parry,
+                targetMight: targetAdv ? targetAdv.might : might,
+                twoHanded,
+                bane,
+                engagedBy: engagedBy(enc, characterId),
+                rallied: rallied(enc, stance),
+                snakeLike: target?.snakeLike,
+              },
+              purpose: { kind: "plain" },
+              label: t("combat.attackWith", { weapon: label(weaponId) }) + (target ? ` → ${target.name}` : ""),
+              defaults: situation,
+              target: target ? { uid: target.uid, name: target.name } : undefined,
+            })
+          }
+        >
+          {t("combat.attack")}
+        </button>
+      </div>
+      {character.state.attackBonus > 0 && <p className="mt-1 text-xs text-blood">{t("combat.prepared", { dice: character.state.attackBonus })}</p>}
+
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+        {tasks.map((task) => (
+          <button key={task} type="button" className={btn} disabled={busy} onClick={() => openTask(task)}>
+            {t(`tasks.names.${task}`)}
+          </button>
+        ))}
+        {stance === "defensive" && companions.length > 0 && (
+          <select className={input} value={protectId || companions[0].id} onChange={(e) => setProtectId(e.target.value)} aria-label={t("tasks.protectWho")}>
+            {companions.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-end gap-2 text-sm">
+        <NumberField label={t("combat.injuryTn")} value={injury} onChange={setInjury} />
+        <button
+          type="button"
+          className={btn}
+          onClick={() => openRoll({ request: { kind: "protection", injury }, purpose: { kind: "plain" }, label: t("combat.protection", { dice: derived.protection }) })}
+        >
+          {t("combat.protection", { dice: derived.protection })}
+        </button>
+        {character.state.lastDamage > 0 && !conditions.includes("knocked-back") && (
+          <button type="button" className={btn} disabled={busy} onClick={() => run({ type: "knockback" })}>
+            {t("combat.knockback", { points: character.state.lastDamage - Math.ceil(character.state.lastDamage / 2) })}
+          </button>
+        )}
+        {(stance || conditions.length > 0) && (
+          <button type="button" className="text-xs underline" disabled={busy} onClick={() => run({ type: "endCombat" })}>
+            {t("combat.clear")}
+          </button>
+        )}
+      </div>
+      <p className="mt-2 text-xs text-ink/60">{t("combat.help")}</p>
+    </section>
+  );
+}
+
+function NumberField({ label, value, onChange, min = 0, max = 40 }: { label: string; value: number; onChange: (v: number) => void; min?: number; max?: number }) {
+  return (
+    <label className="flex flex-col">
+      {label}
+      <input
+        inputMode="numeric"
+        className={`${input} w-20 text-center`}
+        value={value}
+        onChange={(e) => {
+          const n = Number.parseInt(e.target.value.replace(/\D/g, ""), 10);
+          onChange(Number.isFinite(n) ? Math.max(min, Math.min(n, max)) : min);
+        }}
+      />
+    </label>
+  );
+}

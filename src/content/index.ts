@@ -9,6 +9,7 @@ import virtues from "../../content/core/virtues.json";
 import enchantedRewards from "../../content/core/enchanted-rewards.json";
 import curses from "../../content/core/curses.json";
 import strider from "../../content/strider/tables.json";
+import adversaries from "../../content/core/adversaries.json";
 
 export const rawCoreContent = {
   cultures,
@@ -18,6 +19,7 @@ export const rawCoreContent = {
   enchantedRewards,
   curses,
   strider,
+  adversaries,
   ...gear,
   ...abilities,
 };

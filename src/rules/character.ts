@@ -23,6 +23,7 @@ import {
   magicalItemSchema,
   type FamousItem,
 } from "./treasure";
+import { CONDITIONS, INJURY_LEVELS, pendingTestSchema, STANCES } from "./combat-state";
 
 const skillId = z.enum(SKILLS as [SkillId, ...SkillId[]]);
 const count = z.number().int().min(0);
@@ -74,6 +75,14 @@ export const characterSchema = z.object({
     carriedTreasure: count.default(0),
     /** Strider Mode: the lone hero's own Eye Awareness (Strider p. 13). */
     eyeAwareness: count.default(0),
+    stance: z.enum(["", ...STANCES]).default(""),
+    conditions: z.array(z.enum(CONDITIONS)).default([]),
+    pending: z.array(pendingTestSchema).max(12).default([]),
+    /** Dice from Prepare Shot or Gain Ground, spent on the next attack. */
+    attackBonus: count.default(0),
+    /** Last Endurance lost to an attack, halved by a knockback (p. 99). */
+    lastDamage: count.default(0),
+    poison: z.enum(["", ...INJURY_LEVELS]).default(""),
   }),
   notes: z.string().max(5000).default(""),
   travellingGear: z.string().max(2000).default(""),
@@ -207,7 +216,9 @@ export function deriveStats(content: CoreContent, c: Character): Derived {
   let parryBonus = 0;
   const shield = resolveShield(content, c);
   if (shield) {
-    parryBonus = shieldParry(shield, c.valour);
+    // p. 144: Break Shield smashes it, unless enhanced by Rewards or magic.
+    const smashed = c.state.conditions.includes("shield-smashed") && shield.rewards.length === 0 && !shield.famous;
+    parryBonus = smashed ? 0 : shieldParry(shield, c.valour);
     load += itemLoad(shield, c.valour, false);
   }
   // p. 159: each carried point of Treasure, Artefact or Wondrous Item is 1 Load.
@@ -301,6 +312,12 @@ export function createCharacter(content: CoreContent, creation: Creation, heir?:
       firstAidUsed: false,
       carriedTreasure: 0,
       eyeAwareness: 0,
+      stance: "",
+      conditions: [],
+      pending: [],
+      attackBonus: 0,
+      lastDamage: 0,
+      poison: "",
     },
     notes: "",
     travellingGear: "",

@@ -26,6 +26,8 @@ vi.mock("@/app/characters/actions", () => ({
 
 afterEach(cleanup);
 
+vi.mock("@/app/campaigns/encounter-actions", () => ({ runEncounterAction: vi.fn() }));
+
 function setup(patch: (c: Character) => void = () => {}) {
   stored = createCharacter(content, {
     name: "Bell",
@@ -158,5 +160,25 @@ describe("character sheet interactions", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: /Journeying/ }));
     expect(within(dialog).getByText("Strider, journeying: Inspired")).toBeTruthy();
     expect(within(dialog).queryByRole("button", { name: /Focus/ })).toBeNull();
+  });
+
+  it("chooses a stance and shows its combat task", async () => {
+    setup();
+    const stances = screen.getByRole("group", { name: "Stance" });
+    fireEvent.click(within(stances).getByRole("button", { name: "Forward" }));
+    await waitFor(() => expect(stored.state.stance).toBe("forward"));
+    expect(await screen.findByRole("button", { name: "Intimidate Foe (AWE)" })).toBeTruthy();
+  });
+
+  it("rolls a queued PROTECTION test and resolves it", async () => {
+    setup((c) => {
+      c.state.pending = [{ kind: "protection", injury: 1, illFavoured: false, deadly: false, poison: false, from: "Orc" }];
+    });
+    const pending = screen.getByRole("list", { name: "Pending tests" });
+    fireEvent.click(within(pending).getByRole("button", { name: "Roll" }));
+    const dialog = screen.getByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Roll" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Apply" }));
+    await waitFor(() => expect(stored.state.pending).toEqual([]));
   });
 });

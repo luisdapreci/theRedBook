@@ -11,7 +11,9 @@ import type { RollLogRow } from "@/lib/roll-log";
 import { localName } from "@/lib/localize";
 import { characterSchema, deriveStats, type Character } from "@/rules/character";
 import { deleteCampaign, leaveCampaign, setMyCharacter, updateCampaignState } from "@/app/campaigns/actions";
+import { encounterSchema, type Encounter } from "@/rules/combat";
 import { RollFeed } from "./roll-feed";
+import { CombatTracker } from "./combat-tracker";
 
 export type HubMember = {
   userId: string;
@@ -28,9 +30,10 @@ type Props = {
   initialRolls: RollLogRow[];
   myCharacters: { id: string; name: string }[];
   content: CoreContent;
+  initialEncounter?: Encounter | null;
 };
 
-export function CampaignHub({ campaign, me, members, initialRolls, myCharacters, content }: Props) {
+export function CampaignHub({ campaign, me, members, initialRolls, myCharacters, content, initialEncounter = null }: Props) {
   const t = useTranslations("campaigns");
   const tc = useTranslations("characters");
   const locale = useLocale();
@@ -40,6 +43,7 @@ export function CampaignHub({ campaign, me, members, initialRolls, myCharacters,
   const [state, setState] = useState(campaign.state);
   const [characters, setCharacters] = useState(() => new Map(members.flatMap((m) => (m.character && m.characterId ? [[m.characterId, m.character] as const] : []))));
   const [rolls, setRolls] = useState(initialRolls);
+  const [encounter, setEncounter] = useState<Encounter | null>(initialEncounter);
   const [online, setOnline] = useState<Set<string>>(new Set());
   const [, startTransition] = useTransition();
   const stateTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -67,6 +71,17 @@ export function CampaignHub({ campaign, me, members, initialRolls, myCharacters,
       .on("postgres_changes", { event: "*", schema: "public", table: "campaign_members", filter: `campaign_id=eq.${campaign.id}` }, () =>
         router.refresh(),
       )
+      .on("postgres_changes", { event: "*", schema: "public", table: "encounters" }, (payload) => {
+        if (payload.eventType === "DELETE") {
+          const old = payload.old as { campaign_id?: string };
+          if (!old.campaign_id || old.campaign_id === campaign.id) setEncounter(null);
+          return;
+        }
+        const row = payload.new as { campaign_id: string; data: unknown };
+        if (row.campaign_id !== campaign.id) return;
+        const parsed = encounterSchema.safeParse(row.data);
+        if (parsed.success) setEncounter(parsed.data);
+      })
       .on("presence", { event: "sync" }, () => setOnline(new Set(Object.keys(channel.presenceState()))))
       .subscribe((status) => {
         if (status === "SUBSCRIBED") void channel.track({ name: me.displayName });
@@ -154,6 +169,18 @@ export function CampaignHub({ campaign, me, members, initialRolls, myCharacters,
         </div>
       </section>
 
+      <CombatTracker
+        campaignId={campaign.id}
+        isLm={isLm}
+        encounter={encounter}
+        onEncounter={setEncounter}
+        party={members.flatMap((m) => {
+          const character = m.characterId ? characters.get(m.characterId) : undefined;
+          return character && m.characterId ? [{ id: m.characterId, name: character.name, character }] : [];
+        })}
+        content={content}
+      />
+
       <section>
         <h2 className="mb-2 font-display text-xl">{t("company")}</h2>
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -186,9 +213,12 @@ export function CampaignHub({ campaign, me, members, initialRolls, myCharacters,
                       <Mini label={tc("protection")} value={`${d.protection}d`} />
                     </div>
                     <div className="mt-2 flex flex-wrap gap-1 text-xs">
+                      {character.state.stance && <Badge>{tc(`stance.${character.state.stance}`)}</Badge>}
                       {d.weary && <Badge>{tc("weary")}</Badge>}
                       {d.miserable && <Badge>{tc("miserable")}</Badge>}
                       {character.state.wounded && <Badge>{tc("wounded")}</Badge>}
+                      {character.state.dying && <Badge>{tc("dying")}</Badge>}
+                      {character.state.pending.length > 0 && <Badge>{tc("pendingTests", { count: character.state.pending.length })}</Badge>}
                     </div>
                   </Link>
                 ) : (

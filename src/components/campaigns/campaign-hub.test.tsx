@@ -2,11 +2,16 @@ import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { NextIntlClientProvider } from "next-intl";
 import en from "../../../messages/en.json";
+import es from "../../../messages/es.json";
 import { getCoreContent } from "@/content";
 import { createCharacter } from "@/rules/character";
+import { encounterSchema, newFoe } from "@/rules/combat";
 import { CampaignHub } from "./campaign-hub";
+import { CombatTracker } from "./combat-tracker";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
+vi.mock("@/app/campaigns/encounter-actions", () => ({ startEncounter: vi.fn(), endEncounter: vi.fn(), runEncounterAction: vi.fn() }));
+vi.mock("@/app/characters/actions", () => ({ runCharacterOperation: vi.fn() }));
 
 const content = getCoreContent();
 const hero = createCharacter(content, {
@@ -70,5 +75,52 @@ describe("CampaignHub", () => {
     expect(html).not.toContain("ABCD1234");
     expect(html).not.toContain("Eye Awareness");
     expect(html).toContain("Autumn 2965");
+  });
+});
+
+describe.each(["en", "es"] as const)("CombatTracker (%s)", (locale) => {
+  const messages = { en, es }[locale];
+  const troll = content.adversaries.find((a) => a.id === "stone-troll-chief")!;
+  const wight = content.adversaries.find((a) => a.id === "barrow-wight")!;
+  const encounter = encounterSchema.parse({
+    name: "Trollshaws",
+    round: 2,
+    modifier: -1,
+    foes: [
+      { ...newFoe(troll, "trol"), engaged: ["h1"], protection: [{ injury: 16, toughness: true }] },
+      { ...newFoe(wight, "wigh"), wounds: 1, snakeLike: true },
+      { ...newFoe(wight, "wig2"), out: true },
+    ],
+  });
+  const render = (isLm: boolean) => {
+    const errors: string[] = [];
+    const html = renderToStaticMarkup(
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC" onError={(e) => errors.push(e.message)}>
+        <CombatTracker campaignId="c1" isLm={isLm} encounter={encounter} onEncounter={() => {}} party={[{ id: "h1", name: "Folco", character: hero }]} content={content} />
+      </NextIntlClientProvider>,
+    );
+    expect(errors).toEqual([]);
+    return html;
+  };
+
+  it("gives the Loremaster stats, attacks and fell abilities", () => {
+    const html = render(true);
+    expect(html).toContain("Stone-troll Chief");
+    expect(html).toContain("70/70");
+  });
+
+  it("shows players the foes without their numbers", () => {
+    const html = render(false);
+    expect(html).toContain("Barrow-wight");
+    expect(html).not.toContain("70/70");
+  });
+
+  it("offers the Loremaster a start button when there is no fight", () => {
+    const html = renderToStaticMarkup(
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
+        <CombatTracker campaignId="c1" isLm encounter={null} onEncounter={() => {}} party={[]} content={content} />
+      </NextIntlClientProvider>,
+    );
+    expect(html).toContain(locale === "en" ? "Start combat" : "Iniciar combate");
   });
 });

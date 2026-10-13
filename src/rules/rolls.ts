@@ -11,7 +11,7 @@ export type RollRequest =
   | { kind: "valour" }
   | { kind: "wisdom" }
   | { kind: "shadow"; source: ShadowSource; spirit?: boolean }
-  | { kind: "protection"; injury: number }
+  | { kind: "protection"; injury: number; illFavoured?: boolean }
   | {
       kind: "attack";
       /** Ordinary weapon id or `famous:<uid>`. */
@@ -23,6 +23,12 @@ export type RollRequest =
       bane?: boolean;
       /** Strider Mode Skirmish stance: ranged attacks lose (1d). */
       skirmish?: boolean;
+      /** Foes engaging the hero (Defensive stance penalty). */
+      engagedBy?: number;
+      /** Rally Comrades applies to this hero this round. */
+      rallied?: boolean;
+      /** The target readied Snake-like Speed. */
+      snakeLike?: boolean;
     };
 
 export type RollChoices = {
@@ -38,6 +44,8 @@ export type RollChoices = {
   darkened?: boolean;
   /** The roll is made during a Council (Ill-omen). */
   council?: boolean;
+  /** Combat advantage (+) or complication (−) dice (p. 101-102). */
+  situation?: number;
   /** Index into character.usefulItems. */
   usefulItem?: number;
   magical?: boolean;
@@ -151,6 +159,10 @@ function base(content: CoreContent, c: Character, d: Derived, req: RollRequest, 
         o.modifier = modifier;
         notes.push({ code: "modifier.closeFitting", params: { value: modifier } });
       }
+      if (req.illFavoured) {
+        o.illFavoured = true;
+        notes.push({ code: "illFavoured.horribleStrength" });
+      }
       return o;
     }
     case "attack": {
@@ -172,9 +184,33 @@ function base(content: CoreContent, c: Character, d: Derived, req: RollRequest, 
         favour(has(c, "dragon-slayer") && (req.targetMight ?? 1) >= 2 ? "dragonSlayer" : "sureAtTheMark");
       }
       // Strider Mode p. 15: ranged attacks in the Skirmish stance lose (1d).
-      if (req.skirmish && weapon.ranged) {
+      const stance = c.state.stance;
+      if ((req.skirmish || stance === "skirmish") && weapon.ranged) {
         o.penaltyDice = (o.penaltyDice ?? 0) + 1;
         notes.push({ code: "penalty.skirmish" });
+      }
+      // p. 96: Forward gains (1d); Defensive loses (1d) per foe engaging the hero; Rearward is for ranged weapons.
+      if (stance === "forward" && !weapon.ranged) {
+        o.bonusDice = (o.bonusDice ?? 0) + 1;
+        notes.push({ code: "bonus.forward" });
+      }
+      if (stance === "defensive" && !weapon.ranged && (req.engagedBy ?? 0) > 0) {
+        o.penaltyDice = (o.penaltyDice ?? 0) + req.engagedBy!;
+        notes.push({ code: "penalty.defensive", params: { dice: req.engagedBy! } });
+      }
+      if (stance === "rearward" && !weapon.ranged) notes.push({ code: "stance.rearwardRanged" });
+      if (c.state.conditions.includes("seized") && weapon.proficiency !== "brawling") notes.push({ code: "condition.seized" });
+      if (req.rallied) {
+        o.bonusDice = (o.bonusDice ?? 0) + 1;
+        notes.push({ code: "bonus.rally" });
+      }
+      if (c.state.attackBonus > 0) {
+        o.bonusDice = (o.bonusDice ?? 0) + c.state.attackBonus;
+        notes.push({ code: "bonus.prepared", params: { dice: c.state.attackBonus } });
+      }
+      if (req.snakeLike) {
+        o.illFavoured = true;
+        notes.push({ code: "illFavoured.snakeLike" });
       }
       if (resolved.enchanted.includes("rune-scored-weapon")) {
         ctx.ignoreConditions = true;
@@ -240,9 +276,12 @@ export function buildRoll(content: CoreContent, c: Character, req: RollRequest, 
   const magical = Boolean(choices.magical && magicalSource);
   if (magical) notes.push({ code: `magical.${magicalSource}` });
 
-  // Malice (p. 169): no Hope for bonus dice on rolls concerning the item.
-  const noHope = ctx.item?.curse?.active === true && ctx.item.curse.id === "malice";
-  if (noHope) notes.push({ code: "curse.malice", params: { name: ctx.item!.name } });
+  // Malice (p. 169): no Hope for bonus dice on rolls concerning the item; Daunted heroes (Strike Fear) neither.
+  const malice = ctx.item?.curse?.active === true && ctx.item.curse.id === "malice";
+  const daunted = c.state.conditions.includes("daunted");
+  const noHope = malice || daunted;
+  if (malice) notes.push({ code: "curse.malice", params: { name: ctx.item!.name } });
+  if (daunted) notes.push({ code: "condition.daunted" });
 
   let hopeCost = magical ? 1 : 0;
   let shadowCost = 0;
@@ -274,6 +313,11 @@ export function buildRoll(content: CoreContent, c: Character, req: RollRequest, 
     notes.push({ code: "penalty.illOmen" });
   }
 
+  if (choices.situation) {
+    if (choices.situation > 0) bonus += choices.situation;
+    else penalty -= choices.situation;
+    notes.push({ code: choices.situation > 0 ? "bonus.advantage" : "penalty.complication", params: { dice: Math.abs(choices.situation) } });
+  }
   if (choices.bonusDice) {
     bonus += choices.bonusDice;
     notes.push({ code: "bonus.manual", params: { dice: choices.bonusDice } });

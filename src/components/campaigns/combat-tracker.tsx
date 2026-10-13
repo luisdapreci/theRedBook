@@ -1,0 +1,561 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
+import type { Adversary, CoreContent } from "@/content/schemas";
+import { ADVERSARY_FAMILIES } from "@/content/schemas";
+import { deriveStats, type Character } from "@/rules/character";
+import { rollTest, type RollOptions, type RollResult } from "@/rules/dice";
+import {
+  analyzeFoeAttack,
+  foeAttackRoll,
+  foeProtectionRoll,
+  hasAbility,
+  heroHasRuneShield,
+  type Encounter,
+  type EncounterAction,
+  type EncounterEvent,
+  type Foe,
+} from "@/rules/combat";
+import type { Operation } from "@/rules/operations";
+import { newUid } from "@/rules/treasure";
+import { createClient } from "@/lib/supabase/client";
+import { postRoll } from "@/lib/roll-log";
+import { endEncounter, runEncounterAction, startEncounter } from "@/app/campaigns/encounter-actions";
+import { runCharacterOperation } from "@/app/characters/actions";
+import { ResultCard, type DiceT } from "@/components/dice/dice-roller";
+import { Chip } from "@/components/ui/choice";
+
+export type PartyHero = { id: string; name: string; character: Character };
+
+const panel = "rounded-lg border border-gold/50 bg-parchment-light p-3";
+const btn = "rounded-md border border-ink/30 px-2 py-1 text-sm hover:border-blood disabled:opacity-40";
+const primary = "rounded-md bg-blood px-3 py-1.5 text-sm font-display text-parchment disabled:opacity-40";
+const input = "h-9 rounded-md border border-ink/30 bg-white/70 px-2 text-sm";
+
+type Props = {
+  campaignId: string;
+  isLm: boolean;
+  encounter: Encounter | null;
+  onEncounter: (e: Encounter | null) => void;
+  party: PartyHero[];
+  content: CoreContent;
+};
+
+/** Combat encounter (p. 94-103): the Loremaster runs adversaries; players see the foes and their state. */
+export function CombatTracker({ campaignId, isLm, encounter, onEncounter, party, content }: Props) {
+  const t = useTranslations("combat");
+  const [pending, startTransition] = useTransition();
+  const [name, setName] = useState("");
+  const [adversaryId, setAdversaryId] = useState(content.adversaries[0]?.id ?? "");
+  const [count, setCount] = useState(1);
+  const [messages, setMessages] = useState<string[]>([]);
+
+  const say = (events: EncounterEvent[] = [], error?: string) =>
+    setMessages(error ? [t(`errors.${error}` as never)] : events.map((e) => t(`events.${e.code}` as never, (e.params ?? {}) as never)));
+
+  const act = (action: EncounterAction) =>
+    startTransition(async () => {
+      const res = await runEncounterAction(campaignId, action);
+      if (res.encounter) onEncounter(res.encounter);
+      say(res.events, res.error);
+    });
+
+  const heroOp = (characterId: string, op: Operation) =>
+    startTransition(async () => {
+      const res = await runCharacterOperation(characterId, op);
+      if (res.error) setMessages([t("errors.heroUpdate")]);
+    });
+
+  const logRoll = (label: string, options: RollOptions, result: RollResult) => {
+    void postRoll(createClient(), { campaignId, label, options, result });
+  };
+
+  if (!encounter) {
+    if (!isLm) return null;
+    return (
+      <section className={panel}>
+        <h2 className="font-display text-xl">{t("title")}</h2>
+        <div className="mt-2 flex flex-wrap items-end gap-2 text-sm">
+          <label className="flex flex-col">
+            {t("name")}
+            <input className={input} maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
+          </label>
+          <button
+            type="button"
+            className={primary}
+            disabled={pending}
+            onClick={() =>
+              startTransition(async () => {
+                const res = await startEncounter(campaignId, name);
+                if (res.encounter) onEncounter(res.encounter);
+              })
+            }
+          >
+            {t("start")}
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  const living = encounter.foes.filter((f) => !f.out);
+
+  return (
+    <section className={panel} aria-label={t("title")}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-display text-xl">
+          {t("title")}
+          {encounter.name && `: ${encounter.name}`}
+        </h2>
+        <span className="font-display text-blood">{encounter.round === 0 ? t("volleys") : t("round", { round: encounter.round })}</span>
+      </div>
+
+      {isLm && (
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+          <button type="button" className={primary} disabled={pending} onClick={() => act({ type: "nextRound" })}>
+            {encounter.round === 0 ? t("closeQuarters") : t("nextRound")}
+          </button>
+          <select className={input} value={encounter.light} onChange={(e) => act({ type: "settings", patch: { light: e.target.value as Encounter["light"] } })} aria-label={t("light")}>
+            {(["normal", "darkness", "sunlight"] as const).map((l) => (
+              <option key={l} value={l}>
+                {t(`lights.${l}`)}
+              </option>
+            ))}
+          </select>
+          <select className={input} value={encounter.modifier} onChange={(e) => act({ type: "settings", patch: { modifier: Number(e.target.value) } })} aria-label={t("modifier")}>
+            {[2, 1, 0, -1, -2].map((m) => (
+              <option key={m} value={m}>
+                {t(`modifiers.${m}` as never)}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className="ml-auto text-sm text-blood underline"
+            disabled={pending}
+            onClick={() =>
+              confirm(t("confirmEnd")) &&
+              startTransition(async () => {
+                const res = await endEncounter(campaignId);
+                if (res.ok) onEncounter(null);
+              })
+            }
+          >
+            {t("end")}
+          </button>
+        </div>
+      )}
+      {!isLm && encounter.modifier !== 0 && <p className="mt-1 text-sm">{t(`modifiers.${encounter.modifier}` as never)}</p>}
+
+      {messages.length > 0 && (
+        <div role="status" className="mt-2 rounded-md border border-gold/60 bg-parchment p-2 text-sm">
+          {messages.map((m, i) => (
+            <p key={i}>{m}</p>
+          ))}
+        </div>
+      )}
+
+      {isLm && (
+        <div className="mt-3 flex flex-wrap items-end gap-2 text-sm">
+          <label className="flex flex-col">
+            {t("adversary")}
+            <select className={input} value={adversaryId} onChange={(e) => setAdversaryId(e.target.value)}>
+              {ADVERSARY_FAMILIES.map((family) => (
+                <optgroup key={family} label={t(`families.${family}`)}>
+                  {content.adversaries
+                    .filter((a) => a.family === family)
+                    .map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.name} ({t("level", { level: a.attributeLevel })})
+                      </option>
+                    ))}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col">
+            {t("count")}
+            <select className={input} value={count} onChange={(e) => setCount(Number(e.target.value))}>
+              {[1, 2, 3, 4, 5, 6, 8, 10, 12].map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            className={btn}
+            disabled={pending}
+            onClick={() => act({ type: "addFoes", adversaryId, count, uids: Array.from({ length: count }, () => newUid()) })}
+          >
+            {t("addFoes")}
+          </button>
+        </div>
+      )}
+
+      {encounter.foes.length === 0 ? (
+        <p className="mt-2 text-sm text-ink/60">{t("noFoes")}</p>
+      ) : (
+        <ul className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+          {encounter.foes.map((foe) => {
+            const adv = content.adversaries.find((a) => a.id === foe.adversaryId);
+            if (!adv) return null;
+            return isLm ? (
+              <FoeCard key={foe.uid} foe={foe} adv={adv} encounter={encounter} party={party} content={content} busy={pending} act={act} heroOp={heroOp} logRoll={logRoll} />
+            ) : (
+              <li key={foe.uid} className={`rounded-md border p-2 text-sm ${foe.out ? "border-ink/10 text-ink/40 line-through" : "border-ink/20"}`}>
+                <strong>{foe.name}</strong>
+                {foe.wounds > 0 && !foe.out && <span className="ml-2 text-blood">{t("wounded")}</span>}
+                {foe.engaged.length > 0 && (
+                  <span className="ml-2 text-xs text-ink/60">⚔ {foe.engaged.map((id) => party.find((p) => p.id === id)?.name ?? "?").join(", ")}</span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {!isLm && living.length === 0 && encounter.foes.length > 0 && <p className="mt-2 text-sm">{t("allDown")}</p>}
+    </section>
+  );
+}
+
+type FoeCardProps = {
+  foe: Foe;
+  adv: Adversary;
+  encounter: Encounter;
+  party: PartyHero[];
+  content: CoreContent;
+  busy: boolean;
+  act: (a: EncounterAction) => void;
+  heroOp: (characterId: string, op: Operation) => void;
+  logRoll: (label: string, options: RollOptions, result: RollResult) => void;
+};
+
+function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOp, logRoll }: FoeCardProps) {
+  const t = useTranslations("combat");
+  const td = useTranslations("dice");
+  const [attackIndex, setAttackIndex] = useState(0);
+  const [targetId, setTargetId] = useState("");
+  const [spendHate, setSpendHate] = useState(false);
+  const [fierce, setFierce] = useState(false);
+  const [thickHide, setThickHide] = useState(false);
+  const [spellTarget, setSpellTarget] = useState("");
+  const [rolled, setRolled] = useState<{ id: number; options: RollOptions; result: RollResult; kind: "attack" | "protection"; targetId?: string } | null>(null);
+  const [counter, setCounter] = useState(0);
+  const [heavy, setHeavy] = useState(0);
+  const [pierce, setPierce] = useState(false);
+  const [breakShield, setBreakShield] = useState(false);
+  const [seize, setSeize] = useState(false);
+  const [horrible, setHorrible] = useState(false);
+
+  const hateLabel = t(adv.hateType === "hate" ? "hate" : "resolve");
+  const attack = adv.attacks[attackIndex] ?? adv.attacks[0];
+  const engagedHero = party.find((p) => foe.engaged.includes(p.id));
+  const target = party.find((p) => p.id === targetId) ?? engagedHero ?? party[0];
+  const set = (patch: Partial<Foe>) => act({ type: "setFoe", uid: foe.uid, patch });
+  const toggleEngaged = (id: string) => set({ engaged: foe.engaged.includes(id) ? foe.engaged.filter((x) => x !== id) : [...foe.engaged, id] });
+  const nextId = () => {
+    setCounter((c) => c + 1);
+    return counter + 1;
+  };
+
+  const rollAttack = () => {
+    if (!target) return;
+    const derived = deriveStats(content, target.character);
+    const built = foeAttackRoll(adv, foe, attack, { characterId: target.id, character: target.character, derived, runeShield: heroHasRuneShield(content, target.character) }, encounter, { spendHate, fierce });
+    const result = rollTest(built.options);
+    setRolled({ id: nextId(), options: built.options, result, kind: "attack", targetId: target.id });
+    setHeavy(0);
+    setPierce(false);
+    setBreakShield(false);
+    setSeize(false);
+    setHorrible(false);
+    if (built.hateCost) act({ type: "spendHate", uid: foe.uid, points: built.hateCost });
+    if (encounter.protect.some((p) => p.characterId === target.id)) act({ type: "consumeProtect", characterId: target.id });
+    if (!attack.ranged && !foe.engaged.includes(target.id)) set({ engaged: [...foe.engaged, target.id] });
+    logRoll(`${foe.name} → ${target.name} (${attack.name})`, built.options, result);
+  };
+
+  const rollProtection = (index: number, injury: number) => {
+    const options = foeProtectionRoll(adv, foe, injury, { thickHide });
+    const result = rollTest(options);
+    setRolled({ id: nextId(), options, result, kind: "protection" });
+    if (thickHide) act({ type: "spendHate", uid: foe.uid, points: 1 });
+    act({ type: "foeProtection", uid: foe.uid, index, passed: Boolean(result.passed) });
+    logRoll(`${foe.name}: ${t("protection", { injury })}`, options, result);
+  };
+
+  const outcome = rolled?.kind === "attack" ? analyzeFoeAttack(adv, attack, rolled.result) : null;
+  const hitHero = rolled?.targetId ? party.find((p) => p.id === rolled.targetId) : undefined;
+  const iconsLeft = outcome ? outcome.icons - heavy - (pierce ? (outcome.pierceIcons ?? 0) : 0) - (breakShield ? 1 : 0) - (seize ? 1 : 0) : 0;
+  const piercing = Boolean(outcome && (outcome.piercing || pierce));
+
+  const applyHit = () => {
+    if (!outcome || !hitHero) return;
+    const damage = outcome.damage + heavy * outcome.heavyBlow;
+    heroOp(hitHero.id, {
+      type: "takeHit",
+      damage,
+      test: piercing
+        ? { kind: "protection", injury: outcome.injury, illFavoured: horrible, deadly: hasAbility(adv, "deadly-wound"), poison: hasAbility(adv, "orc-poison"), from: foe.name }
+        : undefined,
+      conditions: [...(breakShield ? (["shield-smashed"] as const) : []), ...(seize ? (["seized"] as const) : [])],
+    });
+    if (horrible) act({ type: "spendHate", uid: foe.uid, points: 1 });
+    setRolled(null);
+  };
+
+  const queueOnHeroes = (heroes: PartyHero[], points: number, source: "dread" | "sorcery", onFail: "daunted" | "unconscious") => {
+    for (const h of heroes) heroOp(h.id, { type: "queueTest", test: { kind: "shadow", source, points, onFail, from: foe.name } });
+    act({ type: "spendHate", uid: foe.uid, points: 1 });
+  };
+
+  return (
+    <li className={`rounded-md border p-2 text-sm ${foe.out ? "border-ink/10 opacity-60" : "border-ink/30"}`}>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <strong className={`font-display text-base ${foe.out ? "line-through" : "text-blood"}`}>{foe.name}</strong>
+        <span className="text-xs text-ink/60">
+          {t("stats", { level: adv.attributeLevel, parry: adv.parry, armour: adv.armour, might: adv.might })}
+        </span>
+      </div>
+      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <Tracker label={t("endurance")} value={foe.endurance} max={adv.endurance} onChange={(v) => set({ endurance: v, out: v === 0 ? true : foe.out && foe.wounds >= adv.might })} />
+        <Tracker label={hateLabel} value={foe.hate} max={adv.hate} onChange={(v) => set({ hate: v })} />
+        <Tracker label={t("wounds")} value={foe.wounds} max={adv.might} onChange={(v) => set({ wounds: v, out: v >= adv.might || foe.endurance === 0 })} />
+        <label className="flex items-center gap-1 text-xs">
+          <input type="checkbox" className="h-4 w-4" checked={foe.out} onChange={(e) => set({ out: e.target.checked })} />
+          {t("out")}
+        </label>
+        <button type="button" className="ml-auto text-xs text-blood" onClick={() => confirm(t("confirmRemove", { name: foe.name })) && act({ type: "removeFoe", uid: foe.uid })} aria-label={t("remove", { name: foe.name })}>
+          ×
+        </button>
+      </div>
+      <div className="mt-1 flex flex-wrap gap-1 text-xs">
+        {foe.weary && <span className="rounded-full bg-gold/30 px-2">{t("intimidated")}</span>}
+        {foe.hate === 0 && <span className="rounded-full bg-gold/30 px-2">{t("noHate", { kind: hateLabel })}</span>}
+        {foe.snakeLike && <span className="rounded-full bg-gold/30 px-2">{t("snakeReady")}</span>}
+      </div>
+
+      {party.length > 0 && (
+        <div className="mt-1 flex flex-wrap items-center gap-1 text-xs">
+          <span>{t("engaged")}:</span>
+          {party.map((p) => (
+            <Chip key={p.id} selected={foe.engaged.includes(p.id)} onClick={() => toggleEngaged(p.id)}>
+              {p.name}
+            </Chip>
+          ))}
+        </div>
+      )}
+
+      {foe.protection.map((p, i) => (
+        <div key={i} className="mt-1 flex flex-wrap items-center gap-2 rounded border border-blood/40 bg-blood/5 p-1 text-xs">
+          <span>{t(p.toughness ? "toughnessTest" : "protection", { injury: p.injury })}</span>
+          {hasAbility(adv, "thick-hide") && foe.hate > 0 && (
+            <label className="flex items-center gap-1">
+              <input type="checkbox" className="h-4 w-4" checked={thickHide} onChange={(e) => setThickHide(e.target.checked)} />
+              {t("thickHide")}
+            </label>
+          )}
+          <button type="button" className={btn} disabled={busy} onClick={() => rollProtection(i, p.injury)}>
+            {t("rollProtection", { dice: adv.armour + (thickHide ? 2 : 0) })}
+          </button>
+        </div>
+      ))}
+
+      {!foe.out && party.length > 0 && (
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+          <select className={input} value={attackIndex} onChange={(e) => setAttackIndex(Number(e.target.value))} aria-label={t("attack")}>
+            {adv.attacks.map((a, i) => (
+              <option key={i} value={i}>
+                {a.name} {a.rating} ({a.damage}/{a.injury}
+                {a.special.length ? `, ${a.special.map((s) => t(`special.${s}`)).join(", ")}` : ""})
+              </option>
+            ))}
+          </select>
+          <select className={input} value={target?.id ?? ""} onChange={(e) => setTargetId(e.target.value)} aria-label={t("target")}>
+            {party.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+                {p.character.state.stance ? ` (${t(`stances.${p.character.state.stance}` as never)})` : ""}
+              </option>
+            ))}
+          </select>
+          {foe.hate > 0 && (
+            <label className="flex items-center gap-1">
+              <input type="checkbox" className="h-4 w-4" checked={spendHate} onChange={(e) => setSpendHate(e.target.checked)} />
+              {t("spendHate", { kind: hateLabel })}
+            </label>
+          )}
+          {hasAbility(adv, "fierce-folk") && foe.hate > 0 && (
+            <label className="flex items-center gap-1">
+              <input type="checkbox" className="h-4 w-4" checked={fierce} onChange={(e) => setFierce(e.target.checked)} />
+              {t("fierce")}
+            </label>
+          )}
+          <button type="button" className={primary} disabled={busy} onClick={rollAttack}>
+            {t("attack")}
+          </button>
+        </div>
+      )}
+
+      {rolled && (
+        <div className="mt-2 flex flex-col gap-1">
+          <ResultCard entry={rolled} t={td as DiceT} />
+          {outcome && hitHero && (
+            <div className="rounded border border-gold/50 p-2 text-xs">
+              {outcome.hit ? (
+                <>
+                  <p>
+                    <strong>{t("hit", { name: hitHero.name, damage: outcome.damage + heavy * outcome.heavyBlow })}</strong>
+                    {piercing && <strong className="ml-1 text-blood">{t("piercing", { injury: outcome.injury })}</strong>}
+                  </p>
+                  {outcome.icons > 0 && (
+                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                      <span>{t("iconsLeft", { icons: iconsLeft })}</span>
+                      <label className="flex items-center gap-1">
+                        {t("heavyBlow", { value: outcome.heavyBlow })}
+                        <select className="h-7 rounded border border-ink/30" value={heavy} onChange={(e) => setHeavy(Number(e.target.value))}>
+                          {Array.from({ length: outcome.icons + 1 }, (_, i) => (
+                            <option key={i} value={i}>
+                              {i}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      {outcome.pierceIcons !== null && (
+                        <Check label={t("pierce", { icons: outcome.pierceIcons })} checked={pierce} onChange={setPierce} />
+                      )}
+                      {outcome.breakShield && <Check label={t("special.break-shield")} checked={breakShield} onChange={setBreakShield} />}
+                      {outcome.seize && <Check label={t("special.seize")} checked={seize} onChange={setSeize} />}
+                    </div>
+                  )}
+                  {piercing && hasAbility(adv, "horrible-strength") && foe.hate > 0 && (
+                    <Check label={t("horribleStrength")} checked={horrible} onChange={setHorrible} />
+                  )}
+                  <button type="button" className={`${primary} mt-1`} disabled={busy || iconsLeft < 0} onClick={applyHit}>
+                    {t("applyHit", { name: hitHero.name })}
+                  </button>
+                </>
+              ) : (
+                <p>{t("miss")}</p>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      <details className="mt-2 text-xs">
+        <summary className="cursor-pointer">{t("abilities", { count: adv.abilities.length })}</summary>
+        <ul className="mt-1 flex flex-col gap-1">
+          {adv.abilities.map((a) => (
+            <li key={a.id}>
+              <strong>{a.name}.</strong> {a.text}
+              <AbilityButton
+                id={a.id}
+                foe={foe}
+                busy={busy}
+                party={party}
+                spellTarget={spellTarget}
+                setSpellTarget={setSpellTarget}
+                onYell={() => act({ type: "yell", uid: foe.uid })}
+                onDeathless={() => act({ type: "deathless", uid: foe.uid })}
+                onSnake={() => {
+                  set({ snakeLike: true });
+                  act({ type: "spendHate", uid: foe.uid, points: 1 });
+                }}
+                onLoseHate={() => act({ type: "spendHate", uid: foe.uid, points: 1 })}
+                onStrikeFear={() => queueOnHeroes(party, Number(a.value ?? 3), "dread", "daunted")}
+                onSpell={(hero) => queueOnHeroes([hero], Number(a.value ?? 3), "sorcery", "unconscious")}
+              />
+            </li>
+          ))}
+          <li className="text-ink/60">{adv.features.join(", ")}</li>
+        </ul>
+      </details>
+    </li>
+  );
+}
+
+function AbilityButton(props: {
+  id: string;
+  foe: Foe;
+  busy: boolean;
+  party: PartyHero[];
+  spellTarget: string;
+  setSpellTarget: (id: string) => void;
+  onYell: () => void;
+  onDeathless: () => void;
+  onSnake: () => void;
+  onLoseHate: () => void;
+  onStrikeFear: () => void;
+  onSpell: (hero: PartyHero) => void;
+}) {
+  const t = useTranslations("combat");
+  const { id, foe, busy, party } = props;
+  const disabled = busy || foe.hate === 0;
+  const b = (label: string, onClick: () => void) => (
+    <button type="button" className={`${btn} ml-2`} disabled={disabled} onClick={onClick}>
+      {label}
+    </button>
+  );
+  switch (id) {
+    case "yell-of-triumph":
+    case "howl-of-triumph":
+      return b(t("use"), props.onYell);
+    case "deathless":
+      return foe.wounds > 0 || foe.out ? b(t("use"), props.onDeathless) : null;
+    case "snake-like-speed":
+      return foe.snakeLike ? null : b(t("ready"), props.onSnake);
+    case "hate-sunlight":
+    case "fear-of-fire":
+      return b(t("loseOne"), props.onLoseHate);
+    case "strike-fear":
+      return b(t("use"), props.onStrikeFear);
+    case "dreadful-spells": {
+      const hero = party.find((p) => p.id === props.spellTarget) ?? party[0];
+      if (!hero) return null;
+      return (
+        <span className="ml-2 inline-flex items-center gap-1">
+          <select className="h-7 rounded border border-ink/30" value={hero.id} onChange={(e) => props.setSpellTarget(e.target.value)} aria-label={t("target")}>
+            {party.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+          {b(t("use"), () => props.onSpell(hero))}
+        </span>
+      );
+    }
+    default:
+      return null;
+  }
+}
+
+function Tracker({ label, value, max, onChange }: { label: string; value: number; max: number; onChange: (v: number) => void }) {
+  return (
+    <span className="flex items-center gap-1">
+      <span className="text-xs text-ink/60">{label}</span>
+      <button type="button" className="h-7 w-7 rounded border border-ink/30 disabled:opacity-30" disabled={value <= 0} onClick={() => onChange(value - 1)} aria-label={`− ${label}`}>
+        −
+      </button>
+      <strong className="min-w-10 text-center">
+        {value}/{max}
+      </strong>
+      <button type="button" className="h-7 w-7 rounded border border-ink/30 disabled:opacity-30" disabled={value >= max} onClick={() => onChange(value + 1)} aria-label={`+ ${label}`}>
+        +
+      </button>
+    </span>
+  );
+}
+
+function Check({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label className="flex items-center gap-1">
+      <input type="checkbox" className="h-4 w-4" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      {label}
+    </label>
+  );
+}

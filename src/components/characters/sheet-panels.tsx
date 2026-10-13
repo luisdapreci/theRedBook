@@ -3,10 +3,13 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent } from "@/content/schemas";
-import { resolveWeapon, weaponRefs, type Character, type Derived } from "@/rules/character";
-import type { Operation } from "@/rules/operations";
+import type { Character, Derived } from "@/rules/character";
+import { INJURY_SOURCES, type InjurySource, type Operation } from "@/rules/operations";
 import type { ShadowSource } from "@/rules/rolls";
 import { STRIDER_FELLOWSHIP } from "@/rules/strider";
+import { INJURY_LEVELS, injuryRoll, type InjuryLevel } from "@/rules/combat";
+import { rollTest, EYE } from "@/rules/dice";
+import { woundSeverity } from "@/rules/rolls";
 import { localName, localText } from "@/lib/localize";
 import { Chip } from "@/components/ui/choice";
 import type { RollIntent } from "./roll-dialog";
@@ -24,93 +27,6 @@ type PanelProps = {
   run: (op: Operation) => void;
   openRoll: (intent: RollIntent) => void;
 };
-
-export function CombatPanel({ character, derived, content, openRoll }: PanelProps) {
-  const t = useTranslations("sheet");
-  const locale = useLocale();
-  const refs = [...weaponRefs(character), "dagger", "unarmed"].filter((w, i, a) => a.indexOf(w) === i);
-  const [weaponId, setWeaponId] = useState(refs[0]);
-  const [parry, setParry] = useState(0);
-  const [might, setMight] = useState(1);
-  const [twoHanded, setTwoHanded] = useState(false);
-  const [bane, setBane] = useState(false);
-  const [skirmish, setSkirmish] = useState(false);
-  const [injury, setInjury] = useState(14);
-  const resolved = resolveWeapon(content, character, weaponId);
-  const weapon = resolved?.def;
-  const label = (ref: string) => {
-    const r = resolveWeapon(content, character, ref);
-    return r?.famous ? `★ ${r.famous.name}` : r ? localName(r.def, locale) : ref;
-  };
-
-  return (
-    <section className={panel}>
-      <h2 className="font-display text-xl">{t("combat.title")}</h2>
-      <div className="mt-2 flex flex-wrap items-end gap-2 text-sm">
-        <label className="flex flex-col">
-          {t("combat.weapon")}
-          <select className={input} value={weaponId} onChange={(e) => setWeaponId(e.target.value)}>
-            {refs.map((w) => (
-              <option key={w} value={w}>
-                {label(w)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <NumberField label={t("combat.targetParry")} value={parry} onChange={setParry} />
-        <NumberField label={t("combat.targetMight")} value={might} onChange={setMight} min={1} />
-        {weapon?.grip === "versatile" && (
-          <label className="flex items-center gap-1 pb-2">
-            <input type="checkbox" className="h-4 w-4" checked={twoHanded} onChange={(e) => setTwoHanded(e.target.checked)} />
-            {t("combat.twoHanded")}
-          </label>
-        )}
-        {resolved?.famous && resolved.famous.banes.length > 0 && (
-          <label className="flex items-center gap-1 pb-2">
-            <input type="checkbox" className="h-4 w-4" checked={bane} onChange={(e) => setBane(e.target.checked)} />
-            {t("combat.bane")}
-          </label>
-        )}
-        {character.striderMode && weapon?.ranged && (
-          <label className="flex items-center gap-1 pb-2">
-            <input type="checkbox" className="h-4 w-4" checked={skirmish} onChange={(e) => setSkirmish(e.target.checked)} />
-            {t("combat.skirmish")}
-          </label>
-        )}
-        <button
-          type="button"
-          className={primary}
-          onClick={() =>
-            openRoll({
-              request: { kind: "attack", weaponId, parry, targetMight: might, twoHanded, bane, skirmish: skirmish && Boolean(weapon?.ranged) },
-              purpose: { kind: "plain" },
-              label: t("combat.attackWith", { weapon: label(weaponId) }),
-            })
-          }
-        >
-          {t("combat.attack")}
-        </button>
-      </div>
-      <div className="mt-3 flex flex-wrap items-end gap-2 text-sm">
-        <NumberField label={t("combat.injuryTn")} value={injury} onChange={setInjury} />
-        <button
-          type="button"
-          className={btn}
-          onClick={() =>
-            openRoll({
-              request: { kind: "protection", injury },
-              purpose: { kind: "plain" },
-              label: t("combat.protection", { dice: derived.protection }),
-            })
-          }
-        >
-          {t("combat.protection", { dice: derived.protection })}
-        </button>
-      </div>
-      <p className="mt-2 text-xs text-ink/60">{t("combat.help")}</p>
-    </section>
-  );
-}
 
 export function ShadowPanel({ character, derived, content, busy, run, openRoll }: PanelProps) {
   const t = useTranslations("sheet");
@@ -206,6 +122,16 @@ export function ShadowPanel({ character, derived, content, busy, run, openRoll }
 export function WoundsPanel({ character, busy, run, openRoll, onTakeWound }: PanelProps & { onTakeWound: () => void }) {
   const t = useTranslations("sheet");
   const s = character.state;
+  const [source, setSource] = useState<InjurySource>("falling");
+  const [level, setLevel] = useState<InjuryLevel>("moderate");
+  const tough = character.virtues.some((v) => v.id === "tough-as-old-tree-roots");
+  const sufferInjury = (src: InjurySource, lvl: InjuryLevel) => {
+    const roll = injuryRoll(lvl);
+    // Falls and fire that knock a hero out also Wound them (p. 134).
+    const knockedOut = roll === EYE || (roll <= 10 && s.endurance - roll <= 0);
+    const severity = knockedOut && INJURY_SOURCES[src] === "wounded" ? woundSeverity(rollTest({ rating: 0, favoured: tough }).featKept!) : undefined;
+    run({ type: "injury", source: src, level: lvl, roll, severity });
+  };
   return (
     <section className={panel}>
       <h2 className="font-display text-xl">{t("wounds.title")}</h2>
@@ -248,6 +174,48 @@ export function WoundsPanel({ character, busy, run, openRoll, onTakeWound }: Pan
           {t("wounds.heal")}
         </button>
       </div>
+      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-ink/10 pt-3 text-sm">
+        <span className="font-semibold">{t("injury.title")}</span>
+        <select className={input} value={source} onChange={(e) => setSource(e.target.value as InjurySource)} aria-label={t("injury.source")}>
+          {(Object.keys(INJURY_SOURCES) as InjurySource[]).map((x) => (
+            <option key={x} value={x}>
+              {t(`injury.sources.${x}`)}
+            </option>
+          ))}
+        </select>
+        <select className={input} value={level} onChange={(e) => setLevel(e.target.value as InjuryLevel)} aria-label={t("injury.level")}>
+          {INJURY_LEVELS.map((x) => (
+            <option key={x} value={x}>
+              {t(`injury.levels.${x}`)}
+            </option>
+          ))}
+        </select>
+        <button type="button" className={btn} disabled={busy} onClick={() => sufferInjury(source, level)}>
+          {t("injury.roll")}
+        </button>
+      </div>
+      {s.poison && (
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+          <strong className="text-blood">{t("poison.status", { level: t(`injury.levels.${s.poison}`) })}</strong>
+          <button type="button" className={btn} disabled={busy} onClick={() => sufferInjury("poison", s.poison as InjuryLevel)}>
+            {t("poison.daily")}
+          </button>
+          <button
+            type="button"
+            className={btn}
+            onClick={() =>
+              openRoll({
+                request: { kind: "skill", skill: "healing" },
+                purpose: { kind: "curePoison" },
+                label: t("poison.treat"),
+                defaults: { penaltyDice: s.poison === "grievous" ? 2 : s.poison === "severe" ? 1 : 0 },
+              })
+            }
+          >
+            {t("poison.treat")}
+          </button>
+        </div>
+      )}
       <p className="mt-2 text-xs text-ink/60">{t("wounds.help")}</p>
     </section>
   );

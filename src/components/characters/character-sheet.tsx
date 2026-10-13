@@ -14,7 +14,11 @@ import { createClient } from "@/lib/supabase/client";
 import { postRoll } from "@/lib/roll-log";
 import { AdvancementPanel } from "./advancement-panel";
 import { RollDialog, type RollIntent } from "./roll-dialog";
-import { CombatPanel, DetailsPanel, RecoveryPanel, ShadowPanel, WoundsPanel } from "./sheet-panels";
+import { DetailsPanel, RecoveryPanel, ShadowPanel, WoundsPanel } from "./sheet-panels";
+import { CombatPanel } from "./combat-panel";
+import { useCampaignEncounter } from "./use-encounter";
+import { runEncounterAction } from "@/app/campaigns/encounter-actions";
+import type { EncounterAction } from "@/rules/combat";
 import { GearPanel } from "./gear-panel";
 import { HeirPanel, TreasurePanel } from "./treasure-panel";
 import { StriderPanel } from "./strider-panel";
@@ -45,6 +49,7 @@ export function CharacterSheet({
   const pending = useRef<Partial<State>>({});
 
   const d = deriveStats(content, character);
+  const { active, setActive, party } = useCampaignEncounter(campaignIds);
   const spellSkills = new Set(character.virtues.filter((v) => v.id === "broken-spells").flatMap((v) => v.skills ?? []));
   const culture = content.cultures.find((c) => c.id === character.cultureId)!;
   const calling = content.callings.find((c) => c.id === character.callingId);
@@ -79,6 +84,16 @@ export function CharacterSheet({
       if (res.character) setCharacter(res.character);
       setEvents(res.error ? [{ code: `error.${res.error}` }] : (res.events ?? []));
     });
+
+  const onEncounter = (action: EncounterAction) => {
+    if (!active) return;
+    const campaignId = active.campaignId;
+    startOperation(async () => {
+      const res = await runEncounterAction(campaignId, action);
+      if (res.encounter) setActive({ campaignId, encounter: res.encounter });
+      setEvents(res.error ? [{ code: `error.${res.error}` }] : (res.events ?? []).map((e) => ({ code: `encounter.${e.code}`, params: e.params })));
+    });
+  };
 
   const takeWound = () => {
     // Tough as Old Tree-roots: roll two Feat dice for severity and keep the better (p. 86).
@@ -121,6 +136,9 @@ export function CharacterSheet({
             </Badge>
           )}
           {character.state.dying && <Badge>{ts("dying")}</Badge>}
+          {!character.state.dying && (character.state.endurance === 0 || character.state.conditions.includes("unconscious")) && <Badge>{ts("conditions.unconscious")}</Badge>}
+          {character.state.poison && <Badge>{ts("poisoned")}</Badge>}
+          {character.state.stance && <Badge>{ts(`stances.${character.state.stance}`)}</Badge>}
           {character.succumbed && <Badge>{ts("succumbed")}</Badge>}
           {character.striderMode && <Badge>{ts("striderBadge")}</Badge>}
           {character.retired && <Badge>{ts("retired")}</Badge>}
@@ -222,7 +240,17 @@ export function CharacterSheet({
       </section>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <CombatPanel character={character} derived={d} content={content} busy={busy} run={run} openRoll={setIntent} />
+        <CombatPanel
+          characterId={id}
+          character={character}
+          derived={d}
+          content={content}
+          busy={busy}
+          run={run}
+          openRoll={setIntent}
+          active={active}
+          party={party}
+        />
         <ShadowPanel character={character} derived={d} content={content} busy={busy} run={run} openRoll={setIntent} />
         <WoundsPanel character={character} derived={d} content={content} busy={busy} run={run} openRoll={setIntent} onTakeWound={takeWound} />
         <RecoveryPanel character={character} derived={d} content={content} busy={busy} run={run} openRoll={setIntent} />
@@ -332,6 +360,11 @@ export function CharacterSheet({
               }));
               run(spend);
             }
+            if (intent.request.kind === "attack") {
+              // Prepared dice are spent; a readied Snake-like Speed is used up by the attack.
+              if (character.state.attackBonus > 0) run({ type: "setCombat", attackBonus: 0 });
+              if (intent.request.snakeLike && intent.target) onEncounter({ type: "consumeSnakeLike", uid: intent.target.uid });
+            }
             if (campaignIds.length > 0) {
               const supabase = createClient();
               for (const campaignId of campaignIds) void postRoll(supabase, { campaignId, characterId: id, label, options, result });
@@ -340,6 +373,7 @@ export function CharacterSheet({
           onOperation={run}
           onWound={takeWound}
           onEye={(delta) => patchState({ eyeAwareness: Math.max(0, character.state.eyeAwareness + delta) })}
+          onEncounter={active ? onEncounter : undefined}
         />
       )}
     </div>

@@ -1,0 +1,284 @@
+[
+  {
+    "id": "southerner-raider", "name": "Southerner Raider", "family": "evil-men", "features": ["Canny", "Hardened"],
+    "attributeLevel": 4, "endurance": 16, "might": 1, "hate": 4, "hateType": "resolve", "parry": 1, "armour": 2,
+    "attacks": [
+      { "name": "Axe", "rating": 3, "damage": 5, "injury": 18, "special": [] },
+      { "name": "Short Spear", "rating": 2, "damage": 3, "injury": 14, "special": ["pierce"] }
+    ],
+    "abilities": [{ "id": "fierce-folk", "name": "Fierce Folk", "text": "Spend 1 Resolve to gain (1d) and make the attack roll Favoured." }],
+    "source": { "book": "core", "page": 146 }
+  },
+  {
+    "id": "southerner-champion", "name": "Southerner Champion", "family": "evil-men", "features": ["Cruel", "Tough"],
+    "attributeLevel": 5, "endurance": 20, "might": 1, "hate": 5, "hateType": "resolve", "parry": 2, "armour": 3,
+    "attacks": [
+      { "name": "Spear", "rating": 3, "damage": 4, "injury": 14, "special": ["pierce"] },
+      { "name": "Long-hafted Axe", "rating": 3, "damage": 6, "injury": 18, "special": ["break-shield"] }
+    ],
+    "abilities": [{ "id": "fierce-folk", "name": "Fierce Folk", "text": "Spend 1 Resolve to gain (1d) on an attack and make the roll Favoured." }],
+    "source": { "book": "core", "page": 146 }
+  },
+  {
+    "id": "footpad", "name": "Footpad", "family": "evil-men", "features": ["Nimble", "Wary"],
+    "attributeLevel": 2, "endurance": 8, "might": 1, "hate": 2, "hateType": "resolve", "parry": 0, "armour": 1,
+    "attacks": [
+      { "name": "Cudgel", "rating": 2, "damage": 3, "injury": 12, "special": [] },
+      { "name": "Bow", "rating": 2, "damage": 3, "injury": 14, "special": ["pierce"], "ranged": true }
+    ],
+    "abilities": [{ "id": "craven", "name": "Craven", "text": "When affected by the Intimidate Foe combat task, the creature also loses 1 Resolve." }],
+    "source": { "book": "core", "page": 147 }
+  },
+  {
+    "id": "ruffian-chief", "name": "Ruffian Chief", "family": "evil-men", "features": ["Ruthless", "Secretive"],
+    "attributeLevel": 3, "endurance": 12, "might": 1, "hate": 3, "hateType": "resolve", "parry": 1, "armour": 2,
+    "attacks": [
+      { "name": "Short Sword", "rating": 3, "damage": 3, "injury": 16, "special": [] },
+      { "name": "Bow", "rating": 2, "damage": 3, "injury": 14, "special": ["pierce"], "ranged": true }
+    ],
+    "abilities": [{ "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Resolve to restore 1 Resolve to all other Ruffians in the fight." }],
+    "source": { "book": "core", "page": 147 }
+  },
+  {
+    "id": "highway-robber", "name": "Highway Robber", "family": "evil-men", "features": ["Swift", "Vengeful"],
+    "attributeLevel": 4, "endurance": 16, "might": 1, "hate": 4, "hateType": "resolve", "parry": 0, "armour": 2,
+    "attacks": [
+      { "name": "Spear", "rating": 3, "damage": 4, "injury": 14, "special": ["pierce"] },
+      { "name": "Bow", "rating": 2, "damage": 3, "injury": 14, "special": ["pierce"], "ranged": true }
+    ],
+    "abilities": [{ "id": "snake-like-speed", "name": "Snake-like Speed", "text": "When targeted by an attack, spend 1 Resolve to make the attack roll Ill-favoured." }],
+    "source": { "book": "core", "page": 147 }
+  },
+  {
+    "id": "great-orc-chief", "name": "Great Orc Chief", "family": "orcs", "features": ["Bold", "Cunning"],
+    "attributeLevel": 7, "endurance": 48, "might": 2, "hate": 7, "hateType": "hate", "parry": 3, "armour": 4,
+    "attacks": [
+      { "name": "Heavy Scimitar", "rating": 3, "damage": 5, "injury": 18, "special": ["break-shield"] },
+      { "name": "Broad-headed Spear", "rating": 3, "damage": 5, "injury": 16, "special": ["pierce"] }
+    ],
+    "abilities": [
+      { "id": "horrible-strength", "name": "Horrible Strength", "text": "If the creature scored a Piercing Blow with a close combat attack, spend 1 Hate to make the target's Protection roll Ill-favoured." },
+      { "id": "snake-like-speed", "name": "Snake-like Speed", "text": "When targeted by an attack, spend 1 Hate to make the attack roll Ill-favoured." },
+      { "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Hate to restore 1 Hate to all other Orcs in the fight." },
+      { "id": "hate-sunlight", "name": "Hate Sunlight", "text": "The creature loses 1 Hate for each round it is exposed to the full light of the sun." }
+    ],
+    "source": { "book": "core", "page": 148 }
+  },
+  {
+    "id": "great-orc-bodyguard", "name": "Great Orc Bodyguard", "family": "orcs", "features": ["Fierce", "Wary"],
+    "attributeLevel": 6, "endurance": 24, "might": 2, "hate": 6, "hateType": "hate", "parry": 2, "armour": 3,
+    "attacks": [
+      { "name": "Orc-axe", "rating": 3, "damage": 3, "injury": 18, "special": ["break-shield"] },
+      { "name": "Broad-headed Spear", "rating": 3, "damage": 5, "injury": 16, "special": ["pierce"] }
+    ],
+    "abilities": [
+      { "id": "hideous-toughness", "name": "Hideous Toughness", "text": "When an attack would take the creature to zero Endurance, it causes a Piercing Blow instead. If the creature is still alive, it returns to full Endurance." },
+      { "id": "hate-sunlight", "name": "Hate Sunlight", "text": "The creature loses 1 Hate for each round it is exposed to the full light of the sun." }
+    ],
+    "source": { "book": "core", "page": 149 }
+  },
+  {
+    "id": "goblin-archer", "name": "Goblin Archer", "family": "orcs", "features": ["Cunning", "Keen-eyed"],
+    "attributeLevel": 2, "endurance": 8, "might": 1, "hate": 2, "hateType": "hate", "parry": 0, "armour": 1,
+    "attacks": [
+      { "name": "Bow of Horn", "rating": 3, "damage": 3, "injury": 14, "special": ["pierce"], "ranged": true },
+      { "name": "Jagged Knife", "rating": 2, "damage": 2, "injury": 14, "special": [] }
+    ],
+    "abilities": [
+      { "id": "craven", "name": "Craven", "text": "When affected by the Intimidate Foe combat task, the creature also loses 1 Hate." },
+      { "id": "orc-poison", "name": "Orc-poison", "text": "If an attack results in a Wound, the target is also poisoned (Severe)." },
+      { "id": "hate-sunlight", "name": "Hate Sunlight", "text": "The creature loses 1 Hate for each round it is exposed to the full light of the sun." }
+    ],
+    "source": { "book": "core", "page": 150 }
+  },
+  {
+    "id": "orc-chieftain", "name": "Orc-chieftain", "family": "orcs", "features": ["Cruel", "Hardened"],
+    "attributeLevel": 5, "endurance": 20, "might": 1, "hate": 5, "hateType": "hate", "parry": 3, "armour": 3,
+    "attacks": [
+      { "name": "Scimitar", "rating": 3, "damage": 3, "injury": 16, "special": [] },
+      { "name": "Spear", "rating": 3, "damage": 3, "injury": 14, "special": ["pierce"] }
+    ],
+    "abilities": [
+      { "id": "great-leap", "name": "Great Leap", "text": "Spend 1 Hate to attack any Player-hero, in any combat stance, including Rearward." },
+      { "id": "snake-like-speed", "name": "Snake-like Speed", "text": "When targeted by an attack, spend 1 Hate to make the attack roll Ill-favoured." },
+      { "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Hate to restore 1 Hate to all other Orcs in the fight." },
+      { "id": "hate-sunlight", "name": "Hate Sunlight", "text": "The creature loses 1 Hate for each round it is exposed to the full light of the sun." }
+    ],
+    "source": { "book": "core", "page": 150 }
+  },
+  {
+    "id": "orc-guard", "name": "Orc Guard", "family": "orcs", "features": ["Strong", "Vigilant"],
+    "attributeLevel": 4, "endurance": 16, "might": 1, "hate": 4, "hateType": "hate", "parry": 2, "armour": 3,
+    "attacks": [
+      { "name": "Scimitar", "rating": 3, "damage": 3, "injury": 16, "special": [] },
+      { "name": "Spear", "rating": 3, "damage": 3, "injury": 14, "special": ["pierce"] }
+    ],
+    "abilities": [{ "id": "hate-sunlight", "name": "Hate Sunlight", "text": "The creature loses 1 Hate for each round it is exposed to the full light of the sun." }],
+    "source": { "book": "core", "page": 150 }
+  },
+  {
+    "id": "orc-soldier", "name": "Orc Soldier", "family": "orcs", "features": ["Rebellious", "Vengeful"],
+    "attributeLevel": 3, "endurance": 12, "might": 1, "hate": 3, "hateType": "hate", "parry": 1, "armour": 2,
+    "attacks": [
+      { "name": "Scimitar", "rating": 3, "damage": 3, "injury": 16, "special": [] },
+      { "name": "Spear", "rating": 2, "damage": 3, "injury": 14, "special": ["pierce"] }
+    ],
+    "abilities": [
+      { "id": "craven-flee", "name": "Craven", "text": "At the start of the round, the adversary flees the battlefield if at zero Hate and unengaged." },
+      { "id": "hate-sunlight", "name": "Hate Sunlight", "text": "The creature loses 1 Hate for each round it is exposed to the full light of the sun." }
+    ],
+    "source": { "book": "core", "page": 150 }
+  },
+  {
+    "id": "great-cave-troll", "name": "Great Cave-troll", "family": "trolls", "features": ["Brutish", "Wicked"],
+    "attributeLevel": 10, "endurance": 80, "might": 2, "hate": 10, "hateType": "hate", "parry": 0, "armour": 3, "size": "large",
+    "attacks": [
+      { "name": "Crush", "rating": 3, "damage": 6, "injury": 12, "special": ["seize"] },
+      { "name": "Bite", "rating": 2, "damage": 6, "injury": 14, "special": ["pierce"] }
+    ],
+    "abilities": [
+      { "id": "strike-fear", "name": "Strike Fear", "value": 2, "text": "Spend 1 Hate to make all Player-heroes in sight gain 2 Shadow points (Dread). Those who fail their Shadow test are daunted and cannot spend Hope for the rest of the fight." },
+      { "id": "thick-hide", "name": "Thick Hide", "text": "Spend 1 Hate to gain (2d) on a Protection roll." },
+      { "id": "hideous-toughness", "name": "Hideous Toughness", "text": "When an attack would take the creature to zero Endurance, it causes a Piercing Blow instead. If the creature is still alive, it returns to full Endurance." },
+      { "id": "dull-witted", "name": "Dull-witted", "text": "In Forward stance, a hero can make a RIDDLE roll as main action: on a success the Troll loses 1 Hate, plus 1 per Success icon." }
+    ],
+    "source": { "book": "core", "page": 152 }
+  },
+  {
+    "id": "cave-troll-slinker", "name": "Cave-troll Slinker", "family": "trolls", "features": ["Stealthy", "Wary"],
+    "attributeLevel": 6, "endurance": 50, "might": 2, "hate": 6, "hateType": "hate", "parry": 0, "armour": 3, "size": "large",
+    "attacks": [
+      { "name": "Club", "rating": 3, "damage": 6, "injury": 16, "special": ["break-shield"] },
+      { "name": "Bite", "rating": 2, "damage": 6, "injury": 14, "special": ["pierce"] }
+    ],
+    "abilities": [
+      { "id": "denizen-of-the-dark", "name": "Denizen of the Dark", "text": "All attack rolls are Favoured while in darkness." },
+      { "id": "fear-of-fire", "name": "Fear of Fire", "text": "The creature loses 1 Hate at the start of each round it is engaged in close combat with an adversary wielding a torch or other burning item." },
+      { "id": "thick-hide", "name": "Thick Hide", "text": "Spend 1 Hate to gain (2d) on a Protection roll." },
+      { "id": "hideous-toughness", "name": "Hideous Toughness", "text": "When an attack would take the creature to zero Endurance, it causes a Piercing Blow instead. If the creature is still alive, it returns to full Endurance." },
+      { "id": "dull-witted", "name": "Dull-witted", "text": "In Forward stance, a hero can make a RIDDLE roll as main action: on a success the Troll loses 1 Hate, plus 1 per Success icon." }
+    ],
+    "source": { "book": "core", "page": 152 }
+  },
+  {
+    "id": "stone-troll-robber", "name": "Stone-troll Robber", "family": "trolls", "features": ["Hungry", "Irritable"],
+    "attributeLevel": 8, "endurance": 60, "might": 2, "hate": 8, "hateType": "hate", "parry": 0, "armour": 3, "size": "large",
+    "attacks": [
+      { "name": "Club", "rating": 3, "damage": 6, "injury": 16, "special": ["break-shield"] },
+      { "name": "Crush", "rating": 2, "damage": 6, "injury": 12, "special": ["seize"] }
+    ],
+    "abilities": [
+      { "id": "hatred", "name": "Hatred (Dwarves)", "value": "dwarves", "text": "When fighting Dwarves, all the creature's rolls are Favoured." },
+      { "id": "horrible-strength", "name": "Horrible Strength", "text": "If the creature scores a Piercing Blow, spend 1 Hate to make the target's Protection roll Ill-favoured." },
+      { "id": "hideous-toughness", "name": "Hideous Toughness", "text": "When an attack would take the creature to zero Endurance, it causes a Piercing Blow instead. If the creature is still alive, it returns to full Endurance." },
+      { "id": "dull-witted", "name": "Dull-witted", "text": "In Forward stance, a hero can make a RIDDLE roll as main action: on a success the Troll loses 1 Hate, plus 1 per Success icon." }
+    ],
+    "source": { "book": "core", "page": 152 }
+  },
+  {
+    "id": "stone-troll-chief", "name": "Stone-troll Chief", "family": "trolls", "features": ["Cruel", "Suspicious"],
+    "attributeLevel": 9, "endurance": 70, "might": 2, "hate": 9, "hateType": "hate", "parry": 0, "armour": 3, "size": "large",
+    "attacks": [
+      { "name": "Club", "rating": 3, "damage": 6, "injury": 16, "special": ["break-shield"] },
+      { "name": "Crush", "rating": 2, "damage": 6, "injury": 12, "special": ["seize"] }
+    ],
+    "abilities": [
+      { "id": "hatred", "name": "Hatred (Dwarves)", "value": "dwarves", "text": "When fighting Dwarves, all the creature's rolls are Favoured." },
+      { "id": "horrible-strength", "name": "Horrible Strength", "text": "If the creature scores a Piercing Blow, spend 1 Hate to make the target's Protection roll Ill-favoured." },
+      { "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Hate to restore 1 Hate to all other Trolls in the fight." },
+      { "id": "hideous-toughness", "name": "Hideous Toughness", "text": "When an attack would take the creature to zero Endurance, it causes a Piercing Blow instead. If the creature is still alive, it returns to full Endurance." },
+      { "id": "dull-witted", "name": "Dull-witted", "text": "In Forward stance, a hero can make a RIDDLE roll as main action: on a success the Troll loses 1 Hate, plus 1 per Success icon." }
+    ],
+    "source": { "book": "core", "page": 153 }
+  },
+  {
+    "id": "barrow-wight", "name": "Barrow-wight", "family": "undead", "features": ["Cunning", "Vengeful"],
+    "attributeLevel": 6, "endurance": 24, "might": 1, "hate": 6, "hateType": "hate", "parry": 0, "armour": 3,
+    "attacks": [
+      { "name": "Ancient Sword", "rating": 3, "damage": 5, "injury": 16, "special": ["pierce"] },
+      { "name": "Chilling Touch", "rating": 2, "damage": 6, "injury": 12, "special": ["seize"] }
+    ],
+    "abilities": [
+      { "id": "denizen-of-the-dark", "name": "Denizen of the Dark", "text": "All attack rolls are Favoured while in darkness." },
+      { "id": "dreadful-spells", "name": "Dreadful Spells", "value": 3, "text": "Spend 1 Hate to make one Player-hero gain 3 Shadow points (Sorcery). Targets who fail their Shadow test or are Miserable fall unconscious, roused only with a SONG roll; otherwise they wake after one hour." },
+      { "id": "hate-sunlight", "name": "Hate Sunlight", "text": "The creature loses 1 Hate at the start of each round it is exposed to the full light of the sun." },
+      { "id": "deathless", "name": "Deathless", "text": "Spend 1 Hate to cancel a Wound. When an attack would take the creature to zero Endurance, spend 1 Hate to bring it back to full Endurance instead. Ineffective against a magical weapon that is a Bane of the Undead." },
+      { "id": "heartless", "name": "Heartless", "text": "Not affected by the Intimidate Foe combat task, unless a Magical success is obtained." },
+      { "id": "strike-fear", "name": "Strike Fear", "value": 3, "text": "Spend 1 Hate to make all Player-heroes in sight gain 3 Shadow points (Dread). Those who fail their Shadow test are daunted and cannot spend Hope for the rest of the fight." }
+    ],
+    "source": { "book": "core", "page": 154 }
+  },
+  {
+    "id": "fell-wraith", "name": "Fell Wraith", "family": "undead", "features": ["Swift", "Wary"],
+    "attributeLevel": 4, "endurance": 16, "might": 1, "hate": 4, "hateType": "hate", "parry": 1, "armour": 2,
+    "attacks": [
+      { "name": "Pitted Blade", "rating": 3, "damage": 4, "injury": 16, "special": [] },
+      { "name": "Cruel Spear", "rating": 2, "damage": 4, "injury": 14, "special": ["pierce"] }
+    ],
+    "abilities": [
+      { "id": "denizen-of-the-dark", "name": "Denizen of the Dark", "text": "All attack rolls are Favoured while in darkness." },
+      { "id": "fear-of-fire", "name": "Fear of Fire", "text": "The creature loses 1 Hate at the start of each round it is engaged in close combat with an adversary wielding a torch or other burning item." },
+      { "id": "deathless", "name": "Deathless", "text": "Spend 1 Hate to cancel a Wound. When an attack would take the creature to zero Endurance, spend 1 Hate to bring it back to full Endurance instead. Ineffective against a magical weapon that is a Bane of the Undead." },
+      { "id": "heartless", "name": "Heartless", "text": "Not affected by the Intimidate Foe combat task, unless a Magical success is obtained." },
+      { "id": "strike-fear", "name": "Strike Fear", "value": 3, "text": "Spend 1 Hate to make all Player-heroes in sight gain 3 Shadow points (Dread). Those who fail their Shadow test are daunted and cannot spend Hope for the rest of the fight." }
+    ],
+    "source": { "book": "core", "page": 155 }
+  },
+  {
+    "id": "marsh-dweller", "name": "Marsh-dweller", "family": "undead", "features": ["Fierce", "Stealthy"],
+    "attributeLevel": 3, "endurance": 12, "might": 1, "hate": 3, "hateType": "hate", "parry": 0, "armour": 1,
+    "attacks": [
+      { "name": "Bite", "rating": 3, "damage": 3, "injury": 14, "special": ["pierce"] },
+      { "name": "Claws", "rating": 2, "damage": 3, "injury": 14, "special": ["seize"] }
+    ],
+    "abilities": [
+      { "id": "fear-of-fire", "name": "Fear of Fire", "text": "The creature loses 1 Hate at the start of each round it is engaged in close combat with an adversary wielding a torch or other burning item." },
+      { "id": "hate-sunlight", "name": "Hate Sunlight", "text": "The creature loses 1 Hate at the start of each round it is exposed to the full light of the sun." },
+      { "id": "deathless", "name": "Deathless", "text": "Spend 1 Hate to cancel a Wound. When an attack would take the creature to zero Endurance, spend 1 Hate to bring it back to full Endurance instead. Ineffective against a magical weapon that is a Bane of the Undead." },
+      { "id": "heartless", "name": "Heartless", "text": "Not affected by the Intimidate Foe combat task, unless a Magical success is obtained." },
+      { "id": "strike-fear", "name": "Strike Fear", "value": 3, "text": "Spend 1 Hate to make all Player-heroes in sight gain 3 Shadow points (Dread). Those who fail their Shadow test are daunted and cannot spend Hope for the rest of the fight." }
+    ],
+    "source": { "book": "core", "page": 155 }
+  },
+  {
+    "id": "wild-wolf", "name": "Wild Wolf", "family": "wolves", "features": ["Keen-eyed", "Grim"],
+    "attributeLevel": 3, "endurance": 12, "might": 1, "hate": 3, "hateType": "hate", "parry": 0, "armour": 1,
+    "attacks": [{ "name": "Fangs", "rating": 3, "damage": 3, "injury": 14, "special": ["pierce"] }],
+    "abilities": [
+      { "id": "fear-of-fire", "name": "Fear of Fire", "text": "The creature loses 1 Hate at the start of each round it is engaged in close combat with an adversary wielding a torch or other burning item." },
+      { "id": "snake-like-speed", "name": "Snake-like Speed", "text": "When targeted by an attack, spend 1 Hate to make the attack roll Ill-favoured." },
+      { "id": "great-leap", "name": "Great Leap", "text": "Spend 1 Hate to attack any Player-hero, in any combat stance, including Rearward." }
+    ],
+    "source": { "book": "core", "page": 156 }
+  },
+  {
+    "id": "wolf-chieftain", "name": "Wolf-chieftain", "family": "wolves", "features": ["Swift", "Vicious"],
+    "attributeLevel": 4, "endurance": 16, "might": 1, "hate": 4, "hateType": "hate", "parry": 0, "armour": 1,
+    "attacks": [
+      { "name": "Fangs", "rating": 3, "damage": 4, "injury": 14, "special": ["pierce"] },
+      { "name": "Claws", "rating": 2, "damage": 4, "injury": 14, "special": ["seize"] }
+    ],
+    "abilities": [
+      { "id": "fear-of-fire", "name": "Fear of Fire", "text": "The creature loses 1 Hate at the start of each round it is engaged in close combat with an adversary wielding a torch or other burning item." },
+      { "id": "snake-like-speed", "name": "Snake-like Speed", "text": "When targeted by an attack, spend 1 Hate to make the attack roll Ill-favoured." },
+      { "id": "howl-of-triumph", "name": "Howl of Triumph", "text": "Spend 1 Hate to restore 1 Hate to all other Wargs in the fight." },
+      { "id": "great-leap", "name": "Great Leap", "text": "Spend 1 Hate to attack any Player-hero, in any combat stance, including Rearward." }
+    ],
+    "source": { "book": "core", "page": 157 }
+  },
+  {
+    "id": "hound-of-sauron", "name": "Hound of Sauron", "family": "wolves", "features": ["Cunning", "Fierce"],
+    "attributeLevel": 5, "endurance": 20, "might": 2, "hate": 5, "hateType": "hate", "parry": 1, "armour": 2,
+    "attacks": [
+      { "name": "Fangs", "rating": 3, "damage": 5, "injury": 14, "special": ["pierce"] },
+      { "name": "Claws", "rating": 3, "damage": 5, "injury": 14, "special": ["seize"] }
+    ],
+    "abilities": [
+      { "id": "deadly-wound", "name": "Deadly Wound", "text": "Wounded targets make an Ill-favoured Feat die roll to determine the severity of their injury." },
+      { "id": "hideous-toughness", "name": "Hideous Toughness", "text": "When an attack would take the creature to zero Endurance, it causes a Piercing Blow instead. If the creature is still alive, it returns to full Endurance." },
+      { "id": "strike-fear", "name": "Strike Fear", "value": 3, "text": "Spend 1 Hate to make all Player-heroes in sight gain 3 Shadow points (Dread). Those who fail their Shadow test are daunted and cannot spend Hope for the rest of the fight." },
+      { "id": "great-leap", "name": "Great Leap", "text": "Spend 1 Hate to attack any Player-hero, in any combat stance, including Rearward." }
+    ],
+    "source": { "book": "core", "page": 157 }
+  }
+]

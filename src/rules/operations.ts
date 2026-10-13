@@ -5,10 +5,22 @@ import { deriveStats, type Character } from "./character";
 import { HEIR_MAX_RESERVE, HEIR_READY, weaponAllowed } from "./creation";
 import { awaken, CURSE_IDS, equippedFamous, magicalItemSchema, validateFamousItem, type FamousItem } from "./treasure";
 import { striderStartingEye } from "./strider";
+import { CONDITIONS, INJURY_LEVELS, pendingTestSchema, STANCES, type Condition } from "./combat-state";
+import { EYE, GANDALF } from "./dice";
 
 const skillId = z.enum(SKILLS as [SkillId, ...SkillId[]]);
 const small = z.number().int().min(0).max(30);
 const gearId = z.string().regex(/^[a-z0-9-]+$/);
+const severitySchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("moderate") }),
+  z.object({ kind: z.literal("severe"), days: z.number().int().min(1).max(10) }),
+  z.object({ kind: z.literal("grievous") }),
+]);
+const featFace = z.number().int().min(1).max(12);
+
+/** Sources of injury (p. 134): what happens at zero Endurance. */
+export const INJURY_SOURCES = { cold: "dying", falling: "wounded", fire: "wounded", suffocation: "dying", poison: "dying" } as const;
+export type InjurySource = keyof typeof INJURY_SOURCES;
 
 export const operationSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("shortRest") }),
@@ -19,11 +31,7 @@ export const operationSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("boutOfMadness") }),
   z.object({
     type: z.literal("wound"),
-    severity: z.discriminatedUnion("kind", [
-      z.object({ kind: z.literal("moderate") }),
-      z.object({ kind: z.literal("severe"), days: z.number().int().min(1).max(10) }),
-      z.object({ kind: z.literal("grievous") }),
-    ]),
+    severity: severitySchema,
   }),
   z.object({ type: z.literal("firstAid"), days: small }),
   z.object({ type: z.literal("saveFromDying") }),
@@ -75,6 +83,40 @@ export const operationSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("treasury"), uid: z.string(), target: z.string() }),
   // Raise an Heir (Yule undertaking, p. 56, 121).
   z.object({ type: z.literal("raiseHeir"), name: z.string().trim().max(60).default(""), points: z.number().int().min(1).max(5) }),
+  // Combat (p. 94-103).
+  z.object({
+    type: z.literal("setCombat"),
+    stance: z.enum(["", ...STANCES]).optional(),
+    conditions: z.array(z.enum(CONDITIONS)).optional(),
+    attackBonus: z.number().int().min(0).max(12).optional(),
+  }),
+  z.object({
+    type: z.literal("takeHit"),
+    damage: z.number().int().min(0).max(99),
+    test: pendingTestSchema.optional(),
+    conditions: z.array(z.enum(CONDITIONS)).max(5).default([]),
+  }),
+  z.object({ type: z.literal("queueTest"), test: pendingTestSchema }),
+  z.object({
+    type: z.literal("resolveTest"),
+    index: z.number().int().min(0).max(11),
+    passed: z.boolean(),
+    /** Rolled by the client for a failed Protection test. */
+    severity: severitySchema.optional(),
+    /** Shadow points left after the Shadow test. */
+    shadow: small.optional(),
+  }),
+  z.object({ type: z.literal("knockback") }),
+  z.object({ type: z.literal("endCombat") }),
+  // Sources of injury and poison (p. 134).
+  z.object({
+    type: z.literal("injury"),
+    source: z.enum(Object.keys(INJURY_SOURCES) as [InjurySource, ...InjurySource[]]),
+    level: z.enum(INJURY_LEVELS),
+    roll: featFace,
+    severity: severitySchema.optional(),
+  }),
+  z.object({ type: z.literal("curePoison") }),
 ]);
 
 export type Operation = z.infer<typeof operationSchema>;
@@ -123,6 +165,8 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
 
   switch (op.type) {
     case "shortRest": {
+      // p. 134: a poisoned hero cannot rest.
+      if (c.state.poison) return { error: "poisonedNoRest" };
       if (has(c, "elvish-dreams")) {
         events.push({ code: "elvishDreams" });
         prolonged(false);
@@ -136,6 +180,7 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
       break;
     }
     case "prolongedRest":
+      if (c.state.poison) return { error: "poisonedNoRest" };
       prolonged(op.safe);
       break;
     case "fellowshipPhase": {
@@ -159,6 +204,11 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
       c.state.firstAidUsed = false;
       // Treasure brought home no longer weighs on the hero.
       c.state.carriedTreasure = 0;
+      c.state.poison = "";
+      c.state.conditions = [];
+      c.state.pending = [];
+      c.state.stance = "";
+      c.state.attackBonus = 0;
       // Strider Mode p. 13: Eye Awareness resets to its starting value.
       if (c.striderMode) c.state.eyeAwareness = striderStartingEye(c);
       if (op.yule) {
@@ -200,39 +250,9 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
       }
       break;
     }
-    case "wound": {
-      if (c.state.wounded || op.severity.kind === "grievous") {
-        // High Destiny (p. 82): the first deadly wound leaves the hero Wounded but alive, +2 maximum Hope.
-        if (has(c, "high-destiny") && !c.highDestinyUsed) {
-          c.highDestinyUsed = true;
-          if (!c.state.wounded) {
-            c.state.wounded = true;
-            c.state.injury = "moderate";
-            c.state.injuryDays = 0;
-          }
-          events.push({ code: "highDestiny" });
-          break;
-        }
-        // p. 101: a second Wound or a Grievous Injury leaves the hero Dying at zero Endurance.
-        c.state.endurance = 0;
-        c.state.dying = true;
-        c.state.wounded = true;
-        events.push({ code: "dying" });
-        break;
-      }
-      c.state.wounded = true;
-      c.state.firstAidUsed = false;
-      if (op.severity.kind === "moderate") {
-        c.state.injury = "moderate";
-        c.state.injuryDays = 0;
-        events.push({ code: "moderateInjury" });
-      } else {
-        c.state.injury = "severe";
-        c.state.injuryDays = op.severity.days;
-        events.push({ code: "severeInjury", params: { days: op.severity.days } });
-      }
+    case "wound":
+      applyWound(c, op.severity, events);
       break;
-    }
     case "firstAid": {
       if (c.state.firstAidUsed || c.state.injuryDays === 0) return { error: "firstAidNotPossible" };
       if (op.days > 0) {
@@ -415,6 +435,146 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
       if (c.heir.reserve >= HEIR_READY) events.push({ code: "heirReady" });
       break;
     }
+    case "setCombat": {
+      if (op.stance !== undefined) c.state.stance = op.stance;
+      if (op.conditions !== undefined) c.state.conditions = [...new Set(op.conditions)];
+      if (op.attackBonus !== undefined) c.state.attackBonus = op.attackBonus;
+      break;
+    }
+    case "takeHit": {
+      const before = c.state.endurance;
+      c.state.endurance = Math.max(0, before - op.damage);
+      c.state.lastDamage = before - c.state.endurance;
+      events.push({ code: "hitTaken", params: { points: c.state.lastDamage } });
+      if (op.test && c.state.pending.length < 12) {
+        c.state.pending.push(op.test);
+        events.push({ code: "testQueued" });
+      }
+      addConditions(c, op.conditions);
+      if (c.state.endurance === 0) events.push({ code: "unconscious" });
+      break;
+    }
+    case "queueTest": {
+      if (c.state.pending.length >= 12) return { error: "tooManyTests" };
+      c.state.pending.push(op.test);
+      events.push({ code: "testQueued" });
+      break;
+    }
+    case "resolveTest": {
+      const test = c.state.pending[op.index];
+      if (!test) return { error: "noSuchTest" };
+      c.state.pending.splice(op.index, 1);
+      if (test.kind === "protection") {
+        if (op.passed) events.push({ code: "protectionPassed" });
+        else {
+          if (!op.severity) return { error: "invalid" };
+          applyWound(c, op.severity, events);
+          // p. 150: Orc-poison is a Severe poison.
+          if (test.poison) {
+            c.state.poison = "severe";
+            events.push({ code: "poisoned" });
+          }
+        }
+      } else {
+        const points = op.shadow ?? (op.passed ? 0 : test.points);
+        const room = Math.max(0, d.maxHope - d.totalShadow);
+        c.state.shadow += Math.min(points, room);
+        if (points) events.push({ code: "shadowGained", params: { points: Math.min(points, room) } });
+        if (!op.passed && test.onFail) {
+          addConditions(c, [test.onFail]);
+          events.push({ code: test.onFail === "daunted" ? "becameDaunted" : "fellUnconscious" });
+        }
+      }
+      break;
+    }
+    case "knockback": {
+      // p. 99: once per round, halve the Endurance loss of a hit (rounding up) and lose the next main action.
+      if (c.state.lastDamage === 0 || c.state.conditions.includes("knocked-back")) return { error: "noKnockback" };
+      const restored = c.state.lastDamage - Math.ceil(c.state.lastDamage / 2);
+      c.state.endurance = Math.min(d.maxEndurance, c.state.endurance + restored);
+      c.state.lastDamage = 0;
+      addConditions(c, ["knocked-back"]);
+      events.push({ code: "knockedBack", params: { points: restored } });
+      break;
+    }
+    case "endCombat": {
+      c.state.stance = "";
+      c.state.conditions = c.state.conditions.filter((x) => x === "unconscious");
+      c.state.pending = c.state.pending.filter((t) => t.kind !== "protection");
+      c.state.attackBonus = 0;
+      c.state.lastDamage = 0;
+      events.push({ code: "combatEnded" });
+      break;
+    }
+    case "injury": {
+      // p. 134: rune = unscathed, 1-10 = that much Endurance, Eye = knocked out.
+      if (op.roll === GANDALF) {
+        events.push({ code: "unscathed" });
+        if (op.source === "poison") {
+          c.state.poison = "";
+          events.push({ code: "poisonCured" });
+        }
+        break;
+      }
+      const before = c.state.endurance;
+      c.state.endurance = op.roll === EYE ? 0 : Math.max(0, before - op.roll);
+      events.push({ code: "enduranceLost", params: { points: before - c.state.endurance } });
+      if (c.state.endurance === 0) {
+        if (INJURY_SOURCES[op.source] === "dying") {
+          c.state.dying = true;
+          events.push({ code: "dying" });
+        } else {
+          if (!op.severity) return { error: "invalid" };
+          applyWound(c, op.severity, events);
+        }
+      }
+      break;
+    }
+    case "curePoison": {
+      if (!c.state.poison) return { error: "notPoisoned" };
+      c.state.poison = "";
+      events.push({ code: "poisonCured" });
+      break;
+    }
   }
   return { character: c, events };
+}
+
+function addConditions(c: Character, conditions: Condition[]) {
+  c.state.conditions = [...new Set([...c.state.conditions, ...conditions])];
+}
+
+type Severity = z.infer<typeof severitySchema>;
+
+/** p. 101: first Wound rolls severity; a second Wound or a Grievous Injury leaves the hero Dying. */
+function applyWound(c: Character, severity: Severity, events: { code: string; params?: Record<string, string | number> }[]) {
+  if (c.state.wounded || severity.kind === "grievous") {
+    // High Destiny (p. 82): the first deadly wound leaves the hero Wounded but alive, +2 maximum Hope.
+    if (c.virtues.some((v) => v.id === "high-destiny") && !c.highDestinyUsed) {
+      c.highDestinyUsed = true;
+      if (!c.state.wounded) {
+        c.state.wounded = true;
+        c.state.injury = "moderate";
+        c.state.injuryDays = 0;
+      }
+      events.push({ code: "highDestiny" });
+      return;
+    }
+    c.state.endurance = 0;
+    c.state.dying = true;
+    c.state.wounded = true;
+    events.push({ code: "dying" });
+    return;
+  }
+  c.state.wounded = true;
+  c.state.firstAidUsed = false;
+  if (severity.kind === "moderate") {
+    c.state.injury = "moderate";
+    c.state.injuryDays = 0;
+    events.push({ code: "moderateInjury" });
+  } else {
+    c.state.injury = "severe";
+    c.state.injuryDays = severity.days;
+    events.push({ code: "severeInjury", params: { days: severity.days } });
+  }
 }
