@@ -1,0 +1,65 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
+import { AppHeader } from "@/components/app-header";
+import { MapViewer } from "@/components/maps/map-viewer";
+import { BOOKS } from "@/content/books";
+import { getMaps } from "@/content/maps";
+import { getCurrentUser } from "@/lib/auth";
+import { localName } from "@/lib/localize";
+import { createClient } from "@/lib/supabase/server";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("maps"))("title") };
+}
+
+const SIGNED_FOR = 60 * 60;
+
+export default async function MapsPage({ searchParams }: PageProps<"/maps">) {
+  const [t, locale, params] = await Promise.all([getTranslations("maps"), getLocale(), searchParams, getCurrentUser()]);
+  const maps = getMaps();
+  const selected = maps.find((m) => m.id === params.map) ?? maps[0];
+  const supabase = await createClient();
+  const paths = [...maps.map((m) => `${m.id}-preview.webp`), `${selected.id}.webp`];
+  const { data } = await supabase.storage.from("maps").createSignedUrls(paths, SIGNED_FOR);
+  const url = (path: string) => data?.find((d) => d.path === path)?.signedUrl ?? "";
+
+  return (
+    <>
+      <AppHeader />
+      <main className="mx-auto w-full max-w-6xl flex-1 p-4">
+        <h1 className="mb-3 font-display text-2xl">{t("title")}</h1>
+        <nav aria-label={t("list")} className="mb-3 flex gap-2 overflow-x-auto pb-1">
+          {maps.map((m) => (
+            <Link
+              key={m.id}
+              href={`/maps?map=${m.id}`}
+              aria-current={m.id === selected.id ? "page" : undefined}
+              className={`flex w-36 shrink-0 flex-col overflow-hidden rounded-md border text-sm ${m.id === selected.id ? "border-blood" : "border-gold/50"}`}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- signed, private URLs */}
+              <img src={url(`${m.id}-preview.webp`)} alt="" className="h-20 w-full object-cover" loading="lazy" />
+              <span className="truncate px-2 py-1">{localName(m, locale)}</span>
+            </Link>
+          ))}
+        </nav>
+        {data ? (
+          <MapViewer
+            key={selected.id}
+            name={localName(selected, locale)}
+            width={selected.width}
+            height={selected.height}
+            previewUrl={url(`${selected.id}-preview.webp`)}
+            fullUrl={url(`${selected.id}.webp`)}
+          />
+        ) : (
+          <p role="alert">{t("unavailable")}</p>
+        )}
+        <p className="mt-2 text-xs text-ink/60">
+          {t("help")}
+          {selected.book && ` · ${BOOKS[selected.book]}`}
+        </p>
+      </main>
+    </>
+  );
+}

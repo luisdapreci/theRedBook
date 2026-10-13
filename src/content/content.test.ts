@@ -2,9 +2,17 @@ import { describe, expect, it } from "vitest";
 import { getCoreContent, getLore, getTables, mergeParts } from "./index";
 import { SKILLS } from "@/rules/constants";
 import { tableFaces, tableRow } from "@/rules/tools";
+import { getMaps } from "./maps";
 
 const content = getCoreContent();
 const fromCore = <T extends { source: { book: string } }>(list: T[]) => list.filter((x) => x.source.book === "core");
+
+describe("maps", () => {
+  it("lists the uploaded maps with unique ids", () => {
+    const ids = getMaps().map((m) => m.id);
+    expect(ids).toEqual(["eriador", "the-shire", "middle-earth", "landmarks", "landmarks-merp"]);
+  });
+});
 
 describe("core content", () => {
   it("parses against the schemas", () => {

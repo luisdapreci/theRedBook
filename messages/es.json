@@ -56,8 +56,22 @@
       "tools": {
         "title": "Herramientas",
         "description": "Probabilidades, nombres, tablas de encuentros y Cosas sin Nombre."
+      },
+      "maps": {
+        "title": "Mapas",
+        "description": "Eriador, la Comarca y la Tierra Media, con desplazamiento y zoom."
       }
     }
+  },
+  "maps": {
+    "title": "Mapas",
+    "list": "Mapas",
+    "viewerLabel": "Mapa de {name}",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "fit": "Ajustar a la pantalla",
+    "help": "Arrastra para desplazarte; rueda, pellizco o doble clic para el zoom; también las flechas y +/-, y 0 ajusta el mapa.",
+    "unavailable": "No se pudieron cargar los mapas. Inténtalo más tarde."
   },
   "compendium": {
     "title": "Compendio",

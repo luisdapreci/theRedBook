@@ -1,0 +1,7 @@
+[
+  { "id": "eriador", "name": "Eriador", "es": { "name": "Eriador" }, "width": 6000, "height": 4650, "book": "starter-set" },
+  { "id": "the-shire", "name": "The Shire", "es": { "name": "La Comarca" }, "width": 6000, "height": 4650, "book": "starter-set" },
+  { "id": "middle-earth", "name": "Middle-earth", "es": { "name": "Tierra Media" }, "width": 6000, "height": 4375 },
+  { "id": "landmarks", "name": "Landmarks (Loremaster)", "es": { "name": "Lugares notables (Maestro del Saber)" }, "width": 2562, "height": 1652 },
+  { "id": "landmarks-merp", "name": "Landmarks with MERP additions", "es": { "name": "Lugares notables con añadidos de MERP" }, "width": 2562, "height": 1652 }
+]

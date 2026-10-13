@@ -56,8 +56,22 @@
       "tools": {
         "title": "Tools",
         "description": "Roll odds, names, encounter tables and Nameless Things."
+      },
+      "maps": {
+        "title": "Maps",
+        "description": "Eriador, the Shire and Middle-earth, to pan and zoom."
       }
     }
+  },
+  "maps": {
+    "title": "Maps",
+    "list": "Maps",
+    "viewerLabel": "Map of {name}",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit to screen",
+    "help": "Drag to pan; wheel, pinch or double-click to zoom; arrow keys and +/- also work, 0 fits the map.",
+    "unavailable": "The maps could not be loaded. Try again later."
   },
   "compendium": {
     "title": "Compendium",
