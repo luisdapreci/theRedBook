@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent } from "@/content/schemas";
 import { resolveWeapon, weaponRefs, type Character, type Derived } from "@/rules/character";
 import type { Operation } from "@/rules/operations";
-import { CONDITIONS, engagedBy, hasAbility, rallied, STANCES, TASK_SKILL, TASK_STANCE, type CombatTask, type Condition, type EncounterAction } from "@/rules/combat";
+import { CONDITIONS, engagedBy, flameOf, hasAbility, rallied, STANCES, TASK_SKILL, TASK_STANCE, type CombatTask, type Condition, type EncounterAction } from "@/rules/combat";
 import { virtueUsesLeft } from "@/rules/virtues";
 import { localName } from "@/lib/localize";
 import { Chip } from "@/components/ui/choice";
@@ -208,7 +208,7 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
               purpose: { kind: "plain" },
               label: t("combat.attackWith", { weapon: label(weaponId) }) + (target ? ` → ${target.name}` : ""),
               defaults: situation,
-              target: target ? { uid: target.uid, name: target.name } : undefined,
+              target: target ? { uid: target.uid, name: target.name, flame: flameOf(targetAdv) } : undefined,
             })
           }
         >

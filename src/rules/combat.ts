@@ -1,8 +1,11 @@
 import { z } from "zod";
 import type { Adversary, AdversaryAttack, CoreContent } from "@/content/schemas";
-import { cryptoRng, EYE, featValue, GANDALF, type FeatFace, type Rng, type RollOptions, type RollResult } from "./dice";
+import { cryptoRng, EYE, featValue, GANDALF, rollTest, type FeatFace, type Rng, type RollOptions, type RollResult } from "./dice";
 import { resolveShield, type Character, type Derived } from "./character";
 import { STANCES, type InjuryLevel, type Stance } from "./combat-state";
+import { INJURY_SOURCES, type InjurySource, type Operation } from "./operations";
+import { woundSeverity } from "./rolls";
+import { injuryLevelFor } from "./virtues";
 
 export * from "./combat-state";
 
@@ -90,6 +93,15 @@ export type Encounter = z.infer<typeof encounterSchema>;
 export const hasAbility = (adv: Adversary, id: string) => adv.abilities.some((a) => a.id === id);
 export const abilityValue = (adv: Adversary, id: string) => adv.abilities.find((a) => a.id === id)?.value;
 
+/** Supplement cultures that count as a core folk for an adversary's Hatred. */
+const CULTURE_KIN: Record<string, string> = { "high-elves": "elves", "nogrod-belegost": "dwarves" };
+
+/** Flame of Udûn (Moria p. 60, 63): the fire loss suffered by a hero who hits the creature in close combat. */
+export function flameOf(adv: Adversary | undefined): InjuryLevel | undefined {
+  const v = adv && abilityValue(adv, "flame-of-udun");
+  return v === "moderate" || v === "severe" || v === "grievous" ? v : undefined;
+}
+
 export function newFoe(adv: Adversary, uid: string, name = adv.name): Foe {
   return { uid, adversaryId: adv.id, name, endurance: adv.endurance, hate: adv.hate, wounds: 0, out: false, engaged: [], weary: false, spent: 0, snakeLike: false, protection: [], notes: "" };
 }
@@ -146,11 +158,13 @@ export function foeAttackRoll(
     penalty += 1;
     notes.push({ code: "foe.defensive" });
   }
-  if (!attack.ranged && stance === "rearward" && !hasAbility(adv, "great-leap")) {
+  if (!attack.ranged && stance === "rearward" && !hasAbility(adv, "great-leap") && !hasAbility(adv, "ghastly-wings")) {
     reaches = false;
     notes.push({ code: "foe.rearward" });
   }
-  if (!attack.ranged && stance === "rearward" && hasAbility(adv, "great-leap")) {
+  if (!attack.ranged && stance === "rearward" && hasAbility(adv, "ghastly-wings")) {
+    notes.push({ code: "foe.ghastlyWings" });
+  } else if (!attack.ranged && stance === "rearward" && hasAbility(adv, "great-leap")) {
     hateCost += 1;
     notes.push({ code: "foe.greatLeap" });
   }
@@ -180,7 +194,7 @@ export function foeAttackRoll(
     notes.push({ code: "foe.fierce" });
   }
   const hatred = abilityValue(adv, "hatred");
-  if (typeof hatred === "string" && hero.cultureId === hatred) {
+  if (typeof hatred === "string" && hatred.split(",").some((h) => h === hero.cultureId || h === CULTURE_KIN[hero.cultureId])) {
     o.favoured = true;
     notes.push({ code: "foe.hatred" });
   }
@@ -529,4 +543,18 @@ export function injuryRoll(level: InjuryLevel, rng: Rng = cryptoRng): FeatFace {
   const b = d();
   const [better, worse] = rank(a) >= rank(b) ? [a, b] : [b, a];
   return level === "moderate" ? better : worse;
+}
+
+/**
+ * A sheet operation for Endurance loss from a source of injury (p. 134), rolling the Feat die (lightened by Ancient
+ * Fire) and, when a fall or fire knocks the hero out, the Wound severity.
+ */
+export function injuryOperation(c: Character, source: InjurySource, level: InjuryLevel, rng: Rng = cryptoRng): Operation {
+  const felt = injuryLevelFor(c, source, level);
+  if (!felt) return { type: "injury", source, level, roll: GANDALF };
+  const roll = injuryRoll(felt, rng);
+  const knockedOut = roll === EYE || (roll <= 10 && c.state.endurance - roll <= 0);
+  const tough = c.virtues.some((v) => v.id === "tough-as-old-tree-roots");
+  const severity = knockedOut && INJURY_SOURCES[source] === "wounded" ? woundSeverity(rollTest({ rating: 0, favoured: tough }, rng).featKept!) : undefined;
+  return { type: "injury", source, level, roll, severity };
 }

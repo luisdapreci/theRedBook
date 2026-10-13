@@ -1,0 +1,38 @@
+[
+  {
+    "id": "nogrod-belegost",
+    "name": "Dwarves of Nogrod and Belegost",
+    "es": { "name": "Enanos de Nogrod y Belegost" },
+    "source": { "book": "moria", "page": 186 },
+    "blessing": { "id": "redoubtable", "name": "Redoubtable", "text": "You halve the Load rating of any armour you're wearing (rounding fractions up), including helms (but not shields)." },
+    "limitations": [
+      { "id": "petty-dwarves", "name": "Petty-Dwarves", "text": "You cannot use great bows, great spears or great shields, and you can only choose another Dwarf as your Fellowship Focus." }
+    ],
+    "standardOfLiving": "common",
+    "attributeSets": [
+      { "strength": 7, "heart": 2, "wits": 5 },
+      { "strength": 7, "heart": 3, "wits": 4 },
+      { "strength": 6, "heart": 3, "wits": 5 },
+      { "strength": 6, "heart": 4, "wits": 4 },
+      { "strength": 5, "heart": 4, "wits": 5 },
+      { "strength": 6, "heart": 2, "wits": 6 }
+    ],
+    "derived": { "endurance": 22, "hope": 8, "parry": 10 },
+    "skills": {
+      "awe": 2, "athletics": 0, "awareness": 0, "hunting": 0, "song": 1, "craft": 3,
+      "enhearten": 0, "travel": 2, "insight": 0, "healing": 0, "courtesy": 0, "battle": 0,
+      "persuade": 0, "stealth": 1, "scan": 3, "explore": 2, "riddle": 2, "lore": 2
+    },
+    "favouredSkillOptions": ["awe", "craft"],
+    "combatProficiencyOptions": ["axes", "swords"],
+    "distinctiveFeatures": ["cunning", "fierce", "proud", "rustic", "secretive", "stern", "wary", "wilful"],
+    "weaponsForbidden": ["great-bow", "great-spear"],
+    "shieldsForbidden": ["great-shield"],
+    "virtuesFrom": ["dwarves"],
+    "virtuesExcluded": ["broken-spells", "durins-way"],
+    "names": {
+      "male": ["Ai", "Anar", "Beli", "Bláin", "Borin", "Burin", "Bruni", "Farin", "Flói", "Frár", "Frerin", "Frór", "Ginar", "Gróin", "Grór", "Hanar", "Hepti", "Iari", "Lófar", "Lóni", "Náli", "Nár", "Niping", "Nói", "Núr", "Nýrád", "Ónar", "Póri", "Regin", "Svior", "Veig", "Vidar"],
+      "female": ["Adís", "Afrid", "Agda", "Bersa", "Birna", "Dagrún", "Dís", "Drífa", "Edda", "Elin", "Fenja", "Frida", "Geira", "Gísla", "Hadda", "Hón", "Ida", "Ilmr", "Jóra", "Kára", "Kóna", "Líf", "Línhild", "Már", "Mist", "Nál", "Oda", "Ósk", "Rán", "Rinda", "Sefa", "Syn", "Tóra", "Trana", "Úlfrún", "Vírún", "Yrr"]
+    }
+  }
+]

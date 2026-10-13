@@ -1,4 +1,5 @@
 import type { Character } from "./character";
+import type { InjuryLevel } from "./combat-state";
 
 /** Virtues usable a limited number of times, and when their uses come back. */
 export const LIMITED_VIRTUES = {
@@ -18,3 +19,9 @@ export const hasVirtue = (c: Pick<Character, "virtues">, id: string) => c.virtue
 
 export const virtueUsesLeft = (c: Character, id: LimitedVirtue) =>
   hasVirtue(c, id) ? Math.max(0, LIMITED_VIRTUES[id].limit(c) - (c.state.virtueUses[id] ?? 0)) : 0;
+
+/** Ancient Fire (Moria p. 188): Endurance loss from cold, fire and poison is one level lighter; null means none. */
+export function injuryLevelFor(c: Pick<Character, "virtues">, source: string, level: InjuryLevel): InjuryLevel | null {
+  if (!hasVirtue(c, "ancient-fire") || !["cold", "fire", "poison"].includes(source)) return level;
+  return level === "grievous" ? "severe" : level === "severe" ? "moderate" : null;
+}

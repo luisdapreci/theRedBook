@@ -30,6 +30,7 @@ export async function runFellowshipPhase(campaignId: string, input: unknown): Pr
     (id) => [
       { type: "fellowshipPhase", shadowRemoved: plan.data.shadowRemoved, yule: plan.data.yule },
       ...effects.heroOps.filter((o) => o.characterId === id).map((o) => o.op),
+      ...effects.everyHero,
     ],
   );
   const patron = content.patrons.find((p) => p.id === state.patrons[0]);

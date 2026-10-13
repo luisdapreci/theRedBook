@@ -1,0 +1,5 @@
+[
+  { "id": "mithril-helm", "name": "Mithril Helm", "craftsmanship": ["dwarven"], "appliesTo": ["helm"], "bane": "none", "text": "A helm made of Mithril has a Load rating of 0.", "source": { "book": "moria", "page": 184 } },
+  { "id": "mithril-shield", "name": "Mithril Shield", "craftsmanship": ["dwarven"], "appliesTo": ["shield"], "bane": "none", "text": "A Mithril buckler has Load 0 and can be used together with a 2-handed weapon; a Mithril shield has Load 0, a great shield Load 2.", "source": { "book": "moria", "page": 184 } },
+  { "id": "mithril-weapon", "name": "Mithril Weapon", "craftsmanship": ["dwarven"], "appliesTo": ["close"], "bane": "none", "text": "Lower the weapon's Load by 1, or by your rating in its Combat Proficiency, whichever is higher (minimum 0). A 1-handed Mithril weapon can be used for Brawling attacks.", "source": { "book": "moria", "page": 184 } }
+]

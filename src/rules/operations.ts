@@ -7,7 +7,7 @@ import { awaken, CURSE_IDS, equippedFamous, magicalItemSchema, validateFamousIte
 import { striderStartingEye } from "./strider";
 import { CONDITIONS, INJURY_LEVELS, pendingTestSchema, STANCES, type Condition } from "./combat-state";
 import { EYE, GANDALF } from "./dice";
-import { LIMITED_VIRTUE_IDS, LIMITED_VIRTUES, virtueUsesLeft, type LimitedVirtue } from "./virtues";
+import { injuryLevelFor, LIMITED_VIRTUE_IDS, LIMITED_VIRTUES, virtueUsesLeft, type LimitedVirtue } from "./virtues";
 
 /** Heal Scars (p. 121): Adventure points per Shadow Scar removed. */
 export const HEAL_SCARS_COST = 5;
@@ -566,6 +566,10 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
       events.push({ code: "pointsAwarded", params: { skill: op.skill, adventure: op.adventure } });
       break;
     case "injury": {
+      if (!injuryLevelFor(c, op.source, op.level)) {
+        events.push({ code: "ancientFire" });
+        break;
+      }
       // p. 134: rune = unscathed, 1-10 = that much Endurance, Eye = knocked out.
       if (op.roll === GANDALF) {
         events.push({ code: "unscathed" });

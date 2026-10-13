@@ -45,9 +45,13 @@ export const dormantFamous = (c: Character) =>
 /** Virtues a hero may take on reaching WISDOM `newWisdom` (p. 80-81); errata: each Virtue only once. */
 export function availableVirtues(content: CoreContent, c: Character, newWisdom: number) {
   // High Elves also choose among the Virtues of the Elves of Lindon (Rivendell p. 12).
-  const cultures = [c.cultureId, ...(content.cultures.find((x) => x.id === c.cultureId)?.virtuesFrom ?? [])];
+  const culture = content.cultures.find((x) => x.id === c.cultureId);
+  const cultures = [c.cultureId, ...(culture?.virtuesFrom ?? [])];
   return content.virtues.filter(
-    (v) => !c.virtues.some((owned) => owned.id === v.id) && (v.culture === null || (cultures.includes(v.culture) && newWisdom >= 2)),
+    (v) =>
+      !c.virtues.some((owned) => owned.id === v.id) &&
+      !culture?.virtuesExcluded.includes(v.id) &&
+      (v.culture === null || (cultures.includes(v.culture) && newWisdom >= 2)),
   );
 }
 

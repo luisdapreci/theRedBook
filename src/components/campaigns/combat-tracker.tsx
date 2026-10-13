@@ -12,6 +12,7 @@ import {
   foeProtectionRoll,
   hasAbility,
   heroHasRuneShield,
+  injuryOperation,
   type Encounter,
   type EncounterAction,
   type EncounterEvent,
@@ -40,10 +41,12 @@ type Props = {
   onEncounter: (e: Encounter | null) => void;
   party: PartyHero[];
   content: CoreContent;
+  /** Daza's Oaths of Vengeance (Moria p. 20): spend Fellowship to make a foe's PROTECTION roll Ill-favoured. */
+  oaths?: { pool: number; spend: () => void };
 };
 
 /** Combat encounter (p. 94-103): the Loremaster runs adversaries; players see the foes and their state. */
-export function CombatTracker({ campaignId, isLm, encounter, onEncounter, party, content }: Props) {
+export function CombatTracker({ campaignId, isLm, encounter, onEncounter, party, content, oaths }: Props) {
   const t = useTranslations("combat");
   const [pending, startTransition] = useTransition();
   const [name, setName] = useState("");
@@ -61,10 +64,16 @@ export function CombatTracker({ campaignId, isLm, encounter, onEncounter, party,
       say(res.events, res.error);
     });
 
-  const heroOp = (characterId: string, op: Operation) =>
+  /** Applied one after the other, so later operations see the earlier ones. */
+  const heroOps = (characterId: string, ops: Operation[]) =>
     startTransition(async () => {
-      const res = await runCharacterOperation(characterId, op);
-      if (res.error) setMessages([t("errors.heroUpdate")]);
+      for (const op of ops) {
+        const res = await runCharacterOperation(characterId, op);
+        if (res.error) {
+          setMessages([t("errors.heroUpdate")]);
+          return;
+        }
+      }
     });
 
   const logRoll = (label: string, options: RollOptions, result: RollResult) => {
@@ -211,7 +220,7 @@ export function CombatTracker({ campaignId, isLm, encounter, onEncounter, party,
             const adv = content.adversaries.find((a) => a.id === foe.adversaryId);
             if (!adv) return null;
             return isLm ? (
-              <FoeCard key={foe.uid} foe={foe} adv={adv} encounter={encounter} party={party} content={content} busy={pending} act={act} heroOp={heroOp} logRoll={logRoll} />
+              <FoeCard key={foe.uid} foe={foe} adv={adv} encounter={encounter} party={party} content={content} busy={pending} act={act} heroOps={heroOps} logRoll={logRoll} oaths={oaths} />
             ) : (
               <li key={foe.uid} className={`rounded-md border p-2 text-sm ${foe.out ? "border-ink/10 text-ink/40 line-through" : "border-ink/20"}`}>
                 <strong>{foe.name}</strong>
@@ -237,13 +246,15 @@ type FoeCardProps = {
   content: CoreContent;
   busy: boolean;
   act: (a: EncounterAction) => void;
-  heroOp: (characterId: string, op: Operation) => void;
+  heroOps: (characterId: string, ops: Operation[]) => void;
   logRoll: (label: string, options: RollOptions, result: RollResult) => void;
+  oaths?: Props["oaths"];
 };
 
-function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOp, logRoll }: FoeCardProps) {
+function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, logRoll, oaths }: FoeCardProps) {
   const t = useTranslations("combat");
   const td = useTranslations("dice");
+  const heroOp = (characterId: string, op: Operation) => heroOps(characterId, [op]);
   const [attackIndex, setAttackIndex] = useState(0);
   const [targetId, setTargetId] = useState("");
   const [spendHate, setSpendHate] = useState(false);
@@ -257,6 +268,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOp, logRo
   const [breakShield, setBreakShield] = useState(false);
   const [seize, setSeize] = useState(false);
   const [horrible, setHorrible] = useState(false);
+  const [oath, setOath] = useState(false);
   // Might of the Firstborn (Rivendell p. 12): a hero spends 1 Hope to cancel a Fell Ability paid with Hate or Resolve.
   const [cancelBy, setCancelBy] = useState("");
   const firstborn = party.filter((p) => p.character.virtues.some((v) => v.id === "might-of-the-firstborn") && p.character.state.hope > 0);
@@ -298,10 +310,13 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOp, logRo
   };
 
   const rollProtection = (index: number, injury: number, illFavoured: boolean) => {
-    const options = foeProtectionRoll(adv, foe, injury, { thickHide, illFavoured, surprised: encounter.surprised && encounter.round === 1 });
+    const sworn = oath && Boolean(oaths && oaths.pool > 0);
+    const options = foeProtectionRoll(adv, foe, injury, { thickHide, illFavoured: illFavoured || sworn, surprised: encounter.surprised && encounter.round === 1 });
     const result = rollTest(options);
     setRolled({ id: nextId(), options, result, kind: "protection" });
     if (thickHide) act({ type: "spendHate", uid: foe.uid, points: 1 });
+    if (sworn) oaths?.spend();
+    setOath(false);
     act({ type: "foeProtection", uid: foe.uid, index, passed: Boolean(result.passed) });
     logRoll(`${foe.name}: ${t("protection", { injury })}`, options, result);
   };
@@ -314,14 +329,20 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOp, logRo
   const applyHit = () => {
     if (!outcome || !hitHero) return;
     const damage = outcome.damage + heavy * outcome.heavyBlow;
-    heroOp(hitHero.id, {
+    // Drain (Moria p. 97) seizes like the Seize Special Damage, without spending an icon.
+    const drained = attack.special.includes("drain");
+    const hit: Operation = {
       type: "takeHit",
       damage,
       test: piercing
         ? { kind: "protection", injury: outcome.injury, illFavoured: horrible, deadly: hasAbility(adv, "deadly-wound"), poison: hasAbility(adv, "orc-poison"), from: foe.name }
         : undefined,
-      conditions: [...(breakShield ? (["shield-smashed"] as const) : []), ...(seize ? (["seized"] as const) : [])],
-    });
+      conditions: [...(breakShield ? (["shield-smashed"] as const) : []), ...(seize || drained ? (["seized"] as const) : [])],
+    };
+    // Fiery Blow (Moria p. 55): the hit also burns the target.
+    const s = hitHero.character.state;
+    const burnt = { ...hitHero.character, state: { ...s, endurance: Math.max(0, s.endurance - damage) } };
+    heroOps(hitHero.id, attack.fire ? [hit, injuryOperation(burnt, "fire", attack.fire)] : [hit]);
     if (horrible) act({ type: "spendHate", uid: foe.uid, points: 1 });
     setRolled(null);
   };
@@ -329,6 +350,16 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOp, logRo
   const queueOnHeroes = (heroes: PartyHero[], points: number, source: "dread" | "sorcery", onFail: "daunted" | "unconscious", spendHate = true) => {
     for (const h of heroes) heroOp(h.id, { type: "queueTest", test: { kind: "shadow", source, points, onFail, from: foe.name } });
     if (spendHate) act({ type: "spendHate", uid: foe.uid, points: 1 });
+  };
+
+  // Drain: at the end of each round a seized target takes a Piercing Blow and a poison loss (severe if Wounded).
+  const drainAttack = adv.attacks.find((a) => a.special.includes("drain"));
+  const drain = (p: PartyHero) => {
+    if (!drainAttack) return;
+    heroOps(p.id, [
+      { type: "takeHit", damage: 0, test: { kind: "protection", injury: drainAttack.injury, illFavoured: false, deadly: hasAbility(adv, "deadly-wound"), poison: false, from: foe.name }, conditions: [] },
+      injuryOperation(p.character, "poison", p.character.state.wounded ? "severe" : "moderate"),
+    ]);
   };
 
   return (
@@ -382,8 +413,21 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOp, logRo
           <button type="button" className={btn} disabled={busy} onClick={() => rollProtection(i, p.injury, p.illFavoured)}>
             {t("rollProtection", { dice: adv.armour + (thickHide ? 2 : 0) })}
           </button>
+          {oaths && oaths.pool > 0 && !p.illFavoured && <Check label={t("oaths", { pool: oaths.pool })} checked={oath} onChange={setOath} />}
         </div>
       ))}
+
+      {drainAttack &&
+        party
+          .filter((p) => foe.engaged.includes(p.id) && p.character.state.conditions.includes("seized"))
+          .map((p) => (
+            <div key={p.id} className="mt-1 flex flex-wrap items-center gap-2 rounded border border-blood/40 bg-blood/5 p-1 text-xs">
+              <span>{t("drainHelp", { name: p.name })}</span>
+              <button type="button" className={btn} disabled={busy} onClick={() => drain(p)}>
+                {t("drain", { name: p.name })}
+              </button>
+            </div>
+          ))}
 
       {!foe.out && party.length > 0 && (
         <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
@@ -391,7 +435,8 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOp, logRo
             {adv.attacks.map((a, i) => (
               <option key={i} value={i}>
                 {a.name} {a.rating} ({a.damage}/{a.injury}
-                {a.special.length ? `, ${a.special.map((s) => t(`special.${s}`)).join(", ")}` : ""})
+                {a.special.length ? `, ${a.special.map((s) => t(`special.${s}`)).join(", ")}` : ""}
+                {a.fire ? `, ${t("fieryBlow", { level: t(`injuryLevels.${a.fire}`) })}` : ""})
               </option>
             ))}
           </select>

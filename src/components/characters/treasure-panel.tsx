@@ -401,6 +401,27 @@ function ItemForm({
         <input className={input} maxLength={80} value={d.name} onChange={(e) => set({ name: e.target.value })} />
       </label>
 
+      {d.kind === "artefact" && content.treasures.length > 0 && (
+        <label className="flex flex-col">
+          {t("fromIndex")}
+          <select
+            className={input}
+            value=""
+            onChange={(e) => {
+              const x = content.treasures.find((i) => i.id === e.target.value);
+              if (x) set({ name: localName(x, locale), blessings: x.blessings, notes: [x.text, x.curse].filter(Boolean).join(" ").slice(0, 1000) });
+            }}
+          >
+            <option value="">—</option>
+            {content.treasures.map((x) => (
+              <option key={x.id} value={x.id}>
+                {localName(x, locale)} ({x.blessings.map((s) => tt(`skills.${s}`)).join(", ")})
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+
       {d.kind === "artefact" &&
         d.blessings.map((s, i) => (
           <div key={i} className="flex flex-wrap items-center gap-2">

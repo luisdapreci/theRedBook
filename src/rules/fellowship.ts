@@ -86,10 +86,14 @@ export function phaseEffects(plan: PhasePlan, patrons: Patron[]) {
   let bonus = 0;
   const songs: Song[] = [];
   const heroOps: { characterId: string; op: Operation }[] = [];
+  const everyHero: Operation[] = [];
   for (const p of plan.picks) {
     if (p.id === "strengthen-fellowship") bonus += 1;
+    const advantage = p.id === "meet-patron" ? patrons.find((x) => x.id === p.patron)?.advantage : undefined;
     // Bilbo (p. 52): meeting him raises Fellowship by 1.
-    if (p.id === "meet-patron" && patrons.find((x) => x.id === p.patron)?.advantage === "meetBonus") bonus += 1;
+    if (advantage === "meetBonus") bonus += 1;
+    // Fróra (Moria p. 18): 1 Treasure for each hero in the Company.
+    if (advantage === "meetTreasure") everyHero.push({ type: "addTreasure", points: 1, carried: false });
     if (p.id === "write-song" && p.song) songs.push({ uid: newUid(), title: p.song.title, kind: p.song.kind, used: false });
     if (p.id === "heal-scars" && p.by) heroOps.push({ characterId: p.by, op: { type: "healScars" } });
   }
@@ -100,6 +104,7 @@ export function phaseEffects(plan: PhasePlan, patrons: Patron[]) {
     counselled: plan.picks.some((p) => p.id === "meet-patron" && patrons.find((x) => x.id === p.patron)?.advantage === "journeyFeat"),
     songs,
     heroOps,
+    everyHero,
   };
 }
 

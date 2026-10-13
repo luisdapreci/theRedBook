@@ -179,6 +179,8 @@ export function resolveShield(content: CoreContent, c: Character): Resolved<Shie
 export function itemLoad(item: Resolved<Armour | Shield>, valour: number, redoubtable: boolean): number {
   let load = item.def.load;
   if (item.enchanted.includes("mithril-armour")) load = item.def.id === "coat-of-mail" ? 6 : 3;
+  // Moria p. 184: Mithril helms, bucklers and shields weigh nothing; a great shield 2.
+  if (item.enchanted.includes("mithril-helm") || item.enchanted.includes("mithril-shield")) load = item.def.id === "great-shield" ? 2 : 0;
   if (item.enchanted.includes("ancient-cunning-make")) load = Math.max(0, load - Math.max(3, valour));
   else if (item.rewards.includes("cunning-make")) load = Math.max(0, load - 2);
   if (redoubtable && "kind" in item.def) load = Math.ceil(load / 2);
@@ -206,7 +208,13 @@ export function deriveStats(content: CoreContent, c: Character): Derived {
   for (const v of c.virtues) if (v.id === "prowess" && v.attribute) tn[v.attribute] -= 1;
 
   let load = 0;
-  for (const ref of weaponRefs(c)) load += resolveWeapon(content, c, ref)?.def.load ?? 0;
+  for (const ref of weaponRefs(c)) {
+    const w = resolveWeapon(content, c, ref);
+    if (!w) continue;
+    // Mithril Weapon (Moria p. 184): Load lowered by 1 or the Combat Proficiency rating.
+    const rating = w.def.proficiency === "brawling" ? 0 : c.proficiencies[w.def.proficiency];
+    load += w.enchanted.includes("mithril-weapon") ? Math.max(0, w.def.load - Math.max(1, rating)) : w.def.load;
+  }
 
   let protection = 0;
   for (const slot of ["armour", "helm"] as const) {

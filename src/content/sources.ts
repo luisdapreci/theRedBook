@@ -16,6 +16,12 @@ import rivendellCultures from "../../content/rivendell/cultures.json";
 import rivendellVirtues from "../../content/rivendell/virtues.json";
 import rivendellPatrons from "../../content/rivendell/patrons.json";
 import rivendellLore from "../../content/rivendell/lore.json";
+import moriaCultures from "../../content/moria/cultures.json";
+import moriaVirtues from "../../content/moria/virtues.json";
+import moriaPatrons from "../../content/moria/patrons.json";
+import moriaAdversaries from "../../content/moria/adversaries.json";
+import moriaEnchanted from "../../content/moria/enchanted-rewards.json";
+import moriaTreasures from "../../content/moria/treasures.json";
 
 /** Content of one book, keyed like CoreContent (plus `tables` and `lore`); arrays from all books are concatenated. */
 export type BookPart = Record<string, unknown>;
@@ -38,5 +44,14 @@ const core: BookPart = {
 
 const rivendell: BookPart = { cultures: rivendellCultures, virtues: rivendellVirtues, patrons: rivendellPatrons, lore: rivendellLore };
 
+const moria: BookPart = {
+  cultures: moriaCultures,
+  virtues: moriaVirtues,
+  patrons: moriaPatrons,
+  adversaries: moriaAdversaries,
+  enchantedRewards: moriaEnchanted,
+  treasures: moriaTreasures,
+};
+
 /** Books in load order; supplements are appended here as they are added. */
-export const BOOK_PARTS: BookPart[] = [core, rivendell];
+export const BOOK_PARTS: BookPart[] = [core, rivendell, moria];

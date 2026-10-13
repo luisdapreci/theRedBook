@@ -37,6 +37,8 @@ export const cultureSchema = z.object({
   shieldsForbidden: z.array(id).default([]),
   /** Other cultures whose cultural Virtues this one may also take (High Elves: Elves of Lindon). */
   virtuesFrom: z.array(id).default([]),
+  /** Virtues of those cultures that this one replaces with its own (Nogrod and Belegost: Broken Spells, Durin's Way). */
+  virtuesExcluded: z.array(id).default([]),
   adventuringAge: z.string().optional(),
   names: z.object({
     male: z.array(z.string()),
@@ -159,7 +161,7 @@ export const striderTablesSchema = z.object({
   huntThresholds: z.object({ border: z.number(), wild: z.number(), dark: z.number() }),
 });
 
-export const ADVERSARY_FAMILIES = ["evil-men", "orcs", "trolls", "undead", "wolves"] as const;
+export const ADVERSARY_FAMILIES = ["evil-men", "orcs", "trolls", "undead", "wolves", "dwarves", "beasts", "spirits"] as const;
 
 /** Adversary stat block (p. 143-157). `hate` holds Hate or Resolve depending on `hateType`. */
 export const adversarySchema = z.object({
@@ -183,8 +185,10 @@ export const adversarySchema = z.object({
         rating: z.number().int(),
         damage: z.number().int(),
         injury: z.number().int(),
-        special: z.array(z.enum(["pierce", "break-shield", "seize"])),
+        special: z.array(z.enum(["pierce", "break-shield", "seize", "drain"])),
         ranged: z.boolean().default(false),
+        /** Fiery Blow (Moria p. 55): a hit also burns the target with this Endurance loss. */
+        fire: z.enum(["moderate", "severe", "grievous"]).optional(),
       }),
     )
     .min(1),
@@ -192,7 +196,19 @@ export const adversarySchema = z.object({
   source: sourceRef,
 });
 
-export const PATRON_ADVANTAGES = ["favouredCombat", "meetBonus", "rerollAll", "favouredShadow", "arnorBorder", "intervention", "journeyFeat"] as const;
+export const PATRON_ADVANTAGES = [
+  "favouredCombat",
+  "meetBonus",
+  "rerollAll",
+  "favouredShadow",
+  "arnorBorder",
+  "intervention",
+  "journeyFeat",
+  "meetTreasure",
+  "meetRuneScored",
+  "illFavouredProtection",
+  "meetRewards",
+] as const;
 
 /** Starting Patrons (p. 52). */
 export const patronSchema = namedText.extend({
@@ -241,6 +257,18 @@ export const tablesSchema = z.object({
   }),
 });
 
+/** A ready-made Marvellous Artefact (1 Blessing) or Wondrous Item (2 Blessings) from a treasure index. */
+export const treasureSchema = z.object({
+  id,
+  name: z.string(),
+  es,
+  kind: z.enum(["artefact", "wondrous"]),
+  blessings: z.array(skillId).min(1).max(2),
+  curse: z.string().optional(),
+  text: z.string(),
+  source: sourceRef,
+});
+
 export const coreContentSchema = z.object({
   cultures: z.array(cultureSchema),
   callings: z.array(callingSchema),
@@ -257,6 +285,7 @@ export const coreContentSchema = z.object({
   adversaries: z.array(adversarySchema),
   patrons: z.array(patronSchema),
   revelations: z.array(revelationSchema).length(10),
+  treasures: z.array(treasureSchema).default([]),
 });
 
 export const LORE_KINDS = ["location", "npc", "adventure", "timeline", "faction", "other"] as const;
@@ -290,4 +319,5 @@ export type Patron = z.infer<typeof patronSchema>;
 export type Revelation = z.infer<typeof revelationSchema>;
 export type Tables = z.infer<typeof tablesSchema>;
 export type LoreEntry = z.infer<typeof loreEntrySchema>;
+export type Treasure = z.infer<typeof treasureSchema>;
 export type AdversaryAttack = Adversary["attacks"][number];

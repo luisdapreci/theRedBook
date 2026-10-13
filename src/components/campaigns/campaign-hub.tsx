@@ -250,6 +250,11 @@ export function CampaignHub({ campaign, me, members, initialRolls, myCharacters,
           return character && m.characterId ? [{ id: m.characterId, name: character.name, character }] : [];
         })}
         content={content}
+        oaths={
+          isLm && content.patrons.some((p) => p.advantage === "illFavouredProtection" && state.patrons.includes(p.id))
+            ? { pool: state.fellowship, spend: () => patchState({ fellowship: Math.max(0, state.fellowship - 1) }) }
+            : undefined
+        }
       />
 
       <section>

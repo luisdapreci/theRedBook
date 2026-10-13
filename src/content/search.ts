@@ -43,6 +43,7 @@ export function compendiumEntries(content: CoreContent, tables: Tables, lore: Lo
     ...content.armour.map((a) => entry("gear", { ...a, id: `armour-${a.id}` }, "", "armour")),
     ...content.shields.map((s) => entry("gear", { ...s, id: `shield-${s.id}` }, "", "shield")),
     ...content.curses.map((c) => entry("item", c, c.text, "curse")),
+    ...content.treasures.map((x) => entry("item", x, [x.text, x.curse].filter(Boolean).join(" "), x.kind)),
     ...tables.encounters.map((t) => entry("table", t, [t.gandalf, ...t.rows, t.eye].map((r) => r.name).filter((n, i, a) => a.indexOf(n) === i).join(", "))),
     ...lore.map((l) => ({ key: `lore:${l.id}`, kind: "lore" as const, title: l.title, text: l.summary, detail: l.kind, source: l.source })),
   ];

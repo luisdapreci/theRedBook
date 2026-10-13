@@ -7,7 +7,7 @@ import { resolveWeapon, type Character } from "@/rules/character";
 import { EYE, rollTest, successDiceCount, type RollResult } from "@/rules/dice";
 import { analyzeAttack, buildRoll, firstAidDays, shadowReduction, woundSeverity, type RollChoices, type RollRequest } from "@/rules/rolls";
 import { featTableEntry, fortuneFor, rollFeatDie } from "@/rules/strider";
-import { intimidateReach, rallyStances, taskDice, type CombatTask, type EncounterAction, type PendingTest } from "@/rules/combat";
+import { injuryOperation, intimidateReach, rallyStances, taskDice, type CombatTask, type EncounterAction, type InjuryLevel, type PendingTest } from "@/rules/combat";
 import { localName, localText } from "@/lib/localize";
 import { ResultCard, type DiceT } from "@/components/dice/dice-roller";
 import { Chip } from "@/components/ui/choice";
@@ -34,7 +34,8 @@ export type RollIntent = {
   /** Pre-selected choices, e.g. the encounter's advantage or complication. */
   defaults?: RollChoices;
   /** Foe targeted by an attack in the live encounter. */
-  target?: { uid: string; name: string };
+  /** Flame of Udûn (Moria p. 60): hitting this foe in close combat burns the attacker. */
+  target?: { uid: string; name: string; flame?: InjuryLevel };
 };
 
 type Props = {
@@ -341,6 +342,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
                   const illFavoured = injury !== null && ranged && virtue("fierce-shot");
                   const hate = virtue("gleam-of-wrath") ? 1 + result.icons : 0;
                   onEncounter({ type: "hitFoe", uid: intent.target!.uid, damage, injury, illFavoured, hate, unarmed: attack?.weaponId === "unarmed" });
+                  if (intent.target?.flame && !ranged) onOperation(injuryOperation(character, "fire", intent.target.flame));
                   setApplied(true);
                 }}
               />

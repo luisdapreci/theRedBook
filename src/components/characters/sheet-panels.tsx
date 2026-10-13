@@ -7,9 +7,7 @@ import type { Character, Derived } from "@/rules/character";
 import { HEAL_SCARS_COST, INJURY_SOURCES, type InjurySource, type Operation } from "@/rules/operations";
 import type { ShadowSource } from "@/rules/rolls";
 import { STRIDER_FELLOWSHIP } from "@/rules/strider";
-import { INJURY_LEVELS, injuryRoll, type InjuryLevel } from "@/rules/combat";
-import { rollTest, EYE } from "@/rules/dice";
-import { woundSeverity } from "@/rules/rolls";
+import { INJURY_LEVELS, injuryOperation, type InjuryLevel } from "@/rules/combat";
 import { localName, localText } from "@/lib/localize";
 import { Chip } from "@/components/ui/choice";
 import type { RollIntent } from "./roll-dialog";
@@ -124,14 +122,7 @@ export function WoundsPanel({ character, busy, run, openRoll, onTakeWound }: Pan
   const s = character.state;
   const [source, setSource] = useState<InjurySource>("falling");
   const [level, setLevel] = useState<InjuryLevel>("moderate");
-  const tough = character.virtues.some((v) => v.id === "tough-as-old-tree-roots");
-  const sufferInjury = (src: InjurySource, lvl: InjuryLevel) => {
-    const roll = injuryRoll(lvl);
-    // Falls and fire that knock a hero out also Wound them (p. 134).
-    const knockedOut = roll === EYE || (roll <= 10 && s.endurance - roll <= 0);
-    const severity = knockedOut && INJURY_SOURCES[src] === "wounded" ? woundSeverity(rollTest({ rating: 0, favoured: tough }).featKept!) : undefined;
-    run({ type: "injury", source: src, level: lvl, roll, severity });
-  };
+  const sufferInjury = (src: InjurySource, lvl: InjuryLevel) => run(injuryOperation(character, src, lvl));
   return (
     <section className={panel}>
       <h2 className="font-display text-xl">{t("wounds.title")}</h2>
