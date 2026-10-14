@@ -51,6 +51,46 @@ describe("guide pages", () => {
     expect(screen.getByRole("link", { name: en.guides.reset }).getAttribute("href")).toBe("/guides");
   });
 
+  it.each(["en", "es"] as const)("applies selected filters immediately while preserving the search (%s)", async (locale) => {
+    state.locale = locale;
+    const messages = locale === "es" ? es.guides : en.guides;
+    const { container, rerender } = render(await GuidesPage(indexProps()));
+    const submissions: Record<string, string>[] = [];
+    const form = screen.getByRole("search") as HTMLFormElement;
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      submissions.push(Object.fromEntries(Array.from(new FormData(form), ([key, value]) => [key, String(value)])));
+    });
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "Eye" } });
+    expect(submissions).toHaveLength(0);
+    fireEvent.click(screen.getByRole("radio", { name: messages.modes.strider }));
+    expect(submissions).toHaveLength(1);
+    fireEvent.click(screen.getByRole("radio", { name: messages.audiences.player }));
+    fireEvent.change(screen.getByRole("combobox", { name: messages.topic }), { target: { value: "shadow" } });
+    expect(submissions).toHaveLength(3);
+    expect(submissions[2]).toEqual({ q: "Eye", topic: "shadow", audience: "player", mode: "strider" });
+    fireEvent.click(screen.getByRole("button", { name: messages.search }));
+    expect(submissions).toHaveLength(4);
+    rerender(await GuidesPage(indexProps(submissions[2])));
+    expect(container.querySelectorAll('h2 a[href^="/guides/"]')).toHaveLength(1);
+    expect(container.querySelector("h2 a")?.getAttribute("href")).toBe("/guides/strider-eye");
+  });
+
+  it("resets edited controls when navigating back to unfiltered results", async () => {
+    const { rerender } = render(await GuidesPage(indexProps({ mode: "strider", audience: "player", topic: "shadow", q: "Eye" })));
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "unfinished search" } });
+    rerender(await GuidesPage(indexProps()));
+    expect((screen.getByRole("searchbox") as HTMLInputElement).value).toBe("");
+    expect((screen.getByRole("combobox", { name: en.guides.topic }) as HTMLSelectElement).value).toBe("");
+    expect((screen.getByRole("radio", { name: en.guides.modes.all }) as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByRole("radio", { name: en.guides.audiences.all }) as HTMLInputElement).checked).toBe(true);
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "unsubmitted search" } });
+    const reset = screen.getByRole("link", { name: en.guides.reset });
+    reset.addEventListener("click", (event) => event.preventDefault());
+    fireEvent.click(reset);
+    expect((screen.getByRole("searchbox") as HTMLInputElement).value).toBe("");
+  });
+
   it.each(["en", "es"] as const)("renders every guide with valid anchors and expandable procedures (%s)", async (locale) => {
     state.locale = locale;
     for (const guide of getGuides()) {

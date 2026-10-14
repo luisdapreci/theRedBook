@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AppHeader } from "@/components/app-header";
 import { GuideCitations } from "@/components/guides/guide-content";
+import { GuideFilterForm, GuideFilterReset } from "@/components/guides/guide-filter-form";
 import { getGuides } from "@/content";
 import { GUIDE_AUDIENCES, GUIDE_MODES, GUIDE_TOPICS } from "@/content/schemas";
 import { parseGuideFilters, searchGuides } from "@/content/search";
@@ -23,7 +24,7 @@ export default async function GuidesPage({ searchParams }: PageProps<"/guides">)
     <AppHeader />
     <main className="mx-auto w-full max-w-4xl flex-1 p-4 [overflow-wrap:anywhere]">
       <h1 className="mb-5 font-display text-2xl text-blood">{t("title")}</h1>
-      <form method="get" action="/guides" role="search" className="space-y-4 border-b border-gold/50 pb-5">
+      <GuideFilterForm key={JSON.stringify(filters)}>
         <div className="flex flex-wrap items-end gap-2">
           <label className="flex min-w-0 flex-1 basis-48 flex-col gap-1 text-sm">{t("search")}<input name="q" type="search" maxLength={80} defaultValue={filters.q} className={input} /></label>
           <label className="flex min-w-0 flex-col gap-1 text-sm">{t("topic")}
@@ -47,9 +48,9 @@ export default async function GuidesPage({ searchParams }: PageProps<"/guides">)
               </label>)}
             </div>
           </fieldset>)}
-          <Link href="/guides" className="py-2 text-sm underline underline-offset-2">{t("reset")}</Link>
+          <GuideFilterReset>{t("reset")}</GuideFilterReset>
         </div>
-      </form>
+      </GuideFilterForm>
       <p className="my-3 text-sm text-ink/70" role="status">{t("results", { count: total })}</p>
       <ul>
         {results.map((entry) => {
