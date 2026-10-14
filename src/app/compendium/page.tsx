@@ -18,7 +18,7 @@ export default async function CompendiumPage({ searchParams }: PageProps<"/compe
   const kind = (ENTRY_KINDS as readonly string[]).includes(one(params.kind)) ? (one(params.kind) as EntryKind) : undefined;
   const book = (BOOK_IDS as readonly string[]).includes(one(params.book)) ? (one(params.book) as BookId) : undefined;
   const entries = compendiumEntries(getCoreContent(), getTables(), getLore());
-  const books = BOOK_IDS.filter((b) => entries.some((e) => e.source.book === b));
+  const books = BOOK_IDS.filter((b) => entries.some((e) => e.source.book === b || e.relatedSources?.some((source) => source.book === b)));
   const { total, results } = searchCompendium(entries, q, { kind, book });
   const input = "h-10 rounded-md border border-ink/30 bg-white/70 px-2";
 
@@ -68,6 +68,7 @@ export default async function CompendiumPage({ searchParams }: PageProps<"/compe
                 <span className="text-xs text-ink/60">
                   {t(`kinds.${e.kind}`)}
                   {e.detail && ` · ${e.detail}`} · {BOOKS[e.source.book]} p. {e.source.page}
+                  {e.relatedSources?.map((source) => <span key={`${source.book}:${source.document}:${source.page}`} className="block">{BOOKS[source.book]}: {source.document} p. {source.page}</span>)}
                 </span>
               </div>
               {e.text && <p className="mt-1 text-sm">{e.text}</p>}

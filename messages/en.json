@@ -1322,6 +1322,7 @@
     }
   },
   "characters": {
+    "pregens": { "title": "Pre-generated heroes", "hero": "Hero template", "choose": "Choose a hero", "create": "Create hero" },
     "title": "Characters",
     "new": "New hero",
     "heirOf": "Heir of {name}",

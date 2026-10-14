@@ -30,7 +30,28 @@ import { Chip, OptionCard, Section } from "@/components/ui/choice";
 import { RankPips } from "@/components/ui/rank-pips";
 import { FavouredMark } from "@/components/ui/favoured-mark";
 import { SheetBanner } from "@/components/ornaments";
-import { createCharacterAction } from "@/app/characters/actions";
+import { createCharacterAction, createPregenCharacter } from "@/app/characters/actions";
+
+export function PregenPicker({ templates }: { templates: { id: string; name: string; document: string; page: number; tnBase: number }[] }) {
+  const t = useTranslations("characters");
+  const [selected, setSelected] = useState("");
+  const [failed, setFailed] = useState(false);
+  const [pending, startTransition] = useTransition();
+  const documents = [...new Set(templates.map((template) => template.document))];
+  return <section className="mb-5 border-b border-gold/50 pb-4">
+    <h2 className="font-display text-lg">{t("pregens.title")}</h2>
+    <div className="mt-2 flex flex-wrap items-end gap-2">
+      <label className="flex min-w-0 flex-1 flex-col text-sm">{t("pregens.hero")}
+        <select className="h-10 w-full rounded-md border border-ink/30 bg-white/70 px-2" value={selected} disabled={pending} onChange={(event) => { setSelected(event.target.value); setFailed(false); }}>
+          <option value="">{t("pregens.choose")}</option>
+          {documents.map((document) => <optgroup key={document} label={document}>{templates.filter((template) => template.document === document).map((template) => <option key={template.id} value={template.id}>{template.name} (TN {template.tnBase})</option>)}</optgroup>)}
+        </select>
+      </label>
+      <button type="button" className="h-10 rounded-md bg-blood px-3 font-display text-parchment disabled:opacity-40" disabled={!selected || pending} onClick={() => startTransition(async () => { const result = await createPregenCharacter(selected); setFailed(!result.ok); })}>{t(pending ? "saving" : "pregens.create")}</button>
+    </div>
+    {failed && <p role="alert" className="mt-2 text-sm text-blood">{t("issues.saveFailed")}</p>}
+  </section>;
+}
 
 const STEPS = ["culture", "attributes", "skills", "calling", "experience", "gear", "virtues", "review"] as const;
 type Step = (typeof STEPS)[number];

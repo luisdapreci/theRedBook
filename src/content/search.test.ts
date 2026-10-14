@@ -5,6 +5,12 @@ import { compendiumEntries, searchCompendium } from "./search";
 const entries = compendiumEntries(getCoreContent(), getTables(), getLore());
 
 describe("compendium search", () => {
+  it("finds canonical reprints through Starter Set references without duplicating entries", () => {
+    expect(searchCompendium(entries, "conspiracy most cracked", { book: "starter-set" }).results).toMatchObject([{ key: "lore:conspiracy-most-cracked", source: { book: "hobbit-tales" }, relatedSources: [{ document: "The Adventures", page: 5 }] }]);
+    expect(searchCompendium(entries, "long sword", { book: "starter-set", kind: "gear" }).results).toMatchObject([{ key: "gear:weapon-long-sword" }]);
+    for (const key of Object.keys(getCoreContent().sourceAliases)) expect(entries.some((entry) => entry.key === key), key).toBe(true);
+  });
+
   it("indexes all six Strider Patron quest tables with their source references", () => {
     const quests = entries.filter((entry) => entry.key.startsWith("table:strider-quests-"));
     expect(quests).toHaveLength(6);

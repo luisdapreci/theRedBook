@@ -9,6 +9,7 @@ import enchantedRewards from "../../content/core/enchanted-rewards.json";
 import curses from "../../content/core/curses.json";
 import strider from "../../content/strider/tables.json";
 import adversaries from "../../content/core/adversaries.json";
+import coreLore from "../../content/core/lore.json";
 import patrons from "../../content/core/patrons.json";
 import revelations from "../../content/core/revelations.json";
 import tables from "../../content/core/tables.json";
@@ -50,6 +51,8 @@ import hobbitTalesLore from "../../content/hobbit-tales/lore.json";
 import lifepaths from "../../content/lifepath/lifepaths.json";
 import indexTreasures from "../../content/treasure-index/treasures.json";
 import indexFamous from "../../content/treasure-index/famous.json";
+import starterGear from "../../content/starter-set/gear.json";
+import starterReferences from "../../content/starter-set/references.json";
 
 /** Content of one book, keyed like CoreContent (plus `tables` and `lore`); arrays from all books are concatenated. */
 export type BookPart = Record<string, unknown>;
@@ -63,6 +66,7 @@ const core: BookPart = {
   curses,
   strider,
   adversaries,
+  lore: coreLore,
   patrons,
   revelations,
   tables,
@@ -122,4 +126,4 @@ const lifepath: BookPart = { lifepaths };
 const treasureIndex: BookPart = { treasures: indexTreasures, famousItems: indexFamous };
 
 /** Books in load order; supplements are appended here as they are added. */
-export const BOOK_PARTS: BookPart[] = [core, rivendell, moria, threeRings, wilderland, whiteWizard, ruins, loneLands, hobbitTales, lifepath, treasureIndex];
+export const BOOK_PARTS: BookPart[] = [core, rivendell, moria, threeRings, wilderland, whiteWizard, ruins, loneLands, hobbitTales, lifepath, treasureIndex, { ...starterGear, ...starterReferences }];

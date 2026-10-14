@@ -3,17 +3,23 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import en from "../../../messages/en.json";
+import es from "../../../messages/es.json";
 import { getCoreContent } from "@/content";
 import { createCharacter, type Character } from "@/rules/character";
 import { applyOperation } from "@/rules/operations";
 import { CharacterSheet } from "./character-sheet";
 import { RollDialog } from "./roll-dialog";
 import { encounterSchema, newFoe } from "@/rules/combat";
+import { PregenPicker } from "./creation-wizard";
+import { getPregens, instantiatePregen } from "@/content/pregens";
+import { createPregenCharacter } from "@/app/characters/actions";
 
 const content = getCoreContent();
 let stored: Character;
 
 vi.mock("@/app/characters/actions", () => ({
+  createCharacterAction: vi.fn(),
+  createPregenCharacter: vi.fn().mockResolvedValue({ ok: false }),
   updateCharacterState: vi.fn(async () => ({ ok: true })),
   deleteCharacter: vi.fn(),
   awardPoints: vi.fn(),
@@ -61,6 +67,31 @@ function setup(patch: (c: Character) => void = () => {}) {
 }
 
 describe("character sheet interactions", () => {
+  it.each(getPregens().map((template) => template.id))("renders the imported character sheet for %s", (id) => {
+    stored = instantiatePregen(id)!;
+    render(<NextIntlClientProvider locale="en" messages={en} timeZone="UTC" onError={(error) => { throw error; }}>
+      <CharacterSheet id="00000000-0000-4000-8000-000000000001" initial={stored} content={content} />
+    </NextIntlClientProvider>);
+    expect(screen.getAllByText(stored.name).length).toBeGreaterThan(0);
+  });
+
+  it.each(["en", "es"] as const)("keeps a failed pregen selection available for retry (%s)", async (locale) => {
+    vi.mocked(createPregenCharacter).mockClear();
+    render(<NextIntlClientProvider locale={locale} messages={locale === "en" ? en : es} timeZone="UTC" onError={(error) => { throw error; }}>
+      <PregenPicker templates={getPregens().map((template) => ({ id: template.id, name: template.name, document: template.document, page: template.source.page, tnBase: template.tnBase ?? 20 }))} />
+    </NextIntlClientProvider>);
+    const select = screen.getByRole("combobox", { name: locale === "en" ? "Hero template" : "Plantilla de héroe" }) as HTMLSelectElement;
+    const button = screen.getByRole("button", { name: locale === "en" ? "Create hero" : "Crear héroe" }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    expect(select.options).toHaveLength(15);
+    fireEvent.change(select, { target: { value: "starter-drogo" } });
+    fireEvent.click(button);
+    await screen.findByRole("alert");
+    expect(createPregenCharacter).toHaveBeenCalledWith("starter-drogo");
+    expect(select.value).toBe("starter-drogo");
+    await waitFor(() => expect(button.disabled).toBe(false));
+  });
+
   it("automatically records an Eye outside combat without a second manual confirmation", async () => {
     setup((hero) => { hero.striderMode = true; });
     const random = vi.spyOn(globalThis.crypto, "getRandomValues").mockImplementation(((buffer: Uint32Array) => {

@@ -1,0 +1,5 @@
+{
+  "weapons": [
+    { "id": "starter-thrown-rocks", "name": "Thrown Rocks (Starter Set)", "damage": 1, "injury": 12, "load": 0, "proficiency": "brawling", "grip": "one-handed", "thrown": true, "ranged": true, "source": { "book": "starter-set", "document": "Pregen Characters", "page": 15 } }
+  ]
+}

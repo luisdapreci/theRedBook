@@ -89,3 +89,9 @@ Run `npx vitest run src/rules/activities.test.ts src/rules/moria.test.ts src/rul
 ## Content
 
 `source/` holds the purchased PDFs and is git-ignored. Extracted game data goes to `content/` after manual review; drafts in `content/_drafts/` are git-ignored.
+
+New hero creation includes fourteen source-locked templates: six from The One Ring - Pregens and eight from the original Starter Set sheets. Selecting a template creates a normal editable character. Starter templates retain TN 18 without Strider mode; their absent Callings and blank starting equipment are preserved. Bilbo and Balin retain their printed ranks and named equipment profiles. Revised Hobbit Tales sheets are not silently substituted for the original Starter versions.
+
+The core catalogue now includes the Wight-king, Búrzgul, Ash and Lady Elwen. Their source-specific ability descriptions are preserved, but not every special trigger or narrative effect is automated. Starter Set adventure reprints and gear cards link to canonical compendium entries, and those entries can be found with the Starter Set filter. See the Source Imports section of [CONTENT_AUDIT.md](CONTENT_AUDIT.md) for the screen/card comparison and remaining gaps.
+
+Run `npx vitest run src/content/content.test.ts src/content/search.test.ts src/app/characters/actions.test.ts src/components/characters/sheet.interaction.test.tsx` for focused source-import verification. No new database migration is required.

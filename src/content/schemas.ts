@@ -8,7 +8,7 @@ const standard = z.enum(STANDARDS_OF_LIVING);
 const id = z.string().regex(/^[a-z0-9-]+$/);
 const rating = z.number().int().min(0).max(7);
 
-export const sourceRef = z.object({ book: z.enum(BOOK_IDS), page: z.number().int().positive() });
+export const sourceRef = z.object({ book: z.enum(BOOK_IDS), page: z.number().int().positive(), document: z.string().optional() });
 
 /** Optional Spanish overrides for translatable fields. */
 const es = z.object({ name: z.string().optional(), text: z.string().optional() }).optional();
@@ -354,6 +354,7 @@ export const lifepathsSchema = z.object({
 });
 
 export const coreContentSchema = z.object({
+  sourceAliases: z.record(z.string(), z.array(sourceRef)).default({}),
   cultures: z.array(cultureSchema),
   callings: z.array(callingSchema),
   distinctiveFeatures: z.array(distinctiveFeatureSchema),

@@ -11,7 +11,8 @@ export type CompendiumEntry = {
   text: string;
   /** Lore sub-kind, adversary family, weapon proficiency... */
   detail?: string;
-  source: { book: BookId; page: number };
+  source: { book: BookId; page: number; document?: string };
+  relatedSources?: CompendiumEntry["source"][];
 };
 
 type Named = { id: string; name: string; text?: string; source: { book: BookId; page: number } };
@@ -26,7 +27,7 @@ const entry = (kind: EntryKind, x: Named, text = x.text ?? "", detail?: string):
 
 /** Everything the Compendium can show, flattened into searchable entries. */
 export function compendiumEntries(content: CoreContent, tables: Tables, lore: LoreEntry[]): CompendiumEntry[] {
-  return [
+  const entries: CompendiumEntry[] = [
     ...content.cultures.map((c) =>
       entry("culture", c, [`${c.blessing.name}: ${c.blessing.text}`, ...c.limitations.map((l) => `${l.name}: ${l.text}`)].join(" ")),
     ),
@@ -61,6 +62,7 @@ export function compendiumEntries(content: CoreContent, tables: Tables, lore: Lo
     ...content.lifepaths.majorEvents.map((event) => entry("lore", { ...event, id: `major-event-${event.id}` }, event.text, "lifepath")),
     ...lore.map((l) => ({ key: `lore:${l.id}`, kind: "lore" as const, title: l.title, text: l.summary, detail: [l.kind, l.region, ...l.tags].filter(Boolean).join(", "), source: l.source })),
   ];
+  return entries.map((item) => ({ ...item, relatedSources: content.sourceAliases[item.key] ?? [] }));
 }
 
 const fold = (s: string) => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -70,7 +72,7 @@ export function searchCompendium(entries: CompendiumEntry[], q: string, filter: 
   const words = fold(q).split(/\s+/).filter(Boolean);
   const scored = entries.flatMap((e) => {
     if (filter.kind && e.kind !== filter.kind) return [];
-    if (filter.book && e.source.book !== filter.book) return [];
+    if (filter.book && e.source.book !== filter.book && !e.relatedSources?.some((source) => source.book === filter.book)) return [];
     const title = fold(e.title);
     const all = `${title} ${fold(e.text)} ${fold(e.detail ?? "")}`;
     if (!words.every((w) => all.includes(w))) return [];

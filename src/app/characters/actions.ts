@@ -10,8 +10,23 @@ import { creationSchema, validateCreation, type CreationIssue } from "@/rules/cr
 import { advancementSchema, applyAdvancement, validateAdvancement, type AdvancementIssue } from "@/rules/advancement";
 import { applyOperation, operationSchema } from "@/rules/operations";
 import { applyHeirlooms, heirContext } from "@/rules/heir";
+import { instantiatePregen } from "@/content/pregens";
 
 export type CreateResult = { issues: CreationIssue[] };
+
+export async function createPregenCharacter(input: unknown) {
+  const parsed = z.string().min(1).max(60).safeParse(input);
+  if (!parsed.success) return { ok: false };
+  const supabase = await createClient();
+  const { data: claims, error: authError } = await supabase.auth.getClaims();
+  if (authError || !claims?.claims?.sub) return { ok: false };
+  const character = instantiatePregen(parsed.data);
+  if (!character) return { ok: false };
+  const { data, error } = await supabase.from("characters").insert({ data: character }).select("id").single();
+  if (error || !data?.id) return { ok: false };
+  revalidatePath("/characters");
+  redirect(`/characters/${data.id}`);
+}
 
 /** The retiring hero an heir is created from (RLS: only characters the user can read). */
 async function loadParent(id: string) {

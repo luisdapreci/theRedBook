@@ -1,5 +1,62 @@
 [
   {
+    "id": "wight-king", "name": "The Wight-king", "family": "undead", "features": ["Cunning", "Fierce", "Vengeful"],
+    "attributeLevel": 9, "endurance": 45, "might": 2, "hate": 9, "hateType": "hate", "parry": 0, "armour": 4,
+    "attacks": [
+      { "name": "Ancient Sword", "rating": 3, "damage": 5, "injury": 18, "special": ["pierce"] },
+      { "name": "Icy Touch", "rating": 3, "damage": 6, "injury": 12, "special": ["break-shield"] }
+    ],
+    "abilities": [
+      { "id": "darker-than-darkness", "name": "Darker than the Darkness", "text": "Spend 1 Hate to shroud the creature: close-combat heroes lose (2d) on their first attack against it; ranged attacks lose (2d) throughout the fight." },
+      { "id": "denizen-of-the-dark", "name": "Denizen of the Dark", "text": "Attack rolls are Favoured in darkness." },
+      { "id": "dreadful-spells", "name": "Dreadful Spells", "value": 3, "text": "Spend 1 Hate: one hero faces 3 Shadow (Sorcery). Failure or being Miserable causes unconsciousness; SONG can awaken the target, otherwise an hour must pass.", "shadow": { "points": 3, "source": "sorcery", "targets": "one", "onFail": "unconscious" } },
+      { "id": "hate-sunlight", "name": "Hate Sunlight", "text": "Lose 1 Hate at the beginning of each round in full sunlight." }
+    ],
+    "source": { "book": "core", "page": 195 }
+  },
+  {
+    "id": "burzgul", "name": "Búrzgul", "family": "orcs", "features": ["Cruel", "Keen-eyed"],
+    "attributeLevel": 5, "endurance": 22, "might": 1, "hate": 5, "hateType": "hate", "parry": 3, "armour": 3,
+    "attacks": [
+      { "name": "Scimitar", "rating": 3, "damage": 3, "injury": 16, "special": ["break-shield"] },
+      { "name": "Spear", "rating": 2, "damage": 3, "injury": 14, "special": ["pierce"] }
+    ],
+    "abilities": [
+      { "id": "orc-poison-icons", "name": "Orc-poison", "text": "An attack producing at least one Success icon poisons its target; a Wound is not required. Use the poison rules on core p. 134." },
+      { "id": "snake-like-speed", "name": "Snake-like Speed", "text": "Spend 1 Hate when attacked to make that attack Ill-favoured." },
+      { "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Hate to restore 1 Hate to each other Orc in the fight." }
+    ],
+    "source": { "book": "core", "page": 199 }
+  },
+  {
+    "id": "ash", "name": "Ash", "family": "wolves", "features": ["Cunning", "Swift"],
+    "attributeLevel": 4, "endurance": 20, "might": 1, "hate": 4, "hateType": "hate", "parry": 2, "armour": 1,
+    "attacks": [
+      { "name": "Fangs", "rating": 3, "damage": 4, "injury": 14, "special": ["pierce"] },
+      { "name": "Claws", "rating": 2, "damage": 5, "injury": 14, "special": [] }
+    ],
+    "abilities": [
+      { "id": "fear-of-fire-ill-favoured", "name": "Fear of Fire", "text": "All rolls are Ill-favoured while engaged in close combat with an opponent carrying a torch or another burning item; this variant does not cost Hate each round." },
+      { "id": "savage-assault", "name": "Savage Assault", "text": "After a Fangs attack, spend 1 Hate for an immediate Claws attack against the same target." }
+    ],
+    "source": { "book": "core", "page": 199 }
+  },
+  {
+    "id": "elwen", "name": "Lady Elwen", "family": "undead", "features": ["Horrific", "Sorrowful"],
+    "attributeLevel": 5, "endurance": 24, "might": 2, "hate": 5, "hateType": "hate", "parry": 2, "armour": 2,
+    "attacks": [
+      { "name": "Pitted Blade", "rating": 3, "damage": 4, "injury": 16, "special": ["pierce"] },
+      { "name": "Spear", "rating": 2, "damage": 4, "injury": 14, "special": ["pierce"] }
+    ],
+    "abilities": [
+      { "id": "denizen-of-the-dark", "name": "Denizen of the Dark", "text": "Attack rolls are Favoured in darkness." },
+      { "id": "fear-of-fire", "name": "Fear of Fire", "text": "Lose 1 Hate at the start of a round engaged with an opponent carrying a burning item." },
+      { "id": "unliving", "name": "Unliving", "text": "Spend 1 Hate to cancel a Wound or damage that would reduce Endurance to zero. Intimidate Foe requires a Magical success to affect Elwen." },
+      { "id": "strike-fear-elwen", "name": "Strike Fear", "text": "Spend 1 Hate: heroes in sight face 3 Shadow (Dread). Failed tests separate their targets in the fog until the following round, rather than daunting them.", "shadow": { "points": 3, "source": "dread", "targets": "all", "onFail": "" } }
+    ],
+    "source": { "book": "core", "page": 228 }
+  },
+  {
     "id": "southerner-raider", "name": "Southerner Raider", "family": "evil-men", "features": ["Canny", "Hardened"],
     "attributeLevel": 4, "endurance": 16, "might": 1, "hate": 4, "hateType": "resolve", "parry": 1, "armour": 2,
     "attacks": [

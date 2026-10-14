@@ -1322,6 +1322,7 @@
     }
   },
   "characters": {
+    "pregens": { "title": "Héroes pregenerados", "hero": "Plantilla de héroe", "choose": "Elige un héroe", "create": "Crear héroe" },
     "title": "Personajes",
     "new": "Nuevo héroe",
     "heirOf": "Heredero de {name}",

@@ -3,6 +3,11 @@ import { getCoreContent, getLore, getTables, mergeParts } from "./index";
 import { SKILLS } from "@/rules/constants";
 import { tableFaces, tableRow } from "@/rules/tools";
 import { getMaps } from "./maps";
+import { getPregens, instantiatePregen } from "./pregens";
+import { deriveStats } from "@/rules/character";
+import { analyzeAttack } from "@/rules/rolls";
+import { rollTest } from "@/rules/dice";
+import { EVENT_FATIGUE, eventRole, journeyEvent, marchDistance, roleSkill } from "@/rules/activities";
 
 const content = getCoreContent();
 const fromCore = <T extends { source: { book: string } }>(list: T[]) => list.filter((x) => x.source.book === "core");
@@ -16,6 +21,51 @@ describe("maps", () => {
 });
 
 describe("core content", () => {
+  it("matches the gear cards and screen's journey tables without duplicate rule variants", () => {
+    const weapons = [["dagger", 2, 14, 0], ["cudgel", 3, 12, 0], ["short-sword", 3, 16, 1], ["sword", 4, 16, 2], ["long-sword", 5, 16, 3], ["short-spear", 3, 14, 2], ["spear", 4, 14, 3], ["great-spear", 5, 16, 4], ["axe", 5, 18, 2], ["club", 4, 14, 1], ["long-hafted-axe", 6, 18, 3], ["great-axe", 7, 20, 4], ["mattock", 7, 18, 3], ["bow", 3, 14, 2], ["great-bow", 4, 16, 4]] as const;
+    for (const [id, damage, injury, load] of weapons) expect(content.weapons.find((weapon) => weapon.id === id)).toMatchObject({ damage, injury, load });
+    expect(content.weapons.find((weapon) => weapon.id === "long-sword")?.injury2h).toBe(18);
+    expect(content.weapons.find((weapon) => weapon.id === "spear")?.injury2h).toBe(16);
+    expect(content.weapons.find((weapon) => weapon.id === "long-hafted-axe")?.injury2h).toBe(20);
+    for (const [id, protection, load] of [["leather-shirt", 1, 3], ["leather-corslet", 2, 6], ["mail-shirt", 3, 9], ["coat-of-mail", 4, 12], ["helm", 1, 4]] as const) expect(content.armour.find((armour) => armour.id === id)).toMatchObject({ protection, load });
+    for (const [id, parry, load] of [["buckler", 1, 2], ["shield", 2, 4], ["great-shield", 3, 6]] as const) expect(content.shields.find((shield) => shield.id === id)).toMatchObject({ parry, load });
+    expect([1, 2, 3, 4, 5, 6].map((die) => roleSkill(eventRole(die), false))).toEqual(["explore", "explore", "awareness", "awareness", "hunting", "hunting"]);
+    expect(marchDistance(false, 0, "winter")).toBe(1);
+    expect(marchDistance(false, 0, "summer")).toBe(2);
+    expect(marchDistance(true, 2, "summer")).toBe(5);
+    expect([1, 2, 3, 4, 7, 8, 9, 10].map(journeyEvent)).toEqual(["despair", "illChoices", "illChoices", "mishap", "mishap", "shortCut", "shortCut", "chanceMeeting"]);
+    expect(EVENT_FATIGUE).toMatchObject({ terribleMisfortune: 3, despair: 2, illChoices: 2, mishap: 2, shortCut: 1, chanceMeeting: 1, joyfulSight: 0 });
+  });
+
+  it("reproduces printed pregen totals without granting Strider benefits or inventing Callings", () => {
+    expect(getPregens()).toHaveLength(14);
+    for (const template of getPregens()) {
+      const hero = instantiatePregen(template.id)!;
+      const stats = deriveStats(content, hero);
+      expect([stats.tn.strength, stats.tn.heart, stats.tn.wits], template.id).toEqual(template.printed.tn);
+      expect({ endurance: stats.maxEndurance, hope: stats.maxHope, parry: stats.parry }, template.id).toEqual({ endurance: template.printed.endurance, hope: template.printed.hope, parry: template.printed.parry });
+      if (template.printed.load !== undefined) expect(stats.load, template.id).toBe(template.printed.load);
+      expect(hero.striderMode).toBe(false);
+      expect(hero.distinctiveFeatures).not.toContain("strider");
+      expect(content.cultures.some((culture) => culture.id === hero.cultureId)).toBe(true);
+      for (const virtue of hero.virtues) expect(content.virtues.some((entry) => entry.id === virtue.id), `${template.id}:${virtue.id}`).toBe(true);
+      for (const reward of hero.rewards) expect(content.rewards.some((entry) => entry.id === reward.id), `${template.id}:${reward.id}`).toBe(true);
+      for (const weapon of hero.gear.weapons) expect(content.weapons.some((entry) => entry.id === weapon), `${template.id}:${weapon}`).toBe(true);
+    }
+    expect(instantiatePregen("starter-drogo")?.callingId).toBe("");
+    expect(instantiatePregen("missing")).toBeNull();
+    const bilbo = instantiatePregen("starter-bilbo")!;
+    expect(analyzeAttack(content, bilbo, "famous:startersting", false, rollTest({ rating: 0, tn: 1 }, () => 0.99), false)).toMatchObject({ damage: 3, injury: 20 });
+    expect(content.weapons.find((weapon) => weapon.id === "starter-thrown-rocks")).toMatchObject({ damage: 1, injury: 12, ranged: true, proficiency: "brawling" });
+  });
+
+  it("includes the named core adversaries without replacing their ability variants", () => {
+    expect(content.adversaries.find((entry) => entry.id === "wight-king")).toMatchObject({ endurance: 45, might: 2, parry: 0, source: { book: "core", page: 195 } });
+    expect(content.adversaries.find((entry) => entry.id === "burzgul")).toMatchObject({ name: "Búrzgul", endurance: 22, abilities: expect.arrayContaining([expect.objectContaining({ id: "orc-poison-icons" })]) });
+    expect(content.adversaries.find((entry) => entry.id === "ash")).toMatchObject({ endurance: 20, attacks: [expect.objectContaining({ name: "Fangs", rating: 3 }), expect.objectContaining({ name: "Claws", damage: 5 })] });
+    expect(content.adversaries.find((entry) => entry.id === "elwen")).toMatchObject({ endurance: 24, abilities: expect.arrayContaining([expect.objectContaining({ id: "strike-fear-elwen", shadow: expect.objectContaining({ onFail: "" }) })]) });
+  });
+
   it("parses against the schemas", () => {
     expect(fromCore(content.cultures)).toHaveLength(6);
     expect(fromCore(content.callings)).toHaveLength(6);

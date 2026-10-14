@@ -24,7 +24,8 @@ The first repair batch changes gameplay code and promotes all nine original expe
 | F17 | Expansion tables, lifepaths, numeric adversary/gear information, and lore metadata now reach the compendium index. Solo oracles, general procedure entries, richer detail views, and PDF navigation remain open. |
 | F08 | Partially addressed by the transaction-safety batch below; other mutation paths remain open. |
 | F14-F16 | Addressed in the fifth batch below: stored terrain, explicit mounts, Hobbit Walks, role-free Strider journeys, solo campaign Fellowship, and independent base TN. Remaining boundaries are explicit. |
-| F18-F22 | Not repaired in these batches. |
+| F18 | Partially addressed by the seventh batch: four named core stat blocks, core lore, fourteen playable pregen templates, and verified Starter Set reprint/card references. Remaining source and automation gaps are listed below. |
+| F19-F22 | Not repaired in these batches. |
 
 Validation: all 320 tests pass with no expected failures; TypeScript, ESLint, production build, and the public-bundle leak check pass. The PDF provenance check still verifies 1,412 pages from 26 sources. Focused tests cover combat spending interactions, wound timing/severity, Dwimmerlaik exceptions, journey targets, Cram, equipment validation, and compendium data. Authenticated multiplayer and live database behavior remain unverified. No migrations or deployments were performed.
 
@@ -121,6 +122,35 @@ Validation: 413 tests pass, including EN/ES solo controls, quest lookup/search, 
 No new database migration is required. This batch has not been committed or pushed. Live authenticated browser workflows and multi-client stress behavior remain unverified; the database tests run against isolated PostgreSQL with actual migrations and authenticated roles.
 
 Remaining boundaries: quest interpretation and progress are narrative, not an automated quest state machine. Magical visibility, safe-place/dramatic Eye exceptions, and off-sheet or NPC events require explicit judgment. Standalone Eye/oracle updates use version retries but do not have combat-style request receipts after an uncertain response or reload. The raw tracker remains an explicit manual override. Mapped peril detection, pregen/source imports, and a campaign-free solo journey/Fellowship lifecycle remain separate work.
+
+### Source Imports
+
+The seventh batch extends the curated source library without treating reprints as new, duplicate content:
+
+- Added the Wight-king (core p. 195), Búrzgul and Ash (p. 199), and Lady Elwen (pp. 228-229), plus concise core lore for their locations and relationships and Talandil's role at Fornost. Numerical stat blocks and distinct ability texts are preserved. Búrzgul's icon-triggered poison, Ash's Ill-favoured fire variant, and Elwen's fog effect have distinct IDs so they cannot silently inherit a different generic effect.
+- Added six templates from The One Ring - Pregens and eight original Starter Set sheets. Skills, proficiencies, Favoured marks, attributes, TNs, Valour/Wisdom, traits, useful items, and equipment were extracted from the source PDFs; graphical marks were read from rendered blue ink and checked against representative sheets. Tests compare all fourteen templates with printed Endurance, Hope, Parry, TNs, and Load where printed.
+- The new-character page offers the templates in EN/ES. The server accepts only a known template ID, checks authentication, and constructs the character from trusted data. Starter Set templates use TN 18 without Strider benefits and retain their absent Calling rather than inventing one. Higher-ranked Bilbo and Balin are not forced through starting-character purchase limits.
+- Starter Set Sting retains its printed Injury 20 rather than using the Treasure Index variant. Bilbo's printed Damage 1/Injury 12 rocks have a separate Starter Set Brawling/ranged profile; this is not a rewrite of the general core unarmed profile. Balin's named axe and mail use the existing matching reward effects.
+- All five Starter Set adventures now resolve through document/page references to the existing Hobbit Tales compendium entries. Selected Shire references and all 23 numerical war-gear cards are also linked to canonical entries. Filtering by Starter Set includes these entries without duplicating their IDs or statistics.
+
+#### Screen and Card Equivalence
+
+| Source | Comparison and status |
+| --- | --- |
+| Starter Set: The Adventures, pp. 5, 10, 16, 20, 25 | The five adventures already have curated Hobbit Tales entries. Added explicit original-source references, not duplicate prose. Full adventure text and every scene are not reproduced. |
+| Starter Set: The Shire | Setting content is substantially represented by the Hobbit Tales lore collection. Verified and linked the Tale of Years (p. 5) and Bywater (p. 13); this is not a page-by-page equivalence claim for the entire book. |
+| Starter Set: The Rules | Its printed TN rule is 18 minus Attribute, unlike the core default of 20. Templates preserve that difference. The app continues to use its core/expansion rules engine, not a separate complete introductory-rules mode. |
+| War Gear Cards, PDF pp. 2-46, even pages | All 15 weapon, five armour/helm, and three shield profiles match canonical gear numerically. Tests cover Damage, Injury, alternate two-handed Injury, Protection, Parry, and Load; references point to the relevant card. |
+| Stance and Journey Cards, PDF pp. 1-8 | Four copies each of stance and role summaries. Their tasks, modifiers, and role Skills correspond to existing combat/journey controls. Spatial eligibility and the Rearward party/enemy-count condition remain table adjudications, not newly automated here. |
+| Loremaster Screen, PDF p. 1 | Conditions, Special Successes, combat advantages/complications, Special Damage, and endeavour risk categories map to existing rules and controls. Narrative consequences remain adjudicated. |
+| Loremaster Screen, PDF p. 2 | Injury sources/severity, rest, first aid, dying recovery, and council structure map to existing operations. The screen's when-to-roll advice remains guidance rather than an automated decision. Existing errata-aware code remains authoritative where summaries omit details. |
+| Loremaster Screen, PDF p. 3 | Journey targets, event ranges, base Fatigue and marching distances have explicit regression comparisons. Shadow-source and misdeed amounts can be entered in the Shadow controls, but dedicated searchable severity menus are still absent. Perilous-area location detection remains open. |
+
+Validation: 435 tests pass; TypeScript, ESLint, production build and public-bundle privacy checks pass. The privacy scan checked 1,218 phrases from 57 content files against 29 public files and found zero leaks. An unchanged company retry test failed during the first full run, then passed in isolation and on subsequent full runs; it was not modified. New tests cover template totals and references, all fourteen imported character sheets, trusted-ID/auth rejection, EN/ES selection and failed-save retention, reprint search, and card/screen numerical equivalence. The sheet checks caught and corrected Regin's Enemy-lore identifier.
+
+Remaining boundaries: F18 is not fully closed. The revised Hobbit Tales sheets add Callings and other details and are not substituted for the original Starter Set templates. Portraits and full backstories are not reproduced. The magic ring's narrative effect, Búrzgul's special poison trigger, Ash's Savage Assault/fire variant, the Wight-king's darkness, and Elwen's Unliving/fog effects are not claimed fully automated by these imports. Core gear/errata calculations remain authoritative where older printed weapon totals omit a modifier. Unknown-response retries of new-character creation can create another copy, as with ordinary creation. Fillable-PDF import/export and exhaustive source equivalence remain separate work.
+
+No new migration is required. This batch is uncommitted and unpushed. The authenticated creation action is tested with mocked persistence; live signed-in browser creation has not been verified.
 
 ## Findings
 

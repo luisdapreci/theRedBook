@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { AppHeader } from "@/components/app-header";
-import { CreationWizard } from "@/components/characters/creation-wizard";
+import { CreationWizard, PregenPicker } from "@/components/characters/creation-wizard";
 import { getCoreContent } from "@/content";
 import { createClient } from "@/lib/supabase/server";
 import { characterSchema } from "@/rules/character";
+import { getPregens } from "@/content/pregens";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("characters"))("new") };
@@ -28,6 +29,7 @@ export default async function NewCharacterPage({ searchParams }: PageProps<"/cha
       <AppHeader />
       <main className="mx-auto w-full max-w-3xl flex-1 p-4">
         <h1 className="mb-4 font-display text-2xl">{parent ? t("heirOf", { name: parent.character.name }) : t("new")}</h1>
+        {!parent && <PregenPicker templates={getPregens().map((template) => ({ id: template.id, name: template.name, document: template.document, page: template.source.page, tnBase: template.tnBase ?? 20 }))} />}
         <CreationWizard content={getCoreContent()} parent={parent ?? undefined} />
       </main>
     </>
