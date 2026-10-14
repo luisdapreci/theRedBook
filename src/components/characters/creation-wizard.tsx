@@ -29,6 +29,7 @@ import { localName, localText } from "@/lib/localize";
 import { Chip, OptionCard, Section } from "@/components/ui/choice";
 import { RankPips } from "@/components/ui/rank-pips";
 import { FavouredMark } from "@/components/ui/favoured-mark";
+import { SheetBanner } from "@/components/ornaments";
 import { createCharacterAction } from "@/app/characters/actions";
 
 const STEPS = ["culture", "attributes", "skills", "calling", "experience", "gear", "virtues", "review"] as const;
@@ -134,6 +135,16 @@ export function CreationWizard({ content, parent }: { content: CoreContent; pare
           </li>
         ))}
       </ol>
+
+      {draft && (
+        <SheetBanner cultureId={draft.cultureId}>
+          {draft.name.trim() ? (
+            <p className={`truncate font-display text-blood ${draft.name.length > 20 ? "text-base sm:text-2xl" : "text-xl sm:text-3xl"}`}>{draft.name}</p>
+          ) : (
+            <p className="font-display text-xs uppercase tracking-widest text-rubric/60 sm:text-sm">{t("characters.wizard.name")}</p>
+          )}
+        </SheetBanner>
+      )}
 
       {step === "culture" && (
         <div className="flex flex-col gap-3">

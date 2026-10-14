@@ -32,6 +32,27 @@ export function GearPanel({ character, derived, content, busy, run }: Props) {
   const helm = resolveArmour(content, character, "helm");
   const shield = resolveShield(content, character);
   const qualityNames = (ids: string[]) => ids.map((id) => localName(content.enchantedRewards.find((e) => e.id === id) ?? content.rewards.find((r) => r.id === id) ?? { name: id }, locale));
+  const setNote = (ref: string, text: string) => {
+    const notes = { ...character.gearNotes };
+    if (text.trim()) notes[ref] = text.trim().slice(0, 120);
+    else delete notes[ref];
+    if ((character.gearNotes[ref] ?? "") !== (notes[ref] ?? "")) run({ type: "details", patch: { gearNotes: notes } });
+  };
+  const note = (ref: string, item: string) =>
+    editing ? (
+      <input
+        key={character.gearNotes[ref] ?? ""}
+        className={`${input} mt-1 w-full`}
+        maxLength={120}
+        defaultValue={character.gearNotes[ref] ?? ""}
+        placeholder={ts("notes")}
+        aria-label={ts("notesFor", { item })}
+        disabled={busy}
+        onBlur={(e) => setNote(ref, e.target.value)}
+      />
+    ) : (
+      character.gearNotes[ref] && <span className="block text-xs italic text-ink/70">{character.gearNotes[ref]}</span>
+    );
 
   return (
     <div>
@@ -48,13 +69,21 @@ export function GearPanel({ character, derived, content, busy, run }: Props) {
           const damage = w.def.damage + (w.rewards.includes("grievous") ? 1 : 0);
           const injuries = [w.def.injury, w.def.injury2h].filter((x) => x != null).map((x) => x! + (w.rewards.includes("fell") ? 2 : 0));
           const extras = w.famous ? qualityNames([...w.rewards, ...w.enchanted]) : rewardNames(ref);
+          const traits = [
+            w.def.grip !== "one-handed" && ts(`traits.${w.def.grip}`),
+            w.def.ranged && ts("traits.ranged"),
+            w.def.thrown && ts("traits.thrown"),
+            w.def.noPiercingBlow && ts("traits.noPiercingBlow"),
+          ].filter(Boolean);
           return (
             <li key={ref} className="flex items-center justify-between gap-2 border-b border-ink/10 py-1">
-              <span>
+              <span className="min-w-0 flex-1">
                 <strong>{w.famous ? `★ ${w.famous.name}` : localName(w.def, locale)}</strong>{" "}
                 {w.famous && <span className="text-ink/60">({localName(w.def, locale)}) </span>}
                 {t("characters.weaponStats", { damage, injury: injuries.join("/") || "—", load: w.def.load })}
+                {traits.length > 0 && <span className="text-ink/60"> · {traits.join(", ")}</span>}
                 {extras.length > 0 && <span className="text-gold"> · {extras.join(", ")}</span>}
+                {note(ref, w.famous ? w.famous.name : localName(w.def, locale))}
               </span>
               {editing && !w.famous && (
                 <button
@@ -74,18 +103,30 @@ export function GearPanel({ character, derived, content, busy, run }: Props) {
         {[
           { item: armour, label: armour && (armour.famous ? `★ ${armour.famous.name}` : localName(armour.def, locale)) },
           { item: helm, label: helm && (helm.famous ? `★ ${helm.famous.name}` : t("characters.wizard.helm")) },
-          { item: shield, label: shield && (shield.famous ? `★ ${shield.famous.name}` : localName(shield.def, locale)) },
         ].map(({ item, label }) => {
           if (!item) return null;
           const extras = item.famous ? qualityNames([...item.rewards, ...item.enchanted]) : rewardNames(item.ref);
           return (
             <li key={item.ref} className="border-b border-ink/10 py-1">
               {label}
-              {item.famous && <span className="text-ink/60"> ({localName(item.def, locale)})</span>}
+              {item.famous && <span className="text-ink/60"> ({localName(item.def, locale)})</span>}{" "}
+              {t("characters.armourStats", { protection: item.def.protection, load: item.def.load })}
               {extras.length > 0 && <span className="text-gold"> · {extras.join(", ")}</span>}
+              {note(item.ref, label ?? "")}
             </li>
           );
         })}
+        {shield && (
+          <li className="border-b border-ink/10 py-1">
+            {shield.famous ? `★ ${shield.famous.name}` : localName(shield.def, locale)}
+            {shield.famous && <span className="text-ink/60"> ({localName(shield.def, locale)})</span>}{" "}
+            {t("characters.shieldStats", { parry: shield.def.parry, load: shield.def.load })}
+            {(shield.famous ? qualityNames([...shield.rewards, ...shield.enchanted]) : rewardNames(shield.ref)).map((x) => (
+              <span key={x} className="text-gold"> · {x}</span>
+            ))}
+            {note(shield.ref, shield.famous ? shield.famous.name : localName(shield.def, locale))}
+          </li>
+        )}
       </ul>
 
       {editing && (

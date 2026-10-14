@@ -12,6 +12,7 @@ import { rollFeat } from "@/rules/tools";
 import { virtueUsesLeft } from "@/rules/virtues";
 import { localName, localText } from "@/lib/localize";
 import { Chip } from "@/components/ui/choice";
+import { Portrait } from "./portrait";
 import type { RollIntent } from "./roll-dialog";
 
 const panel = "rounded-lg border border-gold/50 bg-parchment-light p-3";
@@ -408,7 +409,16 @@ export function RecoveryPanel({ derived, content, busy, run, openRoll, character
   );
 }
 
-export function DetailsPanel({ character, derived, content, busy, run }: PanelProps) {
+/** `company`: the campaign's Patrons and current Fellowship points, when the hero is in one. */
+export function DetailsPanel({
+  character,
+  derived,
+  content,
+  busy,
+  run,
+  characterId,
+  company,
+}: PanelProps & { characterId: string; company?: { patrons: string[]; fellowship: number } }) {
   const t = useTranslations("sheet");
   const tt = useTranslations("terms");
   const [editing, setEditing] = useState(false);
@@ -418,12 +428,14 @@ export function DetailsPanel({ character, derived, content, busy, run }: PanelPr
     treasure: character.treasure,
     journeyRole: character.journeyRole,
     fellowshipFocus: character.fellowshipFocus,
+    patron: character.patron,
     travellingGear: character.travellingGear,
     notes: character.notes,
     usefulItems: character.usefulItems,
     striderMode: character.striderMode,
   }));
   const sol = content.standardsOfLiving.find((s) => s.id === derived.standardOfLiving);
+  const companyPatrons = company?.patrons.length ? company.patrons.join(", ") : "";
 
   if (!editing) {
     return (
@@ -434,17 +446,24 @@ export function DetailsPanel({ character, derived, content, busy, run }: PanelPr
             {t("details.edit")}
           </button>
         </div>
-        <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-3">
-          <Item label={t("details.treasure")} value={`${character.treasure}`} />
-          <Item label={t("details.standard")} value={sol ? tt(`standards.${sol.id}`) : "—"} />
-          <Item label={t("details.mount")} value={derived.mountVigour ? t("details.vigour", { vigour: derived.mountVigour }) : "—"} />
-          <Item label={t("details.journeyRole")} value={character.journeyRole ? t(`roles.${character.journeyRole}`) : "—"} />
-          {character.striderMode ? (
-            <Item label={t("details.fellowshipScore")} value={t("details.striderFellowship", { value: STRIDER_FELLOWSHIP })} />
-          ) : (
-            <Item label={t("details.fellowshipFocus")} value={character.fellowshipFocus || "—"} />
-          )}
-        </dl>
+        <div className="mt-2 flex flex-col gap-3 sm:flex-row">
+          <Portrait characterId={characterId} path={character.portrait} busy={busy} onChange={(portrait) => run({ type: "details", patch: { portrait } })} />
+          <dl className="grid flex-1 grid-cols-2 content-start gap-x-4 gap-y-1 text-sm sm:grid-cols-3">
+            <Item label={t("details.treasure")} value={`${character.treasure}`} />
+            <Item label={t("details.standard")} value={sol ? tt(`standards.${sol.id}`) : "—"} />
+            <Item label={t("details.patron")} value={companyPatrons || character.patron || "—"} />
+            <Item label={t("details.mount")} value={derived.mountVigour ? t("details.vigour", { vigour: derived.mountVigour }) : "—"} />
+            <Item label={t("details.journeyRole")} value={character.journeyRole ? t(`roles.${character.journeyRole}`) : "—"} />
+            {character.striderMode ? (
+              <Item label={t("details.fellowshipScore")} value={t("details.striderFellowship", { value: STRIDER_FELLOWSHIP })} />
+            ) : (
+              <>
+                <Item label={t("details.fellowshipFocus")} value={character.fellowshipFocus || "—"} />
+                {company && <Item label={t("details.fellowshipScore")} value={`${company.fellowship}`} />}
+              </>
+            )}
+          </dl>
+        </div>
         {character.travellingGear && <p className="mt-2 whitespace-pre-wrap text-sm"><strong>{t("details.travellingGear")}:</strong> {character.travellingGear}</p>}
         {character.notes && <p className="mt-2 whitespace-pre-wrap text-sm"><strong>{t("details.notes")}:</strong> {character.notes}</p>}
       </section>
@@ -475,6 +494,17 @@ export function DetailsPanel({ character, derived, content, busy, run }: PanelPr
         <label className="flex flex-col sm:col-span-2">
           {t("details.fellowshipFocus")}
           <input className={input} maxLength={80} value={draft.fellowshipFocus} disabled={draft.striderMode} onChange={(e) => setDraft({ ...draft, fellowshipFocus: e.target.value })} />
+        </label>
+        <label className="flex flex-col sm:col-span-2">
+          {t("details.patron")}
+          <input
+            className={input}
+            maxLength={80}
+            value={companyPatrons || draft.patron}
+            disabled={Boolean(companyPatrons)}
+            title={companyPatrons ? t("details.patronFromCompany") : undefined}
+            onChange={(e) => setDraft({ ...draft, patron: e.target.value })}
+          />
         </label>
         <label className="flex items-center gap-2 sm:col-span-2">
           <input type="checkbox" className="h-4 w-4" checked={draft.striderMode} onChange={(e) => setDraft({ ...draft, striderMode: e.target.checked })} />

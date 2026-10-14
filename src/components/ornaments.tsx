@@ -1,4 +1,6 @@
-// Ornaments traced from the Core Rulebook page art; the SVGs live in public/ornaments.
+// Ornaments traced from the Core Rulebook and character-sheet art; the SVGs live in public/ornaments.
+import type { ReactNode } from "react";
+import { kinOf } from "@/rules/constants";
 
 export function HeaderBand() {
   return (
@@ -17,18 +19,20 @@ export function ThornRule({ className = "" }: { className?: string }) {
   );
 }
 
-const SPRIG = "aspect-[57/58] h-full shrink-0 bg-[url(/ornaments/corner-sprig.svg)] bg-contain bg-no-repeat";
+const BANNER_KINS = ["dwarves", "elves", "hobbits"];
+const BAND = "min-w-6 flex-1 bg-[length:auto_100%] bg-no-repeat";
 
-/** Double rule capped by the book's sprig at both ends; the middle lines match the sprig's (viewBox height 58). */
-export function SprigRule({ className = "" }: { className?: string }) {
+/** Top banner of the official character sheet for the hero's kin, with the name in its central frame. */
+export function SheetBanner({ cultureId, children }: { cultureId: string; children: ReactNode }) {
+  const kin = BANNER_KINS.includes(kinOf(cultureId)) ? kinOf(cultureId) : "men";
   return (
-    <div aria-hidden="true" className={`flex h-7 w-full sm:h-9 ${className}`}>
-      <div className={SPRIG} />
-      <svg viewBox="0 0 100 58" preserveAspectRatio="none" className="-mx-1 h-full min-w-0 flex-1 fill-rubric">
-        <rect y="38.5" width="100" height="1.3" />
-        <rect y="44.2" width="100" height="1.1" />
-      </svg>
-      <div className={`${SPRIG} -scale-x-100`} />
+    <div className="flex w-full">
+      {/* Bands are cropped from their outer ends so the frame's side sprigs always show. */}
+      <div aria-hidden="true" className={`${BAND} bg-right`} style={{ backgroundImage: `url(/ornaments/banner-${kin}-left.svg)` }} />
+      <div className="relative aspect-[1098/254] w-[min(28rem,calc(100%-3rem))] shrink-0 bg-[url(/ornaments/banner-frame.svg)] bg-contain bg-no-repeat">
+        <div className="absolute inset-x-[5%] top-[39%] bottom-[12%] flex items-center justify-center">{children}</div>
+      </div>
+      <div aria-hidden="true" className={`${BAND} bg-left`} style={{ backgroundImage: `url(/ornaments/banner-${kin}-right.svg)` }} />
     </div>
   );
 }

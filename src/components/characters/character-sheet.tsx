@@ -30,7 +30,7 @@ import { HeirPanel, TreasurePanel } from "./treasure-panel";
 import { StriderPanel } from "./strider-panel";
 import { AttributeDiamond } from "./attribute-diamond";
 import { FavouredMark } from "@/components/ui/favoured-mark";
-import { SprigRule, ThornRule } from "@/components/ornaments";
+import { SheetBanner, ThornRule } from "@/components/ornaments";
 import { RankPips } from "@/components/ui/rank-pips";
 
 type State = Character["state"];
@@ -177,44 +177,50 @@ export function CharacterSheet({
 
   return (
     <div className="flex flex-col gap-4">
-      <header className="flex flex-wrap items-baseline justify-between gap-2">
-        <div>
-          <h1 className="font-display text-3xl text-blood">{character.name}</h1>
+      <header className="flex flex-col gap-2">
+        <SheetBanner cultureId={character.cultureId}>
+          <h1
+            className={`truncate font-display text-blood ${character.name.length > 20 ? "text-base sm:text-2xl" : "text-xl sm:text-3xl"}`}
+            title={character.name}
+          >
+            {character.name}
+          </h1>
+        </SheetBanner>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
           <p className="text-sm text-ink/70">
             {localName(culture, locale)}
             {calling && ` · ${localName(calling, locale)}`}
             {character.age && ` · ${t("characters.ageValue", { age: character.age })}`}
           </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-1 text-xs">
-          <span aria-live="polite" className="mr-1 text-ink/60">
-            {saveState === "saving" && t("characters.saving")}
-            {saveState === "saved" && t("characters.saved")}
-            {saveState === "error" && (
-              <button type="button" onClick={savePending} className="rounded border border-blood px-2 py-1 font-semibold text-blood">
-                {t("characters.retrySave")}
-              </button>
+          <div className="flex flex-wrap items-center gap-1 text-xs">
+            <span aria-live="polite" className="mr-1 text-ink/60">
+              {saveState === "saving" && t("characters.saving")}
+              {saveState === "saved" && t("characters.saved")}
+              {saveState === "error" && (
+                <button type="button" onClick={savePending} className="rounded border border-blood px-2 py-1 font-semibold text-blood">
+                  {t("characters.retrySave")}
+                </button>
+              )}
+            </span>
+            {d.weary && <Badge>{t("characters.weary")}</Badge>}
+            {d.miserable && <Badge>{t("characters.miserable")}</Badge>}
+            {d.illFavoured && <Badge>{ts("illFavoured")}</Badge>}
+            {character.state.wounded && (
+              <Badge>
+                {t("characters.wounded")}
+                {character.state.injuryDays > 0 && ` (${character.state.injuryDays}d)`}
+              </Badge>
             )}
-          </span>
-          {d.weary && <Badge>{t("characters.weary")}</Badge>}
-          {d.miserable && <Badge>{t("characters.miserable")}</Badge>}
-          {d.illFavoured && <Badge>{ts("illFavoured")}</Badge>}
-          {character.state.wounded && (
-            <Badge>
-              {t("characters.wounded")}
-              {character.state.injuryDays > 0 && ` (${character.state.injuryDays}d)`}
-            </Badge>
-          )}
-          {character.state.dying && <Badge>{ts("dying")}</Badge>}
-          {!character.state.dying && (character.state.endurance === 0 || character.state.conditions.includes("unconscious")) && <Badge>{ts("conditions.unconscious")}</Badge>}
-          {character.state.poison && <Badge>{ts("poisoned")}</Badge>}
-          {character.state.stance && <Badge>{ts(`stances.${character.state.stance}`)}</Badge>}
-          {character.succumbed && <Badge>{ts("succumbed")}</Badge>}
-          {character.striderMode && <Badge>{ts("striderBadge")}</Badge>}
-          {character.retired && <Badge>{ts("retired")}</Badge>}
+            {character.state.dying && <Badge>{ts("dying")}</Badge>}
+            {!character.state.dying && (character.state.endurance === 0 || character.state.conditions.includes("unconscious")) && <Badge>{ts("conditions.unconscious")}</Badge>}
+            {character.state.poison && <Badge>{ts("poisoned")}</Badge>}
+            {character.state.stance && <Badge>{ts(`stances.${character.state.stance}`)}</Badge>}
+            {character.succumbed && <Badge>{ts("succumbed")}</Badge>}
+            {character.striderMode && <Badge>{ts("striderBadge")}</Badge>}
+            {character.retired && <Badge>{ts("retired")}</Badge>}
+          </div>
         </div>
       </header>
-      <SprigRule className="-mt-3" />
 
       {(saveError || events.length > 0) && (
         <div role="status" aria-live="polite" className="rounded-md border border-gold/60 bg-parchment-light p-3 text-sm">
@@ -241,13 +247,14 @@ export function CharacterSheet({
         ))}
       </section>
 
-      <section className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <section className="grid grid-cols-2 gap-2 sm:grid-cols-5">
         <Tracker label={t("characters.endurance")} value={character.state.endurance} max={d.maxEndurance} onChange={(v) => changeTracker("endurance", t("characters.endurance"), v)} />
         <Tracker label={t("characters.hope")} value={character.state.hope} max={d.maxHope} onChange={(v) => changeTracker("hope", t("characters.hope"), v)} />
         <Tracker label={t("characters.shadow")} value={character.state.shadow} max={Math.max(0, d.maxHope - character.state.shadowScars)} onChange={(v) => changeTracker("shadow", t("characters.shadow"), v)} />
+        <Tracker label={t("characters.shadowScars")} value={character.state.shadowScars} max={Math.max(0, d.maxHope - character.state.shadow)} onChange={(v) => changeTracker("shadowScars", t("characters.shadowScars"), v)} />
         <Tracker label={t("characters.fatigue")} value={character.state.fatigue} max={30} onChange={(v) => changeTracker("fatigue", t("characters.fatigue"), v)} />
         {lastChange && (
-          <button type="button" onClick={undoTracker} className="col-span-2 min-h-11 justify-self-start rounded-md px-2 text-sm text-rubric underline underline-offset-2 sm:col-span-4">
+          <button type="button" onClick={undoTracker} className="col-span-2 min-h-11 justify-self-start rounded-md px-2 text-sm text-rubric underline underline-offset-2 sm:col-span-5">
             {t("characters.undoTracker", { label: lastChange.label, value: lastChange.from })}
           </button>
         )}
@@ -262,9 +269,6 @@ export function CharacterSheet({
         </span>
         <span>
           {t("characters.load")} <strong>{d.load}{character.state.fatigue ? ` + ${character.state.fatigue}` : ""}</strong>
-        </span>
-        <span>
-          {t("characters.shadowScars")} <strong>{character.state.shadowScars}</strong>
         </span>
         <button
           type="button"
@@ -438,7 +442,17 @@ export function CharacterSheet({
         </div>
       </section>
 
-      <DetailsPanel key={JSON.stringify([character.name, character.notes, character.treasure, character.usefulItems, character.striderMode])} character={character} derived={d} content={content} busy={busy} run={run} openRoll={setIntent} />
+      <DetailsPanel
+        key={JSON.stringify([character.name, character.notes, character.treasure, character.usefulItems, character.striderMode, character.patron])}
+        character={character}
+        derived={d}
+        content={content}
+        busy={busy}
+        run={run}
+        openRoll={setIntent}
+        characterId={id}
+        company={campaign ? { patrons: patrons.map((p) => localName(p, locale)), fellowship: campaign.state.fellowship } : undefined}
+      />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <TreasurePanel character={character} derived={d} content={content} busy={busy} run={run} onCarried={(v) => patchState({ carriedTreasure: Math.max(0, v) })} />
@@ -522,7 +536,7 @@ function Badge({ children }: { children: React.ReactNode }) {
   return <span className="rounded-full bg-blood px-2 py-0.5 font-semibold text-parchment">{children}</span>;
 }
 
-type TrackerField = "endurance" | "hope" | "shadow" | "fatigue";
+type TrackerField = "endurance" | "hope" | "shadow" | "shadowScars" | "fatigue";
 
 function Tracker({ label, value, max, onChange }: { label: string; value: number; max: number; onChange: (v: number) => void }) {
   const t = useTranslations("dice");

@@ -4,7 +4,7 @@ import { createCharacter, deriveStats, type Character } from "./character";
 import type { Creation } from "./creation";
 import { EYE, GANDALF, rollTest, type Rng } from "./dice";
 import { analyzeAttack, buildRoll, shadowReduction, woundSeverity } from "./rolls";
-import { applyOperation, type Operation } from "./operations";
+import { applyOperation, operationSchema, type Operation } from "./operations";
 
 const content = getCoreContent();
 
@@ -199,5 +199,23 @@ describe("rests and Fellowship Phase (p. 71, 119)", () => {
     const yule = op(c, { type: "fellowshipPhase", shadowRemoved: 0, yule: true }).character;
     expect(yule.state.hope).toBe(deriveStats(content, c).maxHope);
     expect(yule.skillPoints).toBe(5);
+  });
+});
+
+describe("official sheet fields", () => {
+  const uid = "11111111-2222-3333-4444-555555555555";
+  const portrait = `${uid}/${uid}-1760400000000.webp`;
+
+  it("stores Patron, war gear Notes and a portrait path, and clears the portrait", () => {
+    const c = op(make(), { type: "details", patch: { patron: "Bilbo Baggins", gearNotes: { bow: "Strung with Elven hair" }, portrait } }).character;
+    expect(c).toMatchObject({ patron: "Bilbo Baggins", gearNotes: { bow: "Strung with Elven hair" }, portrait });
+    expect(op(c, { type: "details", patch: { portrait: null } }).character.portrait).toBeUndefined();
+  });
+
+  it("rejects portrait paths outside the uid/character-timestamp pattern", () => {
+    for (const bad of ["../x.webp", `${uid}/${uid}-1.webp`, `${uid}/${uid}-1760400000000.png`, `${uid}/../${uid}-1760400000000.webp`]) {
+      expect(operationSchema.safeParse({ type: "details", patch: { portrait: bad } }).success).toBe(false);
+    }
+    expect(operationSchema.safeParse({ type: "details", patch: { portrait: `${uid}/${uid}-1760400000000.jpg` } }).success).toBe(true);
   });
 });

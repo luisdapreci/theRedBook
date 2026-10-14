@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { CoreContent } from "@/content/schemas";
 import { ATTRIBUTES, kinOf, SKILLS, STANDARDS_OF_LIVING, type SkillId } from "./constants";
-import { deriveStats, type Character } from "./character";
+import { deriveStats, gearNotesSchema, portraitPathSchema, type Character } from "./character";
 import { HEIR_MAX_RESERVE, HEIR_READY, weaponAllowed } from "./creation";
 import { awaken, CURSE_IDS, equippedFamous, magicalItemSchema, validateFamousItem, type FamousItem } from "./treasure";
 import { striderStartingEye } from "./strider";
@@ -91,6 +91,9 @@ export const operationSchema = z.discriminatedUnion("type", [
         notes: z.string().max(5000),
         travellingGear: z.string().max(2000),
         fellowshipFocus: z.string().max(80),
+        patron: z.string().max(80),
+        gearNotes: gearNotesSchema,
+        portrait: portraitPathSchema.nullable(),
         journeyRole: z.enum(["", "guide", "hunter", "look-out", "scout"]),
         usefulItems: z.array(z.object({ name: z.string().trim().min(1).max(80), skill: skillId })).max(12),
         striderMode: z.boolean(),
@@ -455,9 +458,10 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
       events.push({ code: "blackShadowOvercome" });
       break;
     case "details": {
-      const { age, ...rest } = op.patch;
+      const { age, portrait, ...rest } = op.patch;
       Object.assign(c, rest);
       if (age !== undefined) c.age = age ?? undefined;
+      if (portrait !== undefined) c.portrait = portrait ?? undefined;
       if (op.patch.striderMode !== undefined) {
         const features = c.distinctiveFeatures.filter((f) => f !== "strider");
         c.distinctiveFeatures = op.patch.striderMode ? [...features, "strider"] : features;

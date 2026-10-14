@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { LocaleSwitcher } from "./locale-switcher";
 import { HeaderBand } from "./ornaments";
 
-export async function AppHeader() {
+export async function AppHeader({ band = true }: { band?: boolean }) {
   const t = await getTranslations();
   return (
     <>
@@ -20,7 +20,7 @@ export async function AppHeader() {
           </form>
         </div>
       </header>
-      <HeaderBand />
+      {band && <HeaderBand />}
     </>
   );
 }

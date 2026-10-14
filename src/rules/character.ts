@@ -30,6 +30,12 @@ import { EVENT_SKILLS, EVENT_STATS, eventTn, majorEventSchema } from "./lifepath
 const skillId = z.enum(SKILLS as [SkillId, ...SkillId[]]);
 const count = z.number().int().min(0);
 
+export const gearNotesSchema = z
+  .record(z.string().max(60), z.string().max(120))
+  .refine((r) => Object.keys(r).length <= 24);
+/** `<uploader uid>/<character id>-<timestamp>.webp|jpg` */
+export const portraitPathSchema = z.string().regex(/^[0-9a-f-]{36}\/[0-9a-f-]{36}-\d{13}\.(webp|jpg)$/);
+
 export const CHARACTER_SCHEMA_VERSION = 1;
 
 /** Persisted character document (characters.data jsonb). Derived values are recomputed, not stored. */
@@ -97,6 +103,12 @@ export const characterSchema = z.object({
   notes: z.string().max(5000).default(""),
   travellingGear: z.string().max(2000).default(""),
   fellowshipFocus: z.string().max(80).default(""),
+  /** The sheet's Patron line when the hero isn't in a campaign with a chosen Patron. */
+  patron: z.string().max(80).default(""),
+  /** The sheet's war gear Notes column, keyed by weapon ref, "armour", "helm" or "shield". */
+  gearNotes: gearNotesSchema.default({}),
+  /** Storage path in the private portraits bucket. */
+  portrait: portraitPathSchema.optional(),
   journeyRole: z.enum(["", "guide", "hunter", "look-out", "scout"]).default(""),
   succumbed: z.boolean().default(false),
   magicalItems: z.array(magicalItemSchema).max(20).default([]),
@@ -358,6 +370,8 @@ export function createCharacter(content: CoreContent, creation: Creation, heir?:
     notes: "",
     travellingGear: "",
     fellowshipFocus: "",
+    patron: "",
+    gearNotes: {},
     journeyRole: "",
     succumbed: false,
     magicalItems: [],
