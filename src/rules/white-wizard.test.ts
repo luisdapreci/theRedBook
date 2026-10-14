@@ -6,6 +6,8 @@ import type { Creation } from "./creation";
 import { buildRoll } from "./rolls";
 import { applyOperation, type Operation } from "./operations";
 import { huntThreshold, sarumanWard } from "./eye";
+import { encounterSchema, newFoe } from "./combat";
+import { fellAbilitySchema, resolveFellAbility } from "./fell-abilities";
 
 // Hands of the White Wizard: Saruman as Patron and his Shadow, adversaries, tables and the Black Shadow.
 const content = getCoreContent();
@@ -77,6 +79,39 @@ describe("Saruman as Patron", () => {
 });
 
 describe("The Black Breath and the Black Shadow", () => {
+  it("opening Black Breath applies once for the group and cannot be activated in later rounds", () => {
+    const instanceId = "00000000-0000-4000-8000-000000000001";
+    const heroId = "00000000-0000-4000-8000-000000000002";
+    const wraith = content.adversaries.find((entry) => entry.id === "ringwraith")!;
+    const encounter = encounterSchema.parse({ instanceId, round: 1, foes: [newFoe(wraith, "firstwraith"), newFoe(wraith, "secondwraith")] });
+    const action = fellAbilitySchema.parse({ instanceId, round: 1, foeUid: "firstwraith", abilityId: "black-breath" });
+    const applied = resolveFellAbility(content, { [heroId]: make() }, encounter, action);
+    if ("error" in applied) throw new Error(applied.error);
+    expect(applied.encounter.foes[0].hate).toBe(wraith.hate);
+    expect(resolveFellAbility(content, { [heroId]: make() }, applied.encounter, { ...action, foeUid: "secondwraith" })).toHaveProperty("error", "notAllowed");
+    expect(resolveFellAbility(content, { [heroId]: make() }, { ...encounter, round: 2 }, { ...action, round: 2 })).toHaveProperty("error", "notAllowed");
+  });
+
+  it("queues and pays for Deadly Voice once per round and cancels it atomically", () => {
+    const instanceId = "00000000-0000-4000-8000-000000000001";
+    const heroId = "00000000-0000-4000-8000-000000000002";
+    const wraith = content.adversaries.find((entry) => entry.id === "ringwraith")!;
+    const encounter = encounterSchema.parse({ instanceId, round: 1, foes: [newFoe(wraith, "wraith")] });
+    const hero = make();
+    const action = fellAbilitySchema.parse({ instanceId, round: 1, foeUid: "wraith", abilityId: "deadly-voice" });
+    const result = resolveFellAbility(content, { [heroId]: hero }, encounter, action);
+    if ("error" in result) throw new Error(result.error);
+    expect(result.encounter.foes[0].hate).toBe(wraith.hate - 1);
+    expect(result.heroes[heroId].state.pending[0]).toMatchObject({ deadlyVoice: true, points: 2 });
+    expect(resolveFellAbility(content, { [heroId]: result.heroes[heroId] }, result.encounter, action)).toHaveProperty("error", "notAllowed");
+    hero.virtues.push({ id: "might-of-the-firstborn" });
+    const cancelled = resolveFellAbility(content, { [heroId]: hero }, encounter, { ...action, cancelBy: heroId });
+    if ("error" in cancelled) throw new Error(cancelled.error);
+    expect(cancelled.heroes[heroId].state.hope).toBe(hero.state.hope - 1);
+    expect(cancelled.heroes[heroId].state.pending).toEqual([]);
+    expect(cancelled.encounter.foes[0].hate).toBe(wraith.hate - 1);
+  });
+
   it("Deadly Voice daunts Miserable successes and gives failed Miserable tests the Black Breath consequences", () => {
     const test = { ...blackBreath, points: 2, onFail: "daunted" as const, blackBreath: false, deadlyVoice: true };
     const hero = make();

@@ -248,7 +248,7 @@
     "attacks": [{ "name": "Wizard's Staff", "rating": 4, "damage": 4, "injury": 14, "special": ["knockback"] }],
     "abilities": [
       { "id": "mind-of-metal", "name": "A Mind of Metal and Wheels", "text": "Not affected by the Intimidate Foe combat task." },
-      { "id": "combat-sorcerer", "name": "Combat Sorcerer", "text": "Once per round, can cast a Dreadful Spell in place of an attack, without spending Hate." },
+      { "id": "combat-sorcerer", "name": "Combat Sorcerer", "value": "once-per-round", "text": "Once per round, can cast a Dreadful Spell in place of an attack, without spending Hate." },
       { "id": "cunning-mind", "name": "Cunning Mind", "text": "Inside Orthanc he cannot be surprised and all his rolls are Favoured." },
       { "id": "devilry-of-saruman", "name": "Devilry of Saruman", "text": "Once per round, spend 1 Hate: a grievous Endurance loss from fire to one hero engaged with him, severe to all other heroes in close combat (or Rearward). Those who lose Endurance catch fire: a moderate loss at the end of each round until they spend a main action putting it out." },
       { "id": "voice-of-saruman", "name": "Dreadful Spells: The Voice of Saruman", "text": "Once per round, spend 1 Hate: every hero who hears him gains 4 Shadow points (Sorcery), the WISDOM roll Ill-favoured. Those who fail or are Miserable are enthralled and cannot attack him until they lose Endurance; those who fail and are Miserable must also attack a companion. A successful AWE or PERSUADE (main action) breaks the spell.", "shadow": { "points": 4, "source": "sorcery", "targets": "all", "illFavoured": "always" } },

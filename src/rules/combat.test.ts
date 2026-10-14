@@ -4,9 +4,9 @@ import { createCharacter, deriveStats, type Character } from "./character";
 import type { Creation } from "./creation";
 import { EYE, GANDALF, rollTest, type Rng } from "./dice";
 import { buildRoll, analyzeAttack } from "./rolls";
-import { foeActionSchema, heroAttackSchema, heroProtectionSchema, resolveFoeAction, resolveHeroAttack, resolveHeroProtection } from "./combat-actions";
+import { foeActionSchema, heroAttackSchema, heroProtectionSchema, heroTaskSchema, resolveFoeAction, resolveHeroAttack, resolveHeroProtection, resolveHeroTask } from "./combat-actions";
 import { campaignStateSchema } from "@/lib/campaign";
-import { famousItemSchema } from "./treasure";
+import { famousItemSchema, luminescenceGuards } from "./treasure";
 import { applyOperation, type Operation } from "./operations";
 import {
   analyzeFoeAttack,
@@ -68,6 +68,53 @@ const act = (e: Encounter, a: EncounterAction) => {
 };
 
 describe("hero attacks in combat (p. 96, 102-103)", () => {
+  it("limits main tasks, preserves Royalty Revealed's secondary action, and validates Battle beneficiaries", () => {
+    const characterId = "00000000-0000-4000-8000-000000000001";
+    const companionId = "00000000-0000-4000-8000-000000000003";
+    const instanceId = "00000000-0000-4000-8000-000000000002";
+    const hero = make();
+    hero.state.stance = "open";
+    hero.virtues.push({ id: "royalty-revealed" });
+    const choices = { tn: 1 };
+    const options = buildRoll(content, hero, { kind: "skill", skill: "enhearten", task: "rally" }, choices).options;
+    const dice = rollTest(options, () => 0.99);
+    const action = heroTaskSchema.parse({ characterId, instanceId, round: 1, task: "rally", royalty: true, choices, label: "Royalty", dice: { options, featDice: dice.featDice, successDice: dice.successDice } });
+    const encounter = enc({ instanceId, round: 1 });
+    const result = resolveHeroTask(content, { [characterId]: hero }, encounter, campaignStateSchema.parse({}), action);
+    if ("error" in result) throw new Error(result.error);
+    expect(result.encounter.mainActions).toEqual([]);
+    expect(result.encounter.inspired).toBe(2);
+    expect(resolveHeroTask(content, { [characterId]: result.character }, result.encounter, campaignStateSchema.parse({}), action)).toHaveProperty("error", "notAllowed");
+    hero.skills.battle = 1;
+    const battleOptions = buildRoll(content, hero, { kind: "skill", skill: "battle", task: "battle" }, choices).options;
+    const battleDice = rollTest(battleOptions, () => 0.99);
+    const battle = heroTaskSchema.parse({ ...action, task: "battle", royalty: false, battle: { effect: "advantage", targets: [characterId, companionId] }, dice: { options: battleOptions, featDice: battleDice.featDice, successDice: battleDice.successDice } });
+    const prepared = resolveHeroTask(content, { [characterId]: hero, [companionId]: make() }, encounter, campaignStateSchema.parse({}), battle);
+    if ("error" in prepared) throw new Error(prepared.error);
+    expect(prepared.encounter.battleAttack).toEqual({ [characterId]: "advantage", [companionId]: "advantage" });
+    expect(prepared.encounter.mainActions).toContain(characterId);
+    expect(resolveHeroTask(content, { [characterId]: prepared.character, [companionId]: make() }, prepared.encounter, campaignStateSchema.parse({}), battle)).toHaveProperty("error", "notAllowed");
+  });
+
+  it("prepares task payment and effects together and rejects the wrong stance", () => {
+    const characterId = "00000000-0000-4000-8000-000000000001";
+    const instanceId = "00000000-0000-4000-8000-000000000002";
+    const hero = make();
+    hero.state.stance = "open";
+    const choices = { spendHope: true, tn: 1 };
+    const options = buildRoll(content, hero, { kind: "skill", skill: "enhearten", task: "rally" }, choices).options;
+    const dice = rollTest(options, () => 0.6);
+    const action = heroTaskSchema.parse({ characterId, instanceId, round: 1, task: "rally", label: "Rally", choices,
+      dice: { options, featDice: dice.featDice, successDice: dice.successDice } });
+    const encounter = enc({ instanceId, round: 1 });
+    const result = resolveHeroTask(content, { [characterId]: hero }, encounter, campaignStateSchema.parse({}), action);
+    if ("error" in result) throw new Error(result.error);
+    expect(result.character.state.hope).toBe(hero.state.hope - 1);
+    expect(result.encounter.rally?.round).toBe(2);
+    expect(hero.state.hope).toBe(deriveStats(content, hero).maxHope);
+    expect(resolveHeroTask(content, { [characterId]: { ...hero, state: { ...hero.state, stance: "forward" } } }, encounter, campaignStateSchema.parse({}), action)).toHaveProperty("error", "notAllowed");
+  });
+
   it("resolves shared Special Damage costs and resource spending together", () => {
     const character = make({ weapons: ["short-sword"], shield: "buckler" });
     const characterId = "00000000-0000-4000-8000-000000000001";
@@ -243,6 +290,76 @@ describe("enchanted combat effects", () => {
     if ("error" in result) throw new Error(result.error);
     return result.encounter.foes[0];
   };
+
+  const resolve = (hero: Character, encounter: Encounter, targetUid: string, special = {}, cleaving = false, face = GANDALF) => {
+    const foe = encounter.foes.find((entry) => entry.uid === targetUid)!;
+    const definition = adv(foe.adversaryId);
+    const choices = { tn: 1 };
+    const request = { kind: "attack" as const, weaponId: "famous:auditweapon", parry: definition.parry, targetMight: definition.might,
+      engagedBy: engagedBy(encounter, characterId), rallied: rallied(encounter, hero.state.stance), snakeLike: foe.snakeLike, round: encounter.round, battle: encounter.battleAttack[characterId] };
+    const options = buildRoll(content, hero, request, choices).options;
+    const dice = rollTest(options, fixed([face], Array(options.rating).fill(6)));
+    const input = heroAttackSchema.parse({ characterId, instanceId, round: encounter.round, targetUid, weaponId: request.weaponId, choices, special, cleaving,
+      label: "Attack", dice: { options, featDice: dice.featDice, successDice: dice.successDice } });
+    return resolveHeroAttack(content, hero, encounter, campaignStateSchema.parse({}), input);
+  };
+
+  it("grants one same-round Cleaving follow-up after a confirmed kill, not an Endurance knockout", () => {
+    const hero = enchantedHero(["cleaving"], "short-sword");
+    const soldier = adv("orc-soldier");
+    const encounter = enc({ instanceId, round: 1, foes: ["firstfoe", "secondfoe"].map((uid) => ({ ...newFoe(soldier, uid), engaged: [characterId] })) });
+    const first = resolve(hero, encounter, "firstfoe");
+    if ("error" in first) throw new Error(first.error);
+    expect(first.encounter.cleaving[characterId]).toBeUndefined();
+    const killed = act(first.encounter, { type: "foeProtection", uid: "firstfoe", index: 0, passed: false }).encounter;
+    expect(killed.cleaving[characterId]).toMatchObject({ weaponId: "famous:auditweapon", defeated: "firstfoe", round: 1 });
+    expect(resolve(first.character, killed, "secondfoe")).toHaveProperty("error", "notAllowed");
+    const follow = resolve(first.character, killed, "secondfoe", {}, true);
+    if ("error" in follow) throw new Error(follow.error);
+    expect(follow.encounter.cleaving[characterId]).toBeUndefined();
+    expect(resolve(follow.character, follow.encounter, "secondfoe", {}, true)).toHaveProperty("error", "notAllowed");
+    expect(act(killed, { type: "nextRound" }).encounter.cleaving).toEqual({});
+  });
+
+  it("Hammering knocks down a surviving foe and standing costs one main action", () => {
+    const hero = enchantedHero(["hammering"], "short-sword");
+    hero.attributes.strength = 10;
+    hero.proficiencies.swords = 2;
+    const troll = adv("stone-troll-chief");
+    const encounter = enc({ instanceId, round: 1, foes: [newFoe(troll, "troll")] });
+    const hit = resolve(hero, encounter, "troll", { heavy: 2 }, false, 8);
+    if ("error" in hit) throw new Error(hit.error);
+    expect(hit.encounter.foes[0].knockedDown).toBe(true);
+    const stood = act(hit.encounter, { type: "standUp", uid: "troll" }).encounter;
+    expect(stood.foes[0]).toMatchObject({ knockedDown: false, attacksUsed: 1 });
+    expect(applyEncounterAction(content, stood, { type: "standUp", uid: "troll" })).toHaveProperty("error", "notAllowed");
+  });
+
+  it("Hollow Steel grants one extra opening volley even when none are allowed, except when surprised", () => {
+    const hero = enchantedHero(["hollow-steel"]);
+    const item = hero.magicalItems[0];
+    if (item.kind === "famous") item.craftsmanship = "numenorean";
+    const encounter = enc({ instanceId, round: 0, volleys: 0, foes: [newFoe(enemy, "chief")] });
+    const shot = resolve(hero, encounter, "chief");
+    if ("error" in shot) throw new Error(shot.error);
+    expect(shot.encounter.volleysUsed[characterId]).toBe(1);
+    expect(resolve(shot.character, shot.encounter, "chief")).toHaveProperty("error", "notAllowed");
+    expect(resolve(hero, { ...encounter, heroesSurprised: true }, "chief")).toHaveProperty("error", "notAllowed");
+  });
+
+  it("Luminescence protects the company only while an active matching Bane weapon is carried", () => {
+    const hero = enchantedHero(["luminescence"], "short-sword");
+    const item = hero.magicalItems[0];
+    if (item.kind !== "famous") throw new Error("Famous weapon expected");
+    item.craftsmanship = "elven";
+    item.banes = ["orcs"];
+    expect(luminescenceGuards(content, [hero], [enemy])).toBe(true);
+    expect(luminescenceGuards(content, [hero], [adv("wild-wolf")])).toBe(false);
+    item.banes = ["spiders"];
+    expect(luminescenceGuards(content, [hero], [adv("large-spider")])).toBe(true);
+    item.equipped = false;
+    expect(luminescenceGuards(content, [hero], [adv("large-spider")])).toBe(false);
+  });
 
   it("applies Biting Dart and Gleam of Terror Hate loss", () => {
     expect(attack(enchantedHero(["biting-dart"]), false).hate).toBe(enemy.hate - 1);

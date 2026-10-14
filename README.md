@@ -47,6 +47,14 @@ The combat RPC checks campaign membership, player ownership of hero changes, rec
 
 Run `npx vitest run src/rules/combat.test.ts src/app/campaigns/transactions.test.ts src/components/characters/sheet.interaction.test.tsx` for the focused combat checks, including a complete round, role enforcement, failed log writes, concurrent character changes, and idempotent retries.
 
+## Tasks and Abilities
+
+Combat tasks and supported Fell Ability activations now use the combat transaction RPC, including resource costs, target effects, activation counters, cancellation, and logging. Task failures must be resolved too. Main-action, secondary-action, Might, and opening-volley counters constrain repeat use; the controls expose spell-for-attack substitutions and enemy recovery from Hammering.
+
+Apply [supabase/migrations/20261019000000_flame_of_hope.sql](supabase/migrations/20261019000000_flame_of_hope.sql) before deploying this batch. Flame of Hope uses a narrowly authorized wrapper around the combat transaction: it permits only bounded companion Endurance recovery and rolls that recovery back with the rest of the action. It does not permit arbitrary companion edits.
+
+Cleaving grants a same-round, same-weapon follow-up after a recorded kill from failed Protection, not merely a zero-Endurance knockout. Hollow Steel adds one opening volley, including when the Loremaster allows none, but not when the heroes are surprised. Luminescence prevents recorded Bane-creature ambushes; location, range, visibility, and unidentified creatures still require Loremaster judgment. Continuing fire/smoke consequences are not fully automated.
+
 ## Content
 
 `source/` holds the purchased PDFs and is git-ignored. Extracted game data goes to `content/` after manual review; drafts in `content/_drafts/` are git-ignored.

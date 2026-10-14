@@ -52,6 +52,7 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
   const engagedFoes = foes.filter((f) => f.engaged.includes(characterId));
   const target = foes.find((f) => f.uid === targetUid) ?? engagedFoes[0] ?? (enc ? foes[0] : undefined);
   const targetAdv = target ? content.adversaries.find((a) => a.id === target.adversaryId) : undefined;
+  const cleaving = Boolean(target && enc?.cleaving[characterId]?.weaponId === weaponId && enc.cleaving[characterId].round === enc.round && enc.cleaving[characterId].defeated !== target.uid && target.engaged.includes(characterId));
   const has = (id: string) => character.virtues.some((v) => v.id === id);
   const companyInspired = Boolean(enc && enc.inspired === enc.round);
   const situation = enc
@@ -77,12 +78,12 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
   });
   const companions = party.filter((p) => p.id !== characterId);
 
-  const openTask = (task: CombatTask) => {
+  const openTask = (task: CombatTask, royalty = false) => {
     // Gain Ground uses ATHLETICS or SCAN: take the better one.
     const skill = task === "gainGround" && character.skills.scan > character.skills.athletics ? "scan" : TASK_SKILL[task];
     openRoll({
       request: { kind: "skill", skill, task },
-      purpose: { kind: "task", task, targetId: task === "protect" ? protectId || companions[0]?.id : undefined, foeUid: task === "riddle" || task === "waver" ? target?.uid : undefined },
+      purpose: { kind: "task", task, royalty, weaponId, targetId: task === "protect" ? protectId || companions[0]?.id : undefined, foeUid: task === "riddle" || task === "waver" ? target?.uid : undefined },
       label: t(`tasks.names.${task}`),
       defaults: situation,
     });
@@ -199,6 +200,7 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
         <button
           type="button"
           className={primary}
+          disabled={busy || Boolean(enc && enc.round > 0 && enc.mainActions.includes(characterId) && !cleaving)}
           onClick={() =>
             openRoll({
               request: {
@@ -210,8 +212,10 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
                 bane,
                 engagedBy: engagedBy(enc, characterId),
                 rallied: rallied(enc, stance),
-                snakeLike: target?.snakeLike,
+                snakeLike: target?.snakeLike || Boolean(targetAdv && hasAbility(targetAdv, "wind-like-speed")),
                 round: enc?.round,
+                battle: enc?.battleAttack[characterId],
+                cleaving,
               },
               purpose: { kind: "plain" },
               label: t("combat.attackWith", { weapon: label(weaponId) }) + (target ? ` → ${target.name}` : ""),
@@ -220,7 +224,7 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
             })
           }
         >
-          {t("combat.attack")}
+          {t(cleaving ? "combat.cleaving" : "combat.attack")}
         </button>
       </div>
       {character.state.attackBonus > 0 && <p className="mt-1 text-xs text-blood">{t("combat.prepared", { dice: character.state.attackBonus })}</p>}
@@ -236,11 +240,7 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
             type="button"
             className={btn}
             disabled={busy}
-            onClick={() => {
-              run({ type: "useVirtue", id: "royalty-revealed" });
-              onEncounter({ type: "royalty" });
-              openTask("rally");
-            }}
+            onClick={() => openTask("rally", true)}
           >
             {t("virtues.royaltyButton")}
           </button>

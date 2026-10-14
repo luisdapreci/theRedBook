@@ -49,6 +49,8 @@ export const taskDice = (r: RollResult) => (r.passed ? 1 + r.icons : 0);
 
 // ---- Adversaries ----
 
+const cleavingSource = z.object({ characterId: z.string(), weaponId: z.string(), round: z.number().int() });
+
 export const foeSchema = z.object({
   uid: z.string().regex(/^[a-z0-9]{4,16}$/),
   adversaryId: z.string(),
@@ -64,13 +66,16 @@ export const foeSchema = z.object({
   /** Intimidated: Weary on all combat rolls this round (errata p. 102). */
   weary: z.boolean().default(false),
   pushed: z.boolean().optional(),
+  knockedDown: z.boolean().optional(),
   /** Hate or Resolve spent this round; at most its Might (errata p. 143). */
   spent: z.number().int().min(0).max(99).default(0),
+  attacksUsed: z.number().int().min(0).max(20).optional(),
+  abilityUses: z.record(z.string(), z.number().int().min(0)).optional(),
   /** Snake-like Speed readied: the next attack against it is Ill-favoured. */
   snakeLike: z.boolean().default(false),
   /** Piercing Blows awaiting a Protection roll; `toughness` marks Hideous Toughness, `illFavoured` Fierce Shot. */
   protection: z
-    .array(z.object({ injury: z.number().int().min(1).max(40), toughness: z.boolean().default(false), illFavoured: z.boolean().default(false), undeadBane: z.boolean().optional() }))
+    .array(z.object({ injury: z.number().int().min(1).max(40), toughness: z.boolean().default(false), illFavoured: z.boolean().default(false), undeadBane: z.boolean().optional(), cleaving: cleavingSource.optional() }))
     .max(10)
     .default([]),
   notes: z.string().max(500).default(""),
@@ -96,8 +101,17 @@ export const encounterSchema = z.object({
   /** Advantage (+) or complication (−) dice for the heroes' rolls (p. 101-102). */
   modifier: z.number().int().min(-2).max(2).default(0),
   rally: z.object({ round: z.number().int(), stances: z.array(z.enum(STANCES)) }).nullable().default(null),
-  protect: z.array(z.object({ characterId: z.string(), dice: z.number().int().min(1).max(6) })).max(12).default([]),
+  protect: z.array(z.object({ characterId: z.string(), dice: z.number().int().min(1).max(41) })).max(12).default([]),
   fendOff: z.record(z.string(), z.number().int().min(0).max(60)).default({}),
+  battleAttack: z.record(z.string(), z.enum(["advantage", "remove"])).default({}),
+  battleDefence: z.array(z.string()).max(30).default([]),
+  openingAbilities: z.array(z.string()).max(40).default([]),
+  mainActions: z.array(z.string()).max(30).default([]),
+  secondaryTasks: z.record(z.string(), z.array(z.string())).default({}),
+  cleaving: z.record(z.string(), cleavingSource.extend({ defeated: z.string() })).default({}),
+  volleys: z.number().int().min(0).max(10).default(1),
+  volleysUsed: z.record(z.string(), z.number().int().min(0).max(11)).default({}),
+  heroesSurprised: z.boolean().default(false),
   foes: z.array(foeSchema).max(30).default([]),
 });
 export type Encounter = z.infer<typeof encounterSchema>;
@@ -138,7 +152,7 @@ export function foeAttackRoll(
   foe: Foe,
   attack: AdversaryAttack,
   target: { characterId: string; character: Character; derived: Derived; runeShield: boolean },
-  encounter: Pick<Encounter, "round" | "light" | "protect"> & { cramped?: boolean; surprised?: boolean; forest?: boolean; hounds?: string[]; fendOff?: Record<string, number> },
+  encounter: Pick<Encounter, "round" | "light" | "protect"> & { cramped?: boolean; surprised?: boolean; forest?: boolean; hounds?: string[]; fendOff?: Record<string, number>; battleDefence?: string[] },
   opt: FoeAttackOptions = {},
 ): FoeAttackRoll {
   const notes: FoeAttackRoll["notes"] = [];
@@ -165,7 +179,7 @@ export function foeAttackRoll(
     notes.push({ code: "foe.woodGoer" });
   }
   let bonus = opt.bonusDice ?? 0;
-  let penalty = (opt.penaltyDice ?? 0) + (foe.pushed ? 1 : 0);
+  let penalty = (opt.penaltyDice ?? 0) + (foe.pushed ? 1 : 0) + (encounter.battleDefence?.includes(target.characterId) ? 1 : 0);
   let hateCost = 0;
 
   // p. 96: Forward heroes are easier to hit in close combat, Defensive ones harder; Rearward only by ranged attacks.
@@ -283,14 +297,14 @@ export function damageFoe(
   damage: number,
   injury: number | null,
   illFavoured = false,
-  context: { weaponInjury?: number | null; source?: "ordinary" | "magical" | "fire"; undeadBane?: boolean } = {},
+  context: { weaponInjury?: number | null; source?: "ordinary" | "magical" | "fire"; undeadBane?: boolean; cleaving?: z.infer<typeof cleavingSource> } = {},
 ): { foe: Foe; events: string[]; error?: string } {
   const next = structuredClone(foe);
   const events: string[] = [];
   if (next.out) return { foe: next, events };
   const dwimmerlaik = hasAbility(adv, "dwimmerlaik");
   if (dwimmerlaik && (!context.source || context.source === "ordinary")) return { foe: next, events: ["unaffected"] };
-  const bane = context.undeadBane ? { undeadBane: true } : {};
+  const bane = { ...(context.undeadBane ? { undeadBane: true } : {}), ...(context.cleaving ? { cleaving: context.cleaving } : {}) };
   if (next.endurance - damage <= 0 && (hasAbility(adv, "hideous-toughness") || dwimmerlaik)) {
     const weaponInjury = injury ?? context.weaponInjury;
     if (!weaponInjury) return { foe: next, events, error: "invalid" };
@@ -363,7 +377,7 @@ export const encounterActionSchema = z.discriminatedUnion("type", [
     uid: z.string(),
     patch: foeSchema.pick({ name: true, endurance: true, hate: true, wounds: true, out: true, engaged: true, weary: true, snakeLike: true, notes: true }).partial(),
   }),
-  z.object({ type: z.literal("settings"), patch: encounterSchema.pick({ name: true, light: true, modifier: true, cramped: true, surprised: true, forest: true }).partial() }),
+  z.object({ type: z.literal("settings"), patch: encounterSchema.pick({ name: true, light: true, modifier: true, cramped: true, surprised: true, forest: true, volleys: true, heroesSurprised: true }).partial() }),
   z.object({ type: z.literal("nextRound") }),
   z.object({ type: z.literal("hound"), characterId: z.string() }),
   z.object({ type: z.literal("foeProtection"), uid: z.string(), index: z.number().int().min(0), passed: z.boolean() }),
@@ -380,6 +394,7 @@ export const encounterActionSchema = z.discriminatedUnion("type", [
     weaponInjury: z.number().int().min(1).max(40).nullable().optional(),
     source: z.enum(["ordinary", "magical", "fire"]).default("ordinary"),
     undeadBane: z.boolean().default(false),
+    cleaving: cleavingSource.optional(),
     /** Fierce Shot (p. 81): the foe's Protection roll is Ill-favoured. */
     illFavoured: z.boolean().default(false),
     /** Gleam of Wrath (p. 85): Hate or Resolve lost. */
@@ -390,15 +405,16 @@ export const encounterActionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("royalty") }),
   z.object({ type: z.literal("intimidate"), icons: z.number().int().min(0).max(12), magical: z.boolean().default(false) }),
   z.object({ type: z.literal("rally"), icons: z.number().int().min(0).max(12) }),
-  z.object({ type: z.literal("protect"), characterId: z.string(), dice: z.number().int().min(1).max(6) }),
+  z.object({ type: z.literal("protect"), characterId: z.string(), dice: z.number().int().min(1).max(41) }),
   z.object({ type: z.literal("riddle"), uid: z.string(), points: z.number().int().min(1).max(12) }),
   z.object({ type: z.literal("consumeProtect"), characterId: z.string() }),
   z.object({ type: z.literal("consumeSnakeLike"), uid: z.string() }),
   z.object({ type: z.literal("specialDamage"), characterId: z.string(), parry: z.number().int().min(0).max(60), pushed: z.array(z.string()).max(20) }),
+  z.object({ type: z.literal("standUp"), uid: z.string() }),
 ]);
 /** What callers build; optional fields get their schema defaults inside the reducer. */
 export type EncounterAction = z.input<typeof encounterActionSchema>;
-export const LM_ACTIONS = new Set(["addFoes", "removeFoe", "setFoe", "settings", "nextRound", "hound", "foeProtection", "deathless", "yell", "spendHate", "specialDamage"]);
+export const LM_ACTIONS = new Set(["addFoes", "removeFoe", "setFoe", "settings", "nextRound", "hound", "foeProtection", "deathless", "yell", "spendHate", "specialDamage", "standUp"]);
 
 export type EncounterEvent = { code: string; params?: Record<string, string | number> };
 export type EncounterResult = { encounter: Encounter; events: EncounterEvent[] } | { error: string };
@@ -450,12 +466,16 @@ export function applyEncounterAction(content: CoreContent, input: Encounter, raw
       enc.protect = [];
       enc.hounds = [];
       enc.fendOff = {};
+      enc.mainActions = [];
+      enc.secondaryTasks = {};
+      enc.cleaving = {};
       for (const foe of enc.foes) {
         foe.weary = false;
         foe.pushed = false;
         foe.roundHate = foe.hate;
         foe.snakeLike = false;
         foe.spent = 0;
+        foe.attacksUsed = 0;
         const adv = adversaryOf(foe);
         // Craven (Orc Soldier): flees at zero Hate if unengaged.
         if (adv && !foe.out && foe.hate === 0 && foe.engaged.length === 0 && hasAbility(adv, "craven-flee")) {
@@ -468,7 +488,9 @@ export function applyEncounterAction(content: CoreContent, input: Encounter, raw
     }
     case "foeProtection": {
       const r = withFoe(action.uid, (adv, foe) => {
+        const source = foe.protection[action.index]?.cleaving;
         const out = resolveFoeProtection(adv, foe, action.index, action.passed);
+        if (source && !foe.out && out.foe.out && out.foe.wounds >= adv.might && source.round === enc.round) enc.cleaving[source.characterId] = { ...source, defeated: foe.uid };
         replace(out.foe);
         events.push(...out.events.map((code) => ({ code, params: { name: foe.name } })));
       });
@@ -568,6 +590,15 @@ export function applyEncounterAction(content: CoreContent, input: Encounter, raw
         events.push({ code: "riddled", params: { name: foe.name, points: action.points } });
       });
       if (r) return r;
+      break;
+    }
+    case "standUp": {
+      const error = withFoe(action.uid, (adversary, foe) => {
+        if (foe.out || !foe.knockedDown || (foe.attacksUsed ?? 0) >= adversary.might) return { error: "notAllowed" };
+        foe.knockedDown = false;
+        foe.attacksUsed = (foe.attacksUsed ?? 0) + 1;
+      });
+      if (error) return error;
       break;
     }
     case "specialDamage":

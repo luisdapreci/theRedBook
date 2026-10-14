@@ -15,7 +15,7 @@ import { FavouredMark } from "@/components/ui/favoured-mark";
 import type { Operation } from "@/rules/operations";
 import { virtueUsesLeft } from "@/rules/virtues";
 import { createActionRequest } from "@/lib/action-request";
-import type { HeroAttack, HeroProtection, SpecialDamage } from "@/rules/combat-actions";
+import type { HeroAttack, HeroProtection, HeroTask, SpecialDamage } from "@/rules/combat-actions";
 
 export type RollPurpose =
   | { kind: "plain" }
@@ -24,7 +24,7 @@ export type RollPurpose =
   | { kind: "saveDying" }
   | { kind: "arrival"; herbal?: boolean }
   | { kind: "pending"; index: number; test: PendingTest }
-  | { kind: "task"; task: CombatTask; targetId?: string; foeUid?: string }
+  | { kind: "task"; task: CombatTask; targetId?: string; foeUid?: string; royalty?: boolean; weaponId?: string }
   | { kind: "curePoison" }
   | { kind: "activity"; step: ActivityStep };
 
@@ -60,12 +60,13 @@ type Props = {
   patrons?: { list: Patron[]; pool: number; spend: (points: number) => void; voiceSkills?: string[] };
   /** Share a short note about this roll (e.g. Special Successes) with the Company. */
   onAnnounce?: (label: string, note: string) => void;
-  combat?: { campaignId: string; characterId: string; encounter: Encounter };
+  combat?: { campaignId: string; characterId: string; encounter: Encounter; companions?: { id: string; name: string }[] };
   onCommitAttack?: (campaignId: string, attack: HeroAttack, requestId: string) => Promise<{ ok: boolean; error?: string }>;
   onCommitProtection?: (campaignId: string, protection: HeroProtection, requestId: string) => Promise<{ ok: boolean; error?: string }>;
+  onCommitTask?: (campaignId: string, task: HeroTask, requestId: string) => Promise<{ ok: boolean; error?: string }>;
 };
 
-export function RollDialog({ intent, character, content, onClose, onRolled, onOperation, onWound, onEye, onEncounter, onActivity, patrons, onAnnounce, combat: combatContext, onCommitAttack, onCommitProtection }: Props) {
+export function RollDialog({ intent, character, content, onClose, onRolled, onOperation, onWound, onEye, onEncounter, onActivity, patrons, onAnnounce, combat: combatContext, onCommitAttack, onCommitProtection, onCommitTask }: Props) {
   const t = useTranslations("sheet");
   const td = useTranslations("dice");
   const locale = useLocale();
@@ -79,10 +80,14 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
   const dialogRef = useRef<HTMLDivElement>(null);
   const request = useRef(createActionRequest());
   const submitted = useRef<HeroAttack | null>(null);
+  const submittedTask = useRef<HeroTask | null>(null);
+  const [battleEffect, setBattleEffect] = useState<"advantage" | "remove" | "defence">("advantage");
+  const [battleCompanions, setBattleCompanions] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const protectionTransaction = Boolean(combatContext && onCommitProtection && intent.request.kind === "protection" && intent.purpose.kind === "pending");
-  const transactional = protectionTransaction || Boolean(combatContext && intent.target && intent.request.kind === "attack" && onCommitAttack);
+  const taskTransaction = Boolean(combatContext && onCommitTask && intent.purpose.kind === "task");
+  const transactional = taskTransaction || protectionTransaction || Boolean(combatContext && intent.target && intent.request.kind === "attack" && onCommitAttack);
 
   const built = useMemo(() => buildRoll(content, character, intent.request, choices), [content, character, intent.request, choices]);
   const set = (patch: Partial<RollChoices>) => setChoices((c) => ({ ...c, ...patch }));
@@ -97,8 +102,10 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
   }, [onClose]);
 
   const roll = () => {
-    if (built.hopeCost > hopeLeft || saving || (transactional && rolled && !applied)) return;
+    if (built.hopeCost > hopeLeft || saving || (transactional && rolled)) return;
     submitted.current = null;
+    submittedTask.current = null;
+    setBattleCompanions([]);
     const r = rollTest(built.options);
     counter.current += 1;
     setRolled({ id: counter.current, options: built.options, result: r, choices: { ...choices }, context: transactional ? combatContext : undefined, rerolls: [], pending: structuredClone(character.state.pending) });
@@ -148,7 +155,23 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
   const attack = intent.request.kind === "attack" ? intent.request : null;
   const outcome = attack && result ? analyzeAttack(content, character, attack.weaponId, Boolean(attack.twoHanded), result, Boolean(attack.bane)) : null;
   const usefulItems = built.usefulItems;
-  const combat = intent.request.kind === "attack" || intent.request.kind === "protection";
+  const combat = intent.request.kind === "attack" || intent.request.kind === "protection" || intent.purpose.kind === "task";
+  const commitTask = async () => {
+    if (!rolled?.context || intent.purpose.kind !== "task" || !onCommitTask || saving) return;
+    const context = rolled.context;
+    const input: HeroTask = { characterId: context.characterId, instanceId: context.encounter.instanceId!, round: context.encounter.round,
+      task: intent.purpose.task, targetId: intent.purpose.targetId, foeUid: intent.purpose.foeUid, royalty: Boolean(intent.purpose.royalty), weaponId: intent.purpose.weaponId,
+      battle: intent.purpose.task === "battle" ? { effect: battleEffect, targets: [context.characterId, ...battleCompanions] } : undefined,
+      choices: rolled.choices, rerolls: rolled.rerolls, label: intent.label.slice(0, 120),
+      dice: { options: rolled.options, featDice: rolled.result.featDice, successDice: rolled.result.successDice } };
+    setSaving(true);
+    const submission = submittedTask.current ?? input;
+    submittedTask.current = submission;
+    const response = await request.current.run({ campaignId: context.campaignId, task: submission }, (requestId) => onCommitTask(context.campaignId, submission, requestId));
+    setSaving(false);
+    setSaveError(!response.ok);
+    if (response.ok) setApplied(true);
+  };
   const commitProtection = async () => {
     if (!rolled?.context || intent.purpose.kind !== "pending" || !onCommitProtection || saving) return;
     const context = rolled.context;
@@ -167,6 +190,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
     const input: HeroAttack = {
       characterId: context.characterId, instanceId: context.encounter.instanceId!, round: context.encounter.round,
       targetUid: intent.target.uid, weaponId: attack.weaponId, twoHanded: attack.twoHanded, bane: attack.bane,
+      cleaving: attack.cleaving,
       choices: rolled.choices, dice: { options: rolled.options, featDice: rolled.result.featDice, successDice: rolled.result.successDice },
       label: intent.label.slice(0, 120), special, rerolls: rolled.rerolls,
     };
@@ -378,7 +402,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
         <button
           type="button"
           onClick={roll}
-          disabled={saving || built.hopeCost > hopeLeft || (transactional && Boolean(rolled) && !applied)}
+          disabled={saving || built.hopeCost > hopeLeft || (transactional && Boolean(rolled))}
           className="mt-4 h-12 w-full rounded-md bg-blood font-display text-lg text-parchment disabled:opacity-50"
         >
           {td("roll")}
@@ -443,16 +467,31 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
             )}
 
             {intent.purpose.kind === "task" && !applied && (
+              <div>
+              {taskTransaction && intent.purpose.task === "battle" && result.passed && <label className="mb-2 flex items-center gap-2 text-sm">
+                {t("tasks.battleEffect")}
+                <select className="h-9 rounded-md border border-ink/30 bg-white/70 px-2" disabled={saving || saveError} value={battleEffect} onChange={(event) => setBattleEffect(event.target.value as typeof battleEffect)}>
+                  {(["advantage", "remove", "defence"] as const).map((effect) => <option key={effect} value={effect}>{t(`tasks.battleEffects.${effect}`)}</option>)}
+                </select>
+              </label>}
+              {taskTransaction && intent.purpose.task === "battle" && result.passed && (rolled.context?.companions ?? []).filter((hero) => hero.id !== rolled.context?.characterId).map((hero) => <label key={hero.id} className="mb-1 flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={battleCompanions.includes(hero.id)} disabled={saving || saveError || (!battleCompanions.includes(hero.id) && battleCompanions.length >= result.icons)}
+                  onChange={(event) => setBattleCompanions(event.target.checked ? [...battleCompanions, hero.id] : battleCompanions.filter((id) => id !== hero.id))} />
+                {hero.name}
+              </label>)}
               <TaskResult
                 purpose={intent.purpose}
                 result={result}
                 magical={Boolean(rolled.options.magical)}
+                onCommit={taskTransaction ? commitTask : undefined}
+                disabled={saving}
                 onApply={(action, op) => {
                   if (action) onEncounter?.(action);
                   if (op) onOperation(op);
                   setApplied(true);
                 }}
               />
+              </div>
             )}
 
             {intent.purpose.kind === "pending" && !applied && (
@@ -714,14 +753,18 @@ function TaskResult({
   result,
   magical,
   onApply,
+  onCommit,
+  disabled,
 }: {
   purpose: Extract<RollPurpose, { kind: "task" }>;
   result: RollResult;
   magical: boolean;
   onApply: (action: EncounterAction | null, op: Operation | null) => void;
+  onCommit?: () => void;
+  disabled?: boolean;
 }) {
   const t = useTranslations("sheet");
-  if (!result.passed) return <p className="text-sm">{t("tasks.failed")}</p>;
+  if (!result.passed) return onCommit ? <ApplyBox text={t("tasks.failed")} action={t("apply")} onApply={onCommit} disabled={disabled} /> : <p className="text-sm">{t("tasks.failed")}</p>;
   const dice = taskDice(result);
   const icons = result.icons;
   let text: string;
@@ -759,6 +802,7 @@ function TaskResult({
       text = t("tasks.battle", { heroes: icons });
       break;
   }
+  if (onCommit) return <ApplyBox text={text} action={t("apply")} onApply={onCommit} disabled={disabled} />;
   if (!action && !op) return <p className="rounded-md border border-gold/50 bg-parchment-light p-3 text-sm">{text}</p>;
   return <ApplyBox text={text} action={t("apply")} onApply={() => onApply(action, op)} />;
 }

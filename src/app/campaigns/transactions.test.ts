@@ -8,11 +8,12 @@ import { runCompanyAction } from "./company-actions";
 import { distributeHope, runFellowshipPhase } from "./fellowship-actions";
 import { completeJourneyEvent, endActivity } from "./activity-actions";
 import { updateCampaignState } from "./actions";
-import { commitFoeAction, commitHeroAttack, commitHeroProtection, endEncounter, runEncounterAction } from "./encounter-actions";
+import { commitFellAbility, commitFoeAction, commitHeroAttack, commitHeroProtection, commitHeroTask, endEncounter, runEncounterAction } from "./encounter-actions";
 import { encounterSchema, foeAttackRoll, newFoe } from "@/rules/combat";
 import { characterSchema, deriveStats } from "@/rules/character";
 import { buildRoll } from "@/rules/rolls";
 import { rollTest } from "@/rules/dice";
+import { famousItemSchema } from "@/rules/treasure";
 
 const provider = vi.hoisted(() => ({ client: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: () => provider.client() }));
@@ -62,7 +63,7 @@ const adapter = {
     };
   },
   async rpc(name: string, parameters: { cid: string; request_key: string; payload: unknown }) {
-    if (!["commit_campaign_action", "commit_combat_action"].includes(name)) throw new Error(`Unexpected RPC ${name}`);
+    if (!["commit_campaign_action", "commit_combat_action", "commit_flame_of_hope"].includes(name)) throw new Error(`Unexpected RPC ${name}`);
     try {
       const result = await db.query<{ response: unknown }>(`select public.${name}($1,$2,$3::jsonb) as response`, [parameters.cid, parameters.request_key, JSON.stringify(parameters.payload)]);
       return { data: result.rows[0].response, error: null };
@@ -86,7 +87,7 @@ beforeAll(async () => {
   for (const migration of [
     "20261013000000_profiles.sql", "20261013010000_characters.sql", "20261013020000_campaigns.sql",
     "20261013020100_campaigns_owner_select.sql", "20261013020200_private_helpers.sql", "20261014010000_activities.sql",
-    "20261014000000_encounters.sql", "20261017000000_campaign_transactions.sql", "20261018000000_combat_transactions.sql",
+    "20261014000000_encounters.sql", "20261017000000_campaign_transactions.sql", "20261018000000_combat_transactions.sql", "20261019000000_flame_of_hope.sql",
   ]) {
     await db.exec(await readFile(new URL(`../../../supabase/migrations/${migration}`, import.meta.url), "utf8"));
   }
@@ -294,6 +295,79 @@ describe("application actions using PostgreSQL transactions", () => {
 });
 
 describe("combat commit permissions and rollback", () => {
+  it("allows only bounded Flame of Hope recovery for companions and never heals twice on replay", async () => {
+    const content = getCoreContent();
+    const hero = characterSchema.parse({ ...initialHero, state: { ...initialHero.state, endurance: 5, hope: 1 }, magicalItems: [famousItemSchema.parse({
+      uid: "flameblade", kind: "famous", name: "Flame", slot: "weapon", baseId: "short-sword", craftsmanship: "dwarven", qualities: [{ id: "flame-of-hope", active: true }],
+    })] });
+    await db.query("update public.characters set data=jsonb_set(data,'{state,endurance}','5') where id=$1", [firstHero]);
+    await db.query("update public.characters set data=$1::jsonb where id=$2", [JSON.stringify(hero), secondHero]);
+    const adversary = content.adversaries.find((entry) => entry.id === "orc-soldier")!;
+    const encounter = encounterSchema.parse({ instanceId: requestId, round: 1, foes: [newFoe(adversary, "soldier")] });
+    await db.query("update public.encounters set data=$1::jsonb where campaign_id=$2", [JSON.stringify(encounter), campaignId]);
+    const choices = { tn: 1 };
+    const options = buildRoll(content, hero, { kind: "attack", weaponId: "famous:flameblade", parry: adversary.parry, targetMight: adversary.might, round: 1, rallied: false, snakeLike: false, engagedBy: 0 }, choices).options;
+    const result = rollTest(options, () => 0.99);
+    const action = { characterId: secondHero, instanceId: requestId, round: 1, targetUid: "soldier", weaponId: "famous:flameblade", choices, label: "Flame of Hope",
+      dice: { options, featDice: result.featDice, successDice: result.successDice }, special: {} };
+    await db.exec(`set request.jwt.claim.sub = '${playerId}'`);
+    const original = adapter.rpc.bind(adapter);
+    vi.spyOn(adapter, "rpc").mockImplementationOnce(async (name, parameters) => {
+      const altered = structuredClone(parameters.payload) as { heroes: { id: string; data: { state: { hope: number } } }[] };
+      altered.heroes.find((entry) => entry.id === firstHero)!.data.state.hope = 99;
+      return original(name, { ...parameters, payload: altered });
+    });
+    expect((await commitHeroAttack(campaignId, action, firstHero)).ok).toBe(false);
+    const before = await db.query<{ endurance: number }>("select (data->'state'->>'endurance')::int as endurance from public.characters order by id");
+    expect(before.rows.map((entry) => entry.endurance)).toEqual([5, 5]);
+    expect((await commitHeroAttack(campaignId, action, firstHero)).ok).toBe(true);
+    const replay = await commitHeroAttack(campaignId, action, firstHero);
+    expect(replay.heroes?.[firstHero].state.endurance).toBe(7);
+    expect(replay.heroes?.[secondHero].state.endurance).toBe(7);
+  });
+
+  it("commits a player's task payment, effect and log only once", async () => {
+    const hero = characterSchema.parse({ ...initialHero, state: { ...initialHero.state, hope: 1, stance: "open" } });
+    await db.query("update public.characters set data=$1::jsonb where id=$2", [JSON.stringify(hero), secondHero]);
+    const choices = { spendHope: true, tn: 1 };
+    const options = buildRoll(getCoreContent(), hero, { kind: "skill", skill: "enhearten", task: "rally" }, choices).options;
+    const dice = rollTest(options, () => 0.6);
+    const action = { characterId: secondHero, instanceId: requestId, round: 1, task: "rally", choices, label: "Rally",
+      dice: { options, featDice: dice.featDice, successDice: dice.successDice } };
+    await db.exec(`set request.jwt.claim.sub = '${playerId}'`);
+    expect((await commitHeroTask(campaignId, action, firstHero)).ok).toBe(true);
+    const replay = await commitHeroTask(campaignId, action, firstHero);
+    expect(replay.ok).toBe(true);
+    expect(replay.heroes?.[secondHero].state.hope).toBe(0);
+    expect(replay.encounter?.rally?.round).toBe(2);
+    const logs = await db.query<{ count: number }>("select count(*)::int as count from public.roll_log");
+    expect(logs.rows[0].count).toBe(1);
+  });
+
+  it("rejects player Fell Ability use and aborts the entire ability if one target is full", async () => {
+    const wraith = getCoreContent().adversaries.find((entry) => entry.id === "ringwraith")!;
+    const encounter = encounterSchema.parse({ instanceId: requestId, round: 1, foes: [newFoe(wraith, "wraith")] });
+    await db.query("update public.encounters set data=$1::jsonb where campaign_id=$2", [JSON.stringify(encounter), campaignId]);
+    const full = characterSchema.parse({ ...initialHero, state: { ...initialHero.state, pending: Array.from({ length: 12 }, () => ({ kind: "shadow", source: "dread", points: 1, onFail: "", from: "" })) } });
+    await db.query("update public.characters set data=$1::jsonb where id=$2", [JSON.stringify(full), secondHero]);
+    const action = { instanceId: requestId, round: 1, foeUid: "wraith", abilityId: "deadly-voice" };
+    await db.exec(`set request.jwt.claim.sub = '${playerId}'`);
+    expect((await commitFellAbility(campaignId, action, firstHero)).ok).toBe(false);
+    await db.exec(`set request.jwt.claim.sub = '${loremasterId}'`);
+    expect((await commitFellAbility(campaignId, action, firstHero)).ok).toBe(false);
+    const unchanged = await db.query<{ data: unknown }>("select data from public.encounters");
+    expect(encounterSchema.parse(unchanged.rows[0].data).foes[0].hate).toBe(wraith.hate);
+    const heroes = await db.query<{ pending: unknown[] }>("select data->'state'->'pending' as pending from public.characters order by id");
+    expect(heroes.rows.map((hero) => hero.pending.length)).toEqual([0, 12]);
+    await db.query("update public.characters set data=jsonb_set(data,'{state,pending}','[]') where id=$1", [secondHero]);
+    expect((await commitFellAbility(campaignId, action, firstHero)).ok).toBe(true);
+    const replay = await commitFellAbility(campaignId, action, firstHero);
+    expect(replay.ok).toBe(true);
+    expect(replay.encounter?.foes[0].hate).toBe(wraith.hate - 1);
+    expect(replay.heroes?.[firstHero].state.pending).toHaveLength(1);
+    expect((await commitFellAbility(campaignId, action, secondHero)).ok).toBe(false);
+  });
+
   it("runs a player attack, foe response, Protection, next round and cleanup with retries", async () => {
     const content = getCoreContent();
     const adversary = content.adversaries.find((entry) => entry.id === "orc-soldier")!;

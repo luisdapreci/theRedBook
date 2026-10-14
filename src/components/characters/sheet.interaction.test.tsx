@@ -61,6 +61,28 @@ function setup(patch: (c: Character) => void = () => {}) {
 }
 
 describe("character sheet interactions", () => {
+  it("keeps task previews free of legacy writes and commits the task with its payment choices", async () => {
+    setup((hero) => { hero.state.stance = "open"; });
+    cleanup();
+    const onRolled = vi.fn();
+    const onOperation = vi.fn();
+    const commit = vi.fn().mockResolvedValue({ ok: true });
+    render(<NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
+      <RollDialog character={stored} content={content} onClose={() => {}} onRolled={onRolled} onOperation={onOperation} onWound={() => {}}
+        intent={{ request: { kind: "skill", skill: "enhearten", task: "rally" }, purpose: { kind: "task", task: "rally" }, label: "Rally", defaults: { spendHope: true } }}
+        combat={{ campaignId: "00000000-0000-4000-8000-000000000001", characterId: "00000000-0000-4000-8000-000000000002", encounter: encounterSchema.parse({ instanceId: "00000000-0000-4000-8000-000000000003", round: 1 }) }}
+        onCommitTask={commit} />
+    </NextIntlClientProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "Roll" }));
+    expect(onRolled).not.toHaveBeenCalled();
+    expect(onOperation).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    await waitFor(() => expect(commit).toHaveBeenCalledTimes(1));
+    expect(commit.mock.calls[0][1]).toMatchObject({ task: "rally", choices: { spendHope: true } });
+    expect(onOperation).not.toHaveBeenCalled();
+    expect((screen.getByRole("button", { name: "Roll" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
   it.each([true, false])("previews without legacy writes and retries locked choices (identified encounter: %s)", async (identified) => {
     setup((hero) => { hero.proficiencies.swords = 1; hero.gear.shield = "buckler"; });
     cleanup();

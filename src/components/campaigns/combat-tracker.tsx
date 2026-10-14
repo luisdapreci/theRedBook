@@ -13,19 +13,17 @@ import {
   abilityValue,
   hasAbility,
   heroHasRuneShield,
-  injuryOperation,
   thickHideDice,
   type Encounter,
   type EncounterAction,
   type EncounterEvent,
   type Foe,
 } from "@/rules/combat";
-import type { Operation } from "@/rules/operations";
-import { newUid } from "@/rules/treasure";
-import { commitFoeAction, endEncounter, runEncounterAction, startEncounter } from "@/app/campaigns/encounter-actions";
+import { luminescenceGuards, newUid } from "@/rules/treasure";
+import { commitFellAbility, commitFoeAction, endEncounter, runEncounterAction, startEncounter } from "@/app/campaigns/encounter-actions";
 import { createActionRequest } from "@/lib/action-request";
 import { foeActionSchema, type FoeAction } from "@/rules/combat-actions";
-import { runCharacterOperation } from "@/app/characters/actions";
+import type { FellAbilityAction } from "@/rules/fell-abilities";
 import { ResultCard, type DiceT } from "@/components/dice/dice-roller";
 import { Chip } from "@/components/ui/choice";
 
@@ -35,7 +33,6 @@ const panel = "rounded-lg border border-gold/50 bg-parchment-light p-3";
 const btn = "rounded-md border border-ink/30 px-2 py-1 text-sm hover:border-blood disabled:opacity-40";
 const primary = "rounded-md bg-blood px-3 py-1.5 text-sm font-display text-parchment disabled:opacity-40";
 const input = "h-9 rounded-md border border-ink/30 bg-white/70 px-2 text-sm";
-const levelOf = (v: unknown) => (v === "moderate" || v === "grievous" ? v : "severe");
 
 type Props = {
   campaignId: string;
@@ -68,22 +65,10 @@ export function CombatTracker({ campaignId, isLm, encounter, onEncounter, party,
       say(res.events, res.error);
     });
 
-  /** Applied one after the other, so later operations see the earlier ones. */
-  const heroOps = (characterId: string, ops: Operation[]) =>
-    startTransition(async () => {
-      for (const op of ops) {
-        const res = await runCharacterOperation(characterId, op);
-        if (res.error) {
-          setMessages([t("errors.heroUpdate")]);
-          return;
-        }
-      }
-    });
-
-  const commit = async (action: FoeAction) => {
+  const commit = async (action: FoeAction | FellAbilityAction) => {
     let updated: Encounter | null | undefined;
     const result = await request.current.run({ campaignId, action }, async (requestId) => {
-      const response = await commitFoeAction(campaignId, action, requestId);
+      const response = "abilityId" in action ? await commitFellAbility(campaignId, action, requestId) : await commitFoeAction(campaignId, action, requestId);
       updated = response.encounter;
       return response;
     });
@@ -121,6 +106,7 @@ export function CombatTracker({ campaignId, isLm, encounter, onEncounter, party,
   }
 
   const living = encounter.foes.filter((f) => !f.out);
+  const guarded = luminescenceGuards(content, party.map((hero) => hero.character), living.flatMap((foe) => content.adversaries.filter((adversary) => adversary.id === foe.adversaryId)));
 
   return (
     <section className={panel} aria-label={t("title")}>
@@ -156,6 +142,13 @@ export function CombatTracker({ campaignId, isLm, encounter, onEncounter, party,
             <input type="checkbox" className="h-4 w-4" checked={encounter.surprised} onChange={(e) => act({ type: "settings", patch: { surprised: e.target.checked } })} />
             {t("surprised")}
           </label>
+          {encounter.round === 0 && <>
+            <label className="flex items-center gap-1">{t("allowedVolleys")}
+              <input className={`${input} w-16`} type="number" min={0} max={10} value={encounter.volleys} onChange={(event) => act({ type: "settings", patch: { volleys: Math.max(0, Math.min(10, Number(event.target.value) || 0)) } })} />
+            </label>
+            <label className="flex items-center gap-1"><input type="checkbox" checked={encounter.heroesSurprised} disabled={guarded} onChange={(event) => act({ type: "settings", patch: { heroesSurprised: event.target.checked } })} />{t("heroesSurprised")}</label>
+            {guarded && <span>{t("luminescence")}</span>}
+          </>}
           <select className={input} value={encounter.modifier} onChange={(e) => act({ type: "settings", patch: { modifier: Number(e.target.value) } })} aria-label={t("modifier")}>
             {[2, 1, 0, -1, -2].map((m) => (
               <option key={m} value={m}>
@@ -237,7 +230,7 @@ export function CombatTracker({ campaignId, isLm, encounter, onEncounter, party,
             const adv = content.adversaries.find((a) => a.id === foe.adversaryId);
             if (!adv) return null;
             return isLm ? (
-              <FoeCard key={foe.uid} foe={foe} adv={adv} encounter={encounter} party={party} content={content} busy={pending} act={act} heroOps={heroOps} commit={commit} oaths={oaths} />
+              <FoeCard key={foe.uid} foe={foe} adv={adv} encounter={encounter} party={party} content={content} busy={pending} act={act} commit={commit} oaths={oaths} />
             ) : (
               <li key={foe.uid} className={`rounded-md border p-2 text-sm ${foe.out ? "border-ink/10 text-ink/40 line-through" : "border-ink/20"}`}>
                 <strong>{foe.name}</strong>
@@ -263,16 +256,14 @@ type FoeCardProps = {
   content: CoreContent;
   busy: boolean;
   act: (a: EncounterAction) => void;
-  heroOps: (characterId: string, ops: Operation[]) => void;
-  commit: (action: FoeAction) => Promise<boolean>;
+  commit: (action: FoeAction | FellAbilityAction) => Promise<boolean>;
   oaths?: Props["oaths"];
 };
 
-function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, commit, oaths }: FoeCardProps) {
+function FoeCard({ foe, adv, encounter, party, content, busy, act, commit, oaths }: FoeCardProps) {
   const t = useTranslations("combat");
   const td = useTranslations("dice");
   const tr = useTranslations("characters");
-  const heroOp = (characterId: string, op: Operation) => heroOps(characterId, [op]);
   const [attackIndex, setAttackIndex] = useState(0);
   const [targetId, setTargetId] = useState("");
   const [spendHate, setSpendHate] = useState(false);
@@ -281,15 +272,15 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, comm
   const [spellTarget, setSpellTarget] = useState("");
   const [rolled, setRolled] = useState<{ id: number; options: RollOptions; result: RollResult; kind: "attack" | "protection"; targetId?: string; input: FoeAction } | null>(null);
   const [saving, setSaving] = useState(false);
-  const [submission, setSubmission] = useState<FoeAction | null>(null);
-  const save = async (input: FoeAction) => {
+  const [submission, setSubmission] = useState<FoeAction | FellAbilityAction | null>(null);
+  const save = async (input: FoeAction | FellAbilityAction) => {
     if (saving) return;
     const action = submission ?? input;
     setSubmission(action);
     setSaving(true);
     const ok = await commit(action);
     setSaving(false);
-    if (ok) { setRolled(null); setSubmission(null); }
+    if (ok) { setRolled(null); setSubmission(null); setCancelBy(""); }
   };
   const [counter, setCounter] = useState(0);
   const [heavy, setHeavy] = useState(0);
@@ -300,12 +291,15 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, comm
   const [oath, setOath] = useState(false);
   // Might of the Firstborn (Rivendell p. 12): a hero spends 1 Hope to cancel a Fell Ability paid with Hate or Resolve.
   const [cancelBy, setCancelBy] = useState("");
+  const [asAttack, setAsAttack] = useState(false);
   const firstborn = party.filter((p) => p.character.virtues.some((v) => v.id === "might-of-the-firstborn") && p.character.state.hope > 0);
-  const fell = (apply: () => void) => () => {
-    if (!cancelBy) return apply();
-    act({ type: "spendHate", uid: foe.uid, points: 1 });
-    heroOp(cancelBy, { type: "spendRoll", hope: 1, shadow: 0 });
-    setCancelBy("");
+  const activate = (abilityId: string, targetId?: string) => {
+    if (!encounter.instanceId || saving || submission) return;
+    const ability = adv.abilities.find((entry) => entry.id === abilityId);
+    const free = ability?.shadow?.free || abilityId === "thing-of-terror" || abilityId === "drain" || (asAttack && abilityId.startsWith("dreadful-spells"));
+    const loss = abilityId === "fear-of-fire" || abilityId === "hate-sunlight";
+    void save({ instanceId: encounter.instanceId, round: encounter.round, foeUid: foe.uid, abilityId, targetId,
+      cancelBy: free || loss ? undefined : cancelBy || undefined, asAttack: asAttack && abilityId.startsWith("dreadful-spells") });
   };
 
   const hateLabel = t(adv.hateType === "hate" ? "hate" : "resolve");
@@ -361,50 +355,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, comm
     void save({ ...rolled.input, heavy, pierce, breakShield, seize, horrible });
   };
 
-  const queueOnHeroes = (
-    heroes: PartyHero[],
-    points: number,
-    source: "dread" | "sorcery",
-    onFail: "daunted" | "unconscious" | "",
-    spendHate = true,
-    extra: { illFavoured?: boolean; blackBreath?: boolean; deadlyVoice?: boolean } = {},
-  ) => {
-    for (const h of heroes) heroOp(h.id, { type: "queueTest", test: { kind: "shadow", source, points, onFail, from: foe.name, ...extra } });
-    if (spendHate) act({ type: "spendHate", uid: foe.uid, points: 1 });
-  };
-
-  // Fell abilities that force Shadow tests, described by their stat block (Hands of the White Wizard).
-  const shadowAbility = (a: Adversary["abilities"][number], hero: PartyHero) => {
-    const s = a.shadow!;
-    const illFavoured = s.illFavoured === "always" || (s.illFavoured === "dark" && encounter.light === "darkness");
-    const run = () => queueOnHeroes(s.targets === "all" ? party : [hero], s.points, s.source, s.onFail, !s.free, { illFavoured, blackBreath: s.blackBreath, deadlyVoice: a.id === "deadly-voice" });
-    return s.free ? run() : fell(run)();
-  };
-
-  // Devilry of Saruman: grievous fire to one engaged hero, severe to the others in close combat.
-  const devilry = (hero: PartyHero) =>
-    fell(() => {
-      heroOp(hero.id, injuryOperation(hero.character, "fire", "grievous"));
-      for (const h of closeCombat.filter((p) => p.id !== hero.id)) heroOp(h.id, injuryOperation(h.character, "fire", "severe"));
-      act({ type: "spendHate", uid: foe.uid, points: 1 });
-    })();
-
-  // Frost Breath, Foul Dust, Breath of Smoke (Moria p. 109, Realms p. 101, 114): Endurance loss from a source of injury.
-  const breathe = (heroes: PartyHero[], source: "cold" | "fire" | "poison" | "suffocation", level: "moderate" | "severe" | "grievous") => {
-    for (const h of heroes) heroOp(h.id, injuryOperation(h.character, source, level));
-    act({ type: "spendHate", uid: foe.uid, points: 1 });
-  };
-  const closeCombat = party.filter((p) => ["forward", "open", "defensive"].includes(p.character.state.stance));
-
-  // Drain: at the end of each round a seized target takes a Piercing Blow and a poison loss (severe if Wounded).
   const drainAttack = adv.attacks.find((a) => a.special.includes("drain"));
-  const drain = (p: PartyHero) => {
-    if (!drainAttack) return;
-    heroOps(p.id, [
-      { type: "takeHit", damage: 0, test: { kind: "protection", injury: drainAttack.injury, illFavoured: false, deadly: hasAbility(adv, "deadly-wound"), poison: false, from: foe.name }, conditions: [] },
-      injuryOperation(p.character, "poison", p.character.state.wounded ? "severe" : "moderate"),
-    ]);
-  };
 
   return (
     <li className={`rounded-md border p-2 text-sm ${foe.out ? "border-ink/10 opacity-60" : "border-ink/30"}`}>
@@ -427,6 +378,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, comm
         </button>
       </div>
       <div className="mt-1 flex flex-wrap gap-1 text-xs">
+        {foe.knockedDown && <button type="button" className={btn} disabled={busy || saving || (foe.attacksUsed ?? 0) >= adv.might} onClick={() => act({ type: "standUp", uid: foe.uid })}>{t("standUp")}</button>}
         {foe.weary && <span className="rounded-full bg-gold/30 px-2">{t("intimidated")}</span>}
         {(foe.roundHate ?? foe.hate) === 0 && <span className="rounded-full bg-gold/30 px-2">{t("noHate", { kind: hateLabel })}</span>}
         {foe.spent > 0 && <span className="rounded-full bg-gold/30 px-2">{t("spent", { kind: hateLabel, spent: foe.spent, might: adv.might })}</span>}
@@ -467,7 +419,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, comm
           .map((p) => (
             <div key={p.id} className="mt-1 flex flex-wrap items-center gap-2 rounded border border-blood/40 bg-blood/5 p-1 text-xs">
               <span>{t("drainHelp", { name: p.name })}</span>
-              <button type="button" className={btn} disabled={busy} onClick={() => drain(p)}>
+              <button type="button" className={btn} disabled={busy || saving || Boolean(submission) || foe.abilityUses?.[`drain:${p.id}`] === encounter.round} onClick={() => activate("drain", p.id)}>
                 {t("drain", { name: p.name })}
               </button>
             </div>
@@ -504,7 +456,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, comm
               {abilityValue(adv, "fierce-folk") === "favoured" ? t("fierceFavoured") : t("fierce")}
             </label>
           )}
-          <button type="button" className={primary} disabled={busy || saving || Boolean(rolled)} onClick={rollAttack}>
+          <button type="button" className={primary} disabled={busy || saving || Boolean(rolled) || foe.knockedDown || (encounter.round > 0 && (foe.attacksUsed ?? 0) >= adv.might)} onClick={rollAttack}>
             {t("attack")}
           </button>
         </div>
@@ -513,7 +465,6 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, comm
       {rolled && (
         <div className="mt-2 flex flex-col gap-1">
           <ResultCard entry={rolled} t={td as DiceT} />
-          {submission && !saving && <button type="button" className={btn} onClick={() => save(submission)}>{tr("retrySave")}</button>}
           {outcome && !outcome.hit && !submission && <button type="button" className={primary} disabled={saving} onClick={() => save(rolled.input)}>{t("applyHit", { name: hitHero?.name ?? "" })}</button>}
           {outcome && hitHero && (
             <div className="rounded border border-gold/50 p-2 text-xs">
@@ -558,6 +509,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, comm
         </div>
       )}
 
+      {submission && !saving && <button type="button" className={btn} onClick={() => save(submission)}>{tr("retrySave")}</button>}
       <details className="mt-2 text-xs">
         <summary className="cursor-pointer">{t("abilities", { count: adv.abilities.length })}</summary>
         {firstborn.length > 0 && canSpend && (
@@ -573,6 +525,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, comm
             </select>
           </label>
         )}
+        {hasAbility(adv, "combat-sorcerer") && <Check label={t("spellAsAttack")} checked={asAttack} onChange={setAsAttack} disabled={saving || Boolean(submission)} />}
         <ul className="mt-1 flex flex-col gap-1">
           {adv.abilities.map((a) => (
             <li key={a.id}>
@@ -581,28 +534,21 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, comm
                 id={a.shadow ? (a.shadow.targets === "all" ? "shadow-all" : "shadow-one") : a.id}
                 free={a.shadow?.free}
                 foe={foe}
-                busy={busy}
-                canSpend={canSpend}
+                busy={busy || saving || Boolean(submission) || ((a.shadow?.free || a.id === "thing-of-terror") && (encounter.round !== 1 || encounter.openingAbilities.includes(a.id))) || (["deadly-voice", "devilry-of-saruman", "fear-of-fire", "hate-sunlight"].includes(a.id) && foe.abilityUses?.[a.id] === encounter.round)}
+                canSpend={asAttack && a.id.startsWith("dreadful-spells") ? !foe.knockedDown && (foe.attacksUsed ?? 0) < adv.might && !(adv.abilities.some((entry) => entry.id === "combat-sorcerer" && entry.value === "once-per-round") && foe.abilityUses?.["combat-sorcerer"] === encounter.round) : canSpend}
                 party={party}
                 spellTarget={spellTarget}
                 setSpellTarget={setSpellTarget}
-                onYell={fell(() => act({ type: "yell", uid: foe.uid }))}
-                onDeathless={fell(() => act({ type: "deathless", uid: foe.uid }))}
-                onSnake={fell(() => {
-                  set({ snakeLike: true });
-                  act({ type: "spendHate", uid: foe.uid, points: 1 });
-                })}
-                onLoseHate={() => act({ type: "spendHate", uid: foe.uid, points: 1, loss: true })}
-                onStrikeFear={
-                  a.id === "thing-of-terror"
-                    ? () => queueOnHeroes(party, Number(a.value ?? 3), "dread", "daunted", false)
-                    : fell(() => queueOnHeroes(party, Number(a.value ?? 3), "dread", "daunted"))
-                }
-                onSpell={(hero) => fell(() => queueOnHeroes([hero], Number(a.value ?? 3), "sorcery", a.id === "dreadful-spells" ? "unconscious" : ""))()}
-                onFrost={(hero) => fell(() => breathe([hero], a.id === "drown" ? "suffocation" : "cold", levelOf(a.value)))()}
-                onBreath={fell(() => breathe(closeCombat, a.id === "foul-dust" ? "poison" : "fire", levelOf(a.value)))}
-                onShadow={(hero) => shadowAbility(a, hero)}
-                onDevilry={devilry}
+                onYell={() => activate(a.id)}
+                onDeathless={() => activate(a.id)}
+                onSnake={() => activate(a.id)}
+                onLoseHate={() => activate(a.id)}
+                onStrikeFear={() => activate(a.id)}
+                onSpell={(hero) => activate(a.id, hero.id)}
+                onFrost={(hero) => activate(a.id, hero.id)}
+                onBreath={() => activate(a.id)}
+                onShadow={(hero) => activate(a.id, hero.id)}
+                onDevilry={(hero) => activate(a.id, hero.id)}
               />
             </li>
           ))}
@@ -651,7 +597,6 @@ function AbilityButton(props: {
     case "dwimmerlaik":
       return foe.wounds > (foe.uncancellableWounds ?? 0) ? b(t("use"), props.onDeathless) : null;
     case "snake-like-speed":
-    case "wind-like-speed":
       return foe.snakeLike ? null : b(t("ready"), props.onSnake);
     case "hate-sunlight":
     case "fear-of-fire":

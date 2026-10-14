@@ -371,7 +371,9 @@
       "riddle": "El Trol pierde {points} de Odio.",
       "waver": "El enemigo pierde {points} de Determinación.",
       "battle": "Ganas una ventaja o eliminas una complicación en tu próximo ataque, o impones una complicación al próximo ataque contra ti{heroes, plural, =0 {} one {; también beneficia a # héroe más} other {; también beneficia a # héroes más}}.",
-      "protectWho": "Compañero a proteger"
+      "protectWho": "Compañero a proteger",
+      "battleEffect": "Efecto de batalla",
+      "battleEffects": { "advantage": "Ventaja en el próximo ataque", "remove": "Eliminar complicación del próximo ataque", "defence": "Complicar el próximo ataque contra ti" }
     },
     "foeHit": { "title": "Impacto a {name}:", "heavy": "Golpes contundentes", "piercing": "Golpe perforante (Herida {injury})", "iconsLeft": "Iconos libres: {icons}", "apply": "Aplicar {damage} de daño", "fend": "Parar", "thrust": "Empujón con escudo: {name}", "resolve": "Resolver ataque", "failed": "No se pudo confirmar el guardado. Reintenta este resultado o comprueba el combate antes de volver a abrir la tirada." },
     "poison": { "status": "Envenenado ({level})", "daily": "Tirada diaria de veneno", "treat": "Tratar el veneno (CURAR)", "cured": "El veneno se elimina." },
@@ -608,6 +610,7 @@
       "knockback": "Retroceder (recuperas {points})",
       "clear": "Fin del combate: borrar postura y condiciones",
       "attack": "Atacar",
+      "cleaving": "Ataque de tajo",
       "attackWith": "Ataque: {weapon}",
       "injuryTn": "NO de Herida",
       "protection": "PROTECCIÓN ({dice}d)",
@@ -1180,6 +1183,10 @@
     "round": "Asalto {round}",
     "closeQuarters": "Al cuerpo a cuerpo",
     "nextRound": "Siguiente asalto",
+    "allowedVolleys": "Andanadas iniciales permitidas",
+    "heroesSurprised": "Héroes sorprendidos",
+    "luminescence": "Luminiscencia impide esta emboscada",
+    "standUp": "Levantarse (una acción principal)",
     "light": "Luz",
     "lights": { "normal": "Luz normal", "darkness": "Oscuridad", "sunlight": "Pleno sol" },
     "modifier": "Ventaja o complicación",
@@ -1241,6 +1248,7 @@
     "loseOne": "−1",
     "firstborn": "Poder de los Primeros Nacidos: anula la próxima Habilidad terrible (1 Esperanza) con",
     "firstbornNone": "nadie",
+    "spellAsAttack": "Lanzar un conjuro en lugar de atacar (sin coste de Odio)",
     "events": {
       "newRound": "Asalto {round}.",
       "foeFled": "{name} huye.",

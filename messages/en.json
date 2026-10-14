@@ -371,7 +371,9 @@
       "riddle": "The Troll loses {points} Hate.",
       "waver": "The foe loses {points} Resolve.",
       "battle": "Gain an advantage or remove a complication on your next attack, or impose a complication on the next attack against you{heroes, plural, =0 {} one {; it also benefits # more hero} other {; it also benefits # more heroes}}.",
-      "protectWho": "Companion to protect"
+      "protectWho": "Companion to protect",
+      "battleEffect": "Battle effect",
+      "battleEffects": { "advantage": "Advantage on next attack", "remove": "Remove next attack complication", "defence": "Complicate next attack against you" }
     },
     "foeHit": { "title": "Hit {name}:", "heavy": "Heavy Blows", "piercing": "Piercing Blow (Injury {injury})", "iconsLeft": "Icons left: {icons}", "apply": "Apply {damage} damage", "fend": "Fend Off", "thrust": "Shield Thrust: {name}", "resolve": "Resolve attack", "failed": "The save could not be confirmed. Retry this result, or check combat state before reopening the roll." },
     "poison": { "status": "Poisoned ({level})", "daily": "Daily poison roll", "treat": "Treat poison (HEALING)", "cured": "The poison is purged." },
@@ -608,6 +610,7 @@
       "knockback": "Knockback (recover {points})",
       "clear": "End of combat: clear stance and conditions",
       "attack": "Attack",
+      "cleaving": "Cleaving attack",
       "attackWith": "Attack: {weapon}",
       "injuryTn": "Injury TN",
       "protection": "PROTECTION ({dice}d)",
@@ -1180,6 +1183,10 @@
     "round": "Round {round}",
     "closeQuarters": "To close quarters",
     "nextRound": "Next round",
+    "allowedVolleys": "Opening volleys allowed",
+    "heroesSurprised": "Heroes surprised",
+    "luminescence": "Luminescence prevents this ambush",
+    "standUp": "Stand up (one main action)",
     "light": "Light",
     "lights": { "normal": "Normal light", "darkness": "Darkness", "sunlight": "Full sunlight" },
     "modifier": "Advantage or complication",
@@ -1241,6 +1248,7 @@
     "loseOne": "−1",
     "firstborn": "Might of the Firstborn: cancel the next Fell Ability (1 Hope) by",
     "firstbornNone": "nobody",
+    "spellAsAttack": "Cast a spell instead of an attack (no Hate cost)",
     "events": {
       "newRound": "Round {round}.",
       "foeFled": "{name} flees.",

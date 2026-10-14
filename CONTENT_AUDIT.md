@@ -19,7 +19,7 @@ The first repair batch changes gameplay code and promotes all nine original expe
 | F13 | Fixed: required and craftsmanship-dependent Banes are checked, including duplicate Bane rejection. |
 | F01 | Dwimmerlaik damage immunity, magical/fire exceptions, toughness, and Wound cancellation execute. Bane-of-Undead Wounds cannot be cancelled. The combat batch adds Deadly Voice's conditional Miserable consequences. Activation limits and Black Shadow terminal-state concerns remain open. |
 | F02 | Pierce, Heavy Blow, Fend Off, and Shield Thrust now share an enforced icon budget in live attacks. Fend Off and Shield Thrust have round-scoped effects. Unearned Piercing Blows cannot be selected. |
-| F11 | Rune-scored Helm ignores Weary/Miserable for combat tasks. The combat batch adds Biting Dart, Gleam of Terror, Foe-slaying, and Straight Flight handling; other listed qualities and remaining interactions stay open. |
+| F11 | Rune-scored Helm, Biting Dart, Gleam of Terror, Foe-slaying, and Straight Flight have executable handling. The task/ability batch adds scoped Cleaving, Flame of Hope, Hammering, Hollow Steel, and Luminescence support; limitations are documented below. |
 | F12 | Throwable spears may now carry ranged Enchanted Rewards. Thrown attack mode, carried/equipped distinctions, mount/gear edge cases, and the stone attack remain open. |
 | F17 | Expansion tables, lifepaths, numeric adversary/gear information, and lore metadata now reach the compendium index. Solo oracles, general procedure entries, richer detail views, and PDF navigation remain open. |
 | F08 | Partially addressed by the transaction-safety batch below; other mutation paths remain open. |
@@ -64,7 +64,29 @@ Validation: 358 tests pass, with clean TypeScript, ESLint, and production build.
 
 Rollout: [supabase/migrations/20261018000000_combat_transactions.sql](supabase/migrations/20261018000000_combat_transactions.sql) was applied to the linked Supabase project at the user's request. A subsequent dry run confirmed that the remote database is up to date. Reload active clients after the application rollout. Live authenticated multi-client behavior remains unverified. Failed-request identity currently lasts while the relevant dialog/card remains mounted; inspect state before recreating a request after closing/reloading following an uncertain save.
 
-Still open: standalone combat tasks and Fell Ability activation/payment paths, supporter's resource accounting, per-round activation/action-economy enforcement, heir succession, and cross-page retry identity. Cleaving, Flame of Hope's company recovery, Hammering, Hollow Steel, Luminescence's ambush integration, and further enchanted-quality interactions are not claimed complete. The Black Shadow death-state distinction is also still open. The alternate expansion workflows and source-import gaps require subsequent batches.
+At the end of the third batch, standalone tasks/Fell Abilities, action economy, and five enchanted qualities remained open. The fourth batch below addresses those paths. Supporter's resource accounting, heir succession, cross-page retry identity, and the Black Shadow death-state distinction remain open. The alternate expansion workflows and source-import gaps still require subsequent batches.
+
+### Tasks and Abilities
+
+The fourth batch makes all eight current combat-task controls and supported tracker Fell Ability activations transactional. Payment, effects, counters, cancellation, and logging commit together; failed rolls still pay their declared costs. Task stance/target checks happen before payment. Royalty Revealed is paid once per combat, and Battle offers a concrete next-attack benefit with an icon-limited set of companions.
+
+Fell Ability support covers the tracker's Shadow tests/spells, fear and sunlight losses, Snake-like Speed, Deathless/Dwimmerlaik, triumph effects, elemental attacks, Devilry's immediate damage, and Drain. Might of the Firstborn cancellation spends both sides' costs without applying the cancelled effect. Opening group effects such as Black Breath happen only in the first round and do not stack just because multiple creatures share the ability. Deadly Voice, Devilry, environmental losses, and Drain have their explicit round limits. Combat Sorcerer can substitute for an attack; its explicitly once-per-round variant is marked in source data. Wind-like Speed is now passive rather than a paid readiness action.
+
+Action state now tracks ordinary hero main actions, granted secondary tasks, foe attacks, opening volleys, and recovery actions. Royalty Revealed, Baruk Khazad!, Dwarf-friend, and Deadly Archery have secondary-task exceptions. Battle attack/defence benefits are consumed by the next relevant attack; round-scoped action counters reset at the next round.
+
+The remaining five core enchanted qualities now have the following supported behavior:
+
+- Cleaving records the attacking hero/weapon on pending Protection and grants one same-round follow-up against a different engaged opponent after a confirmed kill. A zero-Endurance defeat is not automatically treated as a kill. Manual Loremaster kill adjudications outside the Protection path do not automatically generate an entitlement.
+- Flame of Hope restores capped Endurance to the wielder and active companions on a hit. A new SQL wrapper verifies the equipped active quality and bounds every companion change to Endurance recovery; altered Hope or unrelated fields are rejected. Healing, payment, attack effects, and the receipt/log are one transaction.
+- Hammering marks a surviving foe knocked down when the actual Endurance loss reaches the threshold. Standing consumes its next main action; the foe cannot attack or substitute an attack with a spell while knocked down.
+- Hollow Steel provides one extra opening volley, even if the configured ordinary allowance is zero, except when the heroes are surprised. Opening allowances and hero surprise are explicit Loremaster controls.
+- Luminescence prevents a recorded ambush by matching Bane creatures. Bane matching uses adversary family and explicit tags, including the Large Spider's new spider tag. Active/equipped status is checked. It does not infer unseen enemies or physical map distances.
+
+Validation: 370 tests pass, including task and ability replay, player-authority rejection, rollback when one target cannot accept a test, bounded companion recovery, unrelated-companion-field rejection, Royalty/Battle limits, opening group effects, Cleaving/Hammering/Hollow Steel/Luminescence, and task-preview UI behavior. TypeScript, ESLint, and production build pass. Tests remain isolated PostgreSQL/deterministic-interleaving checks; live authenticated multiplayer behavior is unverified.
+
+Rollout: [supabase/migrations/20261019000000_flame_of_hope.sql](supabase/migrations/20261019000000_flame_of_hope.sql) was applied to the linked Supabase project at the user's request. A subsequent dry run confirmed that the remote database is up to date. Reload active clients after the application rollout. Live authenticated multi-client behavior remains unverified.
+
+Remaining boundaries include ongoing burning and smoke-imposed stance consequences, spatial/visibility adjudication, off-tracker actions, supporter's resource accounting, manual kill-to-Cleaving adjudication, stored-versus-equipped item distinctions, heir succession, and retry identity after closing/reloading the relevant controls. These are not claimed solved by the passing tests. The next major feature work is Strider and Hobbit journey workflows, followed by the remaining source imports and map data integration.
 
 ## Findings
 

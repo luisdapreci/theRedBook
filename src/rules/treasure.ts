@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CRAFTSMANSHIPS, type CoreContent, type EnchantedReward, type Reward } from "@/content/schemas";
+import { CRAFTSMANSHIPS, type Adversary, type CoreContent, type EnchantedReward, type Reward } from "@/content/schemas";
 import { ATTRIBUTES, SKILLS, type Attribute, type SkillId } from "./constants";
 import { cryptoRng, EYE, GANDALF, type Rng } from "./dice";
 
@@ -13,6 +13,16 @@ export const BANES_BY_CRAFT = {
   dwarven: [],
 } as const satisfies Record<(typeof CRAFTSMANSHIPS)[number], readonly (typeof BANES)[number][]>;
 export const MAX_BANES = { numenorean: 2, elven: 1, dwarven: 0 } as const;
+
+export function matchesBane(banes: readonly string[], adversary: Adversary): boolean {
+  return banes.includes(adversary.family) || adversary.baneTypes.some((kind) => banes.includes(kind)) || (banes.includes("servants-of-the-enemy") && adversary.hateType === "hate");
+}
+
+export function luminescenceGuards(content: CoreContent, heroes: { magicalItems: MagicalItem[] }[], adversaries: Adversary[]): boolean {
+  return heroes.some((hero) => hero.magicalItems.some((item) => item.kind === "famous" && item.slot === "weapon" && item.equipped &&
+    !content.weapons.find((weapon) => weapon.id === item.baseId)?.ranged && item.qualities.some((quality) => quality.id === "luminescence" && quality.active) &&
+    adversaries.some((adversary) => matchesBane(item.banes, adversary))));
+}
 
 export const CURSE_IDS = ["weakness", "darken", "hunted", "ill-luck", "ill-omen", "malice", "owned", "shadow-taint", "weakening"] as const;
 export const SLOTS = ["weapon", "armour", "helm", "shield"] as const;

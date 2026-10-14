@@ -31,6 +31,8 @@ export type RollRequest =
       snakeLike?: boolean;
       /** Encounter round: 0 = opening volleys (Forest Harrier). */
       round?: number;
+      battle?: "advantage" | "remove";
+      cleaving?: boolean;
     };
 
 export type RollChoices = {
@@ -302,6 +304,10 @@ export function buildRoll(content: CoreContent, c: Character, req: RollRequest, 
   const o = base(content, c, d, req, ctx);
   let bonus = o.bonusDice ?? 0;
   let penalty = o.penaltyDice ?? 0;
+  if (req.kind === "attack" && req.battle === "advantage") {
+    bonus += 1;
+    notes.push({ code: "bonus.advantage", params: { dice: 1 } });
+  }
 
   // Rune-scored gear ignores Weary and Miserable for its own rolls (p. 166-167).
   o.weary = (req.kind === "protection" ? req.weary ?? d.weary : d.weary) && !ctx.ignoreConditions;
@@ -434,7 +440,8 @@ export function buildRoll(content: CoreContent, c: Character, req: RollRequest, 
 
   const straightFlight = req.kind === "attack" && resolveWeapon(content, c, req.weaponId)?.enchanted.includes("straight-flight");
   if (straightFlight && (choices.situation ?? 0) < 0) notes.push({ code: "magical.straightFlight" });
-  if (choices.situation && !(straightFlight && choices.situation < 0)) {
+  const removeComplication = req.kind === "attack" && req.battle === "remove";
+  if (choices.situation && !((straightFlight || removeComplication) && choices.situation < 0)) {
     if (choices.situation > 0) bonus += choices.situation;
     else penalty -= choices.situation;
     notes.push({ code: choices.situation > 0 ? "bonus.advantage" : "penalty.complication", params: { dice: Math.abs(choices.situation) } });

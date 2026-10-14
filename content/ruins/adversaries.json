@@ -278,7 +278,7 @@
     "source": { "book": "ruins", "page": 108 }
   },
   {
-    "id": "large-spider", "name": "Large Spider", "family": "beasts", "features": ["Pitiless", "Swift"],
+    "id": "large-spider", "name": "Large Spider", "family": "beasts", "baneTypes": ["spiders"], "features": ["Pitiless", "Swift"],
     "attributeLevel": 4, "endurance": 12, "might": 1, "hate": 4, "hateType": "hate", "parry": 0, "armour": 2,
     "attacks": [
       { "name": "Fangs", "rating": 3, "damage": 4, "injury": 14, "special": ["pierce"] },
