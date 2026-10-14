@@ -14,7 +14,7 @@ const input = "h-9 rounded-md border border-ink/30 bg-white/70 px-2 text-sm";
 const ALL_SKILLS = ATTRIBUTES.flatMap((a) => SKILLS_BY_ATTRIBUTE[a]);
 
 /** The hero's part in a live journey, council or skill endeavour. */
-export function ActivityPanel({ character, activities, openRoll }: { character: Character; activities: ActiveActivities | null; openRoll: (i: RollIntent) => void }) {
+export function ActivityPanel({ characterId, character, activities, openRoll }: { characterId?: string; character: Character; activities: ActiveActivities | null; openRoll: (i: RollIntent) => void }) {
   const t = useTranslations("activities");
   const tt = useTranslations("terms");
   const [councilSkill, setCouncilSkill] = useState<SkillId>("courtesy");
@@ -66,7 +66,7 @@ export function ActivityPanel({ character, activities, openRoll }: { character: 
               </p>
               {journey.event.result ? (
                 <p className={journey.event.result.passed ? "text-green-800" : "text-blood"}>{t(journey.event.result.passed ? "passed" : "failed")}</p>
-              ) : coversRole(character, journey.event.role) ? (
+              ) : coversRole(character, journey.event.role) && (!journey.event.targetId || journey.event.targetId === characterId) ? (
                 <button
                   type="button"
                   className={`${primary} mt-1`}

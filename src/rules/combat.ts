@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { Adversary, AdversaryAttack, CoreContent } from "@/content/schemas";
 import { kinOf } from "./constants";
-import { cryptoRng, EYE, featValue, GANDALF, rollTest, type FeatFace, type Rng, type RollOptions, type RollResult } from "./dice";
+import { cryptoRng, EYE, featValue, GANDALF, type FeatFace, type Rng, type RollOptions, type RollResult } from "./dice";
 import { resolveShield, type Character, type Derived } from "./character";
 import { STANCES, type InjuryLevel, type Stance } from "./combat-state";
 import { INJURY_SOURCES, type InjurySource, type Operation } from "./operations";
@@ -56,6 +56,7 @@ export const foeSchema = z.object({
   endurance: z.number().int().min(0).max(999),
   hate: z.number().int().min(0).max(99),
   wounds: z.number().int().min(0).max(9),
+  uncancellableWounds: z.number().int().min(0).max(9).optional(),
   out: z.boolean().default(false),
   /** Character ids engaged in close combat with this foe. */
   engaged: z.array(z.string()).max(6).default([]),
@@ -67,7 +68,7 @@ export const foeSchema = z.object({
   snakeLike: z.boolean().default(false),
   /** Piercing Blows awaiting a Protection roll; `toughness` marks Hideous Toughness, `illFavoured` Fierce Shot. */
   protection: z
-    .array(z.object({ injury: z.number().int().min(1).max(40), toughness: z.boolean().default(false), illFavoured: z.boolean().default(false) }))
+    .array(z.object({ injury: z.number().int().min(1).max(40), toughness: z.boolean().default(false), illFavoured: z.boolean().default(false), undeadBane: z.boolean().optional() }))
     .max(10)
     .default([]),
   notes: z.string().max(500).default(""),
@@ -145,7 +146,7 @@ export function foeAttackRoll(
   notes.push({ code: "foe.tn", params: { parry: d.parry, shield } });
   const virtue = (id: string) => hero.virtues.some((v) => v.id === id);
   // Small Folk (p. 85): +2 Parry in close combat against a bigger creature.
-  if (!attack.ranged && adv.size === "large" && virtue("small-folk")) {
+  if (!attack.ranged && adv.size !== "small" && virtue("small-folk")) {
     o.tn = (o.tn ?? 0) + 2;
     notes.push({ code: "foe.smallFolk" });
   }
@@ -272,12 +273,24 @@ export function analyzeFoeAttack(adv: Adversary, attack: AdversaryAttack, r: Rol
 }
 
 /** Endurance loss on a foe; a Piercing Blow queues its Protection roll (p. 99, 143; Hideous Toughness p. 151). */
-export function damageFoe(adv: Adversary, foe: Foe, damage: number, injury: number | null, illFavoured = false): { foe: Foe; events: string[] } {
+export function damageFoe(
+  adv: Adversary,
+  foe: Foe,
+  damage: number,
+  injury: number | null,
+  illFavoured = false,
+  context: { weaponInjury?: number | null; source?: "ordinary" | "magical" | "fire"; undeadBane?: boolean } = {},
+): { foe: Foe; events: string[]; error?: string } {
   const next = structuredClone(foe);
   const events: string[] = [];
   if (next.out) return { foe: next, events };
-  if (next.endurance - damage <= 0 && hasAbility(adv, "hideous-toughness")) {
-    next.protection.push({ injury: injury ?? adv.attacks[0].injury, toughness: true, illFavoured: illFavoured && injury !== null });
+  const dwimmerlaik = hasAbility(adv, "dwimmerlaik");
+  if (dwimmerlaik && (!context.source || context.source === "ordinary")) return { foe: next, events: ["unaffected"] };
+  const bane = context.undeadBane ? { undeadBane: true } : {};
+  if (next.endurance - damage <= 0 && (hasAbility(adv, "hideous-toughness") || dwimmerlaik)) {
+    const weaponInjury = injury ?? context.weaponInjury;
+    if (!weaponInjury) return { foe: next, events, error: "invalid" };
+    next.protection.push({ injury: weaponInjury, toughness: true, illFavoured, ...bane });
     events.push("hideousToughness");
     return { foe: next, events };
   }
@@ -288,7 +301,7 @@ export function damageFoe(adv: Adversary, foe: Foe, damage: number, injury: numb
     return { foe: next, events };
   }
   if (injury !== null) {
-    next.protection.push({ injury, toughness: false, illFavoured });
+    next.protection.push({ injury, toughness: false, illFavoured, ...bane });
     events.push("foeProtection");
   }
   return { foe: next, events };
@@ -320,6 +333,7 @@ export function resolveFoeProtection(adv: Adversary, foe: Foe, index: number, pa
   const events: string[] = [];
   if (!passed) {
     next.wounds += 1;
+    if (test.undeadBane) next.uncancellableWounds = (next.uncancellableWounds ?? 0) + 1;
     events.push("foeWounded");
     if (next.wounds >= adv.might) {
       next.out = true;
@@ -358,6 +372,9 @@ export const encounterActionSchema = z.discriminatedUnion("type", [
     uid: z.string(),
     damage: z.number().int().min(0).max(99),
     injury: z.number().int().min(1).max(40).nullable(),
+    weaponInjury: z.number().int().min(1).max(40).nullable().optional(),
+    source: z.enum(["ordinary", "magical", "fire"]).default("ordinary"),
+    undeadBane: z.boolean().default(false),
     /** Fierce Shot (p. 81): the foe's Protection roll is Ill-favoured. */
     illFavoured: z.boolean().default(false),
     /** Gleam of Wrath (p. 85): Hate or Resolve lost. */
@@ -450,7 +467,9 @@ export function applyEncounterAction(content: CoreContent, input: Encounter, raw
     }
     case "deathless": {
       const r = withFoe(action.uid, (adv, foe) => {
-        if (!hasAbility(adv, "deathless") || foe.hate < 1) return { error: "notAllowed" };
+        const dwimmerlaik = hasAbility(adv, "dwimmerlaik");
+        if ((!hasAbility(adv, "deathless") && !dwimmerlaik) || foe.hate < 1) return { error: "notAllowed" };
+        if (dwimmerlaik && foe.wounds <= (foe.uncancellableWounds ?? 0)) return { error: "notAllowed" };
         if (foe.spent + 1 > adv.might) return { error: "hateLimit" };
         // Cancel a Wound first, otherwise return to full Endurance (p. 154).
         if (foe.wounds > 0) foe.wounds -= 1;
@@ -496,7 +515,8 @@ export function applyEncounterAction(content: CoreContent, input: Encounter, raw
           events.push({ code: "unaffected", params: { name: foe.name } });
           return;
         }
-        const out = damageFoe(adv, foe, action.damage, action.injury, action.illFavoured);
+        const out = damageFoe(adv, foe, action.damage, action.injury, action.illFavoured, action);
+        if (out.error) return { error: out.error };
         if (action.hate > 0 && !out.foe.out) {
           out.foe.hate = Math.max(0, out.foe.hate - action.hate);
           events.push({ code: "gleamOfWrath", params: { name: foe.name, points: action.hate } });
@@ -574,6 +594,11 @@ export function injuryRoll(level: InjuryLevel, rng: Rng = cryptoRng): FeatFace {
   return level === "moderate" ? better : worse;
 }
 
+export function rollWoundSeverity(favoured = false, illFavoured = false, rng: Rng = cryptoRng) {
+  const level = favoured === illFavoured ? "severe" : favoured ? "moderate" : "grievous";
+  return woundSeverity(injuryRoll(level, rng));
+}
+
 /**
  * A sheet operation for Endurance loss from a source of injury (p. 134), rolling the Feat die (lightened by Ancient
  * Fire) and, when a fall or fire knocks the hero out, the Wound severity.
@@ -584,6 +609,6 @@ export function injuryOperation(c: Character, source: InjurySource, level: Injur
   const roll = injuryRoll(felt, rng);
   const knockedOut = roll === EYE || (roll <= 10 && c.state.endurance - roll <= 0);
   const tough = c.virtues.some((v) => v.id === "tough-as-old-tree-roots");
-  const severity = knockedOut && INJURY_SOURCES[source] === "wounded" ? woundSeverity(rollTest({ rating: 0, favoured: tough }, rng).featKept!) : undefined;
+  const severity = knockedOut && INJURY_SOURCES[source] === "wounded" ? rollWoundSeverity(tough, false, rng) : undefined;
   return { type: "injury", source, level, roll, severity };
 }

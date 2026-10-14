@@ -37,16 +37,24 @@ export function compendiumEntries(content: CoreContent, tables: Tables, lore: Lo
     ...content.distinctiveFeatures.map((f) => entry("feature", f)),
     ...content.patrons.map((p) => entry("patron", p, `${p.text} ${p.agenda}`)),
     ...content.adversaries.map((a) =>
-      entry("adversary", a, [a.features.join(", "), ...a.attacks.map((x) => x.name), ...a.abilities.map((x) => `${x.name}: ${x.text}`)].join(". "), a.family),
+      entry("adversary", a, [
+        `Attribute Level ${a.attributeLevel}; Endurance ${a.endurance}; Might ${a.might}; ${a.hateType} ${a.hate}; Parry ${a.parry}; Armour ${a.armour}d`,
+        a.features.join(", "),
+        ...a.attacks.map((attack) => `${attack.name} ${attack.rating} (${attack.damage}/${attack.injury}${attack.special.length ? `; ${attack.special.join(", ")}` : ""})`),
+        ...a.abilities.map((ability) => `${ability.name}: ${ability.text}`),
+      ].join(". "), a.family),
     ),
-    ...content.weapons.map((w) => entry("gear", { ...w, id: `weapon-${w.id}` }, "", "weapon")),
-    ...content.armour.map((a) => entry("gear", { ...a, id: `armour-${a.id}` }, "", "armour")),
-    ...content.shields.map((s) => entry("gear", { ...s, id: `shield-${s.id}` }, "", "shield")),
+    ...content.weapons.map((weapon) => entry("gear", { ...weapon, id: `weapon-${weapon.id}` }, `Damage ${weapon.damage}; Injury ${weapon.injury ?? "none"}${weapon.injury2h ? ` / ${weapon.injury2h} two-handed` : ""}; Load ${weapon.load}; ${weapon.proficiency}; ${weapon.grip}${weapon.thrown ? "; throwable" : ""}${weapon.ranged ? "; ranged" : ""}`, "weapon")),
+    ...content.armour.map((armour) => entry("gear", { ...armour, id: `armour-${armour.id}` }, `Protection ${armour.protection}d; Load ${armour.load}; ${armour.type}${armour.minStandard ? `; ${armour.minStandard}` : ""}`, "armour")),
+    ...content.shields.map((shield) => entry("gear", { ...shield, id: `shield-${shield.id}` }, `Parry +${shield.parry}; Load ${shield.load}${shield.minStandard ? `; ${shield.minStandard}` : ""}`, "shield")),
     ...content.curses.map((c) => entry("item", c, c.text, "curse")),
     ...content.treasures.map((x) => entry("item", x, [x.text, x.curse].filter(Boolean).join(" "), x.kind)),
     ...content.famousItems.map((x) => entry("item", { ...x, id: `famous-${x.id}` }, x.text, "famous")),
-    ...tables.encounters.map((t) => entry("table", t, [t.gandalf, ...t.rows, t.eye].map((r) => r.name).filter((n, i, a) => a.indexOf(n) === i).join(", "))),
-    ...lore.map((l) => ({ key: `lore:${l.id}`, kind: "lore" as const, title: l.title, text: l.summary, detail: l.kind, source: l.source })),
+    ...tables.encounters.map((table) => entry("table", table, [table.gandalf, ...table.rows, table.eye].map((row) => `${row.name}: ${row.text}`).join("; "))),
+    ...tables.rolls.map((table) => entry("table", table, table.rows.map((row) => `${row.roll}: ${row.name}${row.text ? ` - ${row.text}` : ""}`).join("; "), table.group)),
+    ...content.lifepaths.backstories.map((story) => entry("lore", { ...story, id: `backstory-${story.id}` }, story.text, story.culture)),
+    ...content.lifepaths.majorEvents.map((event) => entry("lore", { ...event, id: `major-event-${event.id}` }, event.text, "lifepath")),
+    ...lore.map((l) => ({ key: `lore:${l.id}`, kind: "lore" as const, title: l.title, text: l.summary, detail: [l.kind, l.region, ...l.tags].filter(Boolean).join(", "), source: l.source })),
   ];
 }
 

@@ -11,7 +11,7 @@ export type RollRequest =
   | { kind: "valour" }
   | { kind: "wisdom" }
   | { kind: "shadow"; source: ShadowSource; spirit?: boolean; illFavoured?: boolean }
-  | { kind: "protection"; injury: number; illFavoured?: boolean }
+  | { kind: "protection"; injury: number; illFavoured?: boolean; weary?: boolean }
   | {
       kind: "attack";
       /** Ordinary weapon id or `famous:<uid>`. */
@@ -123,6 +123,12 @@ function base(content: CoreContent, c: Character, d: Derived, req: RollRequest, 
 
   switch (req.kind) {
     case "skill": {
+      const helm = req.task ? resolveArmour(content, c, "helm") : undefined;
+      if (helm?.enchanted.includes("rune-scored-helm")) {
+        ctx.ignoreConditions = true;
+        ctx.item = helm.famous;
+        notes.push({ code: "magical.runeScoredHelm" });
+      }
       const favoured = c.favouredSkills.includes(req.skill);
       if (favoured) favour("skill");
       const o: RollOptions = { rating: c.skills[req.skill], tn: d.tn[skillAttribute(req.skill)], favoured };
@@ -298,7 +304,7 @@ export function buildRoll(content: CoreContent, c: Character, req: RollRequest, 
   let penalty = o.penaltyDice ?? 0;
 
   // Rune-scored gear ignores Weary and Miserable for its own rolls (p. 166-167).
-  o.weary = d.weary && !ctx.ignoreConditions;
+  o.weary = (req.kind === "protection" ? req.weary ?? d.weary : d.weary) && !ctx.ignoreConditions;
   o.miserable = d.miserable && !ctx.ignoreConditions;
   // Singing Songs (p. 123): a successful SONG roll ignores Weary for the venture.
   if (o.weary && choices.songLifted) {
@@ -558,6 +564,14 @@ export function analyzeAttack(content: CoreContent, c: Character, weaponId: stri
     fendOff: proficiency === "spears" ? 3 : proficiency === "swords" ? 2 : weapon?.ranged ? 0 : 1,
     enchanted,
   };
+}
+
+export function pierceIconCost(outcome: AttackOutcome, result: RollResult): number | null {
+  if (!outcome.hit || outcome.injury === null) return null;
+  if (outcome.piercingBlow) return 0;
+  if (result.featKept === EYE || result.featKept === GANDALF || result.featKept === null || outcome.pierceStep <= 0 || outcome.piercingAt > 10) return null;
+  const cost = Math.max(1, Math.ceil((outcome.piercingAt - result.featValue) / outcome.pierceStep));
+  return cost <= result.icons ? cost : null;
 }
 
 /** p. 137: a passed Shadow Test cancels 1 point, plus 1 per Success icon. */

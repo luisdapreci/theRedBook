@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent } from "@/content/schemas";
 import { resolveWeapon, weaponRefs, type Character, type Derived } from "@/rules/character";
-import type { Operation } from "@/rules/operations";
+import { knockbackRecovery, type Operation } from "@/rules/operations";
 import { CONDITIONS, engagedBy, flameOf, hasAbility, rallied, STANCES, TASK_SKILL, TASK_STANCE, type CombatTask, type Condition, type EncounterAction } from "@/rules/combat";
 import { virtueUsesLeft } from "@/rules/virtues";
 import { localName } from "@/lib/localize";
@@ -136,7 +136,7 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
                 className={primary}
                 onClick={() =>
                   openRoll({
-                    request: test.kind === "protection" ? { kind: "protection", injury: test.injury, illFavoured: test.illFavoured } : { kind: "shadow", source: test.source, illFavoured: test.illFavoured },
+                    request: test.kind === "protection" ? { kind: "protection", injury: test.injury, illFavoured: test.illFavoured, weary: test.weary } : { kind: "shadow", source: test.source, illFavoured: test.illFavoured },
                     purpose: { kind: "pending", index, test },
                     label: test.kind === "protection" ? t("combat.protection", { dice: derived.protection }) : t("shadow.testLabel", { source: t(`shadow.sources.${test.source}`) }),
                     defaults: situation && { royalty: situation.royalty, inDark: situation.inDark },
@@ -280,7 +280,7 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
         </button>
         {character.state.lastDamage > 0 && !conditions.includes("knocked-back") && (
           <button type="button" className={btn} disabled={busy} onClick={() => run({ type: "knockback" })}>
-            {t("combat.knockback", { points: character.state.lastDamage - Math.ceil(character.state.lastDamage / 2) })}
+            {t("combat.knockback", { points: knockbackRecovery(character) })}
           </button>
         )}
         {(stance || conditions.length > 0) && (

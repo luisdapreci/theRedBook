@@ -17,6 +17,7 @@ import {
   newFoe,
   rallied,
   resolveFoeProtection,
+  rollWoundSeverity,
   TASK_SKILL,
   type Encounter,
   type EncounterAction,
@@ -166,10 +167,30 @@ describe("damaging adversaries (p. 143, 151, 154)", () => {
   it("Hideous Toughness turns a killing blow into a Piercing Blow and restores Endurance", () => {
     const troll = adv("stone-troll-chief");
     const hurt = { ...newFoe(troll, "abcd"), endurance: 5 };
-    const r = damageFoe(troll, hurt, 9, null);
+    const r = damageFoe(troll, hurt, 9, null, false, { weaponInjury: 14 });
     expect(r.events).toEqual(["hideousToughness"]);
-    expect(r.foe).toMatchObject({ endurance: 5, out: false, protection: [{ toughness: true }] });
+    expect(r.foe).toMatchObject({ endurance: 5, out: false, protection: [{ toughness: true, injury: 14 }] });
     expect(resolveFoeProtection(troll, r.foe, 0, true).foe.endurance).toBe(35);
+    expect(damageFoe(troll, hurt, 9, null).error).toBe("invalid");
+  });
+
+  it("enforces Dwimmerlaik exceptions, toughness and uncancellable Bane wounds", () => {
+    const ringwraith = adv("ringwraith");
+    const foe = newFoe(ringwraith, "wraith");
+    expect(damageFoe(ringwraith, foe, 10, 16).foe).toEqual(foe);
+    for (const source of ["magical", "fire"] as const) {
+      expect(damageFoe(ringwraith, foe, 5, null, false, { source }).foe.endurance).toBe(foe.endurance - 5);
+      const hit = damageFoe(ringwraith, { ...foe, endurance: 2 }, 5, null, false, { source, weaponInjury: 14 });
+      expect(hit.foe.protection[0]).toMatchObject({ injury: 14, toughness: true });
+      expect(resolveFoeProtection(ringwraith, hit.foe, 0, true).foe.endurance).toBe(Math.ceil(ringwraith.endurance / 2));
+    }
+    const hit = damageFoe(ringwraith, foe, 1, 16, false, { source: "magical", undeadBane: true });
+    const wounded = resolveFoeProtection(ringwraith, hit.foe, 0, false).foe;
+    expect(applyEncounterAction(content, enc({ foes: [wounded] }), { type: "deathless", uid: foe.uid })).toEqual({ error: "notAllowed" });
+    const ordinaryWound = { ...wounded, uncancellableWounds: 0 };
+    const healed = act(enc({ foes: [ordinaryWound] }), { type: "deathless", uid: foe.uid }).encounter.foes[0];
+    expect(healed.wounds).toBe(ordinaryWound.wounds - 1);
+    expect(healed.hate).toBe(ordinaryWound.hate - 1);
   });
 
   it("encounter actions: foes, Intimidate, Rally, rounds, Deathless, Yell, Riddle", () => {
@@ -224,6 +245,15 @@ describe("hero side of a fight", () => {
     expect(c.state.poison).toBe("");
   });
 
+  it("preserves already-Weary Protection tests and handles Knockback overkill", () => {
+    const hero = make();
+    hero.state.endurance = 5;
+    const hit = op(hero, { type: "takeHit", damage: 7, conditions: [], test: { kind: "protection", injury: 16, deadly: false, poison: false, illFavoured: false, from: "" } }).character;
+    expect(hit.state.pending[0]).toMatchObject({ weary: true });
+    expect(op(hit, { type: "knockback" }).character.state.endurance).toBe(1);
+    expect(buildRoll(content, hero, { kind: "protection", injury: 16 }).options.weary).toBe(true);
+  });
+
   it("Strike Fear: a failed Shadow test leaves the hero Daunted; the end of combat clears it", () => {
     let c = op(make(), { type: "queueTest", test: { kind: "shadow", source: "dread", points: 3, onFail: "daunted", from: "Hound" } }).character;
     c = op(c, { type: "resolveTest", index: 0, passed: false, shadow: 3 }).character;
@@ -250,6 +280,14 @@ describe("hero side of a fight", () => {
     expect(injuryRoll("grievous", fixed([9, 2]))).toBe(9);
     expect(injuryRoll("moderate", fixed([EYE, GANDALF]))).toBe(GANDALF);
     expect(injuryRoll("grievous", fixed([EYE, 1]))).toBe(EYE);
+  });
+
+  it("orders wound severity by harm and cancels Favoured against Deadly Wound", () => {
+    expect(rollWoundSeverity(true, false, fixed([8, 2]))).toEqual({ kind: "severe", days: 2 });
+    expect(rollWoundSeverity(false, true, fixed([2, 8]))).toEqual({ kind: "severe", days: 8 });
+    expect(rollWoundSeverity(true, false, fixed([EYE, GANDALF]))).toEqual({ kind: "moderate" });
+    expect(rollWoundSeverity(false, true, fixed([GANDALF, EYE]))).toEqual({ kind: "grievous" });
+    expect(rollWoundSeverity(true, true, fixed([3]))).toEqual({ kind: "severe", days: 3 });
   });
 });
 

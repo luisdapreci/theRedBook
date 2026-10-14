@@ -5,8 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent } from "@/content/schemas";
 import { ATTRIBUTES, COMBAT_PROFICIENCIES, SKILLS_BY_ATTRIBUTE, type SkillId } from "@/rules/constants";
 import { deriveStats, type Character } from "@/rules/character";
-import { EYE, rollTest } from "@/rules/dice";
-import { woundSeverity } from "@/rules/rolls";
+import { EYE } from "@/rules/dice";
 import { MORIA_FLAW_PREFIX, type Operation } from "@/rules/operations";
 import { localName, localText } from "@/lib/localize";
 import { awardPoints, deleteCharacter, runCharacterOperation, updateCharacterState, type OperationEvent } from "@/app/characters/actions";
@@ -20,7 +19,7 @@ import { useCampaignEncounter } from "./use-encounter";
 import { runEncounterAction } from "@/app/campaigns/encounter-actions";
 import { runActivityAction } from "@/app/campaigns/activity-actions";
 import { raiseEyeAwareness, spendFellowship } from "@/app/campaigns/fellowship-actions";
-import type { EncounterAction } from "@/rules/combat";
+import { rollWoundSeverity, type EncounterAction } from "@/rules/combat";
 import type { ActivityKind } from "@/rules/activities";
 import { LIMITED_VIRTUES, virtueUsesLeft, type LimitedVirtue } from "@/rules/virtues";
 import { ActivityPanel } from "./activity-panel";
@@ -156,8 +155,7 @@ export function CharacterSheet({
   const takeWound = () => {
     // Tough as Old Tree-roots: roll two Feat dice for severity and keep the better (p. 86).
     const tough = character.virtues.some((v) => v.id === "tough-as-old-tree-roots");
-    const severityRoll = rollTest({ rating: 0, favoured: tough });
-    run({ type: "wound", severity: woundSeverity(severityRoll.featKept!) });
+    run({ type: "wound", severity: rollWoundSeverity(tough) });
   };
 
   const award = (skill: number, adventure: number) =>
@@ -327,7 +325,7 @@ export function CharacterSheet({
       </section>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <ActivityPanel character={character} activities={activities} openRoll={setIntent} />
+        <ActivityPanel characterId={id} character={character} activities={activities} openRoll={setIntent} />
         <CombatPanel
           characterId={id}
           character={character}

@@ -88,8 +88,9 @@ export const characterSchema = z.object({
     pending: z.array(pendingTestSchema).max(12).default([]),
     /** Dice from Prepare Shot or Gain Ground, spent on the next attack. */
     attackBonus: count.default(0),
-    /** Last Endurance lost to an attack, halved by a knockback (p. 99). */
+    /** Last attack's damage before clamping Endurance, halved by a knockback (p. 99). */
     lastDamage: count.default(0),
+    lastHitEndurance: count.optional(),
     poison: z.enum(["", ...INJURY_LEVELS]).default(""),
     /** Uses spent of limited Virtues (Baruk Khâzad!, Elbereth Gilthoniel!, ...). */
     virtueUses: z.record(z.string(), z.number().int().min(0).max(20)).default({}),

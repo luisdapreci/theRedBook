@@ -643,6 +643,8 @@ function AbilityButton(props: {
       return b(t("use"), props.onYell);
     case "deathless":
       return foe.wounds > 0 || foe.out ? b(t("use"), props.onDeathless) : null;
+    case "dwimmerlaik":
+      return foe.wounds > (foe.uncancellableWounds ?? 0) ? b(t("use"), props.onDeathless) : null;
     case "snake-like-speed":
     case "wind-like-speed":
       return foe.snakeLike ? null : b(t("ready"), props.onSnake);

@@ -373,7 +373,7 @@
       "battle": "Ganas una ventaja o eliminas una complicación en tu próximo ataque, o impones una complicación al próximo ataque contra ti{heroes, plural, =0 {} one {; también beneficia a # héroe más} other {; también beneficia a # héroes más}}.",
       "protectWho": "Compañero a proteger"
     },
-    "foeHit": { "title": "Impacto a {name}:", "heavy": "Golpes contundentes", "piercing": "Golpe perforante (Herida {injury})", "apply": "Aplicar {damage} de daño" },
+    "foeHit": { "title": "Impacto a {name}:", "heavy": "Golpes contundentes", "piercing": "Golpe perforante (Herida {injury})", "iconsLeft": "Iconos libres: {icons}", "apply": "Aplicar {damage} de daño" },
     "poison": { "status": "Envenenado ({level})", "daily": "Tirada diaria de veneno", "treat": "Tratar el veneno (CURAR)", "cured": "El veneno se elimina." },
     "injury": {
       "title": "Fuentes de daño",
@@ -445,6 +445,7 @@
         "skillOfTheEldar": "Destreza de los Eldar: un 10 o una runa de Gandalf en el dado de Proeza es un éxito mágico",
         "blessing": "Bendición: éxito mágico",
         "runeScoredArmour": "Armadura rúnica: ignora Agotado y Abatido",
+        "runeScoredHelm": "Yelmo rúnico: ignora Agotado y Abatido en tareas de combate",
         "runeScoredWeapon": "Arma rúnica: ignora Agotado y Abatido"
       },
       "tnOverride": "NO fijado en {tn}",
@@ -799,7 +800,7 @@
         "qualityNotAllowed": "Una cualidad no encaja con este objeto o su factura.",
         "needsEnchanted": "Añade al menos una Recompensa Encantada (✦).",
         "conflictingQuality": "Una Recompensa y su versión Superior/Antigua no pueden ir en el mismo objeto.",
-        "invalidBanes": "Demasiadas Perdiciones o no aptas para esta factura.",
+        "invalidBanes": "Faltan Perdiciones obligatorias, están repetidas o no son aptas para esta factura.",
         "duplicateBlessing": "Elige dos Bendiciones distintas."
       },
       "save": "Añadir al tesoro",
@@ -1059,6 +1060,8 @@
       "waitingGuide": "Esperando la tirada de marcha del Guía.",
       "recordMarch": "Anotar una tirada de marcha:",
       "recordEvent": "Anotar la tirada:",
+      "target": "Objetivo del suceso",
+      "chooseTarget": "Elige un héroe",
       "eventComing": "Se avecina un evento de viaje: el Maestro del Saber lo está preparando.",
       "faceEvent": "Afrontar el evento ({skill})",
       "notYourRole": "Este evento lo afronta otro papel.",

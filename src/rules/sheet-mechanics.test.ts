@@ -4,7 +4,7 @@ import { createCharacter, deriveStats, type Character } from "./character";
 import type { Creation } from "./creation";
 import { EYE, GANDALF, rollTest, type Rng } from "./dice";
 import { analyzeAttack, buildRoll, shadowReduction, woundSeverity } from "./rolls";
-import { applyOperation, operationSchema, type Operation } from "./operations";
+import { applyOperation, companyRestOperation, operationSchema, type Operation } from "./operations";
 
 const content = getCoreContent();
 
@@ -156,6 +156,19 @@ describe("Shadow and wounds", () => {
 });
 
 describe("rests and Fellowship Phase (p. 71, 119)", () => {
+  it("shares Cram using the provider's Wisdom without applying it twice to its owner", () => {
+    const provider = make();
+    provider.virtues.push({ id: "cram" });
+    provider.wisdom = 4;
+    provider.state.endurance = 1;
+    const companion = make();
+    companion.state.endurance = 1;
+    const rest = companyRestOperation([provider, companion], "short");
+    expect(op(companion, rest).character.state.endurance).toBe(1 + companion.attributes.strength + 4);
+    expect(op(provider, rest).character.state.endurance).toBe(1 + provider.attributes.strength + 4);
+    expect(companyRestOperation([{ ...provider, retired: true }, companion], "short")).toEqual({ type: "shortRest", cram: 0 });
+  });
+
   it("short rest recovers STRENGTH, nothing when Wounded", () => {
     const c = make();
     c.state.endurance = 5;

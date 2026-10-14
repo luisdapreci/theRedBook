@@ -158,7 +158,7 @@ export function qualityFits(content: CoreContent, item: Pick<FamousItem, "slot" 
       case "shield":
         return kind === item.slot;
       case "ranged":
-        return item.slot === "weapon" && base !== undefined && "ranged" in base && base.ranged;
+        return item.slot === "weapon" && base !== undefined && "ranged" in base && (base.ranged || base.thrown);
       case "bow":
         return item.slot === "weapon" && base !== undefined && "proficiency" in base && base.proficiency === "bows";
       case "close":
@@ -182,7 +182,9 @@ export function validateFamousItem(content: CoreContent, item: FamousItem): stri
   // Qualities sharing a descriptor (Grievous / Superior Grievous) cannot both be on one item.
   if (known.some((d) => d.kind === "enchanted" && d.def.replaces && ids.includes(d.def.replaces))) return "conflictingQuality";
   const allowed: readonly string[] = BANES_BY_CRAFT[item.craftsmanship];
-  if (item.banes.length > MAX_BANES[item.craftsmanship] || item.banes.some((b) => !allowed.includes(b))) return "invalidBanes";
+  const requiresBane = known.some((quality) => quality.kind === "enchanted" &&
+    (quality.def.bane === "required" || quality.def.bane.split("-").includes(item.craftsmanship)));
+  if ((requiresBane && item.banes.length === 0) || new Set(item.banes).size !== item.banes.length || item.banes.length > MAX_BANES[item.craftsmanship] || item.banes.some((b) => !allowed.includes(b))) return "invalidBanes";
   return null;
 }
 

@@ -112,9 +112,25 @@ describe("journeys (p. 108-118)", () => {
     for (let i = 0; i < 2; i++) {
       expect(j.phase).toBe("event");
       j = act("journey", j, { type: "setEvent", role: "hunter", face: 5, terrain: "normal" }).data;
+      j = act("journey", j, { type: "eventRoll", passed: true, icons: 0, by: "a" }).data;
       j = act("journey", j, { type: "eventDone", fatigue: {}, days: 0 }).data;
     }
     expect(j.phase).toBe("march");
+  });
+
+  it("requires and preserves a target when the Loremaster records a journey result", () => {
+    let journey = journeySchema.parse({ hexes: 9, phase: "event" });
+    journey = act("journey", journey, { type: "setEvent", role: "scout", face: EYE, terrain: "normal" }).data;
+    expect(applyActivityAction("journey", journey, { type: "eventRoll", passed: false, icons: 0, by: "" })).toEqual({ error: "invalid" });
+    expect(applyActivityAction("journey", journey, { type: "eventDone", fatigue: {}, days: 0 })).toEqual({ error: "wrongPhase" });
+    journey = act("journey", journey, { type: "eventTarget", targetId: "a" }).data;
+    expect(applyActivityAction("journey", journey, { type: "eventRoll", passed: false, icons: 0, by: "other" })).toEqual({ error: "invalid" });
+    journey = act("journey", journey, { type: "eventRoll", passed: false, icons: 0, by: "" }).data;
+    expect(journey.event).toMatchObject({ targetId: "a", result: { by: "a" } });
+    const consequences = eventConsequences(journey, [hero("a", make())], journey.event!.targetId, { type: "wound", severity: { kind: "moderate" } });
+    expect(consequences.ops).toContainEqual({ characterId: "a", op: { type: "wound", severity: { kind: "moderate" } } });
+    journey = act("journey", journey, { type: "eventDone", fatigue: consequences.fatigue, days: 0 }).data;
+    expect(journey.log[0].by).toBe("a");
   });
 
   it("applies event consequences with Cram and Endurance of the Ranger", () => {

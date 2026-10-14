@@ -195,7 +195,7 @@ export const adversarySchema = z.object({
   hateType: z.enum(["hate", "resolve"]),
   parry: z.number().int(),
   armour: z.number().int().min(0),
-  size: z.enum(["human", "large"]).default("human"),
+  size: z.enum(["small", "human", "large"]).default("human"),
   attacks: z
     .array(
       z.object({

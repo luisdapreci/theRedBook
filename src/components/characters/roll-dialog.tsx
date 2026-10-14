@@ -5,9 +5,9 @@ import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent, Patron } from "@/content/schemas";
 import { resolveWeapon, type Character } from "@/rules/character";
 import { EYE, rollTest, successDiceCount, type RollResult } from "@/rules/dice";
-import { analyzeAttack, buildRoll, firstAidDays, shadowReduction, woundSeverity, type RollChoices, type RollRequest } from "@/rules/rolls";
+import { analyzeAttack, buildRoll, firstAidDays, pierceIconCost, shadowReduction, type RollChoices, type RollRequest } from "@/rules/rolls";
 import { featTableEntry, fortuneFor, rollFeatDie } from "@/rules/strider";
-import { injuryOperation, intimidateReach, rallyStances, taskDice, type CombatTask, type EncounterAction, type InjuryLevel, type PendingTest } from "@/rules/combat";
+import { injuryOperation, intimidateReach, rallyStances, rollWoundSeverity, taskDice, type CombatTask, type EncounterAction, type InjuryLevel, type PendingTest } from "@/rules/combat";
 import { localName, localText } from "@/lib/localize";
 import { ResultCard, type DiceT } from "@/components/dice/dice-roller";
 import { Chip } from "@/components/ui/choice";
@@ -370,13 +370,16 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
                 heavyBlow={outcome.heavyBlow}
                 icons={result.icons}
                 injury={outcome.injury}
-                piercing={outcome.piercingBlow || (outcome.pierceStep > 0 && result.featKept !== EYE && result.featValue + outcome.pierceStep * result.icons >= outcome.piercingAt)}
+                piercing={outcome.piercingBlow}
+                pierceCost={pierceIconCost(outcome, result)}
                 onApply={(damage, injury) => {
                   // Fierce Shot (p. 81), Splitting Blow (Peoples of Wilderland p. 4) and Gleam of Wrath (p. 85).
-                  const ranged = Boolean(attack && resolveWeapon(content, character, attack.weaponId)?.def.ranged);
-                  const illFavoured = injury !== null && (ranged ? virtue("fierce-shot") : virtue("splitting-blow"));
+                  const weapon = attack ? resolveWeapon(content, character, attack.weaponId) : undefined;
+                  const ranged = Boolean(weapon?.def.ranged);
+                  const illFavoured = ranged ? virtue("fierce-shot") : virtue("splitting-blow");
                   const hate = virtue("gleam-of-wrath") ? 1 + result.icons : 0;
-                  onEncounter({ type: "hitFoe", uid: intent.target!.uid, damage, injury, illFavoured, hate, unarmed: attack?.weaponId === "unarmed" });
+                  const undeadBane = Boolean(attack?.bane && weapon?.famous?.banes.some((target) => target === "undead" || target === "servants-of-the-enemy"));
+                  onEncounter({ type: "hitFoe", uid: intent.target!.uid, damage, injury, weaponInjury: outcome.injury, source: weapon?.famous ? "magical" : "ordinary", undeadBane, illFavoured, hate, unarmed: attack?.weaponId === "unarmed" });
                   if (intent.target?.flame && !ranged) onOperation(injuryOperation(character, "fire", intent.target.flame));
                   setApplied(true);
                 }}
@@ -413,7 +416,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
                   if (test.kind === "protection") {
                     // Tough as Old Tree-roots favours the severity roll; Deadly Wound makes it Ill-favoured.
                     const tough = character.virtues.some((v) => v.id === "tough-as-old-tree-roots");
-                    const severity = woundSeverity(rollTest({ rating: 0, favoured: tough, illFavoured: test.deadly }).featKept!);
+                    const severity = rollWoundSeverity(tough, test.deadly);
                     onOperation({ type: "resolveTest", index, passed: Boolean(result.passed), severity: result.passed ? undefined : severity });
                   } else {
                     onOperation({ type: "resolveTest", index, passed: Boolean(result.passed), shadow: Math.max(0, test.points - shadowReduction(result)), eye: result.featKept === EYE });
@@ -580,6 +583,7 @@ function FoeHit({
   icons,
   injury,
   piercing,
+  pierceCost,
   onApply,
 }: {
   name: string;
@@ -588,21 +592,25 @@ function FoeHit({
   icons: number;
   injury: number | null;
   piercing: boolean;
+  pierceCost: number | null;
   onApply: (damage: number, injury: number | null) => void;
 }) {
   const t = useTranslations("sheet");
   const [heavy, setHeavy] = useState(0);
-  const [pierce, setPierce] = useState(piercing && injury !== null);
+  const [pierce, setPierce] = useState((piercing || pierceCost !== null) && injury !== null);
   const total = damage + heavy * heavyBlow;
+  const spentOnPierce = piercing ? 0 : pierce ? pierceCost ?? icons + 1 : 0;
+  const iconsLeft = icons - heavy - spentOnPierce;
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-md border border-blood/40 bg-blood/5 p-2 text-sm">
       <span>{t("foeHit.title", { name })}</span>
+      <span>{t("foeHit.iconsLeft", { icons: iconsLeft })}</span>
       {icons > 0 && (
         <label className="flex items-center gap-1">
           {t("foeHit.heavy")}
           <select className="h-8 rounded border border-ink/30 bg-white/70 px-1" value={heavy} onChange={(e) => setHeavy(Number(e.target.value))}>
             {Array.from({ length: icons + 1 }, (_, i) => (
-              <option key={i} value={i}>
+              <option key={i} value={i} disabled={i + spentOnPierce > icons}>
                 {i}
               </option>
             ))}
@@ -611,11 +619,11 @@ function FoeHit({
       )}
       {injury !== null && (
         <label className="flex items-center gap-1">
-          <input type="checkbox" className="h-4 w-4" checked={pierce} onChange={(e) => setPierce(e.target.checked)} />
+          <input type="checkbox" className="h-4 w-4" checked={pierce} disabled={piercing || pierceCost === null} onChange={(e) => setPierce(e.target.checked)} />
           {t("foeHit.piercing", { injury })}
         </label>
       )}
-      <button type="button" className="rounded-md bg-blood px-3 py-1 text-parchment" onClick={() => onApply(total, pierce ? injury : null)}>
+      <button type="button" className="rounded-md bg-blood px-3 py-1 text-parchment disabled:opacity-40" disabled={iconsLeft < 0} onClick={() => { if (iconsLeft >= 0) onApply(total, pierce ? injury : null); }}>
         {t("foeHit.apply", { damage: total })}
       </button>
     </div>

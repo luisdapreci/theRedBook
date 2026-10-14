@@ -373,7 +373,7 @@
       "battle": "Gain an advantage or remove a complication on your next attack, or impose a complication on the next attack against you{heroes, plural, =0 {} one {; it also benefits # more hero} other {; it also benefits # more heroes}}.",
       "protectWho": "Companion to protect"
     },
-    "foeHit": { "title": "Hit {name}:", "heavy": "Heavy Blows", "piercing": "Piercing Blow (Injury {injury})", "apply": "Apply {damage} damage" },
+    "foeHit": { "title": "Hit {name}:", "heavy": "Heavy Blows", "piercing": "Piercing Blow (Injury {injury})", "iconsLeft": "Icons left: {icons}", "apply": "Apply {damage} damage" },
     "poison": { "status": "Poisoned ({level})", "daily": "Daily poison roll", "treat": "Treat poison (HEALING)", "cured": "The poison is purged." },
     "injury": {
       "title": "Sources of injury",
@@ -445,6 +445,7 @@
         "skillOfTheEldar": "Skill of the Eldar: a 10 or Gandalf rune on the Feat die is a Magical success",
         "blessing": "Blessing: Magical success",
         "runeScoredArmour": "Rune-scored Armour: ignore Weary and Miserable",
+        "runeScoredHelm": "Rune-scored Helm: ignore Weary and Miserable on combat tasks",
         "runeScoredWeapon": "Rune-scored Weapon: ignore Weary and Miserable"
       },
       "tnOverride": "TN set to {tn}",
@@ -799,7 +800,7 @@
         "qualityNotAllowed": "A quality doesn't fit this item or craftsmanship.",
         "needsEnchanted": "Add at least one Enchanted Reward (✦).",
         "conflictingQuality": "A Reward and its Superior/Ancient version cannot share an item.",
-        "invalidBanes": "Too many or unsuitable Banes for this craftsmanship.",
+        "invalidBanes": "Missing required Banes, duplicate Banes, or Banes unsuitable for this craftsmanship.",
         "duplicateBlessing": "Choose two different Blessings."
       },
       "save": "Add to treasure",
@@ -1059,6 +1060,8 @@
       "waitingGuide": "Waiting for the Guide's Marching roll.",
       "recordMarch": "Record a Marching roll:",
       "recordEvent": "Record the roll:",
+      "target": "Event target",
+      "chooseTarget": "Choose a hero",
       "eventComing": "A journey event lies ahead: the Loremaster is preparing it.",
       "faceEvent": "Face the event ({skill})",
       "notYourRole": "Another role faces this event.",

@@ -160,7 +160,7 @@ describe("Journeys in the Dark (Moria p. 34-41)", () => {
   it("event consequences: Shadow, Wounds, days, Hope and Eye Awareness", () => {
     const c = make();
     const failed = (kind: JourneyEvent, passed = false) =>
-      eventConsequences(journey({ event: { role: "scout", kind, face: 1, terrain: "normal", result: { passed, icons: 0, by: "a" } } }), party(c), "a", {
+      eventConsequences(journey({ event: { role: "scout", kind, targetId: "a", face: 1, terrain: "normal", result: { passed, icons: 0, by: "a" } } }), party(c), "a", {
         type: "wound",
         severity: { kind: "moderate" },
       });

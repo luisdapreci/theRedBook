@@ -60,6 +60,41 @@ function setup(patch: (c: Character) => void = () => {}) {
 }
 
 describe("character sheet interactions", () => {
+  it("cannot spend one combat icon on both Pierce and Heavy Blow", () => {
+    setup((hero) => { hero.proficiencies.swords = 1; });
+    cleanup();
+    const rolls = [8.5 / 12, 5.5 / 6];
+    let cursor = 0;
+    const random = vi.spyOn(globalThis.crypto, "getRandomValues").mockImplementation(((buffer: Uint32Array) => {
+      buffer[0] = Math.floor(rolls[cursor++] * 2 ** 32);
+      return buffer;
+    }) as typeof crypto.getRandomValues);
+    const onEncounter = vi.fn();
+    try {
+      render(
+        <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
+          <RollDialog intent={{ request: { kind: "attack", weaponId: "short-sword", parry: 0 }, purpose: { kind: "plain" }, label: "Sword attack", defaults: { tn: 1 }, target: { uid: "target", name: "Orc" } }}
+            character={stored} content={content} onClose={() => {}} onRolled={() => {}} onOperation={() => {}} onWound={() => {}} onEncounter={onEncounter} />
+        </NextIntlClientProvider>,
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Roll" }));
+      const piercing = screen.getByRole("checkbox", { name: "Piercing Blow (Injury 16)" }) as HTMLInputElement;
+      expect(piercing.checked).toBe(true);
+      expect(screen.getByText("Icons left: 0")).toBeTruthy();
+      fireEvent.change(screen.getByRole("combobox", { name: "Heavy Blows" }), { target: { value: "1" } });
+      const apply = screen.getByRole("button", { name: "Apply 6 damage" }) as HTMLButtonElement;
+      expect(apply.disabled).toBe(true);
+      fireEvent.click(apply);
+      expect(onEncounter).not.toHaveBeenCalled();
+      fireEvent.click(piercing);
+      expect(apply.disabled).toBe(false);
+      fireEvent.click(apply);
+      expect(onEncounter).toHaveBeenCalledWith(expect.objectContaining({ damage: 6, injury: null, weaponInjury: 16, source: "ordinary" }));
+    } finally {
+      random.mockRestore();
+    }
+  });
+
   it("spends Success icons on Special Successes and shares them", () => {
     setup();
     cleanup();

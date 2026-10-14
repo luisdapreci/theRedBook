@@ -113,6 +113,7 @@ export const journeySchema = z.object({
     .object({
       role: z.enum(EVENT_ROLES),
       kind: z.enum(JOURNEY_EVENTS),
+      targetId: z.string().max(60).default(""),
       face: z.number().int().min(1).max(12),
       terrain: z.enum(["normal", "road", "hard"]).default("normal"),
       result: rollRecord.nullable().default(null),
@@ -165,6 +166,7 @@ export const activityActionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("endeavourRoll"), passed: z.boolean(), icons: z.number().int().min(0).max(20), by: z.string().max(60).default("") }),
   // Loremaster.
   z.object({ type: z.literal("setEvent"), role: z.enum(EVENT_ROLES), face: z.number().int().min(1).max(12), terrain: z.enum(["normal", "road", "hard"]) }),
+  z.object({ type: z.literal("eventTarget"), targetId: z.string().min(1).max(60) }),
   z.object({ type: z.literal("eventDone"), fatigue: z.record(z.string(), z.number().int().min(0).max(9)), days: z.number().int().min(-1).max(1) }),
   z.object({ type: z.literal("enterPeril"), events: z.number().int().min(1).max(9) }),
   z.object({ type: z.literal("journeySettings"), patch: journeySchema.pick({ region: true, season: true, forced: true, mounted: true, hexes: true, moria: true }).partial() }),
@@ -172,7 +174,7 @@ export const activityActionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("adjust"), successes: z.number().int().min(-5).max(5), attempts: z.number().int().min(-5).max(5) }),
 ]);
 export type ActivityAction = z.infer<typeof activityActionSchema>;
-export const LM_ACTIVITY_ACTIONS = new Set(["setEvent", "eventDone", "enterPeril", "journeySettings", "councilSettings", "adjust"]);
+export const LM_ACTIVITY_ACTIONS = new Set(["setEvent", "eventTarget", "eventDone", "enterPeril", "journeySettings", "councilSettings", "adjust"]);
 
 type Out<K extends ActivityKind> = { data: ActivityData[K]; events: string[] } | { error: string };
 
@@ -203,17 +205,26 @@ export function applyActivityAction<K extends ActivityKind>(kind: K, input: Acti
       }
       case "setEvent":
         if (j.phase !== "event") return { error: "wrongPhase" };
-        j.event = { role: action.role, kind: j.moria ? moriaEvent(action.face) : journeyEvent(action.face), face: action.face, terrain: action.terrain, result: null };
+        j.event = { role: action.role, kind: j.moria ? moriaEvent(action.face) : journeyEvent(action.face), face: action.face, terrain: action.terrain, result: null, targetId: "" };
+        break;
+      case "eventTarget":
+        if (!j.event || j.phase !== "event") return { error: "wrongPhase" };
+        if (j.event.result?.by && j.event.result.by !== action.targetId) return { error: "invalid" };
+        j.event.targetId = action.targetId;
         break;
       case "eventRoll":
-        if (!j.event) return { error: "wrongPhase" };
-        j.event.result = { passed: action.passed, icons: action.icons, by: action.by };
+        if (!j.event || j.event.result || j.phase !== "event") return { error: "wrongPhase" };
+        if (!action.by && !j.event.targetId) return { error: "invalid" };
+        if (action.by && j.event.targetId && action.by !== j.event.targetId) return { error: "invalid" };
+        j.event.targetId ||= action.by;
+        j.event.result = { passed: action.passed, icons: action.icons, by: action.by || j.event.targetId };
         break;
       case "eventDone": {
-        if (!j.event) return { error: "wrongPhase" };
+        if (!j.event?.result || j.phase !== "event") return { error: "wrongPhase" };
+        if (!j.event.targetId && !j.event.result.by) return { error: "invalid" };
         for (const [id, n] of Object.entries(action.fatigue)) j.fatigue[id] = (j.fatigue[id] ?? 0) + n;
         j.extraDays += action.days;
-        j.log = [...j.log, { position: j.position, kind: j.event.kind, passed: j.event.result?.passed ?? null, by: j.event.result?.by ?? "" }].slice(-40);
+        j.log = [...j.log, { position: j.position, kind: j.event.kind, passed: j.event.result.passed, by: j.event.targetId || j.event.result.by }].slice(-40);
         j.event = null;
         if (j.peril > 0) j.peril -= 1;
         j.phase = j.peril > 0 ? "event" : "march";

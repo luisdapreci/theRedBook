@@ -18,6 +18,7 @@ export const pendingTestSchema = z.discriminatedUnion("kind", [
     kind: z.literal("protection"),
     injury: z.number().int().min(1).max(40),
     illFavoured: z.boolean().default(false),
+    weary: z.boolean().optional(),
     /** Deadly Wound: severity is rolled Ill-favoured (p. 157). */
     deadly: z.boolean().default(false),
     /** Orc-poison: a Wound also poisons (p. 150). */

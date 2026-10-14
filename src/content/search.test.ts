@@ -23,4 +23,18 @@ describe("compendium search", () => {
     expect(virtues.total).toBe(getCoreContent().virtues.length);
     expect(searchCompendium(entries, "", { book: "strider" }).results.every((e) => e.source.book === "strider")).toBe(true);
   });
+
+  it("includes expansion table rows, lifepaths and numeric stat blocks", () => {
+    for (const table of getTables().rolls) {
+      const indexed = entries.find((item) => item.key === `table:${table.id}`);
+      expect(indexed?.text).toContain(table.rows[0].name);
+    }
+    for (const story of getCoreContent().lifepaths.backstories) {
+      expect(entries.find((item) => item.key === `lore:backstory-${story.id}`)?.text).toBe(story.text);
+    }
+    expect(entries.find((item) => item.key === "adversary:orc-soldier")?.text).toContain("Endurance");
+    expect(entries.find((item) => item.key === "gear:weapon-spear")?.text).toContain("Injury 14 / 16 two-handed");
+    expect(entries.find((item) => item.key === "gear:armour-leather-corslet")?.text).toContain("Protection 2d");
+    expect(entries.find((item) => item.key === "gear:shield-shield")?.text).toContain("Parry +2");
+  });
 });

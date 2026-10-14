@@ -2,8 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { rollTest } from "@/rules/dice";
-import { woundSeverity } from "@/rules/rolls";
+import { rollWoundSeverity } from "@/rules/combat";
 import {
   councilSchema,
   EVENT_FATIGUE,
@@ -180,7 +179,8 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
 
   const guide = party.find((h) => h.character.journeyRole === "guide");
   const event = journey.event;
-  const target = event?.result?.by && party.some((h) => h.id === event.result!.by) ? event.result.by : null;
+  const selectedTarget = event?.targetId || event?.result?.by;
+  const target = selectedTarget && party.some((hero) => hero.id === selectedTarget) ? selectedTarget : null;
   const preview = event?.result ? eventConsequences(journey, party, target) : null;
   const memory = (role: EventRole) =>
     party.some((h) => coversRole(h.character, role) && h.character.virtues.some((v) => v.id === "memory-of-ancient-days"));
@@ -198,11 +198,11 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
   const rollChamber = () => setChamber(ctx.chambers.map((table) => `${table.name}: ${rollTable(table).row?.name ?? "?"}`));
 
   const applyConsequences = () => {
-    if (!event?.result) return;
+    if (!event?.result || !target) return;
     const tough = target ? party.find((h) => h.id === target)?.character.virtues.some((v) => v.id === "tough-as-old-tree-roots") : false;
     const severity =
       (event.kind === "terribleMisfortune" || event.kind === "deadlyDark") && !event.result.passed && target
-        ? ({ type: "wound", severity: woundSeverity(rollTest({ rating: 0, favoured: tough }).featKept!) } as const)
+        ? ({ type: "wound", severity: rollWoundSeverity(tough) } as const)
         : undefined;
     const out = eventConsequences(journey, party, target, severity);
     if (out.eye) ctx.onEye?.(out.eye);
@@ -214,7 +214,7 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
     });
   };
 
-  const record = (type: "march" | "eventRoll", passed: boolean, icons = 0) => act("journey", { type, passed, icons, by: "" });
+  const record = (type: "march" | "eventRoll", passed: boolean, icons = 0) => act("journey", { type, passed, icons, by: type === "eventRoll" ? target ?? "" : guide?.id ?? "" });
 
   return (
     <div className="pt-2 text-sm first:pt-0">
@@ -307,6 +307,15 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
             {event.terrain !== "normal" && ` · ${t(`journey.terrains.${event.terrain}`)}`}
           </p>
           <p>{t(`journey.eventText.${event.kind}`)}</p>
+          {isLm && (!event.result || !target) && (
+            <label className="mt-1 flex flex-wrap items-center gap-2">
+              {t("journey.target")}
+              <select className={input} value={target ?? ""} disabled={pending} onChange={(change) => act("journey", { type: "eventTarget", targetId: change.target.value })}>
+                <option value="" disabled>{t("journey.chooseTarget")}</option>
+                {party.map((hero) => <option key={hero.id} value={hero.id}>{hero.name}</option>)}
+              </select>
+            </label>
+          )}
           {event.kind === "branchingPaths" && isLm && ctx.chambers.length > 0 && (
             <div className="mt-1">
               <button type="button" className={btn} onClick={rollChamber}>
@@ -336,10 +345,10 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
             isLm && (
               <div className="mt-1 flex flex-wrap items-center gap-1">
                 <span className="text-ink/70">{t("journey.recordEvent")}</span>
-                <button type="button" className={btn} disabled={pending} onClick={() => record("eventRoll", false)}>
+                <button type="button" className={btn} disabled={pending || !target} onClick={() => record("eventRoll", false)}>
                   {t("failed")}
                 </button>
-                <button type="button" className={btn} disabled={pending} onClick={() => record("eventRoll", true)}>
+                <button type="button" className={btn} disabled={pending || !target} onClick={() => record("eventRoll", true)}>
                   {t("passed")}
                 </button>
               </div>
@@ -354,7 +363,7 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
                 {preview.days !== 0 && ` · ${t("journey.daysChange", { days: preview.days })}`}
                 {preview.eye > 0 && ` · ${t("journey.eyeChange", { n: preview.eye })}`}
               </p>
-              <button type="button" className={`${primary} mt-1`} disabled={pending || applying} onClick={applyConsequences}>
+              <button type="button" className={`${primary} mt-1`} disabled={pending || applying || !target} onClick={applyConsequences}>
                 {t("journey.applyConsequences")}
               </button>
             </div>

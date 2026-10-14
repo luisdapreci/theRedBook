@@ -38,7 +38,7 @@ export const MORIA_MADNESS = [
 ] as const;
 
 export const operationSchema = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("shortRest") }),
+  z.object({ type: z.literal("shortRest"), cram: z.number().int().min(0).max(6).optional() }),
   /** `lembas`: someone in the Company has the Lembas Virtue (Realms p. 129). */
   z.object({ type: z.literal("prolongedRest"), safe: z.boolean().default(false), lembas: z.boolean().optional() }),
   z.object({
@@ -179,6 +179,15 @@ export const operationSchema = z.discriminatedUnion("type", [
 export type Operation = z.infer<typeof operationSchema>;
 export type OperationResult = { character: Character; events: { code: string; params?: Record<string, string | number> }[] } | { error: string };
 
+export function companyRestOperation(heroes: Character[], rest: "short" | "prolonged", safe = false): Operation {
+  const present = heroes.filter((hero) => !hero.retired && !hero.succumbed);
+  if (rest === "short") {
+    const cram = Math.max(0, ...present.filter((hero) => hero.virtues.some((virtue) => virtue.id === "cram")).map((hero) => hero.wisdom));
+    return { type: "shortRest", cram };
+  }
+  return { type: "prolongedRest", safe, lembas: present.some((hero) => hero.virtues.some((virtue) => virtue.id === "lembas")) };
+}
+
 const has = (c: Character, id: string) => c.virtues.some((v) => v.id === id);
 const standardRank = (s: string) => (STANDARDS_OF_LIVING as readonly string[]).indexOf(s);
 const hasRewards = (c: Character, target: string) => c.rewards.some((r) => r.target === target);
@@ -188,6 +197,12 @@ function slotFree(c: Character, item: FamousItem): boolean {
   if (item.slot === "weapon") return true;
   const ordinary = item.slot === "armour" ? c.gear.armour : item.slot === "helm" ? c.gear.helm : c.gear.shield;
   return !ordinary && equippedFamous(c, item.slot).every((i) => i.uid === item.uid);
+}
+
+export function knockbackRecovery(character: Character): number {
+  const damage = character.state.lastDamage;
+  const before = character.state.lastHitEndurance ?? character.state.endurance + damage;
+  return Math.max(0, before - Math.ceil(damage / 2)) - Math.max(0, before - damage);
 }
 
 export function applyOperation(content: CoreContent, input: Character, op: Operation): OperationResult {
@@ -240,7 +255,8 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
       }
       const before = c.state.endurance;
       // p. 71: STRENGTH Endurance, nothing if Wounded. Cram adds WISDOM (p. 81).
-      const gain = c.state.wounded ? 0 : restStrength + (has(c, "cram") ? c.wisdom : 0);
+      const cram = Math.max(op.cram ?? 0, has(c, "cram") ? c.wisdom : 0);
+      const gain = c.state.wounded ? 0 : restStrength + cram;
       c.state.endurance = Math.min(d.maxEndurance, c.state.endurance + gain);
       events.push({ code: "enduranceRecovered", params: { points: c.state.endurance - before } });
       break;
@@ -620,10 +636,11 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
     case "takeHit": {
       const before = c.state.endurance;
       c.state.endurance = Math.max(0, before - op.damage);
-      c.state.lastDamage = before - c.state.endurance;
-      events.push({ code: "hitTaken", params: { points: c.state.lastDamage } });
+      c.state.lastDamage = op.damage;
+      c.state.lastHitEndurance = before;
+      events.push({ code: "hitTaken", params: { points: before - c.state.endurance } });
       if (op.test && c.state.pending.length < 12) {
-        c.state.pending.push(op.test);
+        c.state.pending.push(op.test.kind === "protection" ? { ...op.test, weary: d.weary } : op.test);
         events.push({ code: "testQueued" });
       }
       addConditions(c, op.conditions);
@@ -671,9 +688,10 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
     case "knockback": {
       // p. 99: once per round, halve the Endurance loss of a hit (rounding up) and lose the next main action.
       if (c.state.lastDamage === 0 || c.state.conditions.includes("knocked-back")) return { error: "noKnockback" };
-      const restored = c.state.lastDamage - Math.ceil(c.state.lastDamage / 2);
+      const restored = knockbackRecovery(c);
       c.state.endurance = Math.min(d.maxEndurance, c.state.endurance + restored);
       c.state.lastDamage = 0;
+      delete c.state.lastHitEndurance;
       addConditions(c, ["knocked-back"]);
       events.push({ code: "knockedBack", params: { points: restored } });
       break;
@@ -684,6 +702,7 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
       c.state.pending = c.state.pending.filter((t) => t.kind !== "protection");
       c.state.attackBonus = 0;
       c.state.lastDamage = 0;
+      delete c.state.lastHitEndurance;
       for (const id of LIMITED_VIRTUE_IDS) if (LIMITED_VIRTUES[id].reset === "combat") delete c.state.virtueUses[id];
       events.push({ code: "combatEnded" });
       // Defiance (errata p. 87): recover HEART or WISDOM Endurance if neither Wounded nor Miserable.
