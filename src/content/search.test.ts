@@ -1,8 +1,41 @@
 import { describe, expect, it } from "vitest";
-import { getCoreContent, getLore, getTables } from "./index";
-import { compendiumEntries, searchCompendium } from "./search";
+import { getCoreContent, getGuides, getLore, getTables } from "./index";
+import { compendiumEntries, guideEntries, parseGuideFilters, searchCompendium, searchGuides } from "./search";
 
 const entries = compendiumEntries(getCoreContent(), getTables(), getLore());
+
+describe("guide search", () => {
+  it("searches body text in either locale without displaying the body in a summary", () => {
+    const guide = getGuides()[0];
+    for (const locale of ["en", "es"]) {
+      const indexed = guideEntries([guide], locale);
+      const phrase = locale === "es" ? guide.quickReference[0].es.text : guide.quickReference[0].text;
+      expect(searchCompendium(indexed, phrase).results).toHaveLength(1);
+      expect(indexed[0].text).toBe(locale === "es" ? guide.es.text : guide.text);
+      expect(indexed[0].href).toBe(`/guides/${guide.id}`);
+    }
+    expect(searchCompendium(guideEntries(getGuides(), "es"), "inspiracion").total).toBeGreaterThan(0);
+    expect(searchCompendium(guideEntries(getGuides(), "es"), "Favoured").total).toBeGreaterThan(0);
+  });
+
+  it("keeps every cited book discoverable without duplicating guide entries or replacing aliases", () => {
+    const combined = [...entries, ...guideEntries(getGuides(), "en")];
+    expect(new Set(combined.map((entry) => entry.key)).size).toBe(combined.length);
+    const screen = searchCompendium(combined, "", { kind: "guide", book: "loremaster-screen" });
+    expect(screen.results.map((entry) => entry.key)).toContain("guide:tests-and-success");
+    const core = searchCompendium(combined, "", { kind: "guide", book: "core" });
+    expect(core.results.map((entry) => entry.key)).toContain("guide:strider-setup");
+    expect(searchCompendium(combined, "long sword", { book: "starter-set", kind: "gear" }).total).toBeGreaterThan(0);
+  });
+
+  it("normalizes URL filters and combines audience, mode, topic and query", () => {
+    expect(parseGuideFilters({ q: "x".repeat(100), mode: "invalid", audience: ["player", "loremaster"], topic: "missing" })).toEqual({ q: "x".repeat(80), mode: undefined, audience: "player", topic: undefined });
+    const filters = parseGuideFilters({ audience: "player", mode: "strider", topic: "shadow" });
+    expect(searchGuides(getGuides(), "en", filters).results.map((entry) => entry.key)).toEqual(["guide:strider-eye"]);
+    expect(searchGuides(getGuides(), "en", parseGuideFilters({ audience: "player" })).results.some((entry) => entry.key === "guide:loremaster-combat")).toBe(false);
+    expect(searchGuides(getGuides(), "en", parseGuideFilters({ q: "unfindableword" })).total).toBe(0);
+  });
+});
 
 describe("compendium search", () => {
   it("retains support status beside each adversary's ability descriptions", () => {

@@ -1,5 +1,5 @@
 import "server-only";
-import { coreContentSchema, loreEntrySchema, tablesSchema, type CoreContent, type LoreEntry, type Tables } from "./schemas";
+import { coreContentSchema, guidesSchema, loreEntrySchema, tablesSchema, type CoreContent, type Guide, type LoreEntry, type Tables } from "./schemas";
 import { BOOK_PARTS, type BookPart } from "./sources";
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -22,6 +22,12 @@ const merged = mergeParts(BOOK_PARTS);
 let cached: CoreContent | undefined;
 let cachedTables: Tables | undefined;
 let cachedLore: LoreEntry[] | undefined;
+let cachedGuides: Guide[] | undefined;
+
+export function getGuides(): Guide[] {
+  cachedGuides ??= guidesSchema.parse(merged.guides ?? []);
+  return cachedGuides;
+}
 
 /** Server-only: book content never ships in public JS chunks, only as props on authenticated pages. */
 export function getCoreContent(): CoreContent {

@@ -1,0 +1,98 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { createTranslator } from "next-intl";
+import en from "../../../messages/en.json";
+import es from "../../../messages/es.json";
+import { getGuides } from "@/content";
+import GuidesPage from "./page";
+import GuidePage from "./[id]/page";
+import CompendiumPage from "../compendium/page";
+
+const state = vi.hoisted(() => ({ locale: "en" as "en" | "es", authenticated: true }));
+vi.mock("@/components/app-header", () => ({ AppHeader: () => <header>Red Book</header> }));
+vi.mock("@/lib/auth", () => ({ getCurrentUser: vi.fn(async () => {
+  if (!state.authenticated) throw new Error("LOGIN");
+  return { id: "reader", displayName: "Reader" };
+}) }));
+vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("NOT_FOUND"); } }));
+vi.mock("next-intl/server", () => ({
+  getLocale: async () => state.locale,
+  getTranslations: async (namespace: "guides" | "compendium") => createTranslator({ locale: state.locale, messages: state.locale === "es" ? es : en, namespace }),
+}));
+
+beforeEach(() => { state.locale = "en"; state.authenticated = true; });
+afterEach(cleanup);
+const detailProps = (id: string) => ({ params: Promise.resolve({ id }), searchParams: Promise.resolve({}) });
+const indexProps = (params: Record<string, string> = {}) => ({ params: Promise.resolve({}), searchParams: Promise.resolve(params) });
+
+describe("guide pages", () => {
+  it.each(["en", "es"] as const)("renders localized summaries without full guide bodies (%s)", async (locale) => {
+    state.locale = locale;
+    const messages = locale === "es" ? es.guides : en.guides;
+    const { container } = render(await GuidesPage(indexProps()));
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(messages.title);
+    expect(container.querySelectorAll('h2 a[href^="/guides/"]')).toHaveLength(14);
+    for (const guide of getGuides()) {
+      expect(container.textContent).toContain(locale === "es" ? guide.es.text : guide.text);
+      expect(container.textContent).not.toContain(locale === "es" ? guide.quickReference[0].es.text : guide.quickReference[0].text);
+    }
+    expect(container.textContent).not.toMatch(/audiences\.|modes\.|topics\./);
+  });
+
+  it("preserves GET filter state and shows a recoverable empty result", async () => {
+    render(await GuidesPage(indexProps({ q: "unfindableword", audience: "player", mode: "strider", topic: "shadow" })));
+    expect(screen.getByRole("status").textContent).toContain("No guides");
+    expect((screen.getByRole("radio", { name: "Players" }) as HTMLInputElement).checked).toBe(true);
+    const form = screen.getByRole("search") as HTMLFormElement;
+    expect(form.method).toBe("get");
+    expect(new FormData(form).get("mode")).toBe("strider");
+    expect(new FormData(form).get("topic")).toBe("shadow");
+    expect(screen.getByRole("link", { name: en.guides.reset }).getAttribute("href")).toBe("/guides");
+  });
+
+  it.each(["en", "es"] as const)("renders every guide with valid anchors and expandable procedures (%s)", async (locale) => {
+    state.locale = locale;
+    for (const guide of getGuides()) {
+      const { container } = render(await GuidePage(detailProps(guide.id)));
+      expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(locale === "es" ? guide.es.name : guide.name);
+      expect(container.querySelectorAll("details")).toHaveLength(guide.sections.length);
+      const disclosure = container.querySelector("details")!;
+      expect(disclosure.open).toBe(false);
+      fireEvent.click(disclosure.querySelector("summary")!);
+      expect(disclosure.open).toBe(true);
+      fireEvent.click(disclosure.querySelector("summary")!);
+      expect(disclosure.open).toBe(false);
+      const ids = Array.from(container.querySelectorAll("[id]"), (element) => element.id);
+      expect(new Set(ids).size).toBe(ids.length);
+      for (const link of container.querySelectorAll<HTMLAnchorElement>('a[href^="#source-"]')) expect(document.getElementById(link.hash.slice(1))).toBeTruthy();
+      expect(container.textContent).toContain("PDF p.");
+      cleanup();
+    }
+  });
+
+  it("distinguishes printed folios from screen PDF indices", async () => {
+    const { container } = render(await GuidePage(detailProps("tests-and-success")));
+    expect(container.textContent).toContain("The One Ring Core Rules p. 19");
+    expect(container.textContent).toContain("PDF p. 23");
+    expect(container.textContent).toContain("Loremaster Screen PDF p. 1");
+  });
+
+  it("authenticates before resolving even an unknown guide", async () => {
+    state.authenticated = false;
+    await expect(GuidesPage(indexProps())).rejects.toThrow("LOGIN");
+    await expect(GuidePage(detailProps("tests-and-success"))).rejects.toThrow("LOGIN");
+    await expect(GuidePage(detailProps("missing"))).rejects.toThrow("LOGIN");
+    state.authenticated = true;
+    await expect(GuidePage(detailProps("missing"))).rejects.toThrow("NOT_FOUND");
+  });
+
+  it("links localized Compendium guide results without rendering the full search body", async () => {
+    state.locale = "es";
+    const { container } = render(await CompendiumPage(indexProps({ kind: "guide", book: "loremaster-screen" })));
+    const guide = getGuides()[0];
+    expect(screen.getByRole("link", { name: guide.es.name }).getAttribute("href")).toBe(`/guides/${guide.id}`);
+    expect(container.textContent).toContain("Loremaster Screen PDF p. 1");
+    expect(container.textContent).not.toContain(guide.quickReference[0].es.text);
+  });
+});

@@ -1,4 +1,6 @@
 import "server-only";
+import coreGuides from "../../content/core/guides.json";
+import striderGuides from "../../content/strider/guides.json";
 import cultures from "../../content/core/cultures.json";
 import callings from "../../content/core/callings.json";
 import features from "../../content/core/distinctive-features.json";
@@ -58,6 +60,7 @@ import starterReferences from "../../content/starter-set/references.json";
 export type BookPart = Record<string, unknown>;
 
 const core: BookPart = {
+  guides: [...coreGuides, ...striderGuides],
   cultures,
   callings,
   distinctiveFeatures: features,

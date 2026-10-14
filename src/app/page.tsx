@@ -12,6 +12,7 @@ const MODULES = [
   { key: "journeys", href: "/campaigns" },
   { key: "fellowship", href: "/campaigns" },
   { key: "compendium", href: "/compendium" },
+  { key: "guides", href: "/guides" },
   { key: "maps", href: "/maps" },
   { key: "soundboard" },
 ] as const satisfies readonly { key: string; href?: string }[];

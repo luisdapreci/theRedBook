@@ -1,4 +1,12 @@
 {
+  "guides": {
+    "title": "Guides", "search": "Search", "topic": "Mechanic", "allTopics": "All mechanics", "audience": "Audience", "mode": "Rules", "reset": "Clear filters",
+    "audiences": { "all": "Everyone", "player": "Players", "loremaster": "Loremasters" },
+    "modes": { "all": "All rules", "core": "Core", "strider": "Strider" },
+    "topics": { "rolls": "Rolls", "combat": "Combat", "journeys": "Journeys", "councils": "Councils", "recovery": "Conditions and recovery", "fellowship": "Fellowship", "shadow": "Shadow", "adjudication": "Adjudication", "solo": "Solo play" },
+    "results": "{count, plural, =0 {No guides match these filters.} one {# guide} other {# guides}}",
+    "back": "All guides", "navigation": "Guide navigation", "quickReference": "Quick reference", "sources": "Sources", "sourceEdition": "Source editions: English. Printed pages and PDF locations are listed separately.", "related": "Related guides"
+  },
   "support": { "title": "Support", "recipient": "Support this hero", "supportSkill": "Your supporting skill", "recipientSkill": "Their Skill roll", "offer": "Offer support (1 Hope on use)", "offered": "Support offered.", "failed": "Support could not be saved. Check the offer and try again.", "revoke": "Revoke", "revoked": "Support revoked.", "choose": "Supporter", "none": "No support", "option": "{name}: +{dice}d ({skill})", "commit": "Commit supported roll", "payment": "The supporter spends 1 Hope with this roll." },
   "mechanics": {
     "levels": { "calculated": "Calculated", "assisted": "Assisted", "reference": "Reference only" },
@@ -53,6 +61,7 @@
         "title": "Compendium",
         "description": "Search rules, conditions and tables."
       },
+      "guides": { "title": "Guides", "description": "Player, Loremaster and Strider references." },
       "combat": {
         "title": "Combat",
         "description": "Stances, engagement and adversaries."
@@ -111,7 +120,8 @@
       "gear": "War gear",
       "item": "Magical item",
       "table": "Table",
-      "lore": "Lore"
+      "lore": "Lore",
+      "guide": "Guide"
     }
   },
   "tools": {

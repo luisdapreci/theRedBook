@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getCoreContent, getLore, getTables, mergeParts } from "./index";
+import { getCoreContent, getGuides, getLore, getTables, mergeParts } from "./index";
 import { SKILLS } from "@/rules/constants";
 import { tableFaces, tableRow } from "@/rules/tools";
 import { getMaps } from "./maps";
@@ -8,9 +8,46 @@ import { deriveStats } from "@/rules/character";
 import { analyzeAttack } from "@/rules/rolls";
 import { rollTest } from "@/rules/dice";
 import { EVENT_FATIGUE, eventRole, journeyEvent, marchDistance, roleSkill } from "@/rules/activities";
+import { guideCitationSchema, guideSchema, guidesSchema } from "./schemas";
 
 const content = getCoreContent();
 const fromCore = <T extends { source: { book: string } }>(list: T[]) => list.filter((x) => x.source.book === "core");
+
+describe("mechanics guides", () => {
+  it("contains the complete bilingual inventory with valid related guides and section types", () => {
+    const guides = getGuides();
+    expect(guides).toHaveLength(14);
+    expect(guides.filter((guide) => guide.mode === "core")).toHaveLength(9);
+    expect(guides.filter((guide) => guide.mode === "strider")).toHaveLength(5);
+    expect(guidesSchema.safeParse(guides).success).toBe(true);
+    for (const guide of guides) expect(guide.sections.map((section) => section.kind), guide.id).toEqual(expect.arrayContaining(["procedure", "pitfalls", "example"]));
+  });
+
+  it("rejects missing translations, dangling citations, duplicate IDs and invalid folios", () => {
+    const guide = structuredClone(getGuides()[0]);
+    expect(guideSchema.safeParse({ ...guide, es: undefined }).success).toBe(false);
+    guide.quickReference[0].es.text = "";
+    expect(guideSchema.safeParse(guide).success).toBe(false);
+    guide.quickReference[0].es.text = "Una traducción";
+    guide.quickReference[0].citations = ["missing"];
+    expect(guideSchema.safeParse(guide).success).toBe(false);
+    expect(guidesSchema.safeParse([getGuides()[0], getGuides()[0]]).success).toBe(false);
+    expect(guidesSchema.safeParse([{ ...getGuides()[0], related: ["missing"] }]).success).toBe(false);
+    const citation = { id: "test", book: "core", page: 19, pageKind: "printed", pdfPage: 23 };
+    for (const invalid of [{ pdfPage: undefined }, { endPage: 18 }, { page: 0 }, { endPage: 20, pdfEndPage: 25 }, { book: "loremaster-screen" }]) expect(guideCitationSchema.safeParse({ ...citation, ...invalid }).success).toBe(false);
+  });
+
+  it("loads bilingual guides separately from gameplay content", () => {
+    const guide = getGuides().find((item) => item.id === "tests-and-success")!;
+    expect(guide.name).toBe("Rolls and Successes");
+    expect(guide.es.name).toBeTruthy();
+    expect(guide.quickReference.length).toBeGreaterThan(0);
+    expect(guide.citations).toContainEqual(expect.objectContaining({ book: "core", page: 19, pdfPage: 23, pageKind: "printed" }));
+    expect(guide.citations).toContainEqual(expect.objectContaining({ book: "loremaster-screen", page: 1, pageKind: "pdf" }));
+    expect(getCoreContent()).not.toHaveProperty("guides");
+    expect(getGuides()).toBe(getGuides());
+  });
+});
 
 describe("maps", () => {
   it("lists the uploaded maps with unique ids", () => {

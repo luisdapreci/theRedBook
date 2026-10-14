@@ -1,4 +1,12 @@
 {
+  "guides": {
+    "title": "Guías", "search": "Buscar", "topic": "Mecánica", "allTopics": "Todas las mecánicas", "audience": "Público", "mode": "Reglas", "reset": "Limpiar filtros",
+    "audiences": { "all": "Todos", "player": "Jugadores", "loremaster": "Maestros del Saber" },
+    "modes": { "all": "Todas las reglas", "core": "Básicas", "strider": "Modo Montaraz" },
+    "topics": { "rolls": "Tiradas", "combat": "Combate", "journeys": "Viajes", "councils": "Consejos", "recovery": "Estados y recuperación", "fellowship": "Comunidad", "shadow": "Sombra", "adjudication": "Arbitraje", "solo": "Juego en solitario" },
+    "results": "{count, plural, =0 {Ninguna guía coincide con estos filtros.} one {# guía} other {# guías}}",
+    "back": "Todas las guías", "navigation": "Navegación de guías", "quickReference": "Referencia rápida", "sources": "Fuentes", "sourceEdition": "Ediciones de referencia: inglés. Se indican por separado las páginas impresas y su ubicación en el PDF.", "related": "Guías relacionadas"
+  },
   "support": { "title": "Apoyo", "recipient": "Apoyar a este héroe", "supportSkill": "Tu habilidad de apoyo", "recipientSkill": "Su tirada de habilidad", "offer": "Ofrecer apoyo (1 Esperanza al usarlo)", "offered": "Apoyo ofrecido.", "failed": "No se pudo guardar el apoyo. Revisa la oferta e inténtalo de nuevo.", "revoke": "Retirar", "revoked": "Apoyo retirado.", "choose": "Héroe que apoya", "none": "Sin apoyo", "option": "{name}: +{dice}d ({skill})", "commit": "Confirmar tirada con apoyo", "payment": "El héroe que apoya gasta 1 de Esperanza con esta tirada." },
   "mechanics": {
     "levels": { "calculated": "Calculado", "assisted": "Asistido", "reference": "Solo referencia" },
@@ -53,6 +61,7 @@
         "title": "Compendio",
         "description": "Busca reglas, estados y tablas."
       },
+      "guides": { "title": "Guías", "description": "Referencias para jugadores, Maestros del Saber y Modo Montaraz." },
       "combat": {
         "title": "Combate",
         "description": "Posiciones, enfrentamientos y adversarios."
@@ -111,7 +120,8 @@
       "gear": "Equipo de guerra",
       "item": "Objeto mágico",
       "table": "Tabla",
-      "lore": "Saber"
+      "lore": "Saber",
+      "guide": "Guía"
     }
   },
   "tools": {

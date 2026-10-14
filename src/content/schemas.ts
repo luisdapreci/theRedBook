@@ -10,6 +10,65 @@ const rating = z.number().int().min(0).max(7);
 
 export const sourceRef = z.object({ book: z.enum(BOOK_IDS), page: z.number().int().positive(), document: z.string().optional() });
 
+export const GUIDE_AUDIENCES = ["player", "loremaster"] as const;
+export const GUIDE_MODES = ["core", "strider"] as const;
+export const GUIDE_TOPICS = ["rolls", "combat", "journeys", "councils", "recovery", "fellowship", "shadow", "adjudication", "solo"] as const;
+const guideText = z.object({ name: z.string().trim().min(1), text: z.string().trim().min(1) });
+
+export const guideCitationSchema = sourceRef.extend({
+  id,
+  book: z.enum(["core", "loremaster-screen", "strider"]),
+  pageKind: z.enum(["printed", "pdf"]),
+  endPage: z.number().int().positive().optional(),
+  pdfPage: z.number().int().positive().optional(),
+  pdfEndPage: z.number().int().positive().optional(),
+}).superRefine((citation, context) => {
+  if ((citation.endPage ?? citation.page) < citation.page) context.addIssue({ code: "custom", message: "Reversed page range" });
+  if (citation.pageKind === "printed" && citation.pdfPage === undefined) context.addIssue({ code: "custom", message: "Printed citations require a PDF location" });
+  if (citation.pdfEndPage !== undefined && (citation.pdfPage === undefined || citation.pdfEndPage < citation.pdfPage)) context.addIssue({ code: "custom", message: "Invalid PDF range" });
+  if (citation.pageKind === "printed" && (citation.endPage ?? citation.page) - citation.page !== (citation.pdfEndPage ?? citation.pdfPage ?? 0) - (citation.pdfPage ?? 0)) context.addIssue({ code: "custom", message: "Printed and PDF ranges must cover the same pages" });
+  if ((citation.book === "loremaster-screen") !== (citation.pageKind === "pdf")) context.addIssue({ code: "custom", message: "Screen references use PDF pages; books use printed pages" });
+});
+
+const guideBlockSchema = guideText.extend({ id, es: guideText, citations: z.array(id).min(1) });
+export const guideSchema = guideText.extend({
+  id,
+  es: guideText,
+  audience: z.array(z.enum(GUIDE_AUDIENCES)).min(1),
+  mode: z.enum(GUIDE_MODES),
+  topic: z.enum(GUIDE_TOPICS),
+  keywords: z.array(z.string().min(1)).default([]),
+  citations: z.array(guideCitationSchema).min(1),
+  quickReference: z.array(guideBlockSchema).min(1),
+  sections: z.array(z.object({
+    id,
+    name: z.string().trim().min(1),
+    es: z.object({ name: z.string().trim().min(1) }),
+    kind: z.enum(["procedure", "pitfalls", "example"]),
+    steps: z.array(guideBlockSchema).min(1),
+  })).min(1),
+  related: z.array(id).default([]),
+}).superRefine((guide, context) => {
+  const citationIds = new Set(guide.citations.map((citation) => citation.id));
+  const blocks = [...guide.quickReference, ...guide.sections.flatMap((section) => section.steps)];
+  const anchors = [...blocks.map((block) => block.id), ...guide.sections.map((section) => section.id)];
+  if (citationIds.size !== guide.citations.length || new Set(anchors).size !== anchors.length) context.addIssue({ code: "custom", message: "Duplicate citation or section/block ID" });
+  for (const block of blocks) {
+    for (const reference of block.citations) if (!citationIds.has(reference)) context.addIssue({ code: "custom", message: `Unknown citation ${reference} in ${block.id}` });
+  }
+});
+
+export const guidesSchema = z.array(guideSchema).superRefine((guides, context) => {
+  const ids = new Set(guides.map((guide) => guide.id));
+  if (ids.size !== guides.length) context.addIssue({ code: "custom", message: "Duplicate guide ID" });
+  for (const guide of guides) {
+    for (const related of guide.related) if (related === guide.id || !ids.has(related)) context.addIssue({ code: "custom", message: `Invalid related guide ${related} in ${guide.id}` });
+  }
+});
+
+export type Guide = z.infer<typeof guideSchema>;
+export type GuideCitation = z.infer<typeof guideCitationSchema>;
+
 /** Optional Spanish overrides for translatable fields. */
 const es = z.object({ name: z.string().optional(), text: z.string().optional() }).optional();
 

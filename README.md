@@ -4,6 +4,14 @@ Private companion app for *The One Ring* 2nd Edition (Free League): character bu
 
 Stack: Next.js 16 (App Router) · TypeScript · Tailwind 4 · next-intl (EN/ES) · Supabase (auth, Postgres, Realtime) · Vitest · Vercel.
 
+## Mechanics Guides
+
+The authenticated `/guides` library contains fourteen English/Spanish guides: seven shared Core references, two Loremaster references and five Strider guides. Each has an always-visible quick reference, expandable procedures, common mistakes, worked examples and related guides. Filter by audience, ruleset or mechanic, or find guides through Compendium search. Audience labels do not restrict access.
+
+Rules are summarized from the supplied Core Rulebook, Loremaster Screen and Strider Mode. Citations beside each rule distinguish printed book pages from PDF locations; the screen uses PDF pages because its internal page labels refer back to Core. Both languages cite the supplied English editions. The app does not host the PDFs or add gameplay automation.
+
+Guide data uses a separate server-only loader and is excluded from character/campaign payloads and public JavaScript. Authoring requires complete Spanish text, valid citation targets and related-guide links. Run `npx vitest run src/content/content.test.ts src/content/search.test.ts src/app/guides/guides.test.tsx` for focused checks, then the normal typecheck, lint, tests, build and leak-check gates. See [CONTENT_AUDIT.md](CONTENT_AUDIT.md#mechanics-guides) for source discrepancies and verification limits.
+
 ## Setup
 
 1. `npm install`

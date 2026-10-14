@@ -1,8 +1,9 @@
-import type { CoreContent, LoreEntry, Tables } from "./schemas";
+import { GUIDE_AUDIENCES, GUIDE_MODES, GUIDE_TOPICS, type CoreContent, type Guide, type GuideCitation, type LoreEntry, type Tables } from "./schemas";
 import type { BookId } from "./books";
 import { fellAbilitySupport, type MechanicSupport } from "@/rules/fell-abilities";
+import { localName, localText } from "@/lib/localize";
 
-export const ENTRY_KINDS = ["culture", "calling", "virtue", "reward", "feature", "patron", "adversary", "gear", "item", "table", "lore"] as const;
+export const ENTRY_KINDS = ["culture", "calling", "virtue", "reward", "feature", "patron", "adversary", "gear", "item", "table", "lore", "guide"] as const;
 export type EntryKind = (typeof ENTRY_KINDS)[number];
 
 export type CompendiumEntry = {
@@ -10,6 +11,9 @@ export type CompendiumEntry = {
   kind: EntryKind;
   title: string;
   text: string;
+  searchText?: string;
+  href?: string;
+  citations?: GuideCitation[];
   /** Lore sub-kind, adversary family, weapon proficiency... */
   detail?: string;
   source: { book: BookId; page: number; document?: string };
@@ -67,6 +71,40 @@ export function compendiumEntries(content: CoreContent, tables: Tables, lore: Lo
   return entries.map((item) => ({ ...item, relatedSources: content.sourceAliases[item.key] ?? [] }));
 }
 
+export function guideEntries(guides: Guide[], locale: string): CompendiumEntry[] {
+  return guides.map((guide) => {
+    const blocks = [guide, ...guide.quickReference, ...guide.sections.flatMap((section) => section.steps)];
+    return {
+      key: `guide:${guide.id}`,
+      kind: "guide",
+      title: localName(guide, locale),
+      text: localText(guide, locale),
+      searchText: [...blocks.flatMap((block) => [block.name, block.text, localName(block, locale), localText(block, locale)]), ...guide.sections.flatMap((section) => [section.name, localName(section, locale)]), ...guide.keywords].join(" "),
+      source: guide.citations[0],
+      relatedSources: guide.citations.slice(1),
+      citations: guide.citations,
+      href: `/guides/${guide.id}`,
+    };
+  });
+}
+
+type SearchParams = Record<string, string | string[] | undefined>;
+const firstParam = (value: SearchParams[string]) => (Array.isArray(value) ? value[0] : value) ?? "";
+
+export function parseGuideFilters(params: SearchParams) {
+  return {
+    q: firstParam(params.q).slice(0, 80).trim(),
+    audience: GUIDE_AUDIENCES.find((value) => value === firstParam(params.audience)),
+    mode: GUIDE_MODES.find((value) => value === firstParam(params.mode)),
+    topic: GUIDE_TOPICS.find((value) => value === firstParam(params.topic)),
+  };
+}
+
+export function searchGuides(guides: Guide[], locale: string, filters: ReturnType<typeof parseGuideFilters>) {
+  const filtered = guides.filter((guide) => (!filters.audience || guide.audience.includes(filters.audience)) && (!filters.mode || guide.mode === filters.mode) && (!filters.topic || guide.topic === filters.topic));
+  return searchCompendium(guideEntries(filtered, locale), filters.q, {}, guides.length);
+}
+
 const fold = (s: string) => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 /** Entries matching every word of the query (title matches first), optionally filtered by kind and book. */
@@ -76,7 +114,7 @@ export function searchCompendium(entries: CompendiumEntry[], q: string, filter: 
     if (filter.kind && e.kind !== filter.kind) return [];
     if (filter.book && e.source.book !== filter.book && !e.relatedSources?.some((source) => source.book === filter.book)) return [];
     const title = fold(e.title);
-    const all = `${title} ${fold(e.text)} ${fold(e.detail ?? "")}`;
+    const all = `${title} ${fold(e.text)} ${fold(e.detail ?? "")} ${fold(e.searchText ?? "")}`;
     if (!words.every((w) => all.includes(w))) return [];
     const score = words.filter((w) => title.includes(w)).length;
     return [{ e, score }];

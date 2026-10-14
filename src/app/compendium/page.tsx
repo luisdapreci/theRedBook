@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import { AppHeader } from "@/components/app-header";
-import { getCoreContent, getLore, getTables } from "@/content";
+import { GuideCitations } from "@/components/guides/guide-content";
+import { getCoreContent, getGuides, getLore, getTables } from "@/content";
 import { BOOK_IDS, BOOKS, type BookId } from "@/content/books";
-import { compendiumEntries, ENTRY_KINDS, searchCompendium, type EntryKind } from "@/content/search";
+import { compendiumEntries, guideEntries, ENTRY_KINDS, searchCompendium, type EntryKind } from "@/content/search";
 import { getCurrentUser } from "@/lib/auth";
 import { MechanicSupportLabel } from "@/components/ui/mechanic-support";
 
@@ -18,7 +20,7 @@ export default async function CompendiumPage({ searchParams }: PageProps<"/compe
   const q = one(params.q).slice(0, 80);
   const kind = (ENTRY_KINDS as readonly string[]).includes(one(params.kind)) ? (one(params.kind) as EntryKind) : undefined;
   const book = (BOOK_IDS as readonly string[]).includes(one(params.book)) ? (one(params.book) as BookId) : undefined;
-  const entries = compendiumEntries(getCoreContent(), getTables(), getLore());
+  const entries = [...compendiumEntries(getCoreContent(), getTables(), getLore()), ...guideEntries(getGuides(), await getLocale())];
   const books = BOOK_IDS.filter((b) => entries.some((e) => e.source.book === b || e.relatedSources?.some((source) => source.book === b)));
   const { total, results } = searchCompendium(entries, q, { kind, book });
   const input = "h-10 rounded-md border border-ink/30 bg-white/70 px-2";
@@ -65,14 +67,17 @@ export default async function CompendiumPage({ searchParams }: PageProps<"/compe
           {results.map((e) => (
             <li key={e.key} className="rounded-lg border border-gold/50 bg-parchment-light p-3">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="font-display text-lg text-blood">{e.title}</h2>
+                <h2 className="font-display text-lg text-blood">{e.href ? <Link href={e.href} className="underline underline-offset-2">{e.title}</Link> : e.title}</h2>
                 <span className="text-xs text-ink/60">
                   {t(`kinds.${e.kind}`)}
-                  {e.detail && ` · ${e.detail}`} · {BOOKS[e.source.book]} p. {e.source.page}
-                  {e.relatedSources?.map((source) => <span key={`${source.book}:${source.document}:${source.page}`} className="block">{BOOKS[source.book]}: {source.document} p. {source.page}</span>)}
+                  {e.detail && ` · ${e.detail}`}
+                  {!e.citations && <> · {BOOKS[e.source.book]} p. {e.source.page}
+                    {e.relatedSources?.map((source) => <span key={`${source.book}:${source.document}:${source.page}`} className="block">{BOOKS[source.book]}: {source.document} p. {source.page}</span>)}
+                  </>}
                 </span>
               </div>
               {e.text && <p className="mt-1 text-sm">{e.text}</p>}
+              {e.citations && <GuideCitations citations={e.citations.filter((citation, index, all) => all.findIndex((other) => other.book === citation.book) === index)} />}
               {e.mechanics && <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1">{e.mechanics.map((mechanic, index) => <li key={`${index}:${mechanic.name}`} className="text-xs">{mechanic.name}: <MechanicSupportLabel level={mechanic.support} /></li>)}</ul>}
             </li>
           ))}

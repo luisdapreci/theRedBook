@@ -4,6 +4,43 @@ Source transfer, game mechanics, and expansion coverage for The Red Book Compani
 
 The original findings below are an audit snapshot, not a certification of every transcribed statistic. Findings distinguish reproducible defects, static-code findings, manual support, and missing content. Repair status is tracked separately here so the original evidence is preserved. Other work occurring during the audit was not reverted.
 
+## Mechanics Guides
+
+Fourteen bilingual guides now cover the core play loop, Loremaster rulings and Strider procedures. F17's general procedure/detail-view gap is addressed for this scope, including oracle-use guidance; the full standalone oracle prompt tables and PDF navigation are not added. This is a reference feature, not a rules-engine repair.
+
+| Guide IDs | Audience | Primary printed-page coverage |
+| --- | --- | --- |
+| tests-and-success | Both | Core 16-23, 55 |
+| combat | Both | Core 93-104 |
+| journeys | Both | Core 108-114, 137-138 |
+| councils | Both | Core 104-108 |
+| conditions-and-recovery | Both | Core 22, 55, 69, 71, 101 |
+| fellowship | Both | Core 54-56, 71, 118-123 |
+| shadow | Both | Core 55, 136-141 |
+| loremaster-adjudication | Loremaster | Core 16-17, 101, 126-134 |
+| loremaster-combat | Loremaster | Core 93-99, 101, 135, 142-144 |
+| strider-setup | Both | Strider 4-5, 8; Core 20 |
+| strider-oracles | Both | Strider 8-13 |
+| strider-adventuring | Both | Strider 5, 15-19; Core 20, 110-112, 137 |
+| strider-eye | Both | Strider 8, 13-14; Core 170-171 |
+| strider-fellowship | Both | Strider 7, 13, 20; Core 118-121 |
+
+The JSON bibliography is authoritative for the exact short ranges used by each rule block. Sources are the local `source/The One Ring - Core Rulebook .pdf`, `source/The One Ring - Loremaster Screen.pdf`, and `source/The One Ring - Strider Mode.pdf`; no revision number is inferred. For the cited Core folios, PDF indices are printed pages plus 4. Inspected Strider folios match PDF indices. The screen's rules occupy PDF pages 1-3 and are identified by the separate `loremaster-screen` book ID. Every rules-bearing block has citations, including worked examples; English and Spanish share the reference structure.
+
+Editorial decisions and checks:
+
+- Core p.55 explicitly grants enhanced support when supporting one's own Fellowship Focus; its example contradicts that direction. The guides follow the explicit rule, not the contradictory example.
+- The screen's internal Core cross-references do not always match this supplied Core file. For example, Perilous Areas are on printed Core p.111, while the screen points to p.112. Journey events/targets likewise require the actual Core folios, not the screen labels.
+- Strider Despair causes 2 Shadow rather than Core's 1; the distinction and available VALOUR Shadow Tests are explicit. Solo Eye starting adjustments and optional tracking use Strider's values, not the Core company formula.
+- Source text and folios were checked during authoring and an editorial pass. Dice glyphs were visually checked on Core pp.99, 101, 112, 134 and 144, plus Strider pp.8 and 17. These cover attack symbols, wound severity, journey outcomes, environmental Endurance loss, adversary symbols and Fortune triggers.
+- Spanish terminology follows current app labels. Longer rule descriptions are original summaries, not reproduced book chapters; no purchase identifiers or PDF files are published.
+
+Verification: 30 focused content/search/page tests pass; the full suite passes 479 tests. One existing company-award retry test failed on the first full run, then passed in isolation and on the full rerun without edits to that test or gameplay. TypeScript, ESLint and production build pass; both guide routes are dynamic. The public-bundle check reports zero leaks across 1,586 sampled prose fields.
+
+Browser evidence: the running app redirects signed-out `/guides` requests to `/login?next=%2Fguides`. Auth-mocked local previews of the actual guide pages with production CSS were checked in EN/ES at 390px and 1440px: index, combat and Strider adventuring, 12 combinations, no horizontal overflow/clipped text/broken images, and working native disclosures. Route tests cover both locales for all fourteen guides and authentication before content lookup. Live signed-in navigation/search remains unverified because the shared browser session is signed out; the static preview is not a substitute for that check.
+
+No migrations, dependency changes, gameplay changes or deployment are part of this feature. Contextual tool buttons, printing, favorites and PDF hosting remain outside the agreed scope.
+
 ## Repair Progress
 
 The first repair batch changes gameplay code and promotes all nine original expected-failure counterexamples to ordinary passing regression tests in [scripts/content-audit.test.ts](scripts/content-audit.test.ts).

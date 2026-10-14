@@ -1,6 +1,7 @@
 /** Every source book the app draws content from; ids are used in each entry's `source.book`. */
 export const BOOKS = {
   core: "The One Ring Core Rules",
+  "loremaster-screen": "Loremaster Screen",
   strider: "Strider Mode",
   errata: "Errata and FAQ",
   rivendell: "Rivendell",
