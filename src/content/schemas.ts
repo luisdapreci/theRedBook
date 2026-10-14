@@ -154,6 +154,7 @@ const loreSection = z.array(loreRow).length(6);
 
 /** Strider Mode solo tables (Strider Mode p. 7-14). */
 export const striderTablesSchema = z.object({
+  patronQuests: z.array(z.object({ patronId: id, rows: z.array(z.string().min(1)).length(6), source: sourceRef })).length(6),
   fortune: featTable,
   illFortune: featTable,
   telling: z.object({

@@ -83,7 +83,7 @@ async function runCombatTransaction(campaignId: string, requestId: string, input
     if ("error" in plan) return { ok: false, error: plan.error };
     const heroes = snapshot.heroes.map((hero) => {
       let data = plan.heroes?.[hero.id] ?? hero.rawData;
-      if (plan.recovery && !plan.heroes?.[hero.id] && !hero.character.retired && !hero.character.succumbed) {
+      if (plan.recovery && !plan.heroes?.[hero.id] && !hero.character.retired && !hero.character.succumbed && !plan.encounter?.escaped.includes(hero.id)) {
         data = { ...hero.rawData, state: { ...hero.rawData.state, endurance: Math.min(deriveStats(getCoreContent(), hero.character).maxEndurance, hero.character.state.endurance + plan.recovery) } };
       }
       return { id: hero.id, updatedAt: hero.updatedAt, data };

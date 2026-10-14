@@ -41,6 +41,7 @@ export const heroAttackSchema = z.object({
   characterId: z.uuid(), instanceId: z.uuid(), round: z.number().int().min(0),
   targetUid: z.string(), weaponId: z.string(), twoHanded: flag, bane: flag,
   cleaving: z.boolean().optional(),
+  escape: z.boolean().optional(),
   choices: rollChoicesSchema, dice: diceEvidenceSchema, special: specialDamageSchema,
   rerolls: z.array(z.enum(["patron", "foresight", "mirror"])).max(10).default([]),
   label: z.string().min(1).max(120),
@@ -66,6 +67,7 @@ export type HeroTask = z.infer<typeof heroTaskSchema>;
 
 export function resolveHeroTask(content: CoreContent, party: Record<string, Character>, encounter: Encounter, state: CampaignState, action: HeroTask) {
   if (encounter.instanceId !== action.instanceId || encounter.round !== action.round) return { error: "conflict" };
+  if (encounter.escaped.includes(action.characterId) || (action.targetId && encounter.escaped.includes(action.targetId))) return { error: "notAllowed" };
   const hero = party[action.characterId];
   if (!hero || hero.state.endurance === 0 || hero.state.dying || hero.retired || hero.succumbed || hero.state.conditions.includes("unconscious") || encounter.round === 0) return { error: "notAllowed" };
   const stance = TASK_STANCE[action.task];
@@ -151,7 +153,7 @@ function payCombatRoll(content: CoreContent, hero: Character, state: CampaignSta
     }
   }
   for (const operation of operations) {
-    const applied = applyOperation(content, character, operation);
+    const applied = applyOperation(content, character, operation, { combat: true });
     if ("error" in applied) return applied;
     character = applied.character;
   }
@@ -168,7 +170,7 @@ export function resolveHeroProtection(content: CoreContent, hero: Character, enc
   const paid = payCombatRoll(content, hero, state, built, action);
   if ("error" in paid) return paid;
   const severity = result.passed ? undefined : rollWoundSeverity(hero.virtues.some((virtue) => virtue.id === "tough-as-old-tree-roots"), test.deadly);
-  const applied = applyOperation(content, paid.character, { type: "resolveTest", index: action.index, passed: Boolean(result.passed), severity });
+  const applied = applyOperation(content, paid.character, { type: "resolveTest", index: action.index, passed: Boolean(result.passed), severity }, { combat: true });
   if ("error" in applied) return applied;
   return { character: applied.character, encounter, fellowship: paid.fellowship, options: built.options, result };
 }
@@ -184,6 +186,7 @@ export type FoeAction = z.infer<typeof foeActionSchema>;
 
 export function resolveFoeAction(content: CoreContent, party: Record<string, Character>, encounter: Encounter, state: CampaignState, action: FoeAction) {
   if (encounter.instanceId !== action.instanceId || encounter.round !== action.round) return { error: "conflict" };
+  if (action.kind === "attack" && action.targetId && encounter.escaped.includes(action.targetId)) return { error: "notAllowed" };
   const foe = encounter.foes.find((entry) => entry.uid === action.foeUid && !entry.out);
   const adversary = foe && content.adversaries.find((entry) => entry.id === foe.adversaryId);
   if (!foe || !adversary || JSON.stringify(foeSchema.parse(foe)) !== JSON.stringify(action.expectedFoe)) return { error: "conflict" };
@@ -280,11 +283,15 @@ export function verifyCombatDice(options: RollOptions, evidence: z.infer<typeof 
 
 export function resolveHeroAttack(content: CoreContent, hero: Character, encounter: Encounter, state: CampaignState, action: HeroAttack) {
   if (encounter.instanceId !== action.instanceId || encounter.round !== action.round) return { error: "conflict" };
+  if (encounter.escaped.includes(action.characterId)) return { error: "notAllowed" };
   const target = encounter.foes.find((foe) => foe.uid === action.targetUid && !foe.out);
   const adversary = target && content.adversaries.find((entry) => entry.id === target.adversaryId);
   const weapon = resolveWeapon(content, hero, action.weaponId);
   if (!target || !adversary || !weapon || ![...weaponRefs(hero), "unarmed", "dagger"].includes(action.weaponId)) return { error: "invalid" };
   if (hero.state.endurance === 0 || hero.state.dying || hero.state.conditions.includes("unconscious") || hero.retired || hero.succumbed) return { error: "notAllowed" };
+  if (hero.state.stance === "skirmish" && (!hero.striderMode || !weapon.def.ranged)) return { error: "notAllowed" };
+  if (action.escape && (!hero.striderMode || hero.state.stance !== "skirmish" || !weapon.def.ranged || encounter.round === 0 || action.cleaving || hero.state.pending.some((test) => test.kind === "protection"))) return { error: "notAllowed" };
+  if (action.escape && (action.special.heavy || action.special.pierce || action.special.fend || action.special.thrust.length)) return { error: "invalid" };
   const followUp = encounter.cleaving[action.characterId];
   if (action.cleaving && (!followUp || followUp.round !== encounter.round || followUp.weaponId !== action.weaponId || followUp.defeated === target.uid || !target.engaged.includes(action.characterId))) return { error: "notAllowed" };
   if (encounter.round > 0 && !action.cleaving && encounter.mainActions.includes(action.characterId)) return { error: "notAllowed" };
@@ -297,6 +304,7 @@ export function resolveHeroAttack(content: CoreContent, hero: Character, encount
     parry: adversary.parry, targetMight: adversary.might, engagedBy: engagedBy(encounter, action.characterId),
     rallied: rallied(encounter, hero.state.stance), snakeLike: target.snakeLike || hasAbility(adversary, "wind-like-speed"), round: encounter.round,
     battle: encounter.battleAttack[action.characterId],
+    escape: action.escape,
   };
   const built = buildRoll(content, hero, request, action.choices as RollChoices);
   const result = verifyCombatDice(built.options, action.dice);
@@ -326,6 +334,14 @@ export function resolveHeroAttack(content: CoreContent, hero: Character, encount
   delete combat.cleaving[action.characterId];
   if (action.choices.barukKhazad) combat.secondaryTasks[action.characterId] = [...(combat.secondaryTasks[action.characterId] ?? []), "baruk"];
   delete combat.battleAttack[action.characterId];
+  if (action.escape) {
+    if (result.passed) {
+      combat.escaped.push(action.characterId);
+      for (const foe of combat.foes) foe.engaged = foe.engaged.filter((id) => id !== action.characterId);
+      character.state.stance = "";
+    }
+    return { character, encounter: combat, fellowship, recovery: 0, options: built.options, result };
+  }
   if (outcome.hit) {
     const slaying = Boolean(action.bane && weapon.enchanted.includes("foe-slaying"));
     const illFavoured = hero.virtues.some((virtue) => virtue.id === (weapon.def.ranged ? "fierce-shot" : "splitting-blow"));

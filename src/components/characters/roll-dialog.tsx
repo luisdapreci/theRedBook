@@ -6,7 +6,7 @@ import type { CoreContent, Patron } from "@/content/schemas";
 import { deriveStats, resolveWeapon, type Character } from "@/rules/character";
 import { EYE, rollTest, successDiceCount, type RollResult } from "@/rules/dice";
 import { analyzeAttack, buildRoll, firstAidDays, pierceIconCost, shadowReduction, type RollChoices, type RollRequest } from "@/rules/rolls";
-import { featTableEntry, fortuneFor, rollFeatDie } from "@/rules/strider";
+import { featTableEntry, fortuneFor, oracleEyeDelta, rollFeatDie } from "@/rules/strider";
 import { injuryOperation, intimidateReach, rallyStances, rollWoundSeverity, taskDice, type CombatTask, type Encounter, type EncounterAction, type InjuryLevel, type PendingTest } from "@/rules/combat";
 import { localName, localText } from "@/lib/localize";
 import { ResultCard, type DiceT } from "@/components/dice/dice-roller";
@@ -75,7 +75,8 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
   const result = rolled?.result ?? null;
   const [applied, setApplied] = useState(false);
   const [fortune, setFortune] = useState<string | null>(null);
-  const [eyeNoted, setEyeNoted] = useState(false);
+  const [magicEye, setMagicEye] = useState(0);
+  const [magicNoted, setMagicNoted] = useState(false);
   const counter = useRef(0);
   const dialogRef = useRef<HTMLDivElement>(null);
   const request = useRef(createActionRequest());
@@ -111,7 +112,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
     setRolled({ id: counter.current, options: built.options, result: r, choices: { ...choices }, context: transactional ? combatContext : undefined, rerolls: [], pending: structuredClone(character.state.pending) });
     setApplied(false);
     setFortune(null);
-    setEyeNoted(false);
+    setMagicNoted(false);
     setSaveError(false);
     if (transactional) return;
     const spend: Operation | null = built.hopeCost || built.shadowCost ? { type: "spendRoll", hope: built.hopeCost, shadow: built.shadowCost } : null;
@@ -145,6 +146,8 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
     counter.current += 1;
     setRolled({ ...rolled, id: counter.current, result: r, rerolls: [...rolled.rerolls, by] });
     setApplied(false);
+    setFortune(null);
+    setMagicNoted(false);
     if (rolled.context) return;
     onRolled({ result: r, options: rolled.options, label: intent.label, spend: null });
     if (by === "patron") patrons?.spend(1);
@@ -155,7 +158,6 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
   const attack = intent.request.kind === "attack" ? intent.request : null;
   const outcome = attack && result ? analyzeAttack(content, character, attack.weaponId, Boolean(attack.twoHanded), result, Boolean(attack.bane)) : null;
   const usefulItems = built.usefulItems;
-  const combat = intent.request.kind === "attack" || intent.request.kind === "protection" || intent.purpose.kind === "task";
   const commitTask = async () => {
     if (!rolled?.context || intent.purpose.kind !== "task" || !onCommitTask || saving) return;
     const context = rolled.context;
@@ -191,6 +193,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
       characterId: context.characterId, instanceId: context.encounter.instanceId!, round: context.encounter.round,
       targetUid: intent.target.uid, weaponId: attack.weaponId, twoHanded: attack.twoHanded, bane: attack.bane,
       cleaving: attack.cleaving,
+      escape: attack.escape,
       choices: rolled.choices, dice: { options: rolled.options, featDice: rolled.result.featDice, successDice: rolled.result.successDice },
       label: intent.label.slice(0, 120), special, rerolls: rolled.rerolls,
     };
@@ -212,7 +215,8 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
     const f = rollFeatDie();
     setFortune(featTableEntry(content.strider[fortuneKind], f));
     // Strider p. 8: an Eye on the Ill-fortune table raises Eye Awareness by 2.
-    if (fortuneKind === "illFortune" && f === EYE) onEye?.(2);
+    const delta = oracleEyeDelta(fortuneKind, f);
+    if (delta) onEye?.(delta);
   };
 
   return (
@@ -435,9 +439,10 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
             )}
 
             {saveError && <p role="alert" className="text-sm text-blood">{t("foeHit.failed")}</p>}
-            {transactional && outcome && !outcome.hit && !applied && <button type="button" className="rounded-md bg-blood px-3 py-2 text-parchment disabled:opacity-40" disabled={saving}
+            {transactional && outcome && !attack?.escape && !outcome.hit && !applied && <button type="button" className="rounded-md bg-blood px-3 py-2 text-parchment disabled:opacity-40" disabled={saving}
               onClick={() => commitAttack({ heavy: 0, pierce: false, fend: 0, thrust: [] })}>{t("foeHit.resolve")}</button>}
-            {outcome?.hit && intent.target && (onEncounter || transactional) && !applied && (
+            {attack?.escape && transactional && !applied && <ApplyBox disabled={saving} text={t(result.passed ? "combat.escapeSuccess" : "combat.escapeFailure")} action={t("apply")} onApply={() => { void commitAttack({ heavy: 0, pierce: false, fend: 0, thrust: [] }); }} />}
+            {outcome?.hit && !attack?.escape && intent.target && (onEncounter || transactional) && !applied && (
               <FoeHit
                 key={rolled.id}
                 name={intent.target.name}
@@ -534,7 +539,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
               />
             )}
 
-            {outcome && (
+            {outcome && !attack?.escape && (
               <div className="rounded-md border border-gold/50 bg-parchment-light p-3 text-sm">
                 {outcome.hit ? (
                   <>
@@ -576,7 +581,18 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
               </div>
             )}
 
-            {fortuneKind && (
+            {character.striderMode && rolled.options.magical && result.passed && (!transactional || applied) && !magicNoted && (
+              <div className="flex flex-wrap items-end gap-2 text-sm">
+                <label className="flex flex-col">{t("strider.magic.label")}
+                  <select className="h-9 rounded-md border border-ink/30 bg-white/70 px-2" value={magicEye} onChange={(event) => setMagicEye(Number(event.target.value))}>
+                    {([0, 1, 2, 3] as const).map((points) => <option key={points} value={points}>{t(`strider.magic.level${points}`)}</option>)}
+                  </select>
+                </label>
+                <button type="button" className="rounded-md border border-ink/30 px-3 py-1.5" onClick={() => { if (magicEye) onOperation({ type: "striderEye", delta: magicEye, source: "magic" }); setMagicNoted(true); }}>{t("apply")}</button>
+              </div>
+            )}
+
+            {fortuneKind && (!transactional || applied) && (
               <div className="rounded-md border border-gold/50 bg-parchment-light p-3 text-sm">
                 <p>{t(`strider.reading.${fortuneKind}`)}</p>
                 {fortune ? (
@@ -587,17 +603,6 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
                   </button>
                 )}
               </div>
-            )}
-
-            {character.striderMode && result.featDice.includes(EYE) && !combat && !eyeNoted && (
-              <ApplyBox
-                text={t("strider.eyeRolled")}
-                action="+1"
-                onApply={() => {
-                  onEye?.(1);
-                  setEyeNoted(true);
-                }}
-              />
             )}
 
             {intent.purpose.kind === "shadowTest" && !applied && (

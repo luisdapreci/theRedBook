@@ -107,6 +107,7 @@ export const encounterSchema = z.object({
   battleDefence: z.array(z.string()).max(30).default([]),
   openingAbilities: z.array(z.string()).max(40).default([]),
   mainActions: z.array(z.string()).max(30).default([]),
+  escaped: z.array(z.string()).max(30).default([]),
   secondaryTasks: z.record(z.string(), z.array(z.string())).default({}),
   cleaving: z.record(z.string(), cleavingSource.extend({ defeated: z.string() })).default({}),
   volleys: z.number().int().min(0).max(10).default(1),

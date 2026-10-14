@@ -622,6 +622,11 @@
       "clear": "Fin del combate: borrar postura y condiciones",
       "attack": "Atacar",
       "cleaving": "Ataque de tajo",
+      "escape": "Huir",
+      "escapeWith": "Huida en escaramuza: {weapon}",
+      "escaped": "Has abandonado el campo de batalla.",
+      "escapeSuccess": "Éxito: abandonas el campo de batalla sin causar daño.",
+      "escapeFailure": "La huida falla; sigues en combate.",
       "attackWith": "Ataque: {weapon}",
       "injuryTn": "NO de Herida",
       "protection": "PROTECCIÓN ({dice}d)",
@@ -864,6 +869,10 @@
         "illFortune": "Fallo con el Ojo: el infortunio la complica."
       },
       "eyeRolled": "Un Ojo fuera de combate sube tu Atención del Ojo en 1.",
+      "quests": { "title": "Misiones de los Patrones", "patron": "Patrón", "number": "Número de misión", "roll": "Tirar una misión" },
+      "phase": "Fase en solitario",
+      "phases": { "adventure": "Fase de aventuras", "fellowship": "Fase de Comunidad" },
+      "magic": { "label": "Visibilidad mágica", "level0": "Sutil (0 de Atención)", "level1": "Efecto menor (+1 de Atención)", "level2": "Efecto mayor (+2 de Atención)", "level3": "Efecto poderoso (+3 de Atención)" },
       "milestones": {
         "title": "Hitos de experiencia",
         "help": "Solo un hito por escena o desafío.",

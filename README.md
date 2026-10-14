@@ -76,6 +76,12 @@ Hobbit Walks track miles, seasonal Fatigue, and each traveller's TRAVEL roll per
 
 For persisted solo play, create a campaign, link your Strider hero as its owner, and use the campaign's journey and Fellowship controls. With one active Strider hero, Fellowship is base 3 plus bonuses; the usual pool refresh, Hope distribution, and Fellowship Phase controls apply. Base TN 18/20 is a separate character setting, so a short-campaign or pregen TN does not grant Strider benefits.
 
+The solo panel includes 36 Patron quest prompts, selectable or rolled, also indexed in the compendium. In an active encounter, a Strider hero in Skirmish stance can select a ranged weapon and attempt Escape. A successful committed roll leaves combat without damage; a failure still uses the action and roll costs. Escaped heroes are excluded from subsequent enemy targeting.
+
+Solo Eye updates automatically for non-combat sheet rolls and actual Shadow gains. Fortune/Ill-fortune and Revelation apply their Eye effects, and starting Eye includes the Grey Wizard modifier. The solo phase selector suspends automatic tracking during Fellowship; switch to Adventuring Phase to reset and resume it. Magical visibility remains an explicit 0-3 choice after magical successes. Manual tracker edits and narrative exceptions remain overrides, not inferred rules.
+
+Run `npx vitest run src/rules/treasure.test.ts src/rules/combat.test.ts src/app/campaigns/transactions.test.ts src/components/characters/sheet.interaction.test.tsx src/content/search.test.ts` for focused Strider verification. Standalone Eye updates do not have combat-style replay receipts; inspect the score before repeating an uncertain save.
+
 This batch requires no new migration beyond the transaction migrations above. Perilous areas remain manual, map selection does not select a ruleset, and a campaign-free solo lifecycle is not implemented. See [CONTENT_AUDIT.md](CONTENT_AUDIT.md) for remaining source and workflow gaps.
 
 Run `npx vitest run src/rules/activities.test.ts src/rules/moria.test.ts src/rules/character.test.ts src/rules/fellowship.test.ts src/app/campaigns/transactions.test.ts src/components/campaigns/campaign-hub.test.tsx` for focused verification.

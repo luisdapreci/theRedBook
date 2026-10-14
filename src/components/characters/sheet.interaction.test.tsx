@@ -61,6 +61,50 @@ function setup(patch: (c: Character) => void = () => {}) {
 }
 
 describe("character sheet interactions", () => {
+  it("automatically records an Eye outside combat without a second manual confirmation", async () => {
+    setup((hero) => { hero.striderMode = true; });
+    const random = vi.spyOn(globalThis.crypto, "getRandomValues").mockImplementation(((buffer: Uint32Array) => {
+      buffer[0] = Math.floor((10.5 / 12) * 2 ** 32);
+      return buffer;
+    }) as typeof crypto.getRandomValues);
+    try {
+      fireEvent.click(screen.getByRole("button", { name: /^Travel/ }));
+      fireEvent.click(screen.getByRole("button", { name: "Roll" }));
+      await waitFor(() => expect(stored.state.eyeAwareness).toBe(1));
+      expect(screen.queryByText("An Eye outside combat raises your Eye Awareness by 1.")).toBeNull();
+    } finally { random.mockRestore(); }
+  });
+
+  it("commits Skirmish escape without exposing damage or Special Damage controls", async () => {
+    setup((hero) => { hero.striderMode = true; hero.state.stance = "skirmish"; });
+    cleanup();
+    const commit = vi.fn().mockResolvedValue({ ok: true });
+    const onOperation = vi.fn();
+    render(<NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
+      <RollDialog character={stored} content={content} onClose={() => {}} onRolled={vi.fn()} onOperation={onOperation} onWound={() => {}}
+        intent={{ request: { kind: "attack", weaponId: "bow", parry: 0, escape: true }, purpose: { kind: "plain" }, label: "Skirmish escape", target: { uid: "goblin", name: "Goblin" }, defaults: { tn: 1 } }}
+        combat={{ campaignId: "00000000-0000-4000-8000-000000000001", characterId: "00000000-0000-4000-8000-000000000002", encounter: encounterSchema.parse({ instanceId: "00000000-0000-4000-8000-000000000003", round: 1 }) }} onCommitAttack={commit} />
+    </NextIntlClientProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "Roll" }));
+    expect(screen.queryByRole("button", { name: /Apply .*damage/ })).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: /Piercing Blow/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    await waitFor(() => expect(commit).toHaveBeenCalledTimes(1));
+    expect(commit.mock.calls[0][1]).toMatchObject({ escape: true, special: { heavy: 0, pierce: false, fend: 0, thrust: [] } });
+    expect(onOperation).not.toHaveBeenCalled();
+  });
+
+  it("lets a solo hero choose or roll one of a Patron's six quests", () => {
+    setup((hero) => { hero.striderMode = true; });
+    const quests = within(screen.getByRole("group", { name: "Patron quests" }));
+    fireEvent.change(quests.getByRole("combobox", { name: "Patron" }), { target: { value: "gandalf" } });
+    fireEvent.change(quests.getByRole("combobox", { name: "Quest number" }), { target: { value: "6" } });
+    expect(quests.getByText("Find and rescue an imprisoned ally.")).toBeTruthy();
+    fireEvent.click(quests.getByRole("button", { name: "Roll a quest" }));
+    const die = Number((quests.getByRole("combobox", { name: "Quest number" }) as HTMLSelectElement).value);
+    expect(quests.getByText(content.strider.patronQuests.find((table) => table.patronId === "gandalf")!.rows[die - 1])).toBeTruthy();
+  });
+
   it("keeps task previews free of legacy writes and commits the task with its payment choices", async () => {
     setup((hero) => { hero.state.stance = "open"; });
     cleanup();

@@ -11,6 +11,7 @@ import { CampaignHub } from "./campaign-hub";
 import { CombatTracker } from "./combat-tracker";
 import { ActivitiesPanel } from "./activities-panel";
 import { ActivityPanel } from "@/components/characters/activity-panel";
+import { StriderPanel } from "@/components/characters/strider-panel";
 import { councilSchema, endeavourSchema, journeySchema, type ActivityData } from "@/rules/activities";
 import { campaignStateSchema } from "@/lib/campaign";
 
@@ -39,6 +40,16 @@ const hero = createCharacter(content, {
   usefulItems: [],
   virtue: { id: "confidence" },
   reward: { id: "keen", target: "bow" },
+});
+
+describe.each(["en", "es"] as const)("Strider controls (%s)", (locale) => {
+  it("renders localized quest, phase and Eye controls", () => {
+    const html = renderToStaticMarkup(<NextIntlClientProvider locale={locale} messages={locale === "en" ? en : es} timeZone="UTC" onError={(error) => { throw error; }}>
+      <StriderPanel character={{ ...hero, striderMode: true }} content={content} busy={false} onOperation={() => {}} onAward={() => {}} />
+    </NextIntlClientProvider>);
+    expect(html).toContain(locale === "en" ? "Patron quests" : "Misiones de los Patrones");
+    expect(html).toContain(locale === "en" ? "Fellowship Phase" : "Fase de Comunidad");
+  });
 });
 
 describe("CampaignHub", () => {

@@ -64,6 +64,7 @@ export function CharacterSheet({
 
   const d = deriveStats(content, character);
   const { active, setActive, activities, setActivities, campaign, setCampaign, party } = useCampaignEncounter(campaignIds);
+  const inCombat = Boolean(active && !active.encounter.escaped.includes(id));
   const patrons = campaign ? campaign.state.patrons.flatMap((p) => content.patrons.filter((x) => x.id === p)) : [];
   const spellSkills = new Set(character.virtues.filter((v) => v.id === "broken-spells").flatMap((v) => v.skills ?? []));
   const culture = content.cultures.find((c) => c.id === character.cultureId)!;
@@ -113,7 +114,7 @@ export function CharacterSheet({
 
   // p. 170: outside combat, an Eye on a roll or Shadow gained raises the Company's Eye Awareness.
   const raiseEye = (points: number) => {
-    if (points <= 0 || active || character.striderMode || !campaign?.state.eyeTracking) return;
+    if (points <= 0 || inCombat || character.striderMode || !campaign?.state.eyeTracking) return;
     for (const campaignId of campaignIds) void raiseEyeAwareness(campaignId, Math.min(points, 10));
   };
 
@@ -342,7 +343,7 @@ export function CharacterSheet({
         <WoundsPanel character={character} derived={d} content={content} busy={busy} run={run} openRoll={setIntent} onTakeWound={takeWound} />
         <RecoveryPanel character={character} derived={d} content={content} busy={busy} run={run} openRoll={setIntent} />
         {character.striderMode && (
-          <StriderPanel character={character} content={content} busy={busy} onEye={(v) => patchState({ eyeAwareness: Math.max(0, v) })} onAward={award} />
+          <StriderPanel character={character} content={content} busy={busy} onOperation={run} onAward={award} />
         )}
       </div>
 
@@ -490,6 +491,9 @@ export function CharacterSheet({
               if (character.state.attackBonus > 0) run({ type: "setCombat", attackBonus: 0 });
               if (intent.request.snakeLike && intent.target) onEncounter({ type: "consumeSnakeLike", uid: intent.target.uid });
             }
+            if (character.striderMode && !inCombat && intent.request.kind !== "attack" && intent.request.kind !== "protection" && intent.purpose.kind !== "task" && result.featDice.includes(EYE)) {
+              run({ type: "striderEye", delta: 1, source: "roll" });
+            }
             if (campaignIds.length > 0) {
               if (result.featKept === EYE && intent.request.kind !== "attack" && intent.request.kind !== "protection") raiseEye(1);
               const supabase = createClient();
@@ -507,7 +511,7 @@ export function CharacterSheet({
             }
             return result;
           }}
-          combat={active ? { campaignId: active.campaignId, characterId: id, encounter: active.encounter, companions: party } : undefined}
+          combat={active && inCombat ? { campaignId: active.campaignId, characterId: id, encounter: active.encounter, companions: party.filter((hero) => !active.encounter.escaped.includes(hero.id)) } : undefined}
           onCommitAttack={async (campaignId, attack, requestId) => {
             await flushPending();
             const result = await commitHeroAttack(campaignId, attack, requestId);
@@ -529,7 +533,7 @@ export function CharacterSheet({
             return result;
           }}
           onWound={takeWound}
-          onEye={(delta) => patchState({ eyeAwareness: Math.max(0, character.state.eyeAwareness + delta) })}
+          onEye={(delta) => run({ type: "striderEye", delta, source: "oracle" })}
           onEncounter={active ? onEncounter : undefined}
           onActivity={activities ? onActivity : undefined}
           onAnnounce={

@@ -622,6 +622,11 @@
       "clear": "End of combat: clear stance and conditions",
       "attack": "Attack",
       "cleaving": "Cleaving attack",
+      "escape": "Escape",
+      "escapeWith": "Skirmish escape: {weapon}",
+      "escaped": "You have left the battlefield.",
+      "escapeSuccess": "Success: leave the battlefield without dealing damage.",
+      "escapeFailure": "The escape fails; you remain engaged.",
       "attackWith": "Attack: {weapon}",
       "injuryTn": "Injury TN",
       "protection": "PROTECTION ({dice}d)",
@@ -864,6 +869,10 @@
         "illFortune": "Failure with the Eye: ill-fortune complicates it."
       },
       "eyeRolled": "An Eye outside combat raises your Eye Awareness by 1.",
+      "quests": { "title": "Patron quests", "patron": "Patron", "number": "Quest number", "roll": "Roll a quest" },
+      "phase": "Solo phase",
+      "phases": { "adventure": "Adventuring Phase", "fellowship": "Fellowship Phase" },
+      "magic": { "label": "Magical visibility", "level0": "Subtle (0 Eye)", "level1": "Lesser effect (+1 Eye)", "level2": "Major effect (+2 Eye)", "level3": "Powerful effect (+3 Eye)" },
       "milestones": {
         "title": "Experience milestones",
         "help": "Only one milestone per scene or challenge.",

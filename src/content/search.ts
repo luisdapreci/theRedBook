@@ -52,6 +52,11 @@ export function compendiumEntries(content: CoreContent, tables: Tables, lore: Lo
     ...content.famousItems.map((x) => entry("item", { ...x, id: `famous-${x.id}` }, x.text, "famous")),
     ...tables.encounters.map((table) => entry("table", table, [table.gandalf, ...table.rows, table.eye].map((row) => `${row.name}: ${row.text}`).join("; "))),
     ...tables.rolls.map((table) => entry("table", table, table.rows.map((row) => `${row.roll}: ${row.name}${row.text ? ` - ${row.text}` : ""}`).join("; "), table.group)),
+    ...content.strider.patronQuests.map((table) => entry("table", {
+      id: `strider-quests-${table.patronId}`,
+      name: `Patron quests: ${content.patrons.find((patron) => patron.id === table.patronId)?.name ?? table.patronId}`,
+      source: table.source,
+    }, table.rows.map((row, index) => `${index + 1}: ${row}`).join("; "), "strider")),
     ...content.lifepaths.backstories.map((story) => entry("lore", { ...story, id: `backstory-${story.id}` }, story.text, story.culture)),
     ...content.lifepaths.majorEvents.map((event) => entry("lore", { ...event, id: `major-event-${event.id}` }, event.text, "lifepath")),
     ...lore.map((l) => ({ key: `lore:${l.id}`, kind: "lore" as const, title: l.title, text: l.summary, detail: [l.kind, l.region, ...l.tags].filter(Boolean).join(", "), source: l.source })),

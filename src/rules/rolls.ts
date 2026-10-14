@@ -23,6 +23,7 @@ export type RollRequest =
       bane?: boolean;
       /** Strider Mode Skirmish stance: ranged attacks lose (1d). */
       skirmish?: boolean;
+      escape?: boolean;
       /** Foes engaging the hero (Defensive stance penalty). */
       engagedBy?: number;
       /** Rally Comrades applies to this hero this round. */
@@ -260,7 +261,7 @@ function base(content: CoreContent, c: Character, d: Derived, req: RollRequest, 
       }
       // Strider Mode p. 15: ranged attacks in the Skirmish stance lose (1d).
       const stance = c.state.stance;
-      if ((req.skirmish || stance === "skirmish") && weapon.ranged) {
+      if ((req.skirmish || stance === "skirmish") && weapon.ranged && !req.escape) {
         o.penaltyDice = (o.penaltyDice ?? 0) + 1;
         notes.push({ code: "penalty.skirmish" });
       }

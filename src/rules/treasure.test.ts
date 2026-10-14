@@ -8,7 +8,7 @@ import { applyOperation, type Operation } from "./operations";
 import { applyAdvancement, validateAdvancement } from "./advancement";
 import { applyHeirlooms, heirContext } from "./heir";
 import { blessingFor, findNature, rollHoard, validateFamousItem, type FamousItem } from "./treasure";
-import { featTableEntry, fortuneFor, loreEntry, striderStartingEye, tellingAnswer } from "./strider";
+import { featTableEntry, fortuneFor, loreEntry, oracleEyeDelta, patronQuestEntry, striderStartingEye, tellingAnswer } from "./strider";
 
 const content = getCoreContent();
 
@@ -260,6 +260,37 @@ describe("High Destiny (p. 82) and Fellowship Focus (p. 55)", () => {
 describe("Strider Mode", () => {
   const strider = () => make({ striderMode: true });
 
+  it("tracks actual Shadow gains outside combat and suppresses automatic Eye during Fellowship", () => {
+    const hero = strider();
+    hero.state.eyeAwareness = 4;
+    expect(op(hero, { type: "gainShadow", points: 2, scars: 0 }).character.state.eyeAwareness).toBe(6);
+    expect(applyOperation(content, hero, { type: "gainShadow", points: 2, scars: 0 }, { combat: true })).toMatchObject({ character: { state: { eyeAwareness: 4 } } });
+    const resting = op(hero, { type: "striderPhase", phase: "fellowship" }).character;
+    expect(op(resting, { type: "gainShadow", points: 2, scars: 0 }).character.state.eyeAwareness).toBe(4);
+    expect(op(resting, { type: "striderEye", delta: 2, source: "oracle" }).character.state.eyeAwareness).toBe(4);
+    expect(op(resting, { type: "striderPhase", phase: "adventure" }).character.state.eyeAwareness).toBe(striderStartingEye(hero));
+    expect(op(hero, { type: "striderPhase", phase: "adventure" }).character.state.eyeAwareness).toBe(4);
+    const highShadow = { ...hero, state: { ...hero.state, shadow: deriveStats(content, hero).maxHope - 1 } };
+    expect(op(highShadow, { type: "gainShadow", points: 5, scars: 0 }).character.state.eyeAwareness).toBe(5);
+    expect(oracleEyeDelta("fortune", EYE)).toBe(-1);
+    expect(oracleEyeDelta("illFortune", EYE)).toBe(2);
+    expect(oracleEyeDelta("fortune", GANDALF)).toBe(0);
+    expect(applyOperation(content, hero, { type: "striderEye", delta: 3, source: "magic" }, { combat: true })).toMatchObject({ character: { state: { eyeAwareness: 7 } } });
+  });
+
+  it("provides all six Patron quest tables with six Success-die outcomes each", () => {
+    expect(content.strider.patronQuests.map((table) => table.patronId)).toEqual(["balin", "bilbo", "cirdan", "gandalf", "gilraen", "tom-and-goldberry"]);
+    for (const table of content.strider.patronQuests) {
+      expect(content.patrons.some((patron) => patron.id === table.patronId)).toBe(true);
+      expect(table.rows).toHaveLength(6);
+      for (const die of [1, 2, 3, 4, 5, 6]) expect(patronQuestEntry(content.strider, table.patronId, die)).toBe(table.rows[die - 1]);
+    }
+    expect(patronQuestEntry(content.strider, "gandalf", 6)).toMatch(/imprisoned ally/);
+    expect(patronQuestEntry(content.strider, "unknown", 1)).toBeNull();
+    expect(patronQuestEntry(content.strider, "balin", 0)).toBeNull();
+    expect(patronQuestEntry(content.strider, "balin", 7)).toBeNull();
+  });
+
   it("TN 18 − Attribute, the Strider feature and 15 points of Previous Experience", () => {
     const c = strider();
     expect(deriveStats(content, c).tn).toEqual({ strength: 15, heart: 12, wits: 13 });
@@ -300,7 +331,13 @@ describe("Strider Mode", () => {
     elf.magicalItems.push(famous());
     expect(striderStartingEye(elf)).toBe(1 + 2 + 1);
     elf.state.eyeAwareness = 12;
-    expect(op(elf, { type: "fellowshipPhase", shadowRemoved: 0, yule: false }).character.state.eyeAwareness).toBe(4);
+    const resting = op(elf, { type: "fellowshipPhase", shadowRemoved: 0, yule: false }).character;
+    expect(resting.state.eyeAwareness).toBe(12);
+    expect(op(resting, { type: "striderPhase", phase: "adventure" }).character.state.eyeAwareness).toBe(4);
+    elf.majorEvent = { id: "favoured-by-gandalf" };
+    expect(striderStartingEye(elf)).toBe(6);
+    const rested = op(elf, { type: "fellowshipPhase", shadowRemoved: 0, yule: false }).character;
+    expect(op(rested, { type: "striderPhase", phase: "adventure" }).character.state.eyeAwareness).toBe(6);
   });
 });
 

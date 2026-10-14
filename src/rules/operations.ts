@@ -38,6 +38,9 @@ export const MORIA_MADNESS = [
 ] as const;
 
 export const operationSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("striderEye"), delta: z.number().int().min(-99).max(99), source: z.enum(["roll", "oracle", "magic", "manual"]) }),
+  z.object({ type: z.literal("striderPhase"), phase: z.enum(["adventure", "fellowship"]) }),
+  z.object({ type: z.literal("striderRevelation") }),
   z.object({ type: z.literal("shortRest"), cram: z.number().int().min(0).max(6).optional() }),
   /** `lembas`: someone in the Company has the Lembas Virtue (Realms p. 129). */
   z.object({ type: z.literal("prolongedRest"), safe: z.boolean().default(false), lembas: z.boolean().optional() }),
@@ -207,7 +210,7 @@ export function knockbackRecovery(character: Character): number {
   return Math.max(0, before - Math.ceil(damage / 2)) - Math.max(0, before - damage);
 }
 
-export function applyOperation(content: CoreContent, input: Character, op: Operation): OperationResult {
+export function applyOperation(content: CoreContent, input: Character, op: Operation, context = { combat: Boolean(input.state.stance) }): OperationResult {
   const c: Character = structuredClone(input);
   if (c.state.shireFatigue !== undefined) c.state.shireFatigue = Math.min(c.state.shireFatigue, c.state.fatigue);
   const d = deriveStats(content, c);
@@ -250,6 +253,19 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
   };
 
   switch (op.type) {
+    case "striderRevelation":
+      if (!c.striderMode) return { error: "invalid" };
+      c.state.eyeAwareness = striderStartingEye(c);
+      break;
+    case "striderEye":
+      if (!c.striderMode) return { error: "invalid" };
+      if (op.source === "manual" || (c.state.soloPhase !== "fellowship" && (op.source === "oracle" || op.source === "magic" || !context.combat))) c.state.eyeAwareness = Math.max(0, Math.min(99, c.state.eyeAwareness + op.delta));
+      break;
+    case "striderPhase":
+      if (!c.striderMode) return { error: "invalid" };
+      if (op.phase === "adventure" && c.state.soloPhase === "fellowship") c.state.eyeAwareness = striderStartingEye(c);
+      c.state.soloPhase = op.phase;
+      break;
     case "shortRest": {
       // p. 134: a poisoned hero cannot rest.
       if (c.state.poison) return { error: "poisonedNoRest" };
@@ -300,8 +316,9 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
       c.state.stance = "";
       c.state.attackBonus = 0;
       c.state.virtueUses = {};
-      // Strider Mode p. 13: Eye Awareness resets to its starting value.
-      if (c.striderMode) c.state.eyeAwareness = striderStartingEye(c);
+      if (c.striderMode) {
+        c.state.soloPhase = "fellowship";
+      }
       if (op.yule) {
         // p. 120: a year passes at Yule.
         if (c.age) c.age += 1;
@@ -792,6 +809,10 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
       c.state.fatigue += op.points;
       if (op.points) events.push({ code: "fatigueGained", params: { points: op.points } });
       break;
+  }
+  if (c.striderMode && c.state.soloPhase !== "fellowship" && !context.combat) {
+    const gained = Math.max(0, c.state.shadow + c.state.shadowScars - input.state.shadow - input.state.shadowScars);
+    c.state.eyeAwareness = Math.min(99, c.state.eyeAwareness + gained);
   }
   return { character: c, events };
 }

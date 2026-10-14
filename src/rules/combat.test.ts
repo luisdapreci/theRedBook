@@ -68,6 +68,33 @@ const act = (e: Encounter, a: EncounterAction) => {
 };
 
 describe("hero attacks in combat (p. 96, 102-103)", () => {
+  it.each([true, false])("resolves a Skirmish escape without damage and consumes its action and prepared dice (success: %s)", (success) => {
+    const characterId = "00000000-0000-4000-8000-000000000001";
+    const instanceId = "00000000-0000-4000-8000-000000000002";
+    const hero = make({ striderMode: true });
+    hero.state.stance = "skirmish";
+    hero.state.attackBonus = 2;
+    const enemy = adv("goblin-archer");
+    const encounter = enc({ instanceId, round: 1, foes: [{ ...newFoe(enemy, "goblin"), engaged: [characterId] }] });
+    const choices = { spendHope: true, tn: success ? 1 : 40 };
+    const request = { kind: "attack" as const, weaponId: "bow", parry: enemy.parry, escape: true, round: 1 };
+    const options = buildRoll(content, hero, request, choices).options;
+    expect(options.penaltyDice ?? 0).toBe(0);
+    expect(options.bonusDice).toBe(2);
+    expect(buildRoll(content, hero, { ...request, escape: false }, choices).options.penaltyDice).toBe(1);
+    const dice = rollTest(options, () => 0.1);
+    const action = heroAttackSchema.parse({ characterId, instanceId, round: 1, targetUid: "goblin", weaponId: "bow", escape: true, label: "Escape", choices, special: {}, dice: { options, featDice: dice.featDice, successDice: dice.successDice } });
+    const resolved = resolveHeroAttack(content, hero, encounter, campaignStateSchema.parse({}), action);
+    if ("error" in resolved) throw new Error(resolved.error);
+    expect(resolved.encounter.escaped).toEqual(success ? [characterId] : []);
+    expect(resolved.encounter.foes[0]).toMatchObject({ endurance: enemy.endurance, hate: enemy.hate, protection: [], engaged: success ? [] : [characterId] });
+    expect(resolved.character.state).toMatchObject({ hope: hero.state.hope - 1, attackBonus: 0, stance: success ? "" : "skirmish" });
+    expect(resolved.encounter.mainActions).toContain(characterId);
+    expect(resolveHeroAttack(content, resolved.character, resolved.encounter, campaignStateSchema.parse({}), action)).toHaveProperty("error", "notAllowed");
+    expect(resolveHeroAttack(content, hero, encounter, campaignStateSchema.parse({}), { ...action, special: { ...action.special, pierce: true } })).toHaveProperty("error", "invalid");
+    expect(resolveHeroAttack(content, hero, encounter, campaignStateSchema.parse({}), { ...action, weaponId: "short-sword" })).toHaveProperty("error", "notAllowed");
+  });
+
   it("limits main tasks, preserves Royalty Revealed's secondary action, and validates Battle beneficiaries", () => {
     const characterId = "00000000-0000-4000-8000-000000000001";
     const companionId = "00000000-0000-4000-8000-000000000003";

@@ -12,6 +12,7 @@ export type FellAbilityAction = z.infer<typeof fellAbilitySchema>;
 const ONCE_PER_ROUND = new Set(["deadly-voice", "devilry-of-saruman", "hate-sunlight", "fear-of-fire"]);
 
 export function resolveFellAbility(content: CoreContent, party: Record<string, Character>, encounter: Encounter, action: FellAbilityAction) {
+  if ((action.targetId && encounter.escaped.includes(action.targetId)) || (action.cancelBy && encounter.escaped.includes(action.cancelBy))) return { error: "invalid" };
   if (encounter.instanceId !== action.instanceId || encounter.round !== action.round) return { error: "conflict" };
   let combat = structuredClone(encounter);
   const foe = combat.foes.find((entry) => entry.uid === action.foeUid);
@@ -40,7 +41,7 @@ export function resolveFellAbility(content: CoreContent, party: Record<string, C
   const apply = (id: string, operation: Operation): string | null => {
     const hero = heroes[id] ?? party[id];
     if (!hero) return "invalid";
-    const result = applyOperation(content, hero, operation);
+    const result = applyOperation(content, hero, operation, { combat: true });
     if ("error" in result) return result.error;
     heroes[id] = result.character;
     return null;
@@ -64,7 +65,7 @@ export function resolveFellAbility(content: CoreContent, party: Record<string, C
     return { encounter: combat, heroes, name: ability?.name ?? action.abilityId, cancelled: Boolean(action.cancelBy) };
   }
 
-  const ids = Object.keys(party).filter((id) => !party[id].retired && !party[id].succumbed);
+  const ids = Object.keys(party).filter((id) => !party[id].retired && !party[id].succumbed && !encounter.escaped.includes(id));
   const close = ids.filter((id) => ["forward", "open", "defensive"].includes(party[id].state.stance));
   const one = action.targetId && ids.includes(action.targetId) ? [action.targetId] : [];
   const level = ability?.value === "moderate" || ability?.value === "grievous" ? ability.value : "severe";

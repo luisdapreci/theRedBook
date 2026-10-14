@@ -104,7 +104,23 @@ Validation: the current worktree passes 392 tests, TypeScript, ESLint, and the p
 
 Rollout: no new database migration is required; the previously applied transaction migrations remain prerequisites. Reload active clients after the application rollout. Live authenticated multi-client behavior remains unverified.
 
-Remaining F14-F16 boundaries: perilous areas are still manually triggered, not detected from mapped locations; map selection does not automatically choose journey rules. Solo play still uses a one-hero campaign for its persisted journey and Fellowship lifecycle, not a campaign-free sheet workflow. Patron quests, dedicated Skirmish escape, complete event-driven solo Eye tracking, the Grey Wizard solo Eye modifier, and pregen import remain open. Journey skill rolls retain the existing sheet payment/logging path; only consequences and arrival are covered by the shared transaction boundary. Live authenticated multi-client behavior is not verified by the isolated PostgreSQL tests.
+At the end of the fifth batch, Patron quests, dedicated Skirmish escape, solo Eye updates, and the Grey Wizard modifier remained open; the sixth batch below addresses those paths. Perilous areas are still manually triggered, not detected from mapped locations, and map selection does not automatically choose journey rules. Solo play still uses a one-hero campaign for its persisted journey and Fellowship lifecycle. Pregen import remains open. Journey skill rolls retain the existing sheet payment/logging path; only consequences and arrival are covered by the shared transaction boundary.
+
+### Strider Completion
+
+The sixth batch addresses the remaining supported Strider controls from F15:
+
+- All six starting Patrons have six source-referenced quest prompts, paraphrased from Strider pp. 5-7. The solo panel supports choosing a quest number or rolling a Success die; the tables are also searchable in the compendium.
+- Skirmish escape uses the existing attack transaction. It requires a ranged weapon, Strider mode, Skirmish stance, and an available close-quarters action. It removes the Skirmish die penalty while retaining Gain Ground and other modifiers. Success removes the hero from engagements without damage, Wounds, or weapon-on-hit effects; failure keeps them engaged. Both consume payment, prepared dice, and the main action. Escaped heroes cannot keep attacking or be selected for enemy attacks and Fell Abilities in that encounter.
+- Solo starting Eye and later resets include the Grey Wizard Lifepath modifier. Character operations add actual Shadow gained outside combat to Eye, including capped gains. The server checks current encounter membership; escaping restores outside-combat tracking even while other heroes remain in the encounter.
+- Non-combat sheet rolls automatically record an Eye without the old second confirmation. Fortune's Eye reduces awareness by 1; Ill-fortune's Eye adds 2; Revelation resets it. Delta operations preserve concurrent changes during version retries instead of writing a stale absolute score.
+- The saved solo phase suspends automatic Eye updates through Fellowship. Switching back to the Adventuring Phase resets the starting score. Magical successes expose an explicit 0-3 visibility choice because the source distinguishes subtle magic from overt effects; overt magic can raise Eye during combat but not Fellowship.
+
+Validation: 413 tests pass, including EN/ES solo controls, quest lookup/search, automatic Eye recording, phase resets, actual Shadow gains, escape success/failure, action consumption, and a PostgreSQL-backed player escape with replay and post-escape Eye updates. TypeScript, ESLint, and production build pass. The public-bundle scan checked 1,203 phrases from 52 content files against 29 public files with zero leaks.
+
+No new database migration is required. This batch has not been committed or pushed. Live authenticated browser workflows and multi-client stress behavior remain unverified; the database tests run against isolated PostgreSQL with actual migrations and authenticated roles.
+
+Remaining boundaries: quest interpretation and progress are narrative, not an automated quest state machine. Magical visibility, safe-place/dramatic Eye exceptions, and off-sheet or NPC events require explicit judgment. Standalone Eye/oracle updates use version retries but do not have combat-style request receipts after an uncertain response or reload. The raw tracker remains an explicit manual override. Mapped peril detection, pregen/source imports, and a campaign-free solo journey/Fellowship lifecycle remain separate work.
 
 ## Findings
 

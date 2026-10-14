@@ -3,6 +3,7 @@ import { cryptoRng, EYE, GANDALF, type FeatFace, type Rng, type RollResult } fro
 import { equippedFamous } from "./treasure";
 import type { Character } from "./character";
 import { cultureEye } from "./eye";
+import { GREY_WIZARD_EYE } from "./lifepath";
 
 // The One Ring: Strider Mode (solo play).
 
@@ -12,6 +13,14 @@ export const CHANCES: Chance[] = ["certain", "likely", "middling", "doubtful", "
 const roll = (sides: number, rng: Rng) => Math.floor(rng() * sides) + 1;
 export const rollFeatDie = (rng: Rng = cryptoRng): FeatFace => roll(12, rng);
 export const rollSuccessDie = (rng: Rng = cryptoRng) => roll(6, rng);
+
+export const oracleEyeDelta = (table: "fortune" | "illFortune" | "revelation", face: FeatFace) =>
+  face !== EYE ? 0 : table === "fortune" ? -1 : table === "illFortune" ? 2 : 0;
+
+export function patronQuestEntry(tables: StriderTables, patronId: string, successDie: number): string | null {
+  if (!Number.isInteger(successDie) || successDie < 1 || successDie > 6) return null;
+  return tables.patronQuests.find((table) => table.patronId === patronId)?.rows[successDie - 1] ?? null;
+}
 
 /** Telling Table (p. 10): yes on the threshold or better; the rune is always yes and the Eye always no, both with a twist. */
 export function tellingAnswer(tables: StriderTables, chance: Chance, face: FeatFace): { yes: boolean; extreme: boolean } {
@@ -41,11 +50,12 @@ export function fortuneFor(r: RollResult): "fortune" | "illFortune" | null {
 }
 
 /** Starting Eye Awareness for a lone hero (p. 13). */
-export function striderStartingEye(c: Pick<Character, "valour" | "cultureId" | "magicalItems">): number {
+export function striderStartingEye(c: Pick<Character, "valour" | "cultureId" | "magicalItems" | "majorEvent">): number {
   let eye = 0;
   if (c.valour >= 4) eye += 1;
   eye += cultureEye(c.cultureId);
   eye += (["weapon", "armour", "helm", "shield"] as const).reduce((n, slot) => n + equippedFamous(c, slot).length, 0);
+  if (c.majorEvent?.id === "favoured-by-gandalf") eye += GREY_WIZARD_EYE;
   return eye;
 }
 

@@ -46,7 +46,8 @@ type Props = {
 };
 
 /** Combat encounter (p. 94-103): the Loremaster runs adversaries; players see the foes and their state. */
-export function CombatTracker({ campaignId, isLm, encounter, onEncounter, party, content, oaths }: Props) {
+export function CombatTracker({ campaignId, isLm, encounter, onEncounter, party: members, content, oaths }: Props) {
+  const party = members.filter((hero) => !encounter?.escaped.includes(hero.id));
   const t = useTranslations("combat");
   const [pending, startTransition] = useTransition();
   const [name, setName] = useState("");

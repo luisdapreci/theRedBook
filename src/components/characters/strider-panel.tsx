@@ -1,15 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent } from "@/content/schemas";
+import { localName } from "@/lib/localize";
 import type { Character } from "@/rules/character";
+import type { Operation } from "@/rules/operations";
 import { EYE, GANDALF, type FeatFace } from "@/rules/dice";
 import {
   CHANCES,
   STRIDER_FELLOWSHIP,
   featTableEntry,
   loreEntry,
+  patronQuestEntry,
+  oracleEyeDelta,
   rollFeatDie,
   rollSuccessDie,
   striderStartingEye,
@@ -30,17 +34,20 @@ export function StriderPanel({
   character,
   content,
   busy,
-  onEye,
+  onOperation,
   onAward,
 }: {
   character: Character;
   content: CoreContent;
   busy: boolean;
-  onEye: (value: number) => void;
+  onOperation: (operation: Operation) => void;
   onAward: (skill: number, adventure: number) => void;
 }) {
   const t = useTranslations("sheet.strider");
+  const locale = useLocale();
   const tables = content.strider;
+  const [patronId, setPatronId] = useState(tables.patronQuests.some((table) => table.patronId === character.patron) ? character.patron : tables.patronQuests[0].patronId);
+  const [questDie, setQuestDie] = useState(1);
   const [chance, setChance] = useState<Chance>("middling");
   const [result, setResult] = useState<string | null>(null);
   const [region, setRegion] = useState<Region>("wild");
@@ -64,23 +71,30 @@ export function StriderPanel({
     const f = rollFeatDie();
     setResult(`${t(`tables.${name}`)} (${face(f)}): ${featTableEntry(tables[name], f)}`);
     // Strider p. 8: an Eye on the Ill-fortune table raises Eye Awareness by 2.
-    if (name === "illFortune" && f === EYE) onEye(eye + 2);
+    const delta = oracleEyeDelta(name, f);
+    if (delta) onOperation({ type: "striderEye", delta, source: "oracle" });
     // p. 14: a Revelation Episode resets Eye Awareness to its starting value.
-    if (name === "revelation") onEye(start);
+    if (name === "revelation") onOperation({ type: "striderRevelation" });
   };
 
   return (
     <section className={panel}>
       <h2 className="font-display text-xl">{t("title")}</h2>
       <p className="text-xs text-ink/60">{t("summary", { fellowship: STRIDER_FELLOWSHIP })}</p>
+      <label className="mt-2 flex flex-col text-sm">{t("phase")}
+        <select className={input} disabled={busy} value={character.state.soloPhase ?? "adventure"} onChange={(event) => onOperation({ type: "striderPhase", phase: event.target.value as "adventure" | "fellowship" })}>
+          <option value="adventure">{t("phases.adventure")}</option>
+          <option value="fellowship">{t("phases.fellowship")}</option>
+        </select>
+      </label>
 
       <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
         <span className="font-semibold">{t("eye.label")}</span>
-        <button type="button" className={btn} aria-label={t("eye.less")} disabled={eye === 0} onClick={() => onEye(eye - 1)}>
+        <button type="button" className={btn} aria-label={t("eye.less")} disabled={busy || eye === 0} onClick={() => onOperation({ type: "striderEye", delta: -1, source: "manual" })}>
           −
         </button>
         <strong className="w-8 text-center font-display text-lg">{eye}</strong>
-        <button type="button" className={btn} aria-label={t("eye.more")} onClick={() => onEye(eye + 1)}>
+        <button type="button" className={btn} aria-label={t("eye.more")} disabled={busy} onClick={() => onOperation({ type: "striderEye", delta: 1, source: "manual" })}>
           +
         </button>
         <span className="text-xs text-ink/60">{t("eye.start", { value: start })}</span>
@@ -136,6 +150,27 @@ export function StriderPanel({
           {result}
         </p>
       )}
+
+      <div className="mt-3 border-t border-ink/10 pt-3 text-sm" role="group" aria-label={t("quests.title")}>
+        <h3 className="font-semibold">{t("quests.title")}</h3>
+        <div className="mt-1 flex flex-wrap items-end gap-2">
+          <label className="flex min-w-0 flex-col">{t("quests.patron")}
+            <select className={`${input} max-w-full`} value={patronId} onChange={(event) => { setPatronId(event.target.value); setQuestDie(1); }}>
+              {tables.patronQuests.map((table) => {
+                const patron = content.patrons.find((entry) => entry.id === table.patronId);
+                return <option key={table.patronId} value={table.patronId}>{patron ? localName(patron, locale) : table.patronId}</option>;
+              })}
+            </select>
+          </label>
+          <label className="flex flex-col">{t("quests.number")}
+            <select className={input} value={questDie} onChange={(event) => setQuestDie(Number(event.target.value))}>
+              {[1, 2, 3, 4, 5, 6].map((die) => <option key={die} value={die}>{die}</option>)}
+            </select>
+          </label>
+          <button type="button" className={btn} onClick={() => setQuestDie(rollSuccessDie())}>{t("quests.roll")}</button>
+        </div>
+        <p className="mt-2" aria-live="polite">{patronQuestEntry(tables, patronId, questDie)}</p>
+      </div>
 
       <details className="mt-3 border-t border-ink/10 pt-2 text-sm">
         <summary className="cursor-pointer font-semibold">{t("milestones.title")}</summary>

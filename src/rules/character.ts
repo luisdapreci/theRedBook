@@ -85,6 +85,7 @@ export const characterSchema = z.object({
     carriedTreasure: count.default(0),
     /** Strider Mode: the lone hero's own Eye Awareness (Strider p. 13). */
     eyeAwareness: count.default(0),
+    soloPhase: z.enum(["adventure", "fellowship"]).optional(),
     stance: z.enum(["", ...STANCES]).default(""),
     conditions: z.array(z.enum(CONDITIONS)).default([]),
     pending: z.array(pendingTestSchema).max(12).default([]),

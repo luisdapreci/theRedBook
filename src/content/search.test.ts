@@ -5,6 +5,12 @@ import { compendiumEntries, searchCompendium } from "./search";
 const entries = compendiumEntries(getCoreContent(), getTables(), getLore());
 
 describe("compendium search", () => {
+  it("indexes all six Strider Patron quest tables with their source references", () => {
+    const quests = entries.filter((entry) => entry.key.startsWith("table:strider-quests-"));
+    expect(quests).toHaveLength(6);
+    expect(searchCompendium(entries, "gandalf imprisoned ally", { book: "strider" }).results).toMatchObject([{ key: "table:strider-quests-gandalf", source: { book: "strider", page: 6 } }]);
+  });
+
   it("indexes every kind of content once", () => {
     expect(new Set(entries.map((e) => e.key)).size).toBe(entries.length);
     expect(entries.some((e) => e.kind === "adversary" && e.title === "Barrow-wight")).toBe(true);

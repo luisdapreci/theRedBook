@@ -76,7 +76,21 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
     if (task === "waver") return stance === "defensive" && targetAdv && hasAbility(targetAdv, "wavering");
     return TASK_STANCE[task] === stance;
   });
-  const companions = party.filter((p) => p.id !== characterId);
+  const companions = party.filter((p) => p.id !== characterId && !enc?.escaped.includes(p.id));
+
+  const openAttack = (escape = false) => openRoll({
+    request: {
+      kind: "attack", weaponId, parry: targetAdv ? targetAdv.parry : parry,
+      targetMight: targetAdv ? targetAdv.might : might, twoHanded, bane,
+      engagedBy: engagedBy(enc, characterId), rallied: rallied(enc, stance),
+      snakeLike: target?.snakeLike || Boolean(targetAdv && hasAbility(targetAdv, "wind-like-speed")),
+      round: enc?.round, battle: enc?.battleAttack[characterId], cleaving: escape ? false : cleaving, escape,
+    },
+    purpose: { kind: "plain" },
+    label: t(escape ? "combat.escapeWith" : "combat.attackWith", { weapon: label(weaponId) }) + (target ? ` → ${target.name}` : ""),
+    defaults: situation,
+    target: target ? { uid: target.uid, name: target.name, flame: flameOf(targetAdv) } : undefined,
+  });
 
   const openTask = (task: CombatTask, royalty = false) => {
     // Gain Ground uses ATHLETICS or SCAN: take the better one.
@@ -88,6 +102,8 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
       defaults: situation,
     });
   };
+
+  if (enc?.escaped.includes(characterId)) return <section className={panel}><h2 className="font-display text-xl">{t("combat.title")}</h2><p role="status">{t("combat.escaped")}</p></section>;
 
   return (
     <section className={panel}>
@@ -200,32 +216,12 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
         <button
           type="button"
           className={primary}
-          disabled={busy || Boolean(enc && enc.round > 0 && enc.mainActions.includes(characterId) && !cleaving)}
-          onClick={() =>
-            openRoll({
-              request: {
-                kind: "attack",
-                weaponId,
-                parry: targetAdv ? targetAdv.parry : parry,
-                targetMight: targetAdv ? targetAdv.might : might,
-                twoHanded,
-                bane,
-                engagedBy: engagedBy(enc, characterId),
-                rallied: rallied(enc, stance),
-                snakeLike: target?.snakeLike || Boolean(targetAdv && hasAbility(targetAdv, "wind-like-speed")),
-                round: enc?.round,
-                battle: enc?.battleAttack[characterId],
-                cleaving,
-              },
-              purpose: { kind: "plain" },
-              label: t("combat.attackWith", { weapon: label(weaponId) }) + (target ? ` → ${target.name}` : ""),
-              defaults: situation,
-              target: target ? { uid: target.uid, name: target.name, flame: flameOf(targetAdv) } : undefined,
-            })
-          }
+          disabled={busy || (stance === "skirmish" && !weapon?.ranged) || Boolean(enc && enc.round > 0 && enc.mainActions.includes(characterId) && !cleaving)}
+          onClick={() => openAttack()}
         >
           {t(cleaving ? "combat.cleaving" : "combat.attack")}
         </button>
+        {character.striderMode && stance === "skirmish" && <button type="button" className={btn} disabled={busy || !weapon?.ranged || !target || !enc?.instanceId || enc.round === 0 || enc.mainActions.includes(characterId) || character.state.pending.some((test) => test.kind === "protection")} onClick={() => openAttack(true)}>{t("combat.escape")}</button>}
       </div>
       {character.state.attackBonus > 0 && <p className="mt-1 text-xs text-blood">{t("combat.prepared", { dice: character.state.attackBonus })}</p>}
 

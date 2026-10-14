@@ -1,4 +1,54 @@
 {
+  "patronQuests": [
+    { "patronId": "balin", "source": { "book": "strider", "page": 5 }, "rows": [
+      "Investigate a nameless threat haunting Dwarven lands.",
+      "Find someone able to restore a broken relic for the struggle against the Enemy.",
+      "Explore Dwarven ruins for knowledge or weapons that could aid the Free Peoples.",
+      "Recover a vital possession from a comrade lost in battle.",
+      "Discover who commands an occupied Dwarven stronghold and what has happened there.",
+      "Learn how an enemy lieutenant is gathering strength and followers."
+    ] },
+    { "patronId": "bilbo", "source": { "book": "strider", "page": 6 }, "rows": [
+      "Seek a rare delicacy and discover where it can be obtained.",
+      "Survey landmarks and changes in the countryside for a map.",
+      "Deliver an important letter despite dangers on the road.",
+      "Find a scholar who can interpret an undeciphered ancient document.",
+      "Recover an important map held by the Enemy and uncover its secrets.",
+      "Locate a rediscovered relic before hostile forces claim it."
+    ] },
+    { "patronId": "cirdan", "source": { "book": "strider", "page": 6 }, "rows": [
+      "Bring scarce shipbuilding supplies through lands threatened by the Enemy.",
+      "Investigate the return of an ancient foe of the Elves and their grievance.",
+      "Relight a distant beacon despite the presence working against it.",
+      "Discover why messengers and their dispatches are being intercepted.",
+      "Retrieve an Elven relic carried by a servant of the Enemy.",
+      "Find the cause of a sickness affecting the sacred trees used for ships."
+    ] },
+    { "patronId": "gandalf", "source": { "book": "strider", "page": 6 }, "rows": [
+      "Bring hopeful news to an isolated community.",
+      "Warn an ally about enemy movements and learn what aid they can offer.",
+      "Win the confidence of a potential ally.",
+      "Capture an enemy servant who holds needed information.",
+      "Investigate a terrible enemy weapon and its wielder.",
+      "Find and rescue an imprisoned ally."
+    ] },
+    { "patronId": "gilraen", "source": { "book": "strider", "page": 7 }, "rows": [
+      "Trace the disappearance of a Ranger.",
+      "Identify a dangerous enemy servant hunting the Rangers.",
+      "Find the leader of patrols attacking merchants and supply wagons.",
+      "Discover why the Shadow has taken an interest in a settlement.",
+      "Investigate approaching monsters and the weapon they bear.",
+      "Reach a silent Ranger refuge and discover what happened to its inhabitants."
+    ] },
+    { "patronId": "tom-and-goldberry", "source": { "book": "strider", "page": 7 }, "rows": [
+      "Find a rare ingredient to cure an affliction of wild creatures.",
+      "Cleanse a corrupted spring and confront its guardian.",
+      "Escort travellers carrying out an important mission through the wilderness.",
+      "Discover and remove the presence corrupting a sacred place.",
+      "Seek a rarely blooming flower and learn why it matters.",
+      "Free an ancient sacred tree from an evil presence."
+    ] }
+  ],
   "fortune": {
     "eye": "The Eye of the Enemy focuses elsewhere. Decrease Eye Awareness by 1.",
     "rows": [

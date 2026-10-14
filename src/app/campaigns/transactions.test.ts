@@ -14,6 +14,7 @@ import { characterSchema, deriveStats } from "@/rules/character";
 import { buildRoll } from "@/rules/rolls";
 import { rollTest } from "@/rules/dice";
 import { famousItemSchema } from "@/rules/treasure";
+import { runCharacterOperation } from "@/app/characters/actions";
 
 const provider = vi.hoisted(() => ({ client: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: () => provider.client() }));
@@ -359,6 +360,32 @@ describe("application actions using PostgreSQL transactions", () => {
 });
 
 describe("combat commit permissions and rollback", () => {
+  it("commits and replays a player's Skirmish escape once, then resumes non-combat solo Eye tracking", async () => {
+    const content = getCoreContent();
+    const hero = characterSchema.parse({ ...initialHero, striderMode: true, state: { ...initialHero.state, hope: 3, stance: "skirmish", attackBonus: 2 } });
+    await db.query("update public.characters set data=$1::jsonb where id=$2", [JSON.stringify(hero), secondHero]);
+    const adversary = content.adversaries.find((entry) => entry.id === "goblin-archer")!;
+    const encounter = encounterSchema.parse({ instanceId: requestId, round: 1, foes: [{ ...newFoe(adversary, "goblin"), engaged: [secondHero] }] });
+    await db.query("update public.encounters set data=$1::jsonb where campaign_id=$2", [JSON.stringify(encounter), campaignId]);
+    await db.exec(`set request.jwt.claim.sub = '${playerId}'`);
+    expect((await runCharacterOperation(secondHero, { type: "gainShadow", points: 1 })).character?.state.eyeAwareness).toBe(0);
+    const choices = { spendHope: true };
+    const options = buildRoll(content, hero, { kind: "attack", weaponId: "bow", parry: adversary.parry, escape: true, round: 1 }, choices).options;
+    const roll = rollTest(options, () => 0.99);
+    const input = { characterId: secondHero, instanceId: requestId, round: 1, targetUid: "goblin", weaponId: "bow", escape: true, choices, label: "Skirmish escape", special: {}, dice: { options, featDice: roll.featDice, successDice: roll.successDice } };
+    const escaped = await commitHeroAttack(campaignId, input, firstHero);
+    expect(escaped.ok).toBe(true);
+    expect(escaped.encounter?.escaped).toEqual([secondHero]);
+    expect(escaped.encounter?.foes[0]).toMatchObject({ endurance: adversary.endurance, protection: [], engaged: [] });
+    expect(escaped.heroes?.[secondHero].state).toMatchObject({ hope: 2, stance: "", attackBonus: 0 });
+    expect((await commitHeroAttack(campaignId, input, firstHero)).ok).toBe(true);
+    const logs = await db.query<{ total: number }>("select count(*)::int as total from public.roll_log");
+    expect(logs.rows[0].total).toBe(1);
+    expect((await commitHeroAttack(campaignId, input, crypto.randomUUID())).ok).toBe(false);
+    expect((await runCharacterOperation(secondHero, { type: "gainShadow", points: 1 })).character?.state.eyeAwareness).toBe(1);
+    expect((await runCharacterOperation(secondHero, { type: "striderEye", delta: 1, source: "roll" })).character?.state.eyeAwareness).toBe(2);
+  });
+
   it("allows only bounded Flame of Hope recovery for companions and never heals twice on replay", async () => {
     const content = getCoreContent();
     const hero = characterSchema.parse({ ...initialHero, state: { ...initialHero.state, endurance: 5, hope: 1 }, magicalItems: [famousItemSchema.parse({

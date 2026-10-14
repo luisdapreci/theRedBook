@@ -54,14 +54,14 @@ const stateSchema = characterSchema.shape.state.partial();
 const idSchema = z.uuid();
 
 /** Read-modify-write of a character; RLS restricts the update to the owner or campaign Loremaster. */
-async function mutateCharacter(id: string, change: (c: Character) => Character | { error: string }) {
+async function mutateCharacter(id: string, change: (c: Character) => Character | { error: string } | Promise<Character | { error: string }>) {
   if (!idSchema.safeParse(id).success) return { ok: false as const };
   const supabase = await createClient();
   for (let attempt = 0; attempt < 3; attempt++) {
     const { data: row, error: readError } = await supabase.from("characters").select("data, updated_at").eq("id", id).single();
     const current = characterSchema.safeParse(row?.data);
     if (readError || !current.success || !row?.updated_at) return { ok: false as const };
-    const next = change(current.data);
+    const next = await change(current.data);
     if ("error" in next) return { ok: false as const, error: next.error };
     const { error, count } = await supabase.from("characters").update({ data: next }, { count: "exact" }).eq("id", id).eq("updated_at", row.updated_at);
     if (error) return { ok: false as const };
@@ -98,8 +98,20 @@ export async function runCharacterOperation(id: string, input: unknown) {
   const content = getCoreContent();
   let events: OperationEvent[] = [];
   let error: string | undefined;
-  const res = await mutateCharacter(id, (c) => {
-    const out = applyOperation(content, c, parsed.data);
+  const res = await mutateCharacter(id, async (c) => {
+    let combat = Boolean(c.state.stance);
+    if (c.striderMode) {
+      const supabase = await createClient();
+      const { data: memberships, error: memberError } = await supabase.from("campaign_members").select("campaign_id").eq("character_id", id);
+      if (memberError) return { error: "failed" };
+      const ids = (memberships ?? []).map((member) => member.campaign_id as string);
+      if (ids.length) {
+        const { data: encounters, error: encounterError } = await supabase.from("encounters").select("data").in("campaign_id", ids);
+        if (encounterError) return { error: "failed" };
+        combat = (encounters ?? []).some((encounter) => !Array.isArray(encounter.data?.escaped) || !encounter.data.escaped.includes(id));
+      }
+    }
+    const out = applyOperation(content, c, parsed.data, { combat });
     if ("error" in out) {
       error = out.error;
       return { error: out.error };
