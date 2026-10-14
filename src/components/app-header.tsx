@@ -2,14 +2,16 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { LocaleSwitcher } from "./locale-switcher";
 import { HeaderBand } from "./ornaments";
+import { OneRingLogo } from "./one-ring-logo";
 
 export async function AppHeader({ band = true }: { band?: boolean }) {
   const t = await getTranslations();
   return (
     <>
       <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-gold/40 bg-parchment/95 px-4 py-3 backdrop-blur">
-        <Link href="/" className="font-display text-lg text-blood">
-          {t("app.name")}
+        <Link href="/" aria-label={t("app.name")} className="flex flex-col items-start gap-0.5 text-rubric">
+          <OneRingLogo className="h-6 w-auto" />
+          <span className="font-display text-[0.7rem] uppercase leading-none tracking-[0.18em] text-blood">{t("app.subtitle")}</span>
         </Link>
         <div className="flex items-center gap-3">
           <LocaleSwitcher />

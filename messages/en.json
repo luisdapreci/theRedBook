@@ -1,6 +1,7 @@
 {
   "app": {
-    "name": "The Red Book Companion",
+    "name": "The One Ring Red Book Companion",
+    "subtitle": "Red Book Companion",
     "tagline": "A companion for The One Ring roleplaying game"
   },
   "nav": {

@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "The Red Book Companion",
+    name: "The One Ring Red Book Companion",
     short_name: "Red Book",
     description: "A companion for The One Ring roleplaying game",
     start_url: "/",
