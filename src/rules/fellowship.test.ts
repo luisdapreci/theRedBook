@@ -7,6 +7,7 @@ import { applyOperation, type Operation } from "./operations";
 import { buildRoll } from "./rolls";
 import { rollEvent } from "./activities";
 import { fellowshipRating, freeUndertakings, phaseEffects, ponderFace, validatePlan, type PhasePlan } from "./fellowship";
+import { supportBonus } from "./support";
 
 const content = getCoreContent();
 const base: Creation = {
@@ -39,6 +40,26 @@ const patron = (id: string) => content.patrons.find((p) => p.id === id)!;
 const plan = (patch: Partial<PhasePlan>): PhasePlan => ({ yule: false, shadowRemoved: 0, picks: [], ...patch });
 
 describe("Fellowship rating (p. 54-55)", () => {
+  it("validates a distinct, willing-capable supporter and uses the supporter's Focus direction", () => {
+    const recipient = make({ name: "Recipient", fellowshipFocus: "supporter" });
+    const supporter = make({ name: "Supporter", skills: { ...make().skills, lore: 1 } });
+    const party = { recipient, supporter };
+    expect(supportBonus(party, "recipient", "supporter", "lore")).toEqual({ dice: 1 });
+    supporter.fellowshipFocus = "recipient";
+    expect(supportBonus(party, "recipient", "supporter", "lore")).toEqual({ dice: 2 });
+    supporter.fellowshipFocus = recipient.name;
+    expect(supportBonus({ ...party, duplicate: { ...recipient } }, "recipient", "supporter", "lore")).toEqual({ dice: 1 });
+    supporter.fellowshipFocus = "recipient";
+    expect(supportBonus(party, "recipient", "recipient", "lore")).toHaveProperty("error");
+    supporter.skills.lore = 0;
+    expect(supportBonus(party, "recipient", "supporter", "lore")).toHaveProperty("error");
+    supporter.skills.lore = 1;
+    supporter.state.hope = 0;
+    expect(supportBonus(party, "recipient", "supporter", "lore")).toHaveProperty("error");
+    expect(buildRoll(content, recipient, { kind: "attack", weaponId: "bow", parry: 0 }, { supportedByFocus: true }).options.supported).toBe(false);
+    expect(buildRoll(content, recipient, { kind: "protection", injury: 14 }, { supported: true }).options.supported).toBe(false);
+  });
+
   it("gives a solo Strider base 3 with the usual culture, virtue, patron and undertaking bonuses", () => {
     const hero = make({ striderMode: true, cultureId: "men-of-bree", virtues: [{ id: "three-is-company" }] });
     expect(fellowshipRating([hero], patron("gandalf"), 1)).toMatchObject({

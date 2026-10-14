@@ -1,4 +1,5 @@
 {
+  "support": { "title": "Apoyo", "recipient": "Apoyar a este héroe", "supportSkill": "Tu habilidad de apoyo", "recipientSkill": "Su tirada de habilidad", "offer": "Ofrecer apoyo (1 Esperanza al usarlo)", "offered": "Apoyo ofrecido.", "failed": "No se pudo guardar el apoyo. Revisa la oferta e inténtalo de nuevo.", "revoke": "Retirar", "revoked": "Apoyo retirado.", "choose": "Héroe que apoya", "none": "Sin apoyo", "option": "{name}: +{dice}d ({skill})", "commit": "Confirmar tirada con apoyo", "payment": "El héroe que apoya gasta 1 de Esperanza con esta tirada." },
   "mechanics": {
     "levels": { "calculated": "Calculado", "assisted": "Asistido", "reference": "Solo referencia" },
     "help": { "calculated": "Las reglas de combate lo aplican según el estado registrado.", "assisted": "Un control aplica parte o todo el efecto; revisa el texto para condiciones, límites y consecuencias manuales.", "reference": "Sin automatización específica. Resuelve esta capacidad manualmente según su descripción." }

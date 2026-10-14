@@ -1,4 +1,5 @@
 {
+  "support": { "title": "Support", "recipient": "Support this hero", "supportSkill": "Your supporting skill", "recipientSkill": "Their Skill roll", "offer": "Offer support (1 Hope on use)", "offered": "Support offered.", "failed": "Support could not be saved. Check the offer and try again.", "revoke": "Revoke", "revoked": "Support revoked.", "choose": "Supporter", "none": "No support", "option": "{name}: +{dice}d ({skill})", "commit": "Commit supported roll", "payment": "The supporter spends 1 Hope with this roll." },
   "mechanics": {
     "levels": { "calculated": "Calculated", "assisted": "Assisted", "reference": "Reference only" },
     "help": { "calculated": "Applied by the combat rules using the recorded state.", "assisted": "A control applies part or all of the effect; check the text for triggers, limits and manual consequences.", "reference": "No dedicated automation. Resolve this ability manually from its description." }

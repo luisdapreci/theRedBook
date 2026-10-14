@@ -22,7 +22,7 @@ The first repair batch changes gameplay code and promotes all nine original expe
 | F11 | Rune-scored Helm, Biting Dart, Gleam of Terror, Foe-slaying, and Straight Flight have executable handling. The task/ability batch adds scoped Cleaving, Flame of Hope, Hammering, Hollow Steel, and Luminescence support; limitations are documented below. |
 | F12 | The eighth batch adds melee/thrown attack modes, mode-dependent qualities, the Sure at the Mark stone attack, and separate carried/equipped states for famous gear. Ammunition, physical retrieval, and broader inventory handling remain manual. |
 | F17 | Expansion tables, lifepaths, numeric adversary/gear information, and lore metadata now reach the compendium index. Solo oracles, general procedure entries, richer detail views, and PDF navigation remain open. |
-| F08 | Partially addressed by the transaction-safety batch below; other mutation paths remain open. |
+| F08 | Atomic commits cover shared company actions, tracked combat, and now consented supported Skill rolls. Heir succession and other remaining mutation paths are still open. |
 | F14-F16 | Addressed in the fifth batch below: stored terrain, explicit mounts, Hobbit Walks, role-free Strider journeys, solo campaign Fellowship, and independent base TN. Remaining boundaries are explicit. |
 | F18 | Partially addressed by the seventh batch: four named core stat blocks, core lore, fourteen playable pregen templates, and verified Starter Set reprint/card references. Remaining source and automation gaps are listed below. |
 | F19-F22 | Not repaired in these batches. |
@@ -168,6 +168,23 @@ Validation: 443 tests pass. TypeScript, ESLint and production build pass; the pu
 Remaining boundaries: this does not track ammunition or automatically remove/recover a thrown weapon; the table must handle physical availability and retrieval. Ordinary war gear still uses its existing inventory/worn fields rather than a new universal inventory model. Passive narrative details such as sheathed-glow visibility remain adjudicated. The support taxonomy currently covers Fell Abilities, not every Virtue, Reward, undertaking, or adventure trigger, and a label is not certification of an entire source. Supporter Hope accounting, broader named-ability automation, phase allowances and heir succession remain separate work.
 
 No new database migration is required. Reload clients after rollout so they send attack modes and understand the new inventory flag. This batch has not been committed or pushed. Live signed-in multi-client workflows remain unverified by the isolated PostgreSQL and UI tests.
+
+### Supporter Accounting
+
+The ninth batch addresses the supporter identity and Hope-payment gap noted in the earlier repair sections:
+
+- Support applies to Skill rolls only (core pp. 20-21), not attacks or Protection. A supporter must be a different participating hero, able to act and spend Hope, with at least one rank in the declared supporting Skill. The table still judges whether that Skill and the circumstances permit support.
+- The supporting hero's owner, or the campaign Loremaster, grants a one-use offer for a specific recipient and recipient Skill. Offering does not spend Hope. Offers are revocable, expire after eight hours, and are bound to the current encounter/round when granted during combat. Players cannot authorize spending another hero's Hope merely by selecting them.
+- The recipient chooses an available offer in the roll dialog. The server derives +1d, or +2d when the recipient is the supporter's Fellowship Focus, rather than trusting a free bonus toggle. Focus IDs are accepted; legacy exact names qualify only when unambiguous in the Company. Reversing the Focus relationship does not grant the bonus.
+- The supported commit locks and rechecks the roster, current hero versions, offer, author authorization, eligibility and context. It permits exactly one Hope to leave the supporter and rejects unrelated supporter-field changes. The recipient's roll costs, log entry, offer consumption, and any recorded journey/council/endeavour progress commit together. Combat-task support wraps the existing combat transaction and includes its effects and action counters.
+- Both successful and failed rolls pay their declared costs. Lost-response retries reuse the request receipt; a consumed offer cannot fund another request. Log-insert failure rolls back both heroes' payments, offer consumption and activity progress. Revoked offers and a concurrently exhausted Hope pool fail without charging either hero.
+- Supported rolls stay previews until committed, and manual follow-up controls such as First Aid are unavailable until payment succeeds. The sheet exposes EN/ES offer/revoke controls and receives offer changes through Realtime. Combat-task logs include the supporter identity and supporting Skill.
+
+Validation: 454 tests pass; TypeScript, ESLint and production build pass. The public-bundle check scanned 1,218 phrases from 57 content files against 30 public files and found zero leaks. PostgreSQL tests cover author permission, direct-write denial, exact payment, altered supporter fields, Focus bonuses, failed-roll costs, revocation, concurrent Hope spending, lost responses, supported combat tasks, and rollback/retry of a supported Hobbit journey roll. UI tests cover offering without immediate payment and locked preview retries in addition to EN/ES labels.
+
+Rollout requires [supabase/migrations/20261020000000_roll_support.sql](supabase/migrations/20261020000000_roll_support.sql). It has been executed only in isolated PostgreSQL tests, not applied to the linked project. Review the pending migration set before applying it, then deploy and reload clients. Support commits fail closed if the migration is absent. This batch has not been committed or pushed.
+
+Remaining boundaries: the Loremaster's judgment of supporting-skill relevance is not automated. Fellowship Focus still uses the existing single field; this does not implement Three is Company's second structured Focus or all harm consequences. First Aid and other manual post-roll adjudications remain separate controls. The standalone dice calculator is still a calculator, not a resource-authorizing workflow. Dice remain client-generated, and live signed-in multiplayer behavior remains unverified by these isolated tests.
 
 ## Findings
 

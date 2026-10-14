@@ -86,6 +86,16 @@ This batch requires no new migration beyond the transaction migrations above. Pe
 
 Run `npx vitest run src/rules/activities.test.ts src/rules/moria.test.ts src/rules/character.test.ts src/rules/fellowship.test.ts src/app/campaigns/transactions.test.ts src/components/campaigns/campaign-hub.test.tsx` for focused verification.
 
+## Supporter Accounting
+
+A hero can offer one-use support to a named campaign companion's Skill roll using one of their own trained Skills. Only that hero's owner or the Loremaster may authorize the offer. The recipient selects it in the roll dialog; the supporter spends 1 Hope when the roll commits, not when the offer is made. Support gives +1d, or +2d when the recipient is the supporter's Fellowship Focus. Attacks and Protection do not accept support.
+
+Offers can be revoked, expire after eight hours, and are tied to the encounter/round when made during combat. Supported commits atomically record payment, the roll, offer consumption, and tracked activity/task effects. Retrying the same committed request cannot charge twice. The table must still approve the relevance of the supporting Skill and the circumstances.
+
+Apply [supabase/migrations/20261020000000_roll_support.sql](supabase/migrations/20261020000000_roll_support.sql) before deploying supporter accounting. Review pending migrations with `npx supabase db push --dry-run`, apply the reviewed set, and reload clients after rollout. This migration has not yet been applied to the linked project. Without it, support offers and commits are unavailable; they do not fall back to free bonuses.
+
+Run `npx vitest run src/rules/fellowship.test.ts src/app/campaigns/transactions.test.ts src/components/characters/sheet.interaction.test.tsx` for focused consent, payment, retry and UI verification.
+
 ## Equipment and Ability Support
 
 The combat panel distinguishes melee and thrown use for throwable weapons. Mode selection controls stance modifiers, ranged or close-combat qualities, Special Damage, and the server-validated attack. Choosing thrown use for Unarmed enables the core stone attack, including Sure at the Mark's rune-only Piercing Blow. Physical weapon retrieval and ammunition remain manual.

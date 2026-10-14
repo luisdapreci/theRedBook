@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/client";
 import { encounterSchema, type Encounter } from "@/rules/combat";
 import { activityDataSchema, ACTIVITY_KINDS, type ActivityData, type ActivityKind } from "@/rules/activities";
 import { campaignStateSchema, type CampaignState } from "@/lib/campaign";
+import { listSupport } from "@/app/campaigns/support-actions";
+import type { AvailableSupport } from "@/rules/support";
 
 export type ActiveEncounter = { campaignId: string; encounter: Encounter };
 export type ActiveActivities = { campaignId: string; data: Partial<ActivityData> };
@@ -18,12 +20,19 @@ export function useCampaignEncounter(campaignIds: string[]) {
   const [activities, setActivities] = useState<ActiveActivities | null>(null);
   const [campaign, setCampaign] = useState<ActiveCampaign | null>(null);
   const [party, setParty] = useState<PartyMember[]>([]);
+  const [supportOffers, setSupportOffers] = useState<AvailableSupport[]>([]);
 
   useEffect(() => {
     const ids = key ? key.split(",") : [];
     if (!ids.length) return;
     const supabase = createClient();
     let cancelled = false;
+    const refreshSupport = async () => {
+      const offers: AvailableSupport[] = [];
+      for (const id of ids) offers.push(...await listSupport(id));
+      if (!cancelled) setSupportOffers(offers);
+    };
+    void refreshSupport();
     const accept = (campaignId: string, data: unknown) => {
       const parsed = encounterSchema.safeParse(data);
       if (!cancelled && parsed.success) setActive({ campaignId, encounter: parsed.data });
@@ -73,6 +82,8 @@ export function useCampaignEncounter(campaignIds: string[]) {
 
     const channel = supabase
       .channel(`encounters:${key}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "roll_support" }, () => { void refreshSupport(); })
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "characters" }, () => { void refreshSupport(); })
       .on("postgres_changes", { event: "*", schema: "public", table: "encounters" }, (payload) => {
         if (payload.eventType === "DELETE") {
           const old = payload.old as { campaign_id?: string };
@@ -107,5 +118,5 @@ export function useCampaignEncounter(campaignIds: string[]) {
     };
   }, [key]);
 
-  return { active, setActive, activities, setActivities, campaign, setCampaign, party };
+  return { active, setActive, activities, setActivities, campaign, setCampaign, party, supportOffers, setSupportOffers };
 }

@@ -15,6 +15,7 @@ import { buildRoll } from "@/rules/rolls";
 import { rollTest } from "@/rules/dice";
 import { famousItemSchema } from "@/rules/treasure";
 import { runCharacterOperation } from "@/app/characters/actions";
+import { commitSupportedSkill, grantSupport, listSupport } from "./support-actions";
 
 const provider = vi.hoisted(() => ({ client: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: () => provider.client() }));
@@ -38,7 +39,7 @@ const adapter = {
     return { data: { claims: { sub: result.rows[0].actor } }, error: null };
   } },
   from(table: string) {
-    if (!["campaigns", "campaign_members", "characters", "activities", "encounters", "campaign_action_receipts"].includes(table)) throw new Error(`Unexpected table ${table}`);
+    if (!["campaigns", "campaign_members", "characters", "activities", "encounters", "campaign_action_receipts", "roll_support"].includes(table)) throw new Error(`Unexpected table ${table}`);
     let columns = "*";
     let returning = false;
     const filters: string[] = [];
@@ -61,7 +62,7 @@ const adapter = {
           return { error: null };
         } catch (error) { return { error }; }
       },
-      select(fields: string) { returning = assignments.length > 0; columns = fields.split(",").map((field) => field.trim() === "updated_at" ? "updated_at::text as updated_at" : field.trim()).join(","); return this; },
+      select(fields: string) { returning = assignments.length > 0; columns = table === "roll_support" && fields === "*" ? "*, expires_at::text as expires_at" : fields.split(",").map((field) => field.trim() === "updated_at" ? "updated_at::text as updated_at" : field.trim()).join(","); return this; },
       update(patch: Record<string, unknown>) { for (const [field, value] of Object.entries(patch)) { values.push(JSON.stringify(value)); assignments.push(`${field} = $${values.length}::jsonb`); } return this; },
       eq(field: string, value: unknown) { values.push(value); filters.push(`${field} = $${values.length}`); return this; },
       in(field: string, value: string[]) { values.push(value); filters.push(`${field} = any($${values.length}::uuid[])`); return this; },
@@ -71,7 +72,7 @@ const adapter = {
     };
   },
   async rpc(name: string, parameters: { cid: string; request_key: string; payload: unknown }) {
-    if (!["commit_campaign_action", "commit_combat_action", "commit_flame_of_hope"].includes(name)) throw new Error(`Unexpected RPC ${name}`);
+    if (!["commit_campaign_action", "commit_combat_action", "commit_flame_of_hope", "grant_roll_support", "revoke_roll_support", "commit_supported_roll"].includes(name)) throw new Error(`Unexpected RPC ${name}`);
     try {
       const result = await db.query<{ response: unknown }>(`select public.${name}($1,$2,$3::jsonb) as response`, [parameters.cid, parameters.request_key, JSON.stringify(parameters.payload)]);
       return { data: result.rows[0].response, error: null };
@@ -95,7 +96,7 @@ beforeAll(async () => {
   for (const migration of [
     "20261013000000_profiles.sql", "20261013010000_characters.sql", "20261013020000_campaigns.sql",
     "20261013020100_campaigns_owner_select.sql", "20261013020200_private_helpers.sql", "20261014010000_activities.sql",
-    "20261014000000_encounters.sql", "20261017000000_campaign_transactions.sql", "20261018000000_combat_transactions.sql", "20261019000000_flame_of_hope.sql",
+    "20261014000000_encounters.sql", "20261017000000_campaign_transactions.sql", "20261018000000_combat_transactions.sql", "20261019000000_flame_of_hope.sql", "20261020000000_roll_support.sql",
   ]) {
     await db.exec(await readFile(new URL(`../../../supabase/migrations/${migration}`, import.meta.url), "utf8"));
   }
@@ -118,6 +119,7 @@ beforeEach(async () => {
   provider.client.mockReturnValue(adapter);
   await db.exec(`reset role;
     delete from public.campaign_action_receipts;
+    delete from public.roll_support;
     delete from public.roll_log;
     update public.characters set data = jsonb_set(data, '{points}', '0');
     update public.campaigns set state = '{"fellowship":3,"year":2965}';
@@ -159,6 +161,36 @@ async function state() {
 }
 
 describe("PostgreSQL campaign transactions", () => {
+  it("consumes one authorized Hope with the roll and rejects altered supporter fields", async () => {
+    await db.exec("delete from public.encounters");
+    await db.query("select public.grant_roll_support($1,$2,$3::jsonb)", [campaignId, requestId, JSON.stringify({ supporterId: firstHero, recipientId: secondHero, skill: "stealth", recipientSkill: "craft" })]);
+    const campaign = await db.query<{ updated: string }>("select updated_at::text as updated from public.campaigns where id=$1", [campaignId]);
+    const heroes = await db.query<{ id: string; updatedAt: string; data: unknown }>(`select id, updated_at::text as "updatedAt", case when id=$1 then jsonb_set(data,'{state,hope}','0') else data end as data from public.characters order by id`, [firstHero]);
+    const input = { intent: { type: "supportedSkill", action: { characterId: secondHero, skill: "craft", choices: { supportId: requestId } } }, supportId: requestId, recipientId: secondHero, skill: "craft", choices: { supportId: requestId, supportedByFocus: false }, campaignUpdatedAt: campaign.rows[0].updated, heroes: heroes.rows, log: { characterId: secondHero, label: "Supported Craft", roll: { options: { supported: true }, result: { passed: true } } } };
+    await db.exec(`set request.jwt.claim.sub = '${playerId}'`);
+    const altered = structuredClone(input);
+    (altered.heroes[0].data as Record<string, unknown>).name = "Changed";
+    await expect(db.query("select public.commit_supported_roll($1,$2,$3::jsonb)", [campaignId, firstHero, JSON.stringify(altered)])).rejects.toMatchObject({ code: "42501" });
+    await db.query("select public.commit_supported_roll($1,$2,$3::jsonb)", [campaignId, firstHero, JSON.stringify(input)]);
+    await db.query("select public.commit_supported_roll($1,$2,$3::jsonb)", [campaignId, firstHero, JSON.stringify(input)]);
+    expect((await db.query<{ hope: number }>("select (data->'state'->>'hope')::int as hope from public.characters where id=$1", [firstHero])).rows[0].hope).toBe(0);
+    expect((await db.query<{ used_by: string }>("select used_by from public.roll_support")).rows[0].used_by).toBe(firstHero);
+    expect((await db.query<{ total: number }>("select count(*)::int as total from public.roll_log")).rows[0].total).toBe(1);
+  });
+
+  it("requires the supporter's owner or Loremaster to authorize an offer and keeps grant retries idempotent", async () => {
+    const input = { supporterId: firstHero, recipientId: secondHero, skill: "stealth", recipientSkill: "craft" };
+    await db.exec(`set request.jwt.claim.sub = '${playerId}'`);
+    await expect(db.query("select public.grant_roll_support($1,$2,$3::jsonb)", [campaignId, requestId, JSON.stringify(input)])).rejects.toMatchObject({ code: "42501" });
+    const allowed = { ...input, supporterId: secondHero, recipientId: firstHero };
+    await db.query("select public.grant_roll_support($1,$2,$3::jsonb)", [campaignId, requestId, JSON.stringify(allowed)]);
+    await db.query("select public.grant_roll_support($1,$2,$3::jsonb)", [campaignId, requestId, JSON.stringify(allowed)]);
+    expect((await db.query<{ total: number }>("select count(*)::int as total from public.roll_support")).rows[0].total).toBe(1);
+    await expect(db.query("update public.roll_support set revoked=false")).rejects.toMatchObject({ code: "42501" });
+    await db.query("select public.revoke_roll_support($1,$2,'{}')", [campaignId, requestId]);
+    expect((await db.query<{ revoked: boolean }>("select revoked from public.roll_support")).rows[0].revoked).toBe(true);
+  });
+
   it("commits heroes, pool, activity deletion and receipt together; replay changes nothing", async () => {
     const input = await payload();
     expect((await commit(input)).rows[0].result.ok).toBe(true);
@@ -206,6 +238,87 @@ describe("PostgreSQL campaign transactions", () => {
 });
 
 describe("application actions using PostgreSQL transactions", () => {
+  it("rolls back supported journey payment and progress when logging fails, then retries once", async () => {
+    await db.exec("delete from public.encounters");
+    const journey = journeySchema.parse({ instanceId: requestId, mode: "hobbit", hexes: 2, miles: 30, travellers: [firstHero, secondHero], phase: "event", event: { role: "scout", kind: "hobbitQuiet", face: 5, rolls: {} } });
+    await db.query("update public.activities set data=$1::jsonb where campaign_id=$2", [JSON.stringify(journey), campaignId]);
+    await grantSupport(campaignId, { supporterId: firstHero, recipientId: secondHero, skill: "stealth", recipientSkill: "travel" }, requestId);
+    const hero = characterSchema.parse({ ...initialHero, state: { ...initialHero.state, hope: 1 } });
+    const choices = { supportId: requestId, supported: true, spendHope: true, tn: 1 };
+    const options = buildRoll(getCoreContent(), hero, { kind: "skill", skill: "travel" }, choices).options;
+    const roll = rollTest(options, () => 0.6);
+    const input = { characterId: secondHero, skill: "travel", choices, label: "Blocked support", dice: { options, featDice: roll.featDice, successDice: roll.successDice }, activity: { kind: "journey", step: "event", expected: journey } };
+    await db.exec(`reset role; alter table public.roll_log add constraint block_support_log check (label <> 'Blocked support'); set role authenticated; set request.jwt.claim.sub = '${playerId}'`);
+    try {
+      expect((await commitSupportedSkill(campaignId, input, firstHero)).ok).toBe(false);
+      expect((await db.query<{ hope: number }>("select (data->'state'->>'hope')::int as hope from public.characters order by id")).rows.map((hero) => hero.hope)).toEqual([1, 1]);
+      expect((await db.query<{ used_by: string | null }>("select used_by from public.roll_support")).rows[0].used_by).toBeNull();
+      const activity = await db.query<{ data: unknown }>("select data from public.activities");
+      expect(journeySchema.parse(activity.rows[0].data).event?.rolls).toEqual({});
+    } finally { await db.exec(`reset role; alter table public.roll_log drop constraint block_support_log; set role authenticated; set request.jwt.claim.sub = '${playerId}'`); }
+    expect((await commitSupportedSkill(campaignId, input, firstHero)).ok).toBe(true);
+    expect((await commitSupportedSkill(campaignId, input, firstHero)).ok).toBe(true);
+    const activity = await db.query<{ data: unknown }>("select data from public.activities");
+    expect(journeySchema.parse(activity.rows[0].data).event?.rolls?.[secondHero]).toMatchObject({ passed: true, by: secondHero });
+    expect((await db.query<{ hope: number }>("select (data->'state'->>'hope')::int as hope from public.characters order by id")).rows.map((hero) => hero.hope)).toEqual([0, 0]);
+  });
+
+  it("rejects support after the author revokes it or a concurrent writer spends the remaining Hope", async () => {
+    await db.exec("delete from public.encounters");
+    await grantSupport(campaignId, { supporterId: firstHero, recipientId: secondHero, skill: "stealth", recipientSkill: "craft" }, requestId);
+    const hero = characterSchema.parse({ ...initialHero, state: { ...initialHero.state, hope: 1 } });
+    const choices = { supportId: requestId, supported: true, tn: 1 };
+    const options = buildRoll(getCoreContent(), hero, { kind: "skill", skill: "craft" }, choices).options;
+    const roll = rollTest(options, () => 0.6);
+    const input = { characterId: secondHero, skill: "craft", choices, label: "Supported Craft", dice: { options, featDice: roll.featDice, successDice: roll.successDice } };
+    const rpc = adapter.rpc.bind(adapter);
+    vi.spyOn(adapter, "rpc").mockImplementationOnce(async (name, parameters) => {
+      await db.query("update public.characters set data=jsonb_set(data,'{state,hope}','0') where id=$1", [firstHero]);
+      return rpc(name, parameters);
+    });
+    expect((await commitSupportedSkill(campaignId, input, firstHero)).ok).toBe(false);
+    expect((await db.query<{ total: number }>("select count(*)::int as total from public.roll_log")).rows[0].total).toBe(0);
+    await db.query("update public.characters set data=jsonb_set(data,'{state,hope}','1') where id=$1", [firstHero]);
+    await db.query("select public.revoke_roll_support($1,$2,'{}')", [campaignId, requestId]);
+    expect((await commitSupportedSkill(campaignId, input, firstHero)).ok).toBe(false);
+    expect((await db.query<{ hope: number }>("select (data->'state'->>'hope')::int as hope from public.characters where id=$1", [firstHero])).rows[0].hope).toBe(1);
+  });
+
+  it.each([false, true])("commits supported Skill costs and survives a lost response (Focus: %s)", async (focus) => {
+    await db.exec("delete from public.encounters");
+    if (focus) await db.query("update public.characters set data=jsonb_set(data,'{fellowshipFocus}',to_jsonb($1::text)) where id=$2", [secondHero, firstHero]);
+    expect((await grantSupport(campaignId, { supporterId: firstHero, recipientId: secondHero, skill: "stealth", recipientSkill: "craft" }, requestId)).ok).toBe(true);
+    const offers = await listSupport(campaignId);
+    expect(offers[0].dice).toBe(focus ? 2 : 1);
+    const hero = characterSchema.parse({ ...initialHero, state: { ...initialHero.state, hope: 1 } });
+    const choices = { supportId: requestId, supported: true, supportedByFocus: focus, spendHope: true, tn: 40 };
+    const options = buildRoll(getCoreContent(), hero, { kind: "skill", skill: "craft" }, choices).options;
+    const rolled = rollTest(options, () => 0.2);
+    const input = { characterId: secondHero, skill: "craft", choices, label: "Supported Craft", dice: { options, featDice: rolled.featDice, successDice: rolled.successDice } };
+    await db.exec(`set request.jwt.claim.sub = '${playerId}'`);
+    const rpc = adapter.rpc.bind(adapter);
+    vi.spyOn(adapter, "rpc").mockImplementationOnce(async (name, parameters) => { await rpc(name, parameters); return { data: null, error: { code: "08006" } }; });
+    expect((await commitSupportedSkill(campaignId, input, firstHero)).ok).toBe(false);
+    expect((await commitSupportedSkill(campaignId, input, firstHero)).ok).toBe(true);
+    expect((await db.query<{ hope: number }>("select (data->'state'->>'hope')::int as hope from public.characters order by id")).rows.map((hero) => hero.hope)).toEqual([0, 0]);
+    expect((await db.query<{ total: number }>("select count(*)::int as total from public.roll_log")).rows[0].total).toBe(1);
+    expect((await commitSupportedSkill(campaignId, input, crypto.randomUUID())).ok).toBe(false);
+  });
+
+  it("commits a supported combat task through the restricted companion payment wrapper", async () => {
+    await db.query("update public.characters set data=jsonb_set(data,'{state,stance}','\"open\"') where id=$1", [secondHero]);
+    expect((await grantSupport(campaignId, { supporterId: firstHero, recipientId: secondHero, skill: "stealth", recipientSkill: "enhearten" }, requestId)).ok).toBe(true);
+    const hero = characterSchema.parse({ ...initialHero, state: { ...initialHero.state, hope: 1, stance: "open" } });
+    const choices = { supportId: requestId, supported: true, tn: 1 };
+    const options = buildRoll(getCoreContent(), hero, { kind: "skill", skill: "enhearten", task: "rally" }, choices).options;
+    const roll = rollTest(options, () => 0.6);
+    await db.exec(`set request.jwt.claim.sub = '${playerId}'`);
+    const input = { characterId: secondHero, instanceId: requestId, round: 1, task: "rally", choices, label: "Supported rally", dice: { options, featDice: roll.featDice, successDice: roll.successDice } };
+    expect((await commitHeroTask(campaignId, input, firstHero)).ok).toBe(true);
+    expect((await commitHeroTask(campaignId, input, firstHero)).ok).toBe(true);
+    expect((await db.query<{ hope: number }>("select (data->'state'->>'hope')::int as hope from public.characters where id=$1", [firstHero])).rows[0].hope).toBe(0);
+  });
+
   it("runs a two-event winter Hobbit Walk with separate authorised rolls and replay-safe arrival", async () => {
     const started = await startActivity(campaignId, "journey", { mode: "hobbit", hexes: 3, miles: 50, season: "winter" });
     expect(started.ok).toBe(true);

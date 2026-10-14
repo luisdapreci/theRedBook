@@ -1,5 +1,8 @@
 "use client";
 
+import { SupportPanel } from "./support-panel";
+import { commitSupportedSkill } from "@/app/campaigns/support-actions";
+
 import { useRef, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent } from "@/content/schemas";
@@ -63,7 +66,7 @@ export function CharacterSheet({
   const pending = useRef<Partial<State>>({});
 
   const d = deriveStats(content, character);
-  const { active, setActive, activities, setActivities, campaign, setCampaign, party } = useCampaignEncounter(campaignIds);
+  const { active, setActive, activities, setActivities, campaign, setCampaign, party, supportOffers, setSupportOffers } = useCampaignEncounter(campaignIds);
   const inCombat = Boolean(active && !active.encounter.escaped.includes(id));
   const patrons = campaign ? campaign.state.patrons.flatMap((p) => content.patrons.filter((x) => x.id === p)) : [];
   const spellSkills = new Set(character.virtues.filter((v) => v.id === "broken-spells").flatMap((v) => v.skills ?? []));
@@ -342,6 +345,7 @@ export function CharacterSheet({
         <ShadowPanel character={character} derived={d} content={content} busy={busy} run={run} openRoll={setIntent} />
         <WoundsPanel character={character} derived={d} content={content} busy={busy} run={run} openRoll={setIntent} onTakeWound={takeWound} />
         <RecoveryPanel character={character} derived={d} content={content} busy={busy} run={run} openRoll={setIntent} />
+        {campaign && <SupportPanel campaignId={campaign.id} characterId={id} character={character} party={party} offers={supportOffers} onOffers={(offers) => setSupportOffers((current) => [...current.filter((offer) => offer.campaign_id !== campaign.id), ...offers])} />}
         {character.striderMode && (
           <StriderPanel character={character} content={content} busy={busy} onOperation={run} onAward={award} />
         )}
@@ -501,6 +505,22 @@ export function CharacterSheet({
             }
           }}
           onOperation={run}
+          support={campaign ? { campaignId: intent.purpose.kind === "activity" && activities ? activities.campaignId : active?.campaignId ?? campaign.id, characterId: id, offers: supportOffers,
+            activity: intent.purpose.kind === "activity" && activities ? (() => {
+              const step = intent.purpose.step;
+              const kind = step === "march" || step === "event" ? "journey" : step;
+              return { kind, step, expected: activities.data[kind] };
+            })() : undefined } : undefined}
+          onCommitSupportedSkill={async (campaignId, roll, requestId) => {
+            await flushPending();
+            const result = await commitSupportedSkill(campaignId, roll, requestId);
+            if (result.ok) {
+              if (result.heroes?.[id]) setCharacter(result.heroes[id]);
+              if (result.state) setCampaign({ id: campaignId, state: result.state });
+              setSupportOffers((offers) => offers.filter((offer) => offer.id !== roll.choices.supportId));
+            }
+            return result;
+          }}
           onCommitTask={async (campaignId, task, requestId) => {
             await flushPending();
             const result = await commitHeroTask(campaignId, task, requestId);

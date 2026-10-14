@@ -8,6 +8,7 @@ import { pendingTestSchema } from "./combat-state";
 import { GANDALF, rollTest, type RollOptions } from "./dice";
 import { applyOperation, type Operation } from "./operations";
 import { analyzeAttack, buildRoll, pierceIconCost, type RollChoices } from "./rolls";
+import { resolveSupport, type SupportOffer } from "./support";
 
 const flag = z.boolean().optional();
 const modifier = z.number().int().min(-40).max(40).optional();
@@ -23,6 +24,7 @@ export const diceEvidenceSchema = z.object({
   successDice: z.array(z.number().int().min(1).max(6)).max(40),
 });
 export const rollChoicesSchema = z.object({
+  supportId: z.uuid().optional(),
   spendHope: flag, inspired: flag, supported: flag, supportedByFocus: flag, journeying: flag,
   darkened: flag, council: flag, situation: modifier, attitude: modifier, terrain: modifier,
   usefulItem: z.number().int().min(0).max(11).optional(), magical: flag, desperateCourage: flag,
@@ -66,7 +68,7 @@ export const heroTaskSchema = heroProtectionSchema.omit({ index: true, pending: 
 });
 export type HeroTask = z.infer<typeof heroTaskSchema>;
 
-export function resolveHeroTask(content: CoreContent, party: Record<string, Character>, encounter: Encounter, state: CampaignState, action: HeroTask) {
+export function resolveHeroTask(content: CoreContent, party: Record<string, Character>, encounter: Encounter, state: CampaignState, action: HeroTask, offer?: SupportOffer) {
   if (encounter.instanceId !== action.instanceId || encounter.round !== action.round) return { error: "conflict" };
   if (encounter.escaped.includes(action.characterId) || (action.targetId && encounter.escaped.includes(action.targetId))) return { error: "notAllowed" };
   const hero = party[action.characterId];
@@ -89,7 +91,9 @@ export function resolveHeroTask(content: CoreContent, party: Record<string, Char
     if (!adversary || !hasAbility(adversary, action.task === "riddle" ? "dull-witted" : "wavering")) return { error: "invalid" };
   }
   const skill = action.task === "gainGround" && hero.skills.scan > hero.skills.athletics ? "scan" : TASK_SKILL[action.task];
-  const built = buildRoll(content, hero, { kind: "skill", skill, task: action.task }, action.choices);
+  const support = resolveSupport(party, action.characterId, skill, action.choices, offer, encounter);
+  if ("error" in support) return support;
+  const built = buildRoll(content, hero, { kind: "skill", skill, task: action.task }, support.choices);
   const result = verifyCombatDice(built.options, action.dice);
   if (!result) return { error: "conflict" };
   if (action.task === "battle" && result.passed && (!action.battle || action.battle.targets.length > 1 + result.icons || new Set(action.battle.targets).size !== action.battle.targets.length || action.battle.targets.some((id) => !party[id]))) return { error: "invalid" };
@@ -125,10 +129,10 @@ export function resolveHeroTask(content: CoreContent, party: Record<string, Char
       combat = applied.encounter;
     }
   }
-  return { character: paid.character, encounter: combat, fellowship: paid.fellowship, options: built.options, result };
+  return { character: paid.character, encounter: combat, fellowship: paid.fellowship, options: built.options, result, support, skill };
 }
 
-function payCombatRoll(content: CoreContent, hero: Character, state: CampaignState, built: ReturnType<typeof buildRoll>, action: Pick<HeroAttack, "choices" | "rerolls">, skill?: SkillId): { character: Character; fellowship: number } | { error: string } {
+export function payCombatRoll(content: CoreContent, hero: Character, state: CampaignState, built: ReturnType<typeof buildRoll>, action: Pick<HeroAttack, "choices" | "rerolls">, skill?: SkillId, combat = true): { character: Character; fellowship: number } | { error: string } {
   let fellowship = 0;
   if (action.choices.patron) {
     if (!content.patrons.some((patron) => state.patrons.includes(patron.id) && patron.advantage === "favouredCombat")) return { error: "invalid" };
@@ -154,7 +158,7 @@ function payCombatRoll(content: CoreContent, hero: Character, state: CampaignSta
     }
   }
   for (const operation of operations) {
-    const applied = applyOperation(content, character, operation, { combat: true });
+    const applied = applyOperation(content, character, operation, { combat });
     if ("error" in applied) return applied;
     character = applied.character;
   }
@@ -162,6 +166,7 @@ function payCombatRoll(content: CoreContent, hero: Character, state: CampaignSta
 }
 
 export function resolveHeroProtection(content: CoreContent, hero: Character, encounter: Encounter, state: CampaignState, action: HeroProtection) {
+  if (action.choices.supportId || action.choices.supported || action.choices.supportedByFocus) return { error: "invalidSupport" };
   if (encounter.instanceId !== action.instanceId || encounter.round !== action.round || JSON.stringify(pendingTestSchema.array().parse(hero.state.pending)) !== JSON.stringify(action.pending)) return { error: "conflict" };
   const test = hero.state.pending[action.index];
   if (test?.kind !== "protection") return { error: "invalid" };
@@ -283,6 +288,7 @@ export function verifyCombatDice(options: RollOptions, evidence: z.infer<typeof 
 }
 
 export function resolveHeroAttack(content: CoreContent, hero: Character, encounter: Encounter, state: CampaignState, action: HeroAttack) {
+  if (action.choices.supportId || action.choices.supported || action.choices.supportedByFocus) return { error: "invalidSupport" };
   if (encounter.instanceId !== action.instanceId || encounter.round !== action.round) return { error: "conflict" };
   if (encounter.escaped.includes(action.characterId)) return { error: "notAllowed" };
   const target = encounter.foes.find((foe) => foe.uid === action.targetUid && !foe.out);

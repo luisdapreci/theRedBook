@@ -1,5 +1,8 @@
 "use server";
 
+import { supportOfferSchema } from "@/rules/support";
+import type { RollChoices } from "@/rules/rolls";
+
 import { z } from "zod";
 import { isDeepStrictEqual } from "node:util";
 import { getCoreContent } from "@/content";
@@ -55,7 +58,7 @@ export async function endEncounter(campaignId: string, instanceId?: string, requ
 }
 
 export type CombatCommitResult = { ok: boolean; error?: string; encounter?: Encounter | null; heroes?: Record<string, Character>; state?: CampaignState };
-type CombatPlan = { encounter: Encounter | null; heroes?: Record<string, Character>; fellowship?: number; recovery?: number; log?: { characterId: string | null; label: string; roll: unknown } };
+type CombatPlan = { encounter: Encounter | null; heroes?: Record<string, Character>; fellowship?: number; recovery?: number; support?: { id: string; recipientId: string; skill: string; choices: RollChoices }; log?: { characterId: string | null; label: string; roll: unknown } };
 
 async function currentCombat(campaignId: string): Promise<CombatCommitResult> {
   const snapshot = await loremasterCampaign(campaignId, true);
@@ -66,7 +69,7 @@ async function currentCombat(campaignId: string): Promise<CombatCommitResult> {
     ...(!error ? { encounter: row ? parsed.success ? parsed.data : undefined : null } : {}) };
 }
 
-async function runCombatTransaction(campaignId: string, requestId: string, input: Record<string, unknown>, prepare: (snapshot: CampaignSnapshot, encounter: Encounter) => CombatPlan | { error: string }): Promise<CombatCommitResult> {
+async function runCombatTransaction(campaignId: string, requestId: string, input: Record<string, unknown>, prepare: (snapshot: CampaignSnapshot, encounter: Encounter) => CombatPlan | { error: string } | Promise<CombatPlan | { error: string }>): Promise<CombatCommitResult> {
   if (!uuid.safeParse(campaignId).success || !uuid.safeParse(requestId).success) return { ok: false, error: "invalid" };
   const intent = JSON.parse(JSON.stringify(input)) as Record<string, unknown>;
   const supabase = await createClient();
@@ -79,7 +82,7 @@ async function runCombatTransaction(campaignId: string, requestId: string, input
     const { data: row, error: readError } = await supabase.from("encounters").select("data, updated_at").eq("campaign_id", campaignId).maybeSingle();
     const current = encounterSchema.safeParse(row?.data);
     if (readError || !row?.updated_at || !current.success) return { ok: false, error: "noEncounter" };
-    const plan = prepare(snapshot, current.data);
+    const plan = await prepare(snapshot, current.data);
     if ("error" in plan) return { ok: false, error: plan.error };
     const heroes = snapshot.heroes.map((hero) => {
       let data = plan.heroes?.[hero.id] ?? hero.rawData;
@@ -90,8 +93,9 @@ async function runCombatTransaction(campaignId: string, requestId: string, input
     });
     if (Object.values(plan.heroes ?? {}).some((hero) => !characterSchema.safeParse(hero).success)) return { ok: false, error: "invalid" };
     if (plan.encounter && !encounterSchema.safeParse(plan.encounter).success) return { ok: false, error: "invalid" };
-    const { data, error } = await supabase.rpc(plan.recovery ? "commit_flame_of_hope" : "commit_combat_action", { cid: campaignId, request_key: requestId, payload: {
+    const { data, error } = await supabase.rpc(plan.support ? "commit_supported_roll" : plan.recovery ? "commit_flame_of_hope" : "commit_combat_action", { cid: campaignId, request_key: requestId, payload: {
       intent, campaignUpdatedAt: snapshot.updatedAt, heroes,
+      ...(plan.support ? { supportId: plan.support.id, recipientId: plan.support.recipientId, skill: plan.support.skill, choices: plan.support.choices } : {}),
       encounter: { instanceId: current.data.instanceId, updatedAt: row.updated_at, ...(plan.encounter ? { data: plan.encounter } : { delete: true }) },
       ...(plan.fellowship ? { state: { ...snapshot.rawState, fellowship: snapshot.state.fellowship - plan.fellowship } } : {}),
       ...(plan.log ? { log: plan.log } : {}),
@@ -157,13 +161,26 @@ export async function commitFellAbility(campaignId: string, input: unknown, requ
 export async function commitHeroTask(campaignId: string, input: unknown, requestId: string): Promise<CombatCommitResult> {
   const parsed = heroTaskSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "invalid" };
-  return runCombatTransaction(campaignId, requestId, { type: "heroTask", action: parsed.data }, (snapshot, encounter) => {
+  return runCombatTransaction(campaignId, requestId, { type: "heroTask", action: parsed.data }, async (snapshot, encounter) => {
     const hero = snapshot.heroes.find((entry) => entry.id === parsed.data.characterId);
     if (!hero || (snapshot.role !== "loremaster" && snapshot.characterId !== hero.id)) return { error: "notAllowed" };
-    const result = resolveHeroTask(getCoreContent(), Object.fromEntries(snapshot.heroes.map((entry) => [entry.id, entry.character])), encounter, snapshot.state, parsed.data);
-    if ("error" in result) return result;
-    return { encounter: result.encounter, heroes: { [hero.id]: result.character }, fellowship: result.fellowship,
-      log: { characterId: hero.id, label: parsed.data.label, roll: { options: result.options, result: result.result, task: parsed.data.task } } };
+    let offer;
+    if (parsed.data.choices.supportId) {
+      const { data, error } = await snapshot.supabase.from("roll_support").select("*").eq("campaign_id", campaignId).eq("id", parsed.data.choices.supportId).maybeSingle();
+      const valid = supportOfferSchema.safeParse(data);
+      if (error || !valid.success) return { error: "invalidSupport" };
+      offer = valid.data;
+    }
+    const result = resolveHeroTask(getCoreContent(), Object.fromEntries(snapshot.heroes.map((entry) => [entry.id, entry.character])), encounter, snapshot.state, parsed.data, offer);
+    if ("error" in result) return { error: result.error ?? "failed" };
+    const heroes: Record<string, Character> = { [hero.id]: result.character };
+    if (result.support.supporterId) {
+      const supporter = snapshot.heroes.find((entry) => entry.id === result.support.supporterId)!;
+      heroes[supporter.id] = { ...supporter.rawData, state: { ...supporter.rawData.state, hope: supporter.character.state.hope - 1 } };
+    }
+    return { encounter: result.encounter, heroes, fellowship: result.fellowship,
+      ...(offer ? { support: { id: offer.id, recipientId: hero.id, skill: result.skill, choices: result.support.choices } } : {}),
+      log: { characterId: hero.id, label: parsed.data.label, roll: { options: result.options, result: result.result, task: parsed.data.task, supporterId: result.support.supporterId, supportSkill: offer?.skill } } };
   });
 }
 

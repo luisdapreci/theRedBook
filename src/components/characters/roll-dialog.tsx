@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent, Patron } from "@/content/schemas";
 import { deriveStats, resolveAttackWeapon, type Character } from "@/rules/character";
@@ -16,6 +16,8 @@ import type { Operation } from "@/rules/operations";
 import { virtueUsesLeft } from "@/rules/virtues";
 import { createActionRequest } from "@/lib/action-request";
 import type { HeroAttack, HeroProtection, HeroTask, SpecialDamage } from "@/rules/combat-actions";
+import type { AvailableSupport } from "@/rules/support";
+import type { SupportedSkillRoll } from "@/app/campaigns/support-actions";
 
 export type RollPurpose =
   | { kind: "plain" }
@@ -64,14 +66,19 @@ type Props = {
   onCommitAttack?: (campaignId: string, attack: HeroAttack, requestId: string) => Promise<{ ok: boolean; error?: string }>;
   onCommitProtection?: (campaignId: string, protection: HeroProtection, requestId: string) => Promise<{ ok: boolean; error?: string }>;
   onCommitTask?: (campaignId: string, task: HeroTask, requestId: string) => Promise<{ ok: boolean; error?: string }>;
+  support?: { campaignId: string; characterId: string; offers: AvailableSupport[]; activity?: SupportedSkillRoll["activity"] };
+  onCommitSupportedSkill?: (campaignId: string, roll: SupportedSkillRoll, requestId: string) => Promise<{ ok: boolean; error?: string }>;
 };
 
-export function RollDialog({ intent, character, content, onClose, onRolled, onOperation, onWound, onEye, onEncounter, onActivity, patrons, onAnnounce, combat: combatContext, onCommitAttack, onCommitProtection, onCommitTask }: Props) {
+export function RollDialog({ intent, character, content, onClose, onRolled, onOperation, onWound, onEye, onEncounter, onActivity, patrons, onAnnounce, combat: combatContext, onCommitAttack, onCommitProtection, onCommitTask, support: supportContext, onCommitSupportedSkill }: Props) {
   const t = useTranslations("sheet");
   const td = useTranslations("dice");
+  const ts = useTranslations("support");
+  const terms = useTranslations("terms");
   const locale = useLocale();
   const [choices, setChoices] = useState<RollChoices>(intent.defaults ?? {});
-  const [rolled, setRolled] = useState<{ id: number; options: ReturnType<typeof buildRoll>["options"]; result: RollResult; choices: RollChoices; context?: Props["combat"]; rerolls: HeroAttack["rerolls"]; pending: Character["state"]["pending"] } | null>(null);
+  const [rolled, setRolled] = useState<{ id: number; options: ReturnType<typeof buildRoll>["options"]; result: RollResult; choices: RollChoices; context?: Props["combat"]; support?: Omit<NonNullable<Props["support"]>, "offers">; rerolls: HeroAttack["rerolls"]; pending: Character["state"]["pending"] } | null>(null);
+  const [supportSaved, setSupportSaved] = useState(false);
   const result = rolled?.result ?? null;
   const [applied, setApplied] = useState(false);
   const [fortune, setFortune] = useState<string | null>(null);
@@ -88,9 +95,16 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
   const [saveError, setSaveError] = useState(false);
   const protectionTransaction = Boolean(combatContext && onCommitProtection && intent.request.kind === "protection" && intent.purpose.kind === "pending");
   const taskTransaction = Boolean(combatContext && onCommitTask && intent.purpose.kind === "task");
-  const transactional = taskTransaction || protectionTransaction || Boolean(combatContext && intent.target && intent.request.kind === "attack" && onCommitAttack);
+  const supportSkill = intent.request.kind === "skill" ? intent.request.skill : null;
+  const offers = supportSkill && supportContext ? supportContext.offers.filter((offer) => offer.campaign_id === supportContext.campaignId && offer.recipient_id === supportContext.characterId && offer.recipient_skill === supportSkill && !offer.used_by && !offer.revoked && offer.encounter_id === (combatContext?.encounter.instanceId ?? null) && offer.round === (combatContext?.encounter.round ?? null)) : [];
+  const selectedSupport = offers.find((offer) => offer.id === choices.supportId);
+  const supportDice = selectedSupport?.dice ?? 0;
+  const supportedTransaction = Boolean((choices.supportId || rolled?.support) && supportSkill && supportContext && onCommitSupportedSkill && !taskTransaction);
+  const supportReady = !supportedTransaction || supportSaved;
+  const transactional = supportedTransaction || taskTransaction || protectionTransaction || Boolean(combatContext && intent.target && intent.request.kind === "attack" && onCommitAttack);
+  const effectiveChoices = { ...choices, supported: supportDice > 0, supportedByFocus: supportDice === 2 };
 
-  const built = useMemo(() => buildRoll(content, character, intent.request, choices), [content, character, intent.request, choices]);
+  const built = buildRoll(content, character, intent.request, effectiveChoices);
   const set = (patch: Partial<RollChoices>) => setChoices((c) => ({ ...c, ...patch }));
   const hopeLeft = character.state.hope;
   const canSpendHope = hopeLeft - (choices.magical ? 1 : 0) > 0 && !built.noHope;
@@ -109,7 +123,10 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
     setBattleCompanions([]);
     const r = rollTest(built.options);
     counter.current += 1;
-    setRolled({ id: counter.current, options: built.options, result: r, choices: { ...choices }, context: transactional ? combatContext : undefined, rerolls: [], pending: structuredClone(character.state.pending) });
+    setRolled({ id: counter.current, options: built.options, result: r, choices: effectiveChoices, context: transactional ? combatContext : undefined,
+      support: supportedTransaction && supportContext ? { campaignId: supportContext.campaignId, characterId: supportContext.characterId, activity: supportContext.activity } : undefined,
+      rerolls: [], pending: structuredClone(character.state.pending) });
+    setSupportSaved(false);
     setApplied(false);
     setFortune(null);
     setMagicNoted(false);
@@ -126,7 +143,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
     if (intent.purpose.kind === "activity" && counter.current === 1) onActivity?.(intent.purpose.step, { passed: Boolean(r.passed), icons: r.passed ? r.icons : 0 });
   };
 
-  const pool = (patrons?.pool ?? 0) - (rolled?.context ? rolled.rerolls.filter((reroll) => reroll === "patron").length + (rolled.choices.patron ? 1 : 0) : 0);
+  const pool = (patrons?.pool ?? 0) - (rolled?.context || rolled?.support ? rolled.rerolls.filter((reroll) => reroll === "patron").length + (rolled.choices.patron ? 1 : 0) : 0);
   const kind = intent.request.kind;
   const favouredPatron = patrons?.list.find(
     (p) => (p.advantage === "favouredCombat" && (kind === "attack" || kind === "protection")) || (p.advantage === "favouredShadow" && kind === "shadow"),
@@ -138,17 +155,17 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
   const blessingId = content.cultures.find((x) => x.id === character.cultureId)?.blessing.id;
   const treePeople = blessingId === "tree-people" && intent.request.kind === "skill";
   const dusk = blessingId === "folk-of-the-dusk" && intent.request.kind === "skill";
-  const foresightLeft = virtueUsesLeft(character, "foresight-of-their-kindred") - (rolled?.context ? rolled.rerolls.filter((reroll) => reroll === "foresight").length : 0);
+  const foresightLeft = virtueUsesLeft(character, "foresight-of-their-kindred") - (rolled?.context || rolled?.support ? rolled.rerolls.filter((reroll) => reroll === "foresight").length : 0);
   // Círdan (p. 52), Foresight of their Kindred (p. 88) or a Mirror vision (Realms p. 51): roll all dice again.
   const reroll = (by: "patron" | "foresight" | "mirror") => {
-    if (!rolled || saving || saveError || applied) return;
+    if (!rolled || saving || saveError || applied || supportSaved) return;
     const r = rollTest(rolled.options);
     counter.current += 1;
     setRolled({ ...rolled, id: counter.current, result: r, rerolls: [...rolled.rerolls, by] });
     setApplied(false);
     setFortune(null);
     setMagicNoted(false);
-    if (rolled.context) return;
+    if (rolled.context || rolled.support) return;
     onRolled({ result: r, options: rolled.options, label: intent.label, spend: null });
     if (by === "patron") patrons?.spend(1);
     else if (by === "mirror") onOperation({ type: "useMirror" });
@@ -158,6 +175,16 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
   const attack = intent.request.kind === "attack" ? intent.request : null;
   const outcome = attack && result ? analyzeAttack(content, character, attack.weaponId, Boolean(attack.twoHanded), result, Boolean(attack.bane), attack.mode) : null;
   const usefulItems = built.usefulItems;
+  const commitSupport = async () => {
+    if (!rolled?.support || !supportSkill || !onCommitSupportedSkill || saving) return;
+    const input: SupportedSkillRoll = { characterId: rolled.support.characterId, skill: supportSkill, choices: rolled.choices, label: intent.label.slice(0, 120), rerolls: rolled.rerolls,
+      activity: rolled.support.activity, dice: { options: rolled.options, featDice: rolled.result.featDice, successDice: rolled.result.successDice } };
+    setSaving(true);
+    const response = await request.current.run({ campaignId: rolled.support.campaignId, supportedSkill: input }, (requestId) => onCommitSupportedSkill(rolled.support!.campaignId, input, requestId));
+    setSaving(false);
+    setSaveError(!response.ok);
+    if (response.ok) setSupportSaved(true);
+  };
   const commitTask = async () => {
     if (!rolled?.context || intent.purpose.kind !== "task" || !onCommitTask || saving) return;
     const context = rolled.context;
@@ -265,14 +292,12 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
           <Chip selected={Boolean(choices.inspired)} onClick={() => set({ inspired: !choices.inspired })}>
             {t("inspiredByFeature")}
           </Chip>
-          <Chip selected={Boolean(choices.supported)} onClick={() => set({ supported: !choices.supported, supportedByFocus: false })}>
-            {td("supported")}
-          </Chip>
-          {!character.striderMode && (
-            <Chip selected={Boolean(choices.supportedByFocus)} onClick={() => set({ supportedByFocus: !choices.supportedByFocus, supported: false })}>
-              {t("supportedByFocus")}
-            </Chip>
-          )}
+          {supportSkill && supportContext && <label className="flex min-w-0 flex-col text-sm">{ts("choose")}
+            <select className="h-9 max-w-full rounded-md border border-ink/30 bg-white/70 px-2" disabled={saving || Boolean(rolled)} value={choices.supportId ?? ""} onChange={(event) => set({ supportId: event.target.value || undefined })}>
+              <option value="">{ts("none")}</option>
+              {offers.map((offer) => <option key={offer.id} value={offer.id}>{ts("option", { name: offer.supporterName, dice: offer.dice, skill: terms(`skills.${offer.skill}`) })}</option>)}
+            </select>
+          </label>}
           {built.offers.journeying && (
             <Chip selected={Boolean(choices.journeying)} onClick={() => set({ journeying: !choices.journeying })}>
               {t("journeying")}
@@ -407,7 +432,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
         <button
           type="button"
           onClick={roll}
-          disabled={saving || built.hopeCost > hopeLeft || (transactional && Boolean(rolled))}
+          disabled={saving || built.hopeCost > hopeLeft || Boolean(choices.supportId && !selectedSupport) || (transactional && Boolean(rolled))}
           className="mt-4 h-12 w-full rounded-md bg-blood font-display text-lg text-parchment disabled:opacity-50"
         >
           {td("roll")}
@@ -416,23 +441,24 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
         {rolled && result && (
           <div className="mt-4 flex flex-col gap-2">
             <ResultCard entry={rolled} t={td as DiceT} large />
+            {supportedTransaction && !supportSaved && <ApplyBox disabled={saving} text={ts("payment")} action={ts("commit")} onApply={() => { void commitSupport(); }} />}
 
-            {rerollPatron && pool >= 1 && intent.purpose.kind !== "activity" && !saving && !applied && (
+            {rerollPatron && pool >= 1 && intent.purpose.kind !== "activity" && !saving && !applied && !supportSaved && (
               <button type="button" onClick={() => reroll("patron")} className="self-start rounded-md border border-ink/30 px-2 py-1 text-sm hover:border-blood">
                 {t("patronReroll", { name: localName(rerollPatron, locale), pool })}
               </button>
             )}
-            {foresightLeft > 0 && intent.purpose.kind !== "activity" && !saving && !applied && (
+            {foresightLeft > 0 && intent.purpose.kind !== "activity" && !saving && !applied && !supportSaved && (
               <button type="button" onClick={() => reroll("foresight")} className="self-start rounded-md border border-ink/30 px-2 py-1 text-sm hover:border-blood">
                 {t("virtues.foresight", { left: foresightLeft })}
               </button>
             )}
-            {character.state.mirror === "reroll" && !rolled.rerolls.includes("mirror") && intent.purpose.kind !== "activity" && !saving && !applied && (
+            {character.state.mirror === "reroll" && !rolled.rerolls.includes("mirror") && intent.purpose.kind !== "activity" && !saving && !applied && !supportSaved && (
               <button type="button" onClick={() => reroll("mirror")} className="self-start rounded-md border border-ink/30 px-2 py-1 text-sm hover:border-blood">
                 {t("mirror.reroll")}
               </button>
             )}
-            {intent.request.kind === "skill" && intent.purpose.kind === "plain" && result.passed && result.icons > 0 && (
+            {supportReady && intent.request.kind === "skill" && intent.purpose.kind === "plain" && result.passed && result.icons > 0 && (
               <SpecialSuccesses key={rolled.id} icons={result.icons} onAnnounce={onAnnounce && ((note) => onAnnounce(intent.label, note))} />
             )}
             {virtue("art-of-disappearing") && intent.request.kind === "skill" && intent.request.skill === "stealth" && result.passed && (
@@ -529,7 +555,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
               />
             )}
 
-            {intent.purpose.kind === "curePoison" && result.passed && !applied && (
+            {supportReady && intent.purpose.kind === "curePoison" && result.passed && !applied && (
               <ApplyBox
                 text={t("poison.cured")}
                 action={t("apply")}
@@ -582,7 +608,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
               </div>
             )}
 
-            {character.striderMode && rolled.options.magical && result.passed && (!transactional || applied) && !magicNoted && (
+            {character.striderMode && rolled.options.magical && result.passed && (!transactional || applied || supportSaved) && !magicNoted && (
               <div className="flex flex-wrap items-end gap-2 text-sm">
                 <label className="flex flex-col">{t("strider.magic.label")}
                   <select className="h-9 rounded-md border border-ink/30 bg-white/70 px-2" value={magicEye} onChange={(event) => setMagicEye(Number(event.target.value))}>
@@ -593,7 +619,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
               </div>
             )}
 
-            {fortuneKind && (!transactional || applied) && (
+            {fortuneKind && (!transactional || applied || supportSaved) && (
               <div className="rounded-md border border-gold/50 bg-parchment-light p-3 text-sm">
                 <p>{t(`strider.reading.${fortuneKind}`)}</p>
                 {fortune ? (
@@ -629,7 +655,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
               />
             )}
 
-            {intent.purpose.kind === "firstAid" && result.passed && !applied && (
+            {supportReady && intent.purpose.kind === "firstAid" && result.passed && !applied && (
               <ApplyBox
                 text={t("wounds.firstAidResult", { days: firstAidDays(result) })}
                 action={t("apply")}
@@ -640,7 +666,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
               />
             )}
 
-            {intent.purpose.kind === "saveDying" && result.passed && !applied && (
+            {supportReady && intent.purpose.kind === "saveDying" && result.passed && !applied && (
               <ApplyBox
                 text={t("wounds.saved")}
                 action={t("apply")}
@@ -651,7 +677,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
               />
             )}
 
-            {intent.purpose.kind === "arrival" && !applied && (
+            {supportReady && intent.purpose.kind === "arrival" && !applied && (
               <ApplyBox
                 text={t("arrival.result", { points: shadowReduction(result) })}
                 action={t("apply")}

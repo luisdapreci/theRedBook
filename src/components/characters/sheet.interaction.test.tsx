@@ -14,6 +14,8 @@ import { PregenPicker } from "./creation-wizard";
 import { getPregens, instantiatePregen } from "@/content/pregens";
 import { createPregenCharacter } from "@/app/characters/actions";
 import { famousItemSchema } from "@/rules/treasure";
+import { SupportPanel } from "./support-panel";
+import { grantSupport } from "@/app/campaigns/support-actions";
 
 const content = getCoreContent();
 let stored: Character;
@@ -37,6 +39,7 @@ afterEach(cleanup);
 
 vi.mock("@/app/campaigns/encounter-actions", () => ({ runEncounterAction: vi.fn() }));
 vi.mock("@/app/campaigns/activity-actions", () => ({ runActivityAction: vi.fn() }));
+vi.mock("@/app/campaigns/support-actions", () => ({ grantSupport: vi.fn().mockResolvedValue({ ok: true }), revokeSupport: vi.fn().mockResolvedValue({ ok: true }), listSupport: vi.fn().mockResolvedValue([]), commitSupportedSkill: vi.fn() }));
 
 function setup(patch: (c: Character) => void = () => {}) {
   stored = createCharacter(content, {
@@ -68,6 +71,57 @@ function setup(patch: (c: Character) => void = () => {}) {
 }
 
 describe("character sheet interactions", () => {
+  it.each(["en", "es"] as const)("offers the acting hero's support without immediately spending Hope (%s)", async (locale) => {
+    setup();
+    cleanup();
+    const hope = stored.state.hope;
+    const campaignId = "00000000-0000-4000-8000-000000000001";
+    const characterId = "00000000-0000-4000-8000-000000000002";
+    const recipientId = "00000000-0000-4000-8000-000000000003";
+    vi.mocked(grantSupport).mockClear();
+    render(<NextIntlClientProvider locale={locale} messages={locale === "en" ? en : es} timeZone="UTC">
+      <SupportPanel campaignId={campaignId} characterId={characterId} character={stored} party={[{ id: recipientId, name: "Companion" }]} offers={[]} onOffers={() => {}} />
+    </NextIntlClientProvider>);
+    fireEvent.change(screen.getByRole("combobox", { name: locale === "en" ? "Your supporting skill" : "Tu habilidad de apoyo" }), { target: { value: "stealth" } });
+    fireEvent.click(screen.getByRole("button", { name: locale === "en" ? "Offer support (1 Hope on use)" : "Ofrecer apoyo (1 Esperanza al usarlo)" }));
+    await screen.findByText(locale === "en" ? "Support offered." : "Apoyo ofrecido.");
+    expect(grantSupport).toHaveBeenCalledWith(campaignId, { supporterId: characterId, recipientId, skill: "stealth", recipientSkill: "craft" }, expect.any(String));
+    expect(stored.state.hope).toBe(hope);
+  });
+
+  it("locks supported Skill previews and retries the same payment before allowing first aid", async () => {
+    setup();
+    cleanup();
+    const campaignId = "00000000-0000-4000-8000-000000000001";
+    const characterId = "00000000-0000-4000-8000-000000000002";
+    const supporterId = "00000000-0000-4000-8000-000000000003";
+    const offerId = "00000000-0000-4000-8000-000000000004";
+    const onRolled = vi.fn();
+    const onOperation = vi.fn();
+    const commit = vi.fn().mockResolvedValueOnce({ ok: false }).mockResolvedValueOnce({ ok: true });
+    render(<NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
+      <RollDialog character={stored} content={content} onClose={() => {}} onRolled={onRolled} onOperation={onOperation} onWound={() => {}}
+        intent={{ request: { kind: "skill", skill: "healing" }, purpose: { kind: "firstAid" }, label: "Supported healing", defaults: { spendHope: true, tn: 1 } }}
+        support={{ campaignId, characterId, offers: [{ id: offerId, campaign_id: campaignId, supporter_id: supporterId, recipient_id: characterId, skill: "lore", recipient_skill: "healing", granted_by: supporterId, encounter_id: null, round: null, used_by: null, revoked: false, expires_at: new Date(Date.now() + 60000).toISOString(), dice: 2, supporterName: "Companion" }] }} onCommitSupportedSkill={commit} />
+    </NextIntlClientProvider>);
+    fireEvent.change(screen.getByRole("combobox", { name: "Supporter" }), { target: { value: offerId } });
+    fireEvent.click(screen.getByRole("button", { name: "Roll" }));
+    expect(onRolled).not.toHaveBeenCalled();
+    expect(onOperation).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Apply" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Commit supported roll" }));
+    await screen.findByRole("alert");
+    expect((screen.getByRole("combobox", { name: "Supporter" }) as HTMLSelectElement).disabled).toBe(true);
+    const retry = screen.getByRole("button", { name: "Commit supported roll" }) as HTMLButtonElement;
+    await waitFor(() => expect(retry.disabled).toBe(false));
+    fireEvent.click(retry);
+    await waitFor(() => expect(commit).toHaveBeenCalledTimes(2));
+    expect(commit.mock.calls[0][1].choices).toMatchObject({ supportId: offerId, supported: true, supportedByFocus: true });
+    expect(commit.mock.calls[0][2]).toBe(commit.mock.calls[1][2]);
+    expect(onRolled).not.toHaveBeenCalled();
+    expect(onOperation).not.toHaveBeenCalled();
+  });
+
   it("keeps unequipped famous gear carried until it is explicitly put away", async () => {
     setup((hero) => { hero.magicalItems = [famousItemSchema.parse({ uid: "carryblade", kind: "famous", name: "Carried Blade", slot: "weapon", baseId: "sword", craftsmanship: "dwarven", qualities: [{ id: "superior-grievous", active: true }] })]; });
     fireEvent.click(screen.getByRole("checkbox", { name: "Wielded or worn" }));

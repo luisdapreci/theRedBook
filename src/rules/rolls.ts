@@ -38,6 +38,7 @@ export type RollRequest =
     };
 
 export type RollChoices = {
+  supportId?: string;
   spendHope?: boolean;
   /** Invoking a Distinctive Feature (p. 67). */
   inspired?: boolean;
@@ -422,8 +423,8 @@ export function buildRoll(content: CoreContent, c: Character, req: RollRequest, 
     }
     notes.push({ code: inspired ? "bonus.hopeInspired" : "bonus.hope" });
   }
-  const supported = Boolean(choices.supported || choices.supportedByFocus);
-  if (choices.supportedByFocus) {
+  const supported = req.kind === "skill" && Boolean(choices.supported || choices.supportedByFocus);
+  if (supported && choices.supportedByFocus) {
     // p. 55: supporting your Fellowship Focus gives (2d) instead of (1d).
     bonus += 1;
     notes.push({ code: "bonus.supportedFocus" });
