@@ -3,7 +3,7 @@ import { cryptoRng, EYE, GANDALF, rollTest, type FeatFace, type Rng } from "./di
 import type { Character } from "./character";
 import type { Operation } from "./operations";
 import { ponderFace } from "./fellowship";
-import { equippedFamous } from "./treasure";
+import { carriedFamous, equippedFamous } from "./treasure";
 import type { StriderTables } from "@/content/schemas";
 
 // Journeys (p. 108-118), councils (p. 104-108) and skill endeavours (p. 131-133).
@@ -379,7 +379,7 @@ export function councilDice(c: Council, hero: Pick<Character, "virtues">): numbe
 
 /** Endurance of the Ranger (errata p. 88): Leather armour without a helm, or no armour, and no shield: no journey Fatigue. */
 export function rangerExempt(c: Character, armourType: string | null): boolean {
-  return c.virtues.some((v) => v.id === "endurance-of-the-ranger") && !c.gear.shield && !c.gear.helm && !equippedFamous(c, "shield").length && !equippedFamous(c, "helm").length && (armourType === null || armourType === "leather");
+  return c.virtues.some((v) => v.id === "endurance-of-the-ranger") && !c.gear.shield && !c.gear.helm && !carriedFamous(c, "shield").length && !equippedFamous(c, "helm").length && (armourType === null || armourType === "leather");
 }
 
 /** Heroes who may face an event for a role: Memory of Ancient Days also covers Scout (errata p. 85), Natural Watchfulness Look-out. */

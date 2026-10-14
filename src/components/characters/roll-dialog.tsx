@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent, Patron } from "@/content/schemas";
-import { deriveStats, resolveWeapon, type Character } from "@/rules/character";
+import { deriveStats, resolveAttackWeapon, type Character } from "@/rules/character";
 import { EYE, rollTest, successDiceCount, type RollResult } from "@/rules/dice";
 import { analyzeAttack, buildRoll, firstAidDays, pierceIconCost, shadowReduction, type RollChoices, type RollRequest } from "@/rules/rolls";
 import { featTableEntry, fortuneFor, oracleEyeDelta, rollFeatDie } from "@/rules/strider";
@@ -156,7 +156,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
   };
 
   const attack = intent.request.kind === "attack" ? intent.request : null;
-  const outcome = attack && result ? analyzeAttack(content, character, attack.weaponId, Boolean(attack.twoHanded), result, Boolean(attack.bane)) : null;
+  const outcome = attack && result ? analyzeAttack(content, character, attack.weaponId, Boolean(attack.twoHanded), result, Boolean(attack.bane), attack.mode) : null;
   const usefulItems = built.usefulItems;
   const commitTask = async () => {
     if (!rolled?.context || intent.purpose.kind !== "task" || !onCommitTask || saving) return;
@@ -192,6 +192,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
     const input: HeroAttack = {
       characterId: context.characterId, instanceId: context.encounter.instanceId!, round: context.encounter.round,
       targetUid: intent.target.uid, weaponId: attack.weaponId, twoHanded: attack.twoHanded, bane: attack.bane,
+      mode: attack.mode,
       cleaving: attack.cleaving,
       escape: attack.escape,
       choices: rolled.choices, dice: { options: rolled.options, featDice: rolled.result.featDice, successDice: rolled.result.successDice },
@@ -205,8 +206,8 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
     setSaveError(!response.ok);
     if (response.ok) setApplied(true);
   };
-  const thrustTargets = transactional && attack && outcome && !resolveWeapon(content, character, attack.weaponId)?.def.ranged &&
-    !attack.twoHanded && resolveWeapon(content, character, attack.weaponId)?.def.grip !== "two-handed" && deriveStats(content, character).shieldParry > 0
+  const thrustTargets = transactional && attack && outcome && !resolveAttackWeapon(content, character, attack.weaponId, attack.mode)?.def.ranged &&
+    !attack.twoHanded && resolveAttackWeapon(content, character, attack.weaponId, attack.mode)?.def.grip !== "two-handed" && deriveStats(content, character).shieldParry > 0
     ? (rolled?.context?.encounter.foes ?? []).filter((foe) => !foe.out && (foe.uid === intent.target?.uid || foe.engaged.includes(rolled!.context!.characterId)) &&
       character.attributes.strength > (content.adversaries.find((entry) => entry.id === foe.adversaryId)?.attributeLevel ?? Infinity)).map((foe) => ({ uid: foe.uid, name: foe.name })) : [];
   const fortuneKind = character.striderMode && result ? fortuneFor(result) : null;
@@ -459,7 +460,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
                 onApply={(damage, injury, special) => {
                   if (transactional) { void commitAttack(special); return; }
                   // Fierce Shot (p. 81), Splitting Blow (Peoples of Wilderland p. 4) and Gleam of Wrath (p. 85).
-                  const weapon = attack ? resolveWeapon(content, character, attack.weaponId) : undefined;
+                  const weapon = attack ? resolveAttackWeapon(content, character, attack.weaponId, attack.mode) : undefined;
                   const ranged = Boolean(weapon?.def.ranged);
                   const illFavoured = ranged ? virtue("fierce-shot") : virtue("splitting-blow");
                   const hate = virtue("gleam-of-wrath") ? 1 + result.icons : 0;
@@ -667,7 +668,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
         {attack && (
           <p className="mt-3 text-xs text-ink/60">
             {(() => {
-              const w = resolveWeapon(content, character, attack.weaponId);
+              const w = resolveAttackWeapon(content, character, attack.weaponId, attack.mode);
               return w?.famous ? `${w.famous.name} (${localName(w.def, locale)})` : localName(w?.def ?? { name: attack.weaponId }, locale);
             })()}
           </p>

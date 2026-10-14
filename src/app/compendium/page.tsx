@@ -5,6 +5,7 @@ import { getCoreContent, getLore, getTables } from "@/content";
 import { BOOK_IDS, BOOKS, type BookId } from "@/content/books";
 import { compendiumEntries, ENTRY_KINDS, searchCompendium, type EntryKind } from "@/content/search";
 import { getCurrentUser } from "@/lib/auth";
+import { MechanicSupportLabel } from "@/components/ui/mechanic-support";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("compendium"))("title") };
@@ -72,6 +73,7 @@ export default async function CompendiumPage({ searchParams }: PageProps<"/compe
                 </span>
               </div>
               {e.text && <p className="mt-1 text-sm">{e.text}</p>}
+              {e.mechanics && <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1">{e.mechanics.map((mechanic, index) => <li key={`${index}:${mechanic.name}`} className="text-xs">{mechanic.name}: <MechanicSupportLabel level={mechanic.support} /></li>)}</ul>}
             </li>
           ))}
         </ul>

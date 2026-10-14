@@ -58,6 +58,7 @@ export function applyHeirlooms(heir: Character, parent: Character, ids: string[]
         // Don't double up a slot the heir already filled with ordinary gear.
         const taken = (copy.slot === "armour" && next.gear.armour) || (copy.slot === "helm" && next.gear.helm) || (copy.slot === "shield" && next.gear.shield);
         copy.equipped = !taken;
+        copy.carried = true;
       }
       next.magicalItems.push(copy);
     } else {

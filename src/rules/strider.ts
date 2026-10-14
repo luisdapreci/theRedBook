@@ -1,6 +1,6 @@
 import type { StriderTables } from "@/content/schemas";
 import { cryptoRng, EYE, GANDALF, type FeatFace, type Rng, type RollResult } from "./dice";
-import { equippedFamous } from "./treasure";
+import { carriedFamous } from "./treasure";
 import type { Character } from "./character";
 import { cultureEye } from "./eye";
 import { GREY_WIZARD_EYE } from "./lifepath";
@@ -54,7 +54,7 @@ export function striderStartingEye(c: Pick<Character, "valour" | "cultureId" | "
   let eye = 0;
   if (c.valour >= 4) eye += 1;
   eye += cultureEye(c.cultureId);
-  eye += (["weapon", "armour", "helm", "shield"] as const).reduce((n, slot) => n + equippedFamous(c, slot).length, 0);
+  eye += carriedFamous(c).length;
   if (c.majorEvent?.id === "favoured-by-gandalf") eye += GREY_WIZARD_EYE;
   return eye;
 }

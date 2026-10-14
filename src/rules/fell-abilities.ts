@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { CoreContent } from "@/content/schemas";
+import type { Adversary, CoreContent } from "@/content/schemas";
 import type { Character } from "./character";
 import { applyEncounterAction, hasAbility, injuryOperation, type Encounter, type EncounterAction } from "./combat";
 import { applyOperation, type Operation } from "./operations";
@@ -10,6 +10,16 @@ export const fellAbilitySchema = z.object({
 });
 export type FellAbilityAction = z.infer<typeof fellAbilitySchema>;
 const ONCE_PER_ROUND = new Set(["deadly-voice", "devilry-of-saruman", "hate-sunlight", "fear-of-fire"]);
+const ACTIVATED_ABILITIES = new Set(["thing-of-terror", "strike-fear", "frost-breath", "drown", "foul-dust", "breath-of-smoke", "devilry-of-saruman", "deathless", "dwimmerlaik", "yell-of-triumph", "howl-of-triumph", "snake-like-speed", "fear-of-fire", "hate-sunlight"]);
+const CALCULATED_ABILITIES = new Set(["hideous-toughness", "heartless", "craven", "craven-flee", "denizen-of-the-dark", "wind-like-speed", "deadly-wound", "orc-poison", "ghastly-wings", "wooden-stilts"]);
+const ASSISTED_ROLL_ABILITIES = new Set(["fierce-folk", "thick-hide", "horrible-strength", "hatred", "great-leap", "combat-sorcerer", "flame-of-udun", "dull-witted", "wavering"]);
+export const SUPPORT_LEVELS = ["calculated", "assisted", "reference"] as const;
+export type MechanicSupport = typeof SUPPORT_LEVELS[number];
+
+export function fellAbilitySupport(ability: Adversary["abilities"][number]): MechanicSupport {
+  if (ability.shadow || ability.id.startsWith("dreadful-spells") || ACTIVATED_ABILITIES.has(ability.id) || ASSISTED_ROLL_ABILITIES.has(ability.id)) return "assisted";
+  return CALCULATED_ABILITIES.has(ability.id) ? "calculated" : "reference";
+}
 
 export function resolveFellAbility(content: CoreContent, party: Record<string, Character>, encounter: Encounter, action: FellAbilityAction) {
   if ((action.targetId && encounter.escaped.includes(action.targetId)) || (action.cancelBy && encounter.escaped.includes(action.cancelBy))) return { error: "invalid" };
@@ -20,7 +30,7 @@ export function resolveFellAbility(content: CoreContent, party: Record<string, C
   const ability = adversary?.abilities.find((entry) => entry.id === action.abilityId);
   const drain = action.abilityId === "drain" && adversary?.attacks.find((attack) => attack.special.includes("drain"));
   if (!foe || !adversary || (!ability && !drain)) return { error: "invalid" };
-  if (!drain && !ability?.shadow && !action.abilityId.startsWith("dreadful-spells") && !["thing-of-terror", "strike-fear", "frost-breath", "drown", "foul-dust", "breath-of-smoke", "devilry-of-saruman", "deathless", "dwimmerlaik", "yell-of-triumph", "howl-of-triumph", "snake-like-speed", "fear-of-fire", "hate-sunlight"].includes(action.abilityId)) return { error: "invalid" };
+  if (!drain && !ability?.shadow && !action.abilityId.startsWith("dreadful-spells") && !ACTIVATED_ABILITIES.has(action.abilityId)) return { error: "invalid" };
   if (foe.out && !["deathless", "dwimmerlaik"].includes(action.abilityId)) return { error: "notAllowed" };
   const shadow = ability?.shadow;
   const free = Boolean(shadow?.free || action.abilityId === "thing-of-terror");

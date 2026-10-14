@@ -15,12 +15,14 @@ import {
 } from "./creation";
 import {
   activeQualities,
+  carriedFamous,
   curseShadow,
   curseTnPenalty,
   equippedFamous,
   famousByRef,
   famousRef,
   itemsInUse,
+  isCarried,
   magicalItemSchema,
   type FamousItem,
 } from "./treasure";
@@ -178,6 +180,24 @@ export function resolveWeapon(content: CoreContent, c: Character, ref: string): 
   return def && { ref, def, rewards: c.rewards.filter((r) => r.target === ref).map((r) => r.id), enchanted: [] };
 }
 
+export const ATTACK_MODES = ["melee", "ranged", "thrown"] as const;
+export type AttackMode = typeof ATTACK_MODES[number];
+
+export function resolveAttackWeapon(content: CoreContent, character: Character, ref: string, mode?: AttackMode): Resolved<Weapon> | undefined {
+  const weapon = resolveWeapon(content, character, ref);
+  if (!weapon) return undefined;
+  if (weapon.famous && (!isCarried(weapon.famous) || !weapon.famous.equipped)) return undefined;
+  const use = mode ?? (weapon.def.ranged ? weapon.def.thrown ? "thrown" : "ranged" : "melee");
+  if ((use === "thrown" && !weapon.def.thrown) || (use === "ranged" && !weapon.def.ranged) || (use === "melee" && weapon.def.ranged)) return undefined;
+  const ranged = use !== "melee";
+  return { ...weapon, def: { ...weapon.def, ranged, grip: use === "thrown" ? "one-handed" : weapon.def.grip, injury2h: use === "thrown" ? undefined : weapon.def.injury2h },
+    enchanted: weapon.enchanted.filter((id) => {
+      const applies = content.enchantedRewards.find((quality) => quality.id === id)?.appliesTo ?? [];
+      return applies.includes("weapon") || applies.includes(ranged ? "ranged" : "close") || (applies.includes("bow") && weapon.def.proficiency === "bows");
+    }),
+  };
+}
+
 /** Weapons the hero carries: ordinary ones plus equipped famous weapons. */
 export const weaponRefs = (c: Character) => [...c.gear.weapons, ...equippedFamous(c, "weapon").map((i) => famousRef(i.uid))];
 
@@ -240,7 +260,7 @@ export function deriveStats(content: CoreContent, c: Character): Derived {
   const event = (c.majorEvent && EVENT_STATS[c.majorEvent.id]) ?? {};
 
   let load = 0;
-  for (const ref of weaponRefs(c)) {
+  for (const ref of [...c.gear.weapons, ...carriedFamous(c, "weapon").map((item) => famousRef(item.uid))]) {
     const w = resolveWeapon(content, c, ref);
     if (!w) continue;
     // Mithril Weapon (Moria p. 184): Load lowered by 1 or the Combat Proficiency rating.
@@ -264,6 +284,10 @@ export function deriveStats(content: CoreContent, c: Character): Derived {
     load += itemLoad(shield, c.valour, false);
   }
   // p. 159: each carried point of Treasure, Artefact or Wondrous Item is 1 Load.
+  for (const item of carriedFamous(c).filter((item) => !item.equipped && item.slot !== "weapon")) {
+    const def = item.slot === "shield" ? content.shields.find((entry) => entry.id === item.baseId) : content.armour.find((entry) => entry.id === item.baseId);
+    if (def) load += itemLoad(resolveFamous(content, item, def), c.valour, false);
+  }
   load += itemsInUse(c).filter((i) => i.kind === "artefact").length + c.state.carriedTreasure;
 
   // Errata (p. 80): Hardiness gives 2 or WISDOM, whichever is higher.

@@ -2,6 +2,7 @@ import type { Character } from "./character";
 import { kinOf } from "./constants";
 import { cryptoRng, type Rng } from "./dice";
 import { GREY_WIZARD_EYE } from "./lifepath";
+import { carriedFamous } from "./treasure";
 
 // The Eye of Mordor (p. 169-173).
 
@@ -14,8 +15,7 @@ export function startingEye(heroes: Character[]) {
   const parts = {
     culture: Math.max(0, ...active.map((c) => cultureEye(c.cultureId))),
     valour: active.filter((c) => c.valour >= 4).length,
-    // Errata: +1 per Famous Weapon or Armour carried (equipped), not +2.
-    famous: active.reduce((n, c) => n + c.magicalItems.filter((i) => i.kind === "famous" && i.equipped).length, 0),
+    famous: active.reduce((total, hero) => total + carriedFamous(hero).length, 0),
     // Favoured by the Grey Wizard (Character Lifepaths p. 10).
     greyWizard: active.filter((c) => c.majorEvent?.id === "favoured-by-gandalf").length * GREY_WIZARD_EYE,
   };

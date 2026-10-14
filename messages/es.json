@@ -1,4 +1,8 @@
 {
+  "mechanics": {
+    "levels": { "calculated": "Calculado", "assisted": "Asistido", "reference": "Solo referencia" },
+    "help": { "calculated": "Las reglas de combate lo aplican según el estado registrado.", "assisted": "Un control aplica parte o todo el efecto; revisa el texto para condiciones, límites y consecuencias manuales.", "reference": "Sin automatización específica. Resuelve esta capacidad manualmente según su descripción." }
+  },
   "app": {
     "name": "The One Ring Red Book Companion",
     "subtitle": "Red Book Companion",
@@ -628,6 +632,9 @@
       "escapeSuccess": "Éxito: abandonas el campo de batalla sin causar daño.",
       "escapeFailure": "La huida falla; sigues en combate.",
       "attackWith": "Ataque: {weapon}",
+      "mode": "Modo de ataque",
+      "thrownStone": "Piedra arrojada",
+      "modes": { "melee": "Cuerpo a cuerpo", "ranged": "A distancia", "thrown": "Arrojadizo" },
       "injuryTn": "NO de Herida",
       "protection": "PROTECCIÓN ({dice}d)",
       "help": "El NO de ataque es tu NO de FUERZA más la Parada del objetivo. Ante un golpe perforante, tira PROTECCIÓN contra la Herida del arma."

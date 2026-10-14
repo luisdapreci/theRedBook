@@ -86,6 +86,16 @@ This batch requires no new migration beyond the transaction migrations above. Pe
 
 Run `npx vitest run src/rules/activities.test.ts src/rules/moria.test.ts src/rules/character.test.ts src/rules/fellowship.test.ts src/app/campaigns/transactions.test.ts src/components/campaigns/campaign-hub.test.tsx` for focused verification.
 
+## Equipment and Ability Support
+
+The combat panel distinguishes melee and thrown use for throwable weapons. Mode selection controls stance modifiers, ranged or close-combat qualities, Special Damage, and the server-validated attack. Choosing thrown use for Unarmed enables the core stone attack, including Sure at the Mark's rune-only Piercing Blow. Physical weapon retrieval and ammunition remain manual.
+
+Famous gear has separate Carried and Wielded/Worn controls. Carrying preserves Load, starting Eye contribution, and active curses; wielding or wearing enables combat benefits. Putting an item away clears both states. Existing records without a carried flag retain their previous equipped/stored behavior.
+
+Fell Abilities display Calculated, Assisted, or Reference only in the tracker and compendium, with a tooltip explaining the boundary. These labels do not claim complete automation for every Virtue, Reward, or source book.
+
+Run `npx vitest run src/rules/combat.test.ts src/rules/treasure.test.ts src/rules/activities.test.ts src/app/campaigns/transactions.test.ts src/components/characters/sheet.interaction.test.tsx` for focused verification. No new migration is required; reload clients after deployment.
+
 ## Content
 
 `source/` holds the purchased PDFs and is git-ignored. Extracted game data goes to `content/` after manual review; drafts in `content/_drafts/` are git-ignored.

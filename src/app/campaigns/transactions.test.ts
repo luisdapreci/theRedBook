@@ -360,6 +360,27 @@ describe("application actions using PostgreSQL transactions", () => {
 });
 
 describe("combat commit permissions and rollback", () => {
+  it("commits a thrown spear with ranged qualities once and rejects a melee interpretation in Rearward", async () => {
+    const content = getCoreContent();
+    const hero = characterSchema.parse({ ...initialHero, virtues: [{ id: "fierce-shot" }], state: { ...initialHero.state, stance: "rearward" }, magicalItems: [famousItemSchema.parse({ uid: "rangespear", kind: "famous", name: "Spear", slot: "weapon", baseId: "spear", craftsmanship: "elven", banes: ["orcs"], qualities: [{ id: "biting-dart", active: true }] })] });
+    await db.query("update public.characters set data=$1::jsonb where id=$2", [JSON.stringify(hero), secondHero]);
+    const adversary = content.adversaries.find((entry) => entry.id === "orc-chieftain")!;
+    const encounter = encounterSchema.parse({ instanceId: requestId, round: 1, foes: [newFoe(adversary, "chief")] });
+    await db.query("update public.encounters set data=$1::jsonb where campaign_id=$2", [JSON.stringify(encounter), campaignId]);
+    await db.exec(`set request.jwt.claim.sub = '${playerId}'`);
+    const choices = { tn: 1 };
+    const options = buildRoll(content, hero, { kind: "attack", weaponId: "famous:rangespear", mode: "thrown", parry: adversary.parry, bane: true, round: 1 }, choices).options;
+    const rolled = rollTest(options, () => 0.99);
+    const input = { characterId: secondHero, instanceId: requestId, round: 1, targetUid: "chief", weaponId: "famous:rangespear", mode: "thrown", bane: true, choices, label: "Throw spear", special: {}, dice: { options, featDice: rolled.featDice, successDice: rolled.successDice } };
+    expect((await commitHeroAttack(campaignId, { ...input, mode: "melee" }, firstHero)).ok).toBe(false);
+    expect((await commitHeroAttack(campaignId, { ...input, twoHanded: true }, firstHero)).ok).toBe(false);
+    const committed = await commitHeroAttack(campaignId, input, firstHero);
+    expect(committed.ok).toBe(true);
+    expect(committed.encounter?.foes[0]).toMatchObject({ hate: adversary.hate - 3, protection: [expect.objectContaining({ illFavoured: true })] });
+    const replay = await commitHeroAttack(campaignId, input, firstHero);
+    expect(replay.encounter).toEqual(committed.encounter);
+  });
+
   it("commits and replays a player's Skirmish escape once, then resumes non-combat solo Eye tracking", async () => {
     const content = getCoreContent();
     const hero = characterSchema.parse({ ...initialHero, striderMode: true, state: { ...initialHero.state, hope: 3, stance: "skirmish", attackBonus: 2 } });

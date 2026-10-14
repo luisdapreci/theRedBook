@@ -136,6 +136,8 @@ describe.each(["en", "es"] as const)("CombatTracker (%s)", (locale) => {
     const html = render(true);
     expect(html).toContain("Stone-troll Chief");
     expect(html).toContain("70/70");
+    expect(html).toContain(locale === "en" ? "Calculated" : "Calculado");
+    expect(html).toContain(locale === "en" ? "Assisted" : "Asistido");
   });
 
   it("shows players the foes without their numbers", () => {

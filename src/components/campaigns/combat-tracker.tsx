@@ -1,5 +1,8 @@
 "use client";
 
+import { fellAbilitySupport } from "@/rules/fell-abilities";
+import { MechanicSupportLabel } from "@/components/ui/mechanic-support";
+
 import { useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import type { Adversary, CoreContent } from "@/content/schemas";
@@ -530,7 +533,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, commit, oaths
         <ul className="mt-1 flex flex-col gap-1">
           {adv.abilities.map((a) => (
             <li key={a.id}>
-              <strong>{a.name}.</strong> {a.text}
+              <strong>{a.name}.</strong> <MechanicSupportLabel level={fellAbilitySupport(a)} /> {a.text}
               <AbilityButton
                 id={a.shadow ? (a.shadow.targets === "all" ? "shadow-all" : "shadow-one") : a.id}
                 free={a.shadow?.free}

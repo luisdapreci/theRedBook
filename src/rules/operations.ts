@@ -3,7 +3,7 @@ import type { CoreContent } from "@/content/schemas";
 import { ATTRIBUTES, kinOf, SKILLS, STANDARDS_OF_LIVING, type SkillId } from "./constants";
 import { deriveStats, gearNotesSchema, portraitPathSchema, type Character } from "./character";
 import { HEIR_MAX_RESERVE, HEIR_READY, weaponAllowed } from "./creation";
-import { awaken, CURSE_IDS, equippedFamous, magicalItemSchema, validateFamousItem, type FamousItem } from "./treasure";
+import { awaken, CURSE_IDS, equippedFamous, isCarried, magicalItemSchema, validateFamousItem, type FamousItem } from "./treasure";
 import { striderStartingEye } from "./strider";
 import { CONDITIONS, INJURY_LEVELS, pendingTestSchema, STANCES, type Condition } from "./combat-state";
 import { EYE, GANDALF } from "./dice";
@@ -584,7 +584,8 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
         if (validateFamousItem(content, item)) return { error: "invalidItem" };
         // p. 164: only the first quality shows on discovery.
         item.qualities = item.qualities.map((q, i) => ({ ...q, active: i === 0 }));
-        item.equipped = item.equipped && slotFree(c, item);
+        item.carried = isCarried(item);
+        item.equipped = item.carried && item.equipped && slotFree(c, item);
       }
       c.magicalItems.push(item);
       events.push({ code: "itemFound", params: { name: item.name } });
@@ -607,9 +608,15 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
       if (item.kind === "artefact") {
         if (carried !== undefined) item.carried = carried;
         if (blessings !== undefined) item.blessings = blessings;
-      } else if (equipped !== undefined) {
-        if (equipped && !slotFree(c, item)) return { error: "slotOccupied" };
-        item.equipped = equipped;
+      } else {
+        if (carried === false && equipped === true) return { error: "invalidItem" };
+        item.carried = carried ?? isCarried(item);
+        if (!item.carried) item.equipped = false;
+        if (equipped !== undefined) {
+          if (equipped && !slotFree(c, item)) return { error: "slotOccupied" };
+          item.equipped = equipped;
+          if (equipped) item.carried = true;
+        }
       }
       events.push({ code: "gearChanged" });
       break;

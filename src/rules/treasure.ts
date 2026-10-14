@@ -19,7 +19,7 @@ export function matchesBane(banes: readonly string[], adversary: Adversary): boo
 }
 
 export function luminescenceGuards(content: CoreContent, heroes: { magicalItems: MagicalItem[] }[], adversaries: Adversary[]): boolean {
-  return heroes.some((hero) => hero.magicalItems.some((item) => item.kind === "famous" && item.slot === "weapon" && item.equipped &&
+  return heroes.some((hero) => hero.magicalItems.some((item) => item.kind === "famous" && item.slot === "weapon" && isCarried(item) && item.equipped &&
     !content.weapons.find((weapon) => weapon.id === item.baseId)?.ranged && item.qualities.some((quality) => quality.id === "luminescence" && quality.active) &&
     adversaries.some((adversary) => matchesBane(item.banes, adversary))));
 }
@@ -69,7 +69,7 @@ export const famousItemSchema = z.object({
   /** In Treasure Index order; dormant ones awaken in order (p. 164). */
   qualities: z.array(z.object({ id: z.string(), active: z.boolean() })).min(1).max(MAX_QUALITIES),
   curse: itemCurseSchema,
-  /** Wielded or worn; only then it counts for Load and effects. */
+  carried: z.boolean().optional(),
   equipped: z.boolean().default(true),
   notes,
 });
@@ -84,6 +84,10 @@ export type Slot = (typeof SLOTS)[number];
 
 type WithItems = { magicalItems: MagicalItem[] };
 
+export const isCarried = (item: MagicalItem) => item.kind === "artefact" ? item.carried : item.carried ?? item.equipped;
+export const carriedItems = (character: WithItems) => character.magicalItems.filter(isCarried);
+export const carriedFamous = (character: WithItems, slot?: FamousItem["slot"]) => character.magicalItems.filter((item): item is FamousItem => item.kind === "famous" && isCarried(item) && (!slot || item.slot === slot));
+
 export const famousRef = (uid: string) => `${FAMOUS_PREFIX}${uid}`;
 
 export function famousByRef(c: WithItems, ref: string): FamousItem | undefined {
@@ -94,11 +98,11 @@ export function famousByRef(c: WithItems, ref: string): FamousItem | undefined {
 
 /** Items whose effects currently apply: carried artefacts and equipped famous gear. */
 export function itemsInUse(c: WithItems): MagicalItem[] {
-  return c.magicalItems.filter((i) => (i.kind === "artefact" ? i.carried : i.equipped));
+  return carriedItems(c).filter((item) => item.kind === "artefact" || item.equipped);
 }
 
 export function equippedFamous(c: WithItems, slot: Slot): FamousItem[] {
-  return c.magicalItems.filter((i): i is FamousItem => i.kind === "famous" && i.equipped && i.slot === slot);
+  return carriedFamous(c, slot).filter((item) => item.equipped);
 }
 
 export const activeQualities = (item: FamousItem) => item.qualities.filter((q) => q.active).map((q) => q.id);
@@ -115,7 +119,7 @@ export function awaken(item: FamousItem, count: number) {
 }
 
 export function activeCurses(c: WithItems): { item: MagicalItem; curse: NonNullable<MagicalItem["curse"]> }[] {
-  return itemsInUse(c).flatMap((item) => (item.curse?.active ? [{ item, curse: item.curse }] : []));
+  return carriedItems(c).flatMap((item) => (item.curse?.active ? [{ item, curse: item.curse }] : []));
 }
 
 export const hasCurse = (c: WithItems, id: CurseId) => activeCurses(c).some((x) => x.curse.id === id);

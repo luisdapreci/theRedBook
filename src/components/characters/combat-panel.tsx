@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent } from "@/content/schemas";
-import { resolveWeapon, weaponRefs, type Character, type Derived } from "@/rules/character";
+import { resolveAttackWeapon, resolveWeapon, weaponRefs, type AttackMode, type Character, type Derived } from "@/rules/character";
 import { knockbackRecovery, type Operation } from "@/rules/operations";
 import { CONDITIONS, engagedBy, flameOf, hasAbility, rallied, STANCES, TASK_SKILL, TASK_STANCE, type CombatTask, type Condition, type EncounterAction } from "@/rules/combat";
 import { virtueUsesLeft } from "@/rules/virtues";
@@ -36,6 +36,7 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
   const enc = active?.encounter ?? null;
   const refs = [...weaponRefs(character), "dagger", "unarmed"].filter((w, i, a) => a.indexOf(w) === i);
   const [weaponId, setWeaponId] = useState(refs[0]);
+  const [selectedMode, setSelectedMode] = useState<AttackMode | undefined>();
   const [parry, setParry] = useState(0);
   const [might, setMight] = useState(1);
   const [twoHanded, setTwoHanded] = useState(false);
@@ -46,13 +47,16 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
 
   const stance = character.state.stance;
   const conditions = character.state.conditions;
-  const resolved = resolveWeapon(content, character, weaponId);
+  const baseWeapon = resolveWeapon(content, character, weaponId);
+  const modes: AttackMode[] = baseWeapon?.def.ranged ? [baseWeapon.def.thrown ? "thrown" : "ranged"] : baseWeapon?.def.thrown ? ["melee", "thrown"] : ["melee"];
+  const mode = selectedMode && modes.includes(selectedMode) ? selectedMode : modes[0];
+  const resolved = resolveAttackWeapon(content, character, weaponId, mode);
   const weapon = resolved?.def;
   const foes = enc?.foes.filter((f) => !f.out) ?? [];
   const engagedFoes = foes.filter((f) => f.engaged.includes(characterId));
   const target = foes.find((f) => f.uid === targetUid) ?? engagedFoes[0] ?? (enc ? foes[0] : undefined);
   const targetAdv = target ? content.adversaries.find((a) => a.id === target.adversaryId) : undefined;
-  const cleaving = Boolean(target && enc?.cleaving[characterId]?.weaponId === weaponId && enc.cleaving[characterId].round === enc.round && enc.cleaving[characterId].defeated !== target.uid && target.engaged.includes(characterId));
+  const cleaving = Boolean(!weapon?.ranged && target && enc?.cleaving[characterId]?.weaponId === weaponId && enc.cleaving[characterId].round === enc.round && enc.cleaving[characterId].defeated !== target.uid && target.engaged.includes(characterId));
   const has = (id: string) => character.virtues.some((v) => v.id === id);
   const companyInspired = Boolean(enc && enc.inspired === enc.round);
   const situation = enc
@@ -64,6 +68,7 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
       }
     : undefined;
   const label = (ref: string) => {
+    if (ref === weaponId && ref === "unarmed" && mode === "thrown") return t("combat.thrownStone");
     const r = resolveWeapon(content, character, ref);
     return r?.famous ? `★ ${r.famous.name}` : r ? localName(r.def, locale) : ref;
   };
@@ -80,14 +85,14 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
 
   const openAttack = (escape = false) => openRoll({
     request: {
-      kind: "attack", weaponId, parry: targetAdv ? targetAdv.parry : parry,
-      targetMight: targetAdv ? targetAdv.might : might, twoHanded, bane,
+      kind: "attack", weaponId, mode, parry: targetAdv ? targetAdv.parry : parry,
+      targetMight: targetAdv ? targetAdv.might : might, twoHanded: mode === "thrown" ? false : twoHanded, bane,
       engagedBy: engagedBy(enc, characterId), rallied: rallied(enc, stance),
       snakeLike: target?.snakeLike || Boolean(targetAdv && hasAbility(targetAdv, "wind-like-speed")),
       round: enc?.round, battle: enc?.battleAttack[characterId], cleaving: escape ? false : cleaving, escape,
     },
     purpose: { kind: "plain" },
-    label: t(escape ? "combat.escapeWith" : "combat.attackWith", { weapon: label(weaponId) }) + (target ? ` → ${target.name}` : ""),
+    label: t(escape ? "combat.escapeWith" : "combat.attackWith", { weapon: label(weaponId) }) + ` (${t(`combat.modes.${mode}`)})` + (target ? ` → ${target.name}` : ""),
     defaults: situation,
     target: target ? { uid: target.uid, name: target.name, flame: flameOf(targetAdv) } : undefined,
   });
@@ -175,7 +180,7 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
       <div className="mt-3 flex flex-wrap items-end gap-2 text-sm">
         <label className="flex flex-col">
           {t("combat.weapon")}
-          <select className={input} value={weaponId} onChange={(e) => setWeaponId(e.target.value)}>
+          <select className={input} value={weaponId} onChange={(e) => { setWeaponId(e.target.value); setSelectedMode(undefined); setTwoHanded(false); }}>
             {refs.map((w) => (
               <option key={w} value={w}>
                 {label(w)}
@@ -183,6 +188,11 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
             ))}
           </select>
         </label>
+        {modes.length > 1 && <label className="flex flex-col">{t("combat.mode")}
+          <select className={input} value={mode} onChange={(event) => { setSelectedMode(event.target.value as AttackMode); setTwoHanded(false); }}>
+            {modes.map((value) => <option key={value} value={value}>{t(`combat.modes.${value}`)}</option>)}
+          </select>
+        </label>}
         {enc && foes.length > 0 ? (
           <label className="flex flex-col">
             {t("combat.target")}

@@ -17,6 +17,7 @@ import {
   MAX_BANES,
   MAX_QUALITIES,
   SLOTS,
+  isCarried,
   newUid,
   qualityDef,
   qualityFits,
@@ -220,7 +221,11 @@ function ItemCard({ item, character, content, busy, run }: { item: MagicalItem; 
       {item.kind === "famous" && (
         <div className="mt-1 flex flex-wrap items-center gap-2">
           <label className="flex items-center gap-1">
-            <input type="checkbox" className="h-4 w-4" checked={item.equipped} disabled={busy} onChange={(e) => run({ type: "updateMagicalItem", uid: item.uid, patch: { equipped: e.target.checked } })} />
+            <input type="checkbox" className="h-4 w-4" checked={isCarried(item)} disabled={busy} onChange={(event) => run({ type: "updateMagicalItem", uid: item.uid, patch: { carried: event.target.checked } })} />
+            {t("carriedItem")}
+          </label>
+          <label className="flex items-center gap-1">
+            <input type="checkbox" className="h-4 w-4" checked={isCarried(item) && item.equipped} disabled={busy || !isCarried(item)} onChange={(e) => run({ type: "updateMagicalItem", uid: item.uid, patch: { equipped: e.target.checked } })} />
             {t("equipped")}
           </label>
           {item.qualities.some((q) => !q.active) && rewarded.length > 0 && (

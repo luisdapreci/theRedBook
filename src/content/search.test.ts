@@ -5,6 +5,11 @@ import { compendiumEntries, searchCompendium } from "./search";
 const entries = compendiumEntries(getCoreContent(), getTables(), getLore());
 
 describe("compendium search", () => {
+  it("retains support status beside each adversary's ability descriptions", () => {
+    expect(entries.find((entry) => entry.key === "adversary:burzgul")?.mechanics).toContainEqual({ name: "Orc-poison", support: "reference" });
+    expect(entries.find((entry) => entry.key === "adversary:elwen")?.mechanics).toContainEqual({ name: "Strike Fear", support: "assisted" });
+  });
+
   it("finds canonical reprints through Starter Set references without duplicating entries", () => {
     expect(searchCompendium(entries, "conspiracy most cracked", { book: "starter-set" }).results).toMatchObject([{ key: "lore:conspiracy-most-cracked", source: { book: "hobbit-tales" }, relatedSources: [{ document: "The Adventures", page: 5 }] }]);
     expect(searchCompendium(entries, "long sword", { book: "starter-set", kind: "gear" }).results).toMatchObject([{ key: "gear:weapon-long-sword" }]);

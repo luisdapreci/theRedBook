@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getCoreContent } from "@/content";
-import { createCharacter, deriveStats, type Character } from "./character";
+import { createCharacter, deriveStats, resolveAttackWeapon, type Character } from "./character";
 import type { Creation } from "./creation";
 import { EYE, GANDALF, rollTest, type Rng } from "./dice";
 import { buildRoll, analyzeAttack } from "./rolls";
@@ -8,6 +8,7 @@ import { foeActionSchema, heroAttackSchema, heroProtectionSchema, heroTaskSchema
 import { campaignStateSchema } from "@/lib/campaign";
 import { famousItemSchema, luminescenceGuards } from "./treasure";
 import { applyOperation, type Operation } from "./operations";
+import { fellAbilitySupport, SUPPORT_LEVELS } from "./fell-abilities";
 import {
   analyzeFoeAttack,
   applyEncounterAction,
@@ -68,6 +69,46 @@ const act = (e: Encounter, a: EncounterAction) => {
 };
 
 describe("hero attacks in combat (p. 96, 102-103)", () => {
+  it("classifies ability support conservatively, including named source variants", () => {
+    for (const foe of content.adversaries) for (const ability of foe.abilities) expect(SUPPORT_LEVELS).toContain(fellAbilitySupport(ability));
+    expect(fellAbilitySupport(adv("great-orc-bodyguard").abilities.find((ability) => ability.id === "hideous-toughness")!)).toBe("calculated");
+    expect(fellAbilitySupport(adv("elwen").abilities.find((ability) => ability.id === "strike-fear-elwen")!)).toBe("assisted");
+    expect(fellAbilitySupport(adv("burzgul").abilities.find((ability) => ability.id === "orc-poison-icons")!)).toBe("reference");
+    expect(fellAbilitySupport(adv("ash").abilities.find((ability) => ability.id === "savage-assault")!)).toBe("reference");
+    expect(fellAbilitySupport({ id: "future-ability", name: "Future ability", text: "Unimplemented" })).toBe("reference");
+  });
+
+  it("lets Sure at the Mark pierce with a thrown stone only on the rune", () => {
+    const hero = make();
+    const rune = rollTest({ rating: 0, tn: 1 }, fixed([GANDALF]));
+    const ten = rollTest({ rating: 0, tn: 1 }, fixed([10]));
+    expect(analyzeAttack(content, hero, "unarmed", false, rune, false, "thrown")).toMatchObject({ piercingBlow: false, injury: null });
+    hero.virtues.push({ id: "sure-at-the-mark" });
+    expect(buildRoll(content, hero, { kind: "attack", weaponId: "unarmed", mode: "thrown", parry: 0 }).options.favoured).toBe(true);
+    expect(analyzeAttack(content, hero, "unarmed", false, rune, false, "thrown")).toMatchObject({ piercingBlow: true, injury: 12, damage: 1, fendOff: 0 });
+    expect(analyzeAttack(content, hero, "unarmed", false, ten, false, "thrown").piercingBlow).toBe(false);
+    expect(analyzeAttack(content, hero, "unarmed", false, rune, false, "melee").piercingBlow).toBe(false);
+  });
+
+  it("uses thrown-spear ranged rules and qualities without granting melee effects", () => {
+    const hero = make({ striderMode: true });
+    hero.state.stance = "skirmish";
+    hero.virtues.push({ id: "sure-at-the-mark" });
+    hero.magicalItems.push(famousItemSchema.parse({ uid: "testspear", kind: "famous", name: "Spear", slot: "weapon", baseId: "spear", craftsmanship: "elven", qualities: [{ id: "straight-flight", active: true }, { id: "biting-dart", active: true }, { id: "cleaving", active: true }] }));
+    const melee = resolveAttackWeapon(content, hero, "famous:testspear", "melee")!;
+    const thrown = resolveAttackWeapon(content, hero, "famous:testspear", "thrown")!;
+    expect(melee.enchanted).toEqual(["cleaving"]);
+    expect(thrown.enchanted).toEqual(["straight-flight", "biting-dart"]);
+    expect(thrown.def).toMatchObject({ ranged: true, grip: "one-handed" });
+    const ranged = buildRoll(content, hero, { kind: "attack", weaponId: thrown.ref, mode: "thrown", parry: 0 }, { situation: -2 });
+    expect(ranged.options).toMatchObject({ favoured: true, penaltyDice: 1 });
+    const roll = rollTest({ rating: 0, tn: 1 }, () => 0.99);
+    const result = analyzeAttack(content, hero, thrown.ref, true, roll, false, "thrown");
+    expect(result).toMatchObject({ injury: 14, fendOff: 0, heavyBlow: hero.attributes.strength, enchanted: ["straight-flight", "biting-dart"] });
+    expect(resolveAttackWeapon(content, hero, "sword", "thrown")).toBeUndefined();
+    expect(resolveAttackWeapon(content, hero, "bow", "melee")).toBeUndefined();
+  });
+
   it.each([true, false])("resolves a Skirmish escape without damage and consumes its action and prepared dice (success: %s)", (success) => {
     const characterId = "00000000-0000-4000-8000-000000000001";
     const instanceId = "00000000-0000-4000-8000-000000000002";

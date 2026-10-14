@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { CoreContent } from "@/content/schemas";
 import type { CampaignState } from "@/lib/campaign";
 import { kinOf, type SkillId } from "./constants";
-import { deriveStats, resolveShield, resolveWeapon, weaponRefs, type Character } from "./character";
+import { ATTACK_MODES, deriveStats, resolveAttackWeapon, resolveShield, resolveWeapon, weaponRefs, type Character } from "./character";
 import { analyzeFoeAttack, applyEncounterAction, engagedBy, flameOf, foeAttackRoll, foeProtectionRoll, foeSchema, hasAbility, heroHasRuneShield, injuryOperation, rallied, rollWoundSeverity, TASK_SKILL, TASK_STANCE, taskDice, type Encounter, type EncounterAction } from "./combat";
 import { pendingTestSchema } from "./combat-state";
 import { GANDALF, rollTest, type RollOptions } from "./dice";
@@ -40,6 +40,7 @@ export const specialDamageSchema = z.object({
 export const heroAttackSchema = z.object({
   characterId: z.uuid(), instanceId: z.uuid(), round: z.number().int().min(0),
   targetUid: z.string(), weaponId: z.string(), twoHanded: flag, bane: flag,
+  mode: z.enum(ATTACK_MODES).optional(),
   cleaving: z.boolean().optional(),
   escape: z.boolean().optional(),
   choices: rollChoicesSchema, dice: diceEvidenceSchema, special: specialDamageSchema,
@@ -286,9 +287,11 @@ export function resolveHeroAttack(content: CoreContent, hero: Character, encount
   if (encounter.escaped.includes(action.characterId)) return { error: "notAllowed" };
   const target = encounter.foes.find((foe) => foe.uid === action.targetUid && !foe.out);
   const adversary = target && content.adversaries.find((entry) => entry.id === target.adversaryId);
-  const weapon = resolveWeapon(content, hero, action.weaponId);
+  const weapon = resolveAttackWeapon(content, hero, action.weaponId, action.mode);
   if (!target || !adversary || !weapon || ![...weaponRefs(hero), "unarmed", "dagger"].includes(action.weaponId)) return { error: "invalid" };
   if (hero.state.endurance === 0 || hero.state.dying || hero.state.conditions.includes("unconscious") || hero.retired || hero.succumbed) return { error: "notAllowed" };
+  if (action.mode === "thrown" && (action.twoHanded || action.cleaving)) return { error: "invalid" };
+  if (hero.state.stance === "rearward" && !weapon.def.ranged) return { error: "notAllowed" };
   if (hero.state.stance === "skirmish" && (!hero.striderMode || !weapon.def.ranged)) return { error: "notAllowed" };
   if (action.escape && (!hero.striderMode || hero.state.stance !== "skirmish" || !weapon.def.ranged || encounter.round === 0 || action.cleaving || hero.state.pending.some((test) => test.kind === "protection"))) return { error: "notAllowed" };
   if (action.escape && (action.special.heavy || action.special.pierce || action.special.fend || action.special.thrust.length)) return { error: "invalid" };
@@ -301,6 +304,7 @@ export function resolveHeroAttack(content: CoreContent, hero: Character, encount
   }
   const request = {
     kind: "attack" as const, weaponId: action.weaponId, twoHanded: action.twoHanded, bane: action.bane,
+    mode: action.mode,
     parry: adversary.parry, targetMight: adversary.might, engagedBy: engagedBy(encounter, action.characterId),
     rallied: rallied(encounter, hero.state.stance), snakeLike: target.snakeLike || hasAbility(adversary, "wind-like-speed"), round: encounter.round,
     battle: encounter.battleAttack[action.characterId],
@@ -309,7 +313,7 @@ export function resolveHeroAttack(content: CoreContent, hero: Character, encount
   const built = buildRoll(content, hero, request, action.choices as RollChoices);
   const result = verifyCombatDice(built.options, action.dice);
   if (!result) return { error: "conflict" };
-  const outcome = analyzeAttack(content, hero, action.weaponId, Boolean(action.twoHanded), result, Boolean(action.bane));
+  const outcome = analyzeAttack(content, hero, action.weaponId, Boolean(action.twoHanded), result, Boolean(action.bane), action.mode);
   const special = action.special;
   const pierceCost = special.pierce && !outcome.piercingBlow ? pierceIconCost(outcome, result) : 0;
   if (pierceCost === null || special.heavy + special.fend + special.thrust.length + pierceCost > (result.passed ? result.icons : 0)) return { error: "invalid" };

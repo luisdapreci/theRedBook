@@ -120,6 +120,8 @@ describe("journeys (p. 108-118)", () => {
     expect(finalJourneyFatigue(journey, hero("ranger", ranger))).toBe(0);
     ranger.magicalItems.push(famousItemSchema.parse({ uid: "testshield", kind: "famous", name: "Shield", slot: "shield", baseId: "shield", craftsmanship: "dwarven", qualities: [{ id: "superior-reinforced", active: true }] }));
     expect(rangerExempt(ranger, "leather")).toBe(false);
+    ranger.magicalItems[0] = { ...ranger.magicalItems[0], carried: true, equipped: false } as typeof ranger.magicalItems[number];
+    expect(rangerExempt(ranger, "leather")).toBe(false);
     expect(finalJourneyFatigue(journey, hero("ranger", ranger))).toBe(7);
   });
 

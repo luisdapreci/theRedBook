@@ -91,6 +91,26 @@ describe("gear changes after creation (p. 49, 79, 100)", () => {
 });
 
 describe("magical treasure (p. 158-169)", () => {
+  it("keeps carried famous gear's Load, Eye and curses without granting equipped benefits", () => {
+    const hero = make();
+    hero.gear.shield = null;
+    const before = deriveStats(content, hero);
+    hero.magicalItems.push(famous({ slot: "shield", baseId: "shield", craftsmanship: "dwarven", carried: true, equipped: false, qualities: [{ id: "superior-reinforced", active: true }], curse: { id: "shadow-taint", active: true } }));
+    expect(deriveStats(content, hero)).toMatchObject({ load: before.load + 4, shieldParry: 0, curseShadow: 2 });
+    expect(striderStartingEye(hero)).toBe(1);
+    const equipped = op(hero, { type: "updateMagicalItem", uid: "item000001", patch: { equipped: true } }).character;
+    expect(deriveStats(content, equipped).shieldParry).toBe(4);
+    const packed = op(equipped, { type: "updateMagicalItem", uid: "item000001", patch: { equipped: false } }).character;
+    expect(deriveStats(content, packed)).toMatchObject({ load: before.load + 4, shieldParry: 0, curseShadow: 2 });
+    const stored = op(packed, { type: "updateMagicalItem", uid: "item000001", patch: { carried: false } }).character;
+    expect(deriveStats(content, stored)).toMatchObject({ load: before.load, shieldParry: 0, curseShadow: 0 });
+    expect(striderStartingEye(stored)).toBe(0);
+    expect(fail(hero, { type: "updateMagicalItem", uid: "item000001", patch: { equipped: true, carried: false } })).toHaveProperty("error", "invalidItem");
+    const legacy = famous({ equipped: false });
+    hero.magicalItems = [legacy];
+    expect(deriveStats(content, hero).load).toBe(before.load);
+  });
+
   it("counts carried Treasure and Artefacts as Load", () => {
     const c = make();
     const before = deriveStats(content, c).load;

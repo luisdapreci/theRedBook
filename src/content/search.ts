@@ -1,5 +1,6 @@
 import type { CoreContent, LoreEntry, Tables } from "./schemas";
 import type { BookId } from "./books";
+import { fellAbilitySupport, type MechanicSupport } from "@/rules/fell-abilities";
 
 export const ENTRY_KINDS = ["culture", "calling", "virtue", "reward", "feature", "patron", "adversary", "gear", "item", "table", "lore"] as const;
 export type EntryKind = (typeof ENTRY_KINDS)[number];
@@ -13,6 +14,7 @@ export type CompendiumEntry = {
   detail?: string;
   source: { book: BookId; page: number; document?: string };
   relatedSources?: CompendiumEntry["source"][];
+  mechanics?: { name: string; support: MechanicSupport }[];
 };
 
 type Named = { id: string; name: string; text?: string; source: { book: BookId; page: number } };
@@ -38,12 +40,12 @@ export function compendiumEntries(content: CoreContent, tables: Tables, lore: Lo
     ...content.distinctiveFeatures.map((f) => entry("feature", f)),
     ...content.patrons.map((p) => entry("patron", p, `${p.text} ${p.agenda}`)),
     ...content.adversaries.map((a) =>
-      entry("adversary", a, [
+      ({ ...entry("adversary", a, [
         `Attribute Level ${a.attributeLevel}; Endurance ${a.endurance}; Might ${a.might}; ${a.hateType} ${a.hate}; Parry ${a.parry}; Armour ${a.armour}d`,
         a.features.join(", "),
         ...a.attacks.map((attack) => `${attack.name} ${attack.rating} (${attack.damage}/${attack.injury}${attack.special.length ? `; ${attack.special.join(", ")}` : ""})`),
         ...a.abilities.map((ability) => `${ability.name}: ${ability.text}`),
-      ].join(". "), a.family),
+      ].join(". "), a.family), mechanics: a.abilities.map((ability) => ({ name: ability.name, support: fellAbilitySupport(ability) })) }),
     ),
     ...content.weapons.map((weapon) => entry("gear", { ...weapon, id: `weapon-${weapon.id}` }, `Damage ${weapon.damage}; Injury ${weapon.injury ?? "none"}${weapon.injury2h ? ` / ${weapon.injury2h} two-handed` : ""}; Load ${weapon.load}; ${weapon.proficiency}; ${weapon.grip}${weapon.thrown ? "; throwable" : ""}${weapon.ranged ? "; ranged" : ""}`, "weapon")),
     ...content.armour.map((armour) => entry("gear", { ...armour, id: `armour-${armour.id}` }, `Protection ${armour.protection}d; Load ${armour.load}; ${armour.type}${armour.minStandard ? `; ${armour.minStandard}` : ""}`, "armour")),

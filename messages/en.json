@@ -1,4 +1,8 @@
 {
+  "mechanics": {
+    "levels": { "calculated": "Calculated", "assisted": "Assisted", "reference": "Reference only" },
+    "help": { "calculated": "Applied by the combat rules using the recorded state.", "assisted": "A control applies part or all of the effect; check the text for triggers, limits and manual consequences.", "reference": "No dedicated automation. Resolve this ability manually from its description." }
+  },
   "app": {
     "name": "The One Ring Red Book Companion",
     "subtitle": "Red Book Companion",
@@ -628,6 +632,9 @@
       "escapeSuccess": "Success: leave the battlefield without dealing damage.",
       "escapeFailure": "The escape fails; you remain engaged.",
       "attackWith": "Attack: {weapon}",
+      "mode": "Attack mode",
+      "thrownStone": "Thrown stone",
+      "modes": { "melee": "Melee", "ranged": "Ranged", "thrown": "Thrown" },
       "injuryTn": "Injury TN",
       "protection": "PROTECTION ({dice}d)",
       "help": "Attack TN is your STRENGTH TN plus the target's Parry. On a Piercing Blow against you, roll PROTECTION against the weapon's Injury."

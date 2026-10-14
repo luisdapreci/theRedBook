@@ -1,8 +1,8 @@
 import type { CoreContent } from "@/content/schemas";
 import { COMBAT_PROFICIENCIES, skillAttribute, type SkillId } from "./constants";
-import { deriveStats, resolveArmour, resolveWeapon, type Character, type Derived } from "./character";
+import { deriveStats, resolveArmour, resolveAttackWeapon, resolveWeapon, type AttackMode, type Character, type Derived } from "./character";
 import { EYE, GANDALF, type RollOptions, type RollResult } from "./dice";
-import { activeCurses, hasCurse, itemsInUse, type Artefact, type MagicalItem } from "./treasure";
+import { activeCurses, carriedFamous, hasCurse, itemsInUse, type Artefact, type MagicalItem } from "./treasure";
 
 export type ShadowSource = "dread" | "greed" | "sorcery" | "misdeed";
 
@@ -16,6 +16,7 @@ export type RollRequest =
       kind: "attack";
       /** Ordinary weapon id or `famous:<uid>`. */
       weaponId: string;
+      mode?: AttackMode;
       parry: number;
       twoHanded?: boolean;
       targetMight?: number;
@@ -108,7 +109,7 @@ const has = (c: Character, virtueId: string) => c.virtues.some((v) => v.id === v
 
 /** A Great Bow among the weapons carried, ordinary or famous. */
 const carriesGreatBow = (content: CoreContent, c: Character) =>
-  [...c.gear.weapons, ...c.magicalItems.flatMap((i) => (i.kind === "famous" && i.equipped && i.slot === "weapon" ? [`famous:${i.uid}`] : []))].some(
+  [...c.gear.weapons, ...carriedFamous(c, "weapon").map((item) => `famous:${item.uid}`)].some(
     (ref) => resolveWeapon(content, c, ref)?.def.id === "great-bow",
   );
 
@@ -231,7 +232,7 @@ function base(content: CoreContent, c: Character, d: Derived, req: RollRequest, 
       return o;
     }
     case "attack": {
-      const resolved = resolveWeapon(content, c, req.weaponId);
+      const resolved = resolveAttackWeapon(content, c, req.weaponId, req.mode);
       const weapon = resolved?.def;
       const o: RollOptions = { rating: 0, tn: d.tn.strength + req.parry };
       notes.push({ code: "attackTn", params: { strength: d.tn.strength, parry: req.parry } });
@@ -439,7 +440,7 @@ export function buildRoll(content: CoreContent, c: Character, req: RollRequest, 
     notes.push({ code: "penalty.illOmen" });
   }
 
-  const straightFlight = req.kind === "attack" && resolveWeapon(content, c, req.weaponId)?.enchanted.includes("straight-flight");
+  const straightFlight = req.kind === "attack" && resolveAttackWeapon(content, c, req.weaponId, req.mode)?.enchanted.includes("straight-flight");
   if (straightFlight && (choices.situation ?? 0) < 0) notes.push({ code: "magical.straightFlight" });
   const removeComplication = req.kind === "attack" && req.battle === "remove";
   if (choices.situation && !((straightFlight || removeComplication) && choices.situation < 0)) {
@@ -533,8 +534,8 @@ export type AttackOutcome = {
 };
 
 // p. 98-99, Rewards p. 79 and Enchanted Rewards p. 165-167.
-export function analyzeAttack(content: CoreContent, c: Character, weaponId: string, twoHanded: boolean, r: RollResult, bane = false): AttackOutcome {
-  const resolved = resolveWeapon(content, c, weaponId);
+export function analyzeAttack(content: CoreContent, c: Character, weaponId: string, twoHanded: boolean, r: RollResult, bane = false, mode?: AttackMode): AttackOutcome {
+  const resolved = resolveAttackWeapon(content, c, weaponId, mode);
   const weapon = resolved?.def;
   const rewards = resolved?.rewards ?? [];
   const enchanted = resolved?.enchanted ?? [];
@@ -551,8 +552,9 @@ export function analyzeAttack(content: CoreContent, c: Character, weaponId: stri
 
   const baseInjury = weapon ? (twoHanded && weapon.injury2h ? weapon.injury2h : weapon.injury) : null;
   // Brother to Bears (Peoples of Wilderland p. 4): unarmed attacks pierce on a Gandalf rune, Injury 12.
-  const bear = weapon?.id === "unarmed" && has(c, "brother-to-bears");
-  const injury = bear ? 12 + injuryBonus : baseInjury === null ? null : baseInjury + injuryBonus;
+  const bear = weapon?.id === "unarmed" && !weapon.ranged && has(c, "brother-to-bears");
+  const stone = weapon?.id === "unarmed" && weapon.ranged && has(c, "sure-at-the-mark");
+  const injury = bear || stone ? 12 + injuryBonus : baseInjury === null ? null : baseInjury + injuryBonus;
   const damage = (weapon?.damage ?? 1) + damageBonus;
   const proficiency = weapon?.proficiency;
   // Errata (p. 100): a Dagger can trigger Pierce as if it was a Sword.
@@ -561,7 +563,7 @@ export function analyzeAttack(content: CoreContent, c: Character, weaponId: stri
   const isTwoHanded = weapon?.grip === "two-handed" || (weapon?.grip === "versatile" && twoHanded);
   const hit = Boolean(r.passed);
   const piercingBlow =
-    hit && r.featKept !== EYE && (bear ? r.featKept === GANDALF : !weapon?.noPiercingBlow && (r.featKept === GANDALF || r.featValue >= piercingAt));
+    hit && r.featKept !== EYE && (bear || stone ? r.featKept === GANDALF : !weapon?.noPiercingBlow && (r.featKept === GANDALF || r.featValue >= piercingAt));
   return {
     hit,
     damage,
@@ -571,7 +573,7 @@ export function analyzeAttack(content: CoreContent, c: Character, weaponId: stri
     pierceStep,
     // Great Strength (Peoples of Wilderland p. 4): +2 STRENGTH on a Heavy Blow.
     heavyBlow: c.attributes.strength + (isTwoHanded ? 1 : 0) + dour + (has(c, "great-strength") ? 2 : 0),
-    fendOff: proficiency === "spears" ? 3 : proficiency === "swords" ? 2 : weapon?.ranged ? 0 : 1,
+    fendOff: weapon?.ranged ? 0 : proficiency === "spears" ? 3 : proficiency === "swords" ? 2 : 1,
     enchanted,
   };
 }

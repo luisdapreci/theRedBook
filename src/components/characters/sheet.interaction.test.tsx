@@ -13,6 +13,7 @@ import { encounterSchema, newFoe } from "@/rules/combat";
 import { PregenPicker } from "./creation-wizard";
 import { getPregens, instantiatePregen } from "@/content/pregens";
 import { createPregenCharacter } from "@/app/characters/actions";
+import { famousItemSchema } from "@/rules/treasure";
 
 const content = getCoreContent();
 let stored: Character;
@@ -67,6 +68,27 @@ function setup(patch: (c: Character) => void = () => {}) {
 }
 
 describe("character sheet interactions", () => {
+  it("keeps unequipped famous gear carried until it is explicitly put away", async () => {
+    setup((hero) => { hero.magicalItems = [famousItemSchema.parse({ uid: "carryblade", kind: "famous", name: "Carried Blade", slot: "weapon", baseId: "sword", craftsmanship: "dwarven", qualities: [{ id: "superior-grievous", active: true }] })]; });
+    fireEvent.click(screen.getByRole("checkbox", { name: "Wielded or worn" }));
+    await waitFor(() => expect(stored.magicalItems[0]).toMatchObject({ carried: true, equipped: false }));
+    const carried = screen.getByRole("checkbox", { name: /^Carried$/ }) as HTMLInputElement;
+    await waitFor(() => expect(carried.disabled).toBe(false));
+    fireEvent.click(carried);
+    await waitFor(() => expect(stored.magicalItems[0]).toMatchObject({ carried: false, equipped: false }));
+    expect((screen.getByRole("checkbox", { name: "Wielded or worn" }) as HTMLInputElement).disabled).toBe(true);
+  });
+
+  it("switches a spear to thrown mode and clears two-handed use in the roll preview", () => {
+    setup((hero) => { hero.gear.weapons = ["spear"]; hero.state.stance = "skirmish"; hero.striderMode = true; });
+    const twoHanded = screen.getByRole("checkbox", { name: "Two-handed" });
+    fireEvent.click(twoHanded);
+    fireEvent.change(screen.getByRole("combobox", { name: "Attack mode" }), { target: { value: "thrown" } });
+    expect(screen.queryByRole("checkbox", { name: "Two-handed" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Attack" }));
+    expect(screen.getByRole("dialog").getAttribute("aria-label")).toContain("Thrown");
+  });
+
   it.each(getPregens().map((template) => template.id))("renders the imported character sheet for %s", (id) => {
     stored = instantiatePregen(id)!;
     render(<NextIntlClientProvider locale="en" messages={en} timeZone="UTC" onError={(error) => { throw error; }}>

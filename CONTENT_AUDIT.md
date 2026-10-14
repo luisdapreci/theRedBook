@@ -20,7 +20,7 @@ The first repair batch changes gameplay code and promotes all nine original expe
 | F01 | Dwimmerlaik damage immunity, magical/fire exceptions, toughness, and Wound cancellation execute. Bane-of-Undead Wounds cannot be cancelled. The combat batch adds Deadly Voice's conditional Miserable consequences. Activation limits and Black Shadow terminal-state concerns remain open. |
 | F02 | Pierce, Heavy Blow, Fend Off, and Shield Thrust now share an enforced icon budget in live attacks. Fend Off and Shield Thrust have round-scoped effects. Unearned Piercing Blows cannot be selected. |
 | F11 | Rune-scored Helm, Biting Dart, Gleam of Terror, Foe-slaying, and Straight Flight have executable handling. The task/ability batch adds scoped Cleaving, Flame of Hope, Hammering, Hollow Steel, and Luminescence support; limitations are documented below. |
-| F12 | Throwable spears may now carry ranged Enchanted Rewards. Thrown attack mode, carried/equipped distinctions, mount/gear edge cases, and the stone attack remain open. |
+| F12 | The eighth batch adds melee/thrown attack modes, mode-dependent qualities, the Sure at the Mark stone attack, and separate carried/equipped states for famous gear. Ammunition, physical retrieval, and broader inventory handling remain manual. |
 | F17 | Expansion tables, lifepaths, numeric adversary/gear information, and lore metadata now reach the compendium index. Solo oracles, general procedure entries, richer detail views, and PDF navigation remain open. |
 | F08 | Partially addressed by the transaction-safety batch below; other mutation paths remain open. |
 | F14-F16 | Addressed in the fifth batch below: stored terrain, explicit mounts, Hobbit Walks, role-free Strider journeys, solo campaign Fellowship, and independent base TN. Remaining boundaries are explicit. |
@@ -151,6 +151,23 @@ Validation: 435 tests pass; TypeScript, ESLint, production build and public-bund
 Remaining boundaries: F18 is not fully closed. The revised Hobbit Tales sheets add Callings and other details and are not substituted for the original Starter Set templates. Portraits and full backstories are not reproduced. The magic ring's narrative effect, Búrzgul's special poison trigger, Ash's Savage Assault/fire variant, the Wight-king's darkness, and Elwen's Unliving/fog effects are not claimed fully automated by these imports. Core gear/errata calculations remain authoritative where older printed weapon totals omit a modifier. Unknown-response retries of new-character creation can create another copy, as with ordinary creation. Fillable-PDF import/export and exhaustive source equivalence remain separate work.
 
 No new migration is required. This batch is uncommitted and unpushed. The authenticated creation action is tested with mocked persistence; live signed-in browser creation has not been verified.
+
+### Equipment and Support
+
+The eighth batch addresses equipment-use boundaries in F12 and adds explicit support labels for Fell Abilities:
+
+- A shared attack resolver distinguishes melee, ranged, and thrown use. Throwable spears use ranged stance rules, relevant Virtues, and ranged Enchanted Rewards when thrown; close-combat qualities are excluded from that attack. Thrown use does not gain two-handed Injury/Heavy Blow or Fend Off, and server commits reject incompatible modes. The mode is included in the committed intent and replayed transaction.
+- The combat panel offers a mode selector for throwable weapons and clears two-handed use when switching. Roll previews, Special Damage choices, server dice verification, and hit effects use the same mode. Rearward melee attacks are rejected; thrown spears can use ranged openings and Skirmish escape where otherwise eligible.
+- Selecting thrown use for Unarmed represents a thrown stone. Sure at the Mark makes the ranged roll Favoured and permits a Piercing Blow on the rune at Injury 12. Ordinary punches and stones without that Virtue retain the core no-Piercing rule. The separately imported Starter Set rock profile remains edition-specific.
+- Famous items have a separate optional carried flag. Carried but unequipped items contribute Load, starting Eye, and active curses without granting worn armour/shield benefits or becoming available attack weapons. Stored items do not contribute those values. Unequipping keeps an item carried; clearing Carried also clears Equipped. The UI exposes both controls.
+- Legacy famous items without a carried field retain the old interpretation: equipped means carried, unequipped means stored. New discoveries and heirlooms can remain carried even when their armour/shield slot is occupied. A carried famous shield prevents Endurance of the Ranger's Fatigue exemption even when not wielded; worn-helm checks remain separate.
+- Every imported Fell Ability receives a conservative support label in the combat tracker and compendium: Calculated, Assisted, or Reference only, with EN/ES tooltips. Calculated is reserved for explicit passive rule paths. Controls, conditional effects and partially represented consequences are Assisted. Unknown abilities and unimplemented named variants default to Reference only, never automatic support.
+
+Validation: 443 tests pass. TypeScript, ESLint and production build pass; the public-bundle check scanned 1,218 phrases from 57 content files against 30 public files with zero leaks. Focused tests cover mode-dependent qualities, stone Piercing, two-handed reset, carried/equipped UI state, Load/curses/Eye, legacy items, Ranger shields, source-specific support labels, and PostgreSQL-backed thrown-spear effects and replay.
+
+Remaining boundaries: this does not track ammunition or automatically remove/recover a thrown weapon; the table must handle physical availability and retrieval. Ordinary war gear still uses its existing inventory/worn fields rather than a new universal inventory model. Passive narrative details such as sheathed-glow visibility remain adjudicated. The support taxonomy currently covers Fell Abilities, not every Virtue, Reward, undertaking, or adventure trigger, and a label is not certification of an entire source. Supporter Hope accounting, broader named-ability automation, phase allowances and heir succession remain separate work.
+
+No new database migration is required. Reload clients after rollout so they send attack modes and understand the new inventory flag. This batch has not been committed or pushed. Live signed-in multi-client workflows remain unverified by the isolated PostgreSQL and UI tests.
 
 ## Findings
 
