@@ -44,6 +44,26 @@ describe("roll odds", () => {
 });
 
 describe("generators", () => {
+  it("uses the actual Eye/Gandalf endpoints for all six Nameless Thing tables", () => {
+    const table = getTables().namelessThing;
+    expect([featEntry(table.names, EYE), featEntry(table.names, GANDALF)]).toEqual(["The Bane", "The Flame"]);
+    expect([featEntry(table.shapes, EYE), featEntry(table.shapes, GANDALF)]).toEqual(["Bat-like", "Troll-like"]);
+    expect([featEntry(table.before, EYE), featEntry(table.before, GANDALF)]).toEqual(["notice a deadly silence", "feel a terrible cold"]);
+    expect([featEntry(table.first, EYE), featEntry(table.first, GANDALF)]).toEqual(["a great shadow, with a dark form in its midst", "a beautiful creature, a phantom of the mind"]);
+    expect([featEntry(table.abilities, EYE), featEntry(table.abilities, GANDALF)]).toEqual(["Thing of Terror", "Fear of Fire"]);
+    for (const [face, level, armour, endurance, might, proficiency, abilities] of [[EYE, 12, 5, 120, 3, 4, 5], [GANDALF, 6, 2, 60, 2, 2, 2]] as const) {
+      const random = lcg(123);
+      let first = true;
+      const thing = generateNamelessThing(table, () => {
+        if (first) { first = false; return (face - 0.5) / 12; }
+        return random();
+      });
+      expect(thing.stats).toEqual({ level, armour, endurance, might, proficiency, abilities });
+      expect(thing.attacks.every((attack) => attack.rating === proficiency)).toBe(true);
+      expect(thing.abilities).toHaveLength(abilities + 2);
+    }
+  });
+
   it("reads Feat-die tables: rune, 1-10, Eye", () => {
     const chetwood = getTables().encounters.find((x) => x.id === "chetwood")!;
     expect(featEntry(chetwood, GANDALF).name).toBe("Fitch Talltree");

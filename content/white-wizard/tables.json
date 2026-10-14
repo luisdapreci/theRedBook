@@ -78,7 +78,7 @@
         { "roll": "4", "name": "Miserable Weather", "text": "Rain, cold and sameness: each hero gains 1 Fatigue." },
         { "roll": "5", "name": "Leaking Timbers", "text": "A CRAFT roll fixes the leak, or the boat must be abandoned before the end." },
         { "roll": "6", "name": "Herdsmen Watering Their Flocks", "text": "Rohirrim herdsmen hail the boat: RIDDLE to allay suspicion, or Eye Awareness +1." },
-        { "roll": "7", "name": "A Body in the Water", "text": "A corpse floats by; a Success die tells whether it was too rotten to tell, a Dunlending, a Rohan peasant or a Rider." },
+        { "roll": "7", "name": "A Body in the Water", "text": "A corpse floats past. Roll a Success die: 1, too decomposed to identify; 2–3, a Dunlending raider; 4–5, a Rohirrim peasant; 6, a Rider of Rohan." },
         { "roll": "8", "name": "Fair Weather", "text": "Sun and fair winds; the urgency of the mission fades." },
         { "roll": "9", "name": "Traders on the River", "text": "A merchant boat: each hero may buy 1 useful item with coin to spare." },
         { "roll": "10", "name": "Spears in the Sun", "text": "A distant company of young Riders of Rohan, a sign of hope for the Age of Men." },
@@ -94,7 +94,7 @@
         { "roll": "3", "name": "Changing Terrain", "text": "Streams choke overnight; backtracking costs each hero 1 Fatigue." },
         { "roll": "4", "name": "Tormented by Insects", "text": "Unless driven off, all tasks lose (1d)." },
         { "roll": "5", "name": "Giant Leeches", "text": "Each hero rolls AWARENESS or suffers a moderate Endurance loss from poison." },
-        { "roll": "6", "name": "Marshlights", "text": "Will-o'-wisps said (LORE) to lead to buried treasure." },
+        { "roll": "6", "name": "Marshlights", "text": "Will-o'-wisps dance above the marsh. Anyone with at least one rank in Lore remembers stories that they lead to buried treasure; no Lore roll is required." },
         { "roll": "7", "name": "Unearthly Ruin", "text": "A half-sunk structure of Gondor, of exiled Dwarves, or something older." },
         { "roll": "8", "name": "A Strange Tree", "text": "A dead tree like a crouching woman reaching for the river." },
         { "roll": "9", "name": "Friendly Folk", "text": "Marsh-folk who give shelter and aid with ENHEARTEN or PERSUADE." },
@@ -109,7 +109,7 @@
         { "roll": "2", "name": "Guided by Sinister Purpose", "text": "Foes find the Company's trail: STEALTH rolls are Ill-favoured in Ithilien." },
         { "roll": "3", "name": "The Malice of the Enemy", "text": "A place of horror and a malign presence: each hero gains 2 Shadow (Dread)." },
         { "roll": "4", "name": "Patrol from Minas Ithil", "text": "Orcs of the swollen moon search the forest for intruders." },
-        { "roll": "5", "name": "Strife Among Friends", "text": "Each hero gains 2 Shadow (Sorcery), loses the benefits of their Fellowship Focus for the adventure, or blames Saruman (his Shadow +1)." },
+        { "roll": "5", "name": "Strife Among Friends", "text": "Each hero chooses one: gain 2 Shadow (Sorcery); lose Fellowship Focus benefits, but not its costs, for the rest of this adventure; or blame Saruman, raising his Shadow by 1." },
         { "roll": "6", "name": "The Probing Eye", "text": "Each hero gains 1 Shadow (Dread); Hunt Threshold −1 in Ithilien and the Morgul Vale." }
       ]
     },

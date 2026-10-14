@@ -20,7 +20,7 @@ export function instantiatePregen(id: string) {
   if (!template) return null;
   const character = characterSchema.parse({ ...template, schemaVersion: CHARACTER_SCHEMA_VERSION, skillPoints: 0, adventurePoints: 0, striderMode: false,
     state: { endurance: 0, hope: 0, shadow: 0, shadowScars: 0, fatigue: 0, wounded: false },
-    notes: `${template.document}, sheet ${template.source.page}.`,
+    notes: [`${template.document}, sheet ${template.source.page}.`, template.notes].filter(Boolean).join("\n"),
   });
   const derived = deriveStats(getCoreContent(), character);
   character.state.endurance = derived.maxEndurance;

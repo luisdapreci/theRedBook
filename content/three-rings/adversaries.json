@@ -50,7 +50,7 @@
     ],
     "abilities": [
       { "id": "disappear", "name": "Disappear", "text": "Spend 1 Hate to turn invisible until she attacks: AWARENESS, SCAN and attack rolls against her lose (2d), her attacks gain (2d) against heroes who cannot see her. A Magical success on AWARENESS or SCAN reveals her for the rest of the fight." },
-      { "id": "dreadful-spells-deception", "name": "Dreadful Spells: Spells of Deception", "value": 3, "text": "Spend 1 Hate to make one Player-hero gain 3 Shadow points (Sorcery). Those who fail or are Miserable must spend their next main action attacking an ally, against their own STRENGTH TN plus the ally's shield; icons must go to Heavy Blows or a Pierce." },
+      { "id": "dreadful-spells-deception", "name": "Dreadful Spells: Spells of Deception", "value": 3, "text": "Spend 1 Hate to give one Player-hero 3 Shadow points (Sorcery). A target who fails the Shadow test or is Miserable must use their next main action to attack an ally within range, against their own STRENGTH TN modified only by the ally's shield. On success, spend Success icons on Heavy Blow, or on Pierce only if the weapon permits it and it would produce a Piercing Blow." },
       { "id": "snake-like-speed", "name": "Snake-like Speed", "text": "When targeted by an attack, spend 1 Hate to make the attack roll Ill-favoured." },
       { "id": "shapeshift", "name": "Shapeshift", "text": "Takes the shape of any four-legged beast, or any known person or animal (INSIGHT to tell the copy), always with a touch of red." },
       { "id": "spirit", "name": "Spirit", "text": "Spend 1 Hate to cancel a Wound. Zero Endurance causes a Piercing Blow instead, then Endurance is set back to half its maximum. Useless against any magical weapon." },
@@ -162,7 +162,7 @@
       { "name": "Tail", "rating": 2, "damage": 10, "injury": 12, "special": ["knockback"] }
     ],
     "abilities": [
-      { "id": "breath-of-smoke", "name": "Breath of Smoke", "value": "moderate", "text": "Spend 1 Resolve: a moderate Endurance loss from fire for all Player-heroes in close combat stances; those failing a VALOUR roll can only choose the Defensive stance next round." },
+      { "id": "breath-of-smoke", "name": "Breath of Smoke", "value": "moderate", "text": "Spend 1 Resolve to inflict a moderate Endurance loss from fire on all Player-heroes in close combat stances. Each target makes a VALOUR roll; those who fail may choose only Defensive if they use a close combat stance next round." },
       { "id": "hideous-toughness", "name": "Hideous Toughness", "text": "When an attack would take it to zero Endurance, it causes a Piercing Blow instead; if still alive, its Endurance is set back to half its maximum." },
       { "id": "horrible-strength", "name": "Horrible Strength", "text": "If it scores a Piercing Blow, spend 1 Resolve to make the target's Protection roll Ill-favoured." },
       { "id": "strike-fear", "name": "Strike Fear", "value": 3, "text": "Spend 1 Resolve to make all Player-heroes in sight gain 3 Shadow points (Dread). Those who fail their Shadow test are daunted and cannot spend Hope for the rest of the fight." },

@@ -115,6 +115,18 @@ describe("F20 provenance integrity", () => {
     expect(dagger.sources[0].errata).toEqual([{ book: "errata", documentId: "errata-and-faq", page: 1, pageKind: "pdf", pdfPage: 1 }]);
     const nameless = records.find((record) => record.file === "core/tables.json" && record.pointer === "/namelessThing")!;
     expect(nameless.sources[0].errata?.map((source) => source.pdfPage)).toEqual([3, 4]);
+    const drummer = records.find((record) => record.file === "moria/adversaries.json" && record.value.id === "orc-drummer")!;
+    expect(drummer.sources[0].errata?.[0]).toMatchObject({ documentId: "errata-and-faq", pdfPage: 3 });
+  });
+
+  it("records the approved Core-template adaptation without claiming printed Starter fidelity", () => {
+    for (const id of ["starter-balin", "starter-bilbo"]) {
+      const review = reviews.find((review) => review.file === "starter-set/pregens.json" && review.id === id)!;
+      expect(review.status).toBe("adjudicated");
+      expect(review.ruling).toMatchObject({ approvedBy: "user", fields: [expect.objectContaining({ path: "/virtues" })] });
+      expect(review.recordDependencies).toHaveLength(3);
+      expect(review.recordDependencies?.every((dependency) => dependency.file === "core/virtues.json")).toBe(true);
+    }
   });
 
   it("records existing revision precedence without loading duplicate legacy rules", () => {

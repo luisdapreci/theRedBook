@@ -154,13 +154,16 @@ describe("character sheet interactions", () => {
   it.each(["en", "es"] as const)("keeps a failed pregen selection available for retry (%s)", async (locale) => {
     vi.mocked(createPregenCharacter).mockClear();
     render(<NextIntlClientProvider locale={locale} messages={locale === "en" ? en : es} timeZone="UTC" onError={(error) => { throw error; }}>
-      <PregenPicker templates={getPregens().map((template) => ({ id: template.id, name: template.name, document: template.document, page: template.source.page, tnBase: template.tnBase ?? 20 }))} />
+      <PregenPicker templates={getPregens().map((template) => ({ id: template.id, name: template.name, document: template.document, page: template.source.page, tnBase: template.tnBase ?? 20, notes: template.notes }))} />
     </NextIntlClientProvider>);
     const select = screen.getByRole("combobox", { name: locale === "en" ? "Hero template" : "Plantilla de héroe" }) as HTMLSelectElement;
     const button = screen.getByRole("button", { name: locale === "en" ? "Create hero" : "Crear héroe" }) as HTMLButtonElement;
     expect(button.disabled).toBe(true);
     expect(select.options).toHaveLength(15);
+    fireEvent.change(select, { target: { value: "starter-balin" } });
+    expect(screen.getByText(getPregens().find((template) => template.id === "starter-balin")!.notes)).toBeTruthy();
     fireEvent.change(select, { target: { value: "starter-drogo" } });
+    expect(screen.queryByText(/current Core versions/)).toBeNull();
     fireEvent.click(button);
     await screen.findByRole("alert");
     expect(createPregenCharacter).toHaveBeenCalledWith("starter-drogo");

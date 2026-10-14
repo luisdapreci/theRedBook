@@ -5,8 +5,9 @@ import { tableFaces, tableRow } from "@/rules/tools";
 import { getMaps, mapSchema } from "./maps";
 import { getPregens, instantiatePregen } from "./pregens";
 import { deriveStats } from "@/rules/character";
-import { analyzeAttack } from "@/rules/rolls";
-import { rollTest } from "@/rules/dice";
+import { analyzeAttack, buildRoll } from "@/rules/rolls";
+import { EYE, GANDALF, rollTest } from "@/rules/dice";
+import { encounterSchema, foeAttackRoll, newFoe } from "@/rules/combat";
 import { EVENT_FATIGUE, eventRole, journeyEvent, marchDistance, roleSkill } from "@/rules/activities";
 import { guideCitationSchema, guideSchema, guidesSchema, loreEntrySchema } from "./schemas";
 
@@ -135,6 +136,61 @@ describe("F20 unresolved follow-up", () => {
   });
 });
 
+describe("F20 source discrepancy corrections", () => {
+  const lore = (id: string) => getLore().find((entry) => entry.id === id)!.summary;
+  const table = (id: string) => getTables().rolls.find((entry) => entry.id === id)!;
+  const ability = (id: string, name: string) => content.adversaries.find((entry) => entry.id === id)!.abilities.find((entry) => entry.id === name)!.text;
+
+  it("preserves source alternatives, probabilities and reroll restrictions", () => {
+    const chetwood = getTables().encounters.find((entry) => entry.id === "chetwood")!;
+    for (const row of [chetwood.rows[4], chetwood.rows[5]]) expect(row.text).toContain("likely to attack");
+    expect(getTables().encounters.find((entry) => entry.id === "greenway-ruins")?.gandalf.text).toContain("keep shows no sign that anyone lived there");
+    expect(table("brandy-hall-talk").rows[7].text).toContain("doubts that paths can close");
+    expect(table("moria-orc-assault").rows[1].text).toContain("dead or otherwise makes no sense");
+    expect(table("moria-obscure-landmarks").rows[0].text).toContain("rerolling any further Eye or Gandalf");
+    expect(table("open-river-encounters").rows[7].text).toContain("1, too decomposed to identify; 2–3, a Dunlending raider; 4–5, a Rohirrim peasant; 6, a Rider of Rohan");
+    expect(table("wetwang-encounters").rows[6].text).toContain("at least one rank in Lore");
+    expect(table("wetwang-encounters").rows[6].text).toContain("no Lore roll is required");
+    expect(table("white-wizard-revelations-east").rows[4].text).toContain("chooses one");
+    expect(table("white-wizard-revelations-east").rows[4].text).toContain("but not its costs");
+  });
+
+  it("corrects lore claims and restores omitted costs, timing and eligibility", () => {
+    expect(lore("ancestor-jack-of-bree")).toContain("third without returning");
+    expect(lore("snavas-blades")).toContain("Both have the Curse of Weakness");
+    expect(lore("snavas-blades")).toContain("Morgul blade also has Shadow Taint");
+    expect(lore("snavas-blades")).toContain("following night");
+    expect(lore("snavas-blades")).toContain("always a Misdeed worth 4 Shadow");
+    expect(lore("doors-of-durin")).toContain("In 2965 the Sirannon is undammed");
+    expect(lore("ruins-tainted-draughts")).toContain("higher of STRENGTH and HEART");
+    expect(lore("ruins-tainted-draughts")).toContain("two consecutive Adventuring Phases");
+    expect(lore("npc-arcinyas")).toContain("believes Saruman could make a ring");
+    expect(lore("npc-frecana")).toContain("captures the most territory");
+    expect(lore("staying-in-an-elf-land")).toContain("ruler considers urgent");
+    expect(lore("staying-in-an-elf-land")).toContain("Company mission in a time of great peril");
+    expect(lore("mirror-of-galadriel")).toContain("chosen before making the roll");
+    expect(lore("mirror-of-galadriel")).toContain("during that phase");
+    expect(lore("elf-lords-solo")).toContain("halved rounding up");
+    expect(lore("elf-lords-solo")).toContain("Wound-severity Endurance loss is not halved");
+    expect(lore("command-of-a-host")).toContain("overwhelming odds");
+    expect(lore("command-of-a-host")).not.toContain("whenever outnumbered");
+  });
+
+  it("makes conditional abilities precise without claiming their ancillary effects are automated", () => {
+    expect(content.virtues.find((entry) => entry.id === "bree-pony")?.text).toContain("choose whether it waits for your return or makes its way back to Bree");
+    expect(content.cultures.find((entry) => entry.id === "woodmen")?.adventuringAge).toContain("beyond");
+    expect(content.virtues.find((entry) => entry.id === "elf-lights")?.text).toContain("Mortals and humanoid creatures");
+    expect(ability("ghost-bird", "wooden-stilts")).toContain("on its own turn");
+    expect(ability("cauthlin", "dreadful-spells-deception")).toContain("only if the weapon permits it and it would produce a Piercing Blow");
+    expect(ability("osklhug", "breath-of-smoke")).toContain("if they use a close combat stance");
+    expect(ability("zoril", "magolach")).toContain("special-damage option");
+    expect(ability("saruman-revealed", "voice-of-saruman")).toContain("non-enthralled hero");
+    expect(ability("saruman-revealed", "voice-of-saruman")).toContain("next main action");
+    expect(ability("saruman-revealed", "voice-of-saruman")).toContain("greater of the attacker's Strength TN and defender's Parry");
+    expect(ability("saruman-revealed", "voice-of-saruman")).toContain("ignore stance modifiers");
+  });
+});
+
 describe("core content", () => {
   it("matches the gear cards and screen's journey tables without duplicate rule variants", () => {
     const weapons = [["dagger", 2, 14, 0], ["cudgel", 3, 12, 0], ["short-sword", 3, 16, 1], ["sword", 4, 16, 2], ["long-sword", 5, 16, 3], ["short-spear", 3, 14, 2], ["spear", 4, 14, 3], ["great-spear", 5, 16, 4], ["axe", 5, 18, 2], ["club", 4, 14, 1], ["long-hafted-axe", 6, 18, 3], ["great-axe", 7, 20, 4], ["mattock", 7, 18, 3], ["bow", 3, 14, 2], ["great-bow", 4, 16, 4]] as const;
@@ -174,11 +230,37 @@ describe("core content", () => {
     expect(content.weapons.find((weapon) => weapon.id === "starter-thrown-rocks")).toMatchObject({ damage: 1, injury: 12, ranged: true, proficiency: "brawling" });
   });
 
-  it("includes the named core adversaries without replacing their ability variants", () => {
+  it("applies official errata and inheritance while retaining Elwen's distinct fog effect", () => {
     expect(content.adversaries.find((entry) => entry.id === "wight-king")).toMatchObject({ endurance: 45, might: 2, parry: 0, source: { book: "core", page: 195 } });
-    expect(content.adversaries.find((entry) => entry.id === "burzgul")).toMatchObject({ name: "Búrzgul", endurance: 22, abilities: expect.arrayContaining([expect.objectContaining({ id: "orc-poison-icons" })]) });
+    expect(content.adversaries.find((entry) => entry.id === "burzgul")).toMatchObject({ name: "Búrzgul", endurance: 22, abilities: expect.arrayContaining([expect.objectContaining({ id: "orc-poison" }), expect.objectContaining({ id: "hate-sunlight" })]) });
     expect(content.adversaries.find((entry) => entry.id === "ash")).toMatchObject({ endurance: 20, attacks: [expect.objectContaining({ name: "Fangs", rating: 3 }), expect.objectContaining({ name: "Claws", damage: 5 })] });
     expect(content.adversaries.find((entry) => entry.id === "elwen")).toMatchObject({ endurance: 24, abilities: expect.arrayContaining([expect.objectContaining({ id: "strike-fear-elwen", shadow: expect.objectContaining({ onFail: "" }) })]) });
+    for (const id of ["wight-king", "elwen"]) expect(content.adversaries.find((entry) => entry.id === id)?.abilities.map((ability) => ability.id)).toEqual(expect.arrayContaining(["deathless", "heartless", "thing-of-terror"]));
+    expect(content.adversaries.find((entry) => entry.id === "elwen")?.abilities.some((ability) => ability.id === "unliving")).toBe(false);
+    expect(content.adversaries.find((entry) => entry.id === "ash")?.abilities.map((ability) => ability.id)).toEqual(expect.arrayContaining(["fear-of-fire", "great-leap", "savage-assault"]));
+  });
+
+  it("restores Balin and Bilbo's missing virtues using the approved Core versions", () => {
+    const balin = instantiatePregen("starter-balin")!;
+    const bilbo = instantiatePregen("starter-bilbo")!;
+    expect(balin.virtues.map((virtue) => virtue.id)).toEqual(["dark-for-dark-business", "dour-handed", "durins-way"]);
+    expect(bilbo.virtues.map((virtue) => virtue.id)).toEqual(["brave-at-a-pinch", "mastery", "sure-at-the-mark"]);
+    for (const hero of [balin, bilbo]) expect(hero.notes).toContain("current Core versions");
+    expect(bilbo.favouredSkills).toHaveLength(5);
+    const hit = rollTest({ rating: 0, tn: 1 }, () => 0.99);
+    expect(analyzeAttack(content, balin, "axe", false, hit).heavyBlow).toBe(balin.attributes.strength + 1);
+    balin.gear.weapons.push("dagger");
+    expect(analyzeAttack(content, balin, "dagger", false, hit).pierceStep).toBe(2);
+    const orc = content.adversaries.find((entry) => entry.id === "orc-soldier")!;
+    const target = { characterId: "balin", character: balin, derived: deriveStats(content, balin), runeShield: false };
+    const normal = foeAttackRoll(orc, newFoe(orc, "testfoe"), orc.attacks[0], target, encounterSchema.parse({ round: 1 }));
+    const cramped = foeAttackRoll(orc, newFoe(orc, "testfoe"), orc.attacks[0], target, encounterSchema.parse({ round: 1, cramped: true }));
+    expect(cramped.options.tn).toBe(normal.options.tn! + 2);
+    expect(buildRoll(content, bilbo, { kind: "attack", weaponId: "starter-thrown-rocks", mode: "thrown", parry: 0 }).options.favoured).toBe(true);
+    for (const face of [10, EYE, GANDALF]) {
+      const result = rollTest({ rating: 0, tn: 1 }, () => (face - 0.5) / 12);
+      expect(analyzeAttack(content, bilbo, "starter-thrown-rocks", false, result, false, "thrown")).toMatchObject({ damage: 1, injury: 12, piercingBlow: face === GANDALF });
+    }
   });
 
   it("parses against the schemas", () => {

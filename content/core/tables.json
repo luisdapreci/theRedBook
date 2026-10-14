@@ -10,8 +10,8 @@
         { "name": "Mistaken for Orcs", "text": "A hidden Chetwood hunter shoots an arrow at the heroes, taking them for Orcs in the gloom of the forest." },
         { "name": "Abandoned Homestead", "text": "An abandoned cabin, ransacked by Goblins, with signs of a bloody struggle." },
         { "name": "Abandoned Homestead", "text": "An abandoned cabin, ransacked by Goblins, with signs of a bloody struggle." },
-        { "name": "Hunted by Wolves", "text": "A small wolf pack tracks the heroes. Without a successful HUNTING roll to throw them off, they attack in the coming hours." },
-        { "name": "Hunted by Wolves", "text": "A small wolf pack tracks the heroes. Without a successful HUNTING roll to throw them off, they attack in the coming hours." },
+        { "name": "Hunted by Wolves", "text": "A small wolf pack follows the heroes. A successful HUNTING roll throws it off; otherwise the wolves are likely to attack within hours." },
+        { "name": "Hunted by Wolves", "text": "A small wolf pack follows the heroes. A successful HUNTING roll throws it off; otherwise the wolves are likely to attack within hours." },
         { "name": "Sinkhole", "text": "A morass hidden under leaves traps the heroes: an ATHLETICS roll frees them; the struggle costs 3 Fatigue and a day of travel." },
         { "name": "Sinkhole", "text": "A morass hidden under leaves traps the heroes: an ATHLETICS roll frees them; the struggle costs 3 Fatigue and a day of travel." },
         { "name": "Goblin Scouts", "text": "Goblins from the Weather Hills scouting the Chetwood spot the heroes and try to ambush them." },
@@ -42,7 +42,7 @@
       "id": "greenway-ruins",
       "name": "Ruins along the Greenway",
       "source": { "book": "core", "page": 193, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 197 },
-      "gandalf": { "name": "Ancient Hospitality", "text": "A lordly old man in a small keep offers hospitality. With a COURTESY roll the heroes dream of Annúminas and wake with 1 less Shadow; keep and host are gone at dawn." },
+      "gandalf": { "name": "Ancient Hospitality", "text": "An old lord welcomes the Company into a small keep. A successful COURTESY roll leads to dreams of Annúminas and removes 1 Shadow at dawn. The host is gone in the morning, and the keep shows no sign that anyone lived there." },
       "rows": [
         { "name": "Abandoned Stable", "text": "A wild steed grazes by a ruined stable. HUNTING or ENHEARTEN calms it; three rolls with a Success icon within a week train it for riding." },
         { "name": "The Watch Ends", "text": "On a crescent-moon night, a lone soldier stands watch atop a battered tower. If relieved, he bows, goes downstairs and vanishes." },
@@ -61,30 +61,30 @@
   "namelessThing": {
     "source": { "book": "core", "page": 232, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 236, "errata": [{"book":"errata","documentId":"errata-and-faq","page":3,"pageKind":"pdf","pdfPage":3},{"book":"errata","documentId":"errata-and-faq","page":4,"pageKind":"pdf","pdfPage":4}] },
     "names": {
-      "gandalf": "The Bane",
+      "gandalf": "The Flame",
       "rows": ["The Scourge", "The Horror", "The Terror", "The Defiler", "The Devourer", "The Stalker", "The Hunter", "The Watcher", "The Crawler", "The Lurker"],
-      "eye": "The Flame"
+      "eye": "The Bane"
     },
     "where": ["in the Dark", "of the Abyss", "in the Deep", "of the Pit", "of Udûn", "in the Water"],
     "by": ["by Men", "by Elves", "by Dwarves", "by Orcs", "by the Wise", "in ancient lore"],
     "shapes": {
-      "gandalf": "Bat-like",
+      "gandalf": "Troll-like",
       "rows": ["Spider-like", "Fish-like", "Slug-like", "Worm-like", "Centipede-like", "Insect-like", "Crustacean-like", "Octopus-like", "Man-like", "Toad-like"],
-      "eye": "Troll-like"
+      "eye": "Bat-like"
     },
     "details": ["with remorseless eyes", "with great horns", "with luminous skin", "with a huge head", "with a swollen body", "yet greater"],
     "before": {
-      "gandalf": "notice a deadly silence",
+      "gandalf": "feel a terrible cold",
       "rows": ["hear a sinister hissing", "hear a low growl", "see the bones of its victims", "feel your skin crawl", "hear a deafening sound or scream", "notice its tracks", "hear a terrifying scream", "smell a hideous stench", "feel a violent gust of air", "hear a piping sound"],
-      "eye": "feel a terrible cold"
+      "eye": "notice a deadly silence"
     },
     "first": {
-      "gandalf": "a great shadow, with a dark form in its midst",
+      "gandalf": "a beautiful creature, a phantom of the mind",
       "rows": ["its great claws", "its eyes, glowing in the dark", "its flaccid, translucent body", "its gaping mouth, opening and closing as if gasping", "a large maw with fangs like human teeth", "swarms of vermin crawling before it", "a long, sinuous tentacle slithering towards you", "fangs so long it cannot close its mouth", "its wide, blind eyes", "many twisted horns of stained ivory"],
-      "eye": "a beautiful creature, a phantom of the mind"
+      "eye": "a great shadow, with a dark form in its midst"
     },
     "stats": {
-      "gandalf": { "level": 12, "armour": 5, "endurance": 120, "might": 3, "proficiency": 4, "abilities": 5 },
+      "gandalf": {"level": 6, "armour": 2, "endurance": 60, "might": 2, "proficiency": 2, "abilities": 2},
       "rows": [
         { "level": 11, "armour": 4, "endurance": 110, "might": 3, "proficiency": 3, "abilities": 4 },
         { "level": 11, "armour": 4, "endurance": 110, "might": 3, "proficiency": 3, "abilities": 4 },
@@ -97,7 +97,7 @@
         { "level": 7, "armour": 3, "endurance": 70, "might": 2, "proficiency": 3, "abilities": 2 },
         { "level": 7, "armour": 3, "endurance": 70, "might": 2, "proficiency": 3, "abilities": 2 }
       ],
-      "eye": { "level": 6, "armour": 2, "endurance": 60, "might": 2, "proficiency": 2, "abilities": 2 }
+      "eye": {"level": 12, "armour": 5, "endurance": 120, "might": 3, "proficiency": 4, "abilities": 5}
     },
     "attacks": [
       { "name": "Crush (hooves, paws)", "damage": 0, "injury": 12, "special": "Break Shield" },
@@ -108,9 +108,9 @@
       { "name": "Rend (fangs, claws)", "damage": -2, "injury": 16, "special": "Seize" }
     ],
     "abilities": {
-      "gandalf": "Thing of Terror",
+      "gandalf": "Fear of Fire",
       "rows": ["Deadly Wound", "Denizen of the Dark", "Great Leap", "Horrible Strength", "Poison", "Heartless", "Thick Hide", "Strike Fear", "Snake-like Speed", "Foul Reek"],
-      "eye": "Fear of Fire"
+      "eye": "Thing of Terror"
     },
     "always": ["Fear of Fire", "Hate Sunlight"]
   }

@@ -60,6 +60,8 @@ export const foeSchema = z.object({
   roundHate: z.number().int().min(0).max(99).optional(),
   wounds: z.number().int().min(0).max(9),
   uncancellableWounds: z.number().int().min(0).max(9).optional(),
+  /** Deathless cannot undo fatal Bane-of-Undead damage. */
+  deathlessBlocked: z.boolean().optional(),
   out: z.boolean().default(false),
   /** Character ids engaged in close combat with this foe. */
   engaged: z.array(z.string()).max(6).default([]),
@@ -271,6 +273,7 @@ export type FoeAttackOutcome = {
   pierceIcons: number | null;
   breakShield: boolean;
   seize: boolean;
+  fire?: AdversaryAttack["fire"];
 };
 
 /** p. 144: the Eye is the adversary's best result; Piercing Blow on 10 or the Eye. */
@@ -288,6 +291,7 @@ export function analyzeFoeAttack(adv: Adversary, attack: AdversaryAttack, r: Rol
     pierceIcons: needed !== null && needed <= r.icons ? needed : null,
     breakShield: attack.special.includes("break-shield"),
     seize: attack.special.includes("seize"),
+    fire: attack.fire,
   };
 }
 
@@ -315,6 +319,8 @@ export function damageFoe(
   }
   next.endurance = Math.max(0, next.endurance - damage);
   if (next.endurance === 0) {
+    if (context.undeadBane) next.deathlessBlocked = true;
+    else delete next.deathlessBlocked;
     next.out = true;
     events.push("foeDown");
     return { foe: next, events };
@@ -478,7 +484,7 @@ export function applyEncounterAction(content: CoreContent, input: Encounter, raw
         foe.spent = 0;
         foe.attacksUsed = 0;
         const adv = adversaryOf(foe);
-        // Craven (Orc Soldier): flees at zero Hate if unengaged.
+        // Legacy flee variants remain distinct from errata-corrected Craven.
         if (adv && !foe.out && foe.hate === 0 && foe.engaged.length === 0 && hasAbility(adv, "craven-flee")) {
           foe.out = true;
           events.push({ code: "foeFled", params: { name: foe.name } });
@@ -501,15 +507,17 @@ export function applyEncounterAction(content: CoreContent, input: Encounter, raw
     case "deathless": {
       const r = withFoe(action.uid, (adv, foe) => {
         const dwimmerlaik = hasAbility(adv, "dwimmerlaik");
-        if ((!hasAbility(adv, "deathless") && !dwimmerlaik) || foe.hate < 1) return { error: "notAllowed" };
-        if (dwimmerlaik && foe.wounds <= (foe.uncancellableWounds ?? 0)) return { error: "notAllowed" };
+        const deathless = hasAbility(adv, "deathless");
+        if ((!deathless && !dwimmerlaik) || foe.hate < 1) return { error: "notAllowed" };
+        const restoreEndurance = deathless && foe.endurance === 0;
+        if (restoreEndurance ? foe.deathlessBlocked : foe.wounds <= (foe.uncancellableWounds ?? 0)) return { error: "notAllowed" };
         if (foe.spent + 1 > adv.might) return { error: "hateLimit" };
-        // Cancel a Wound first, otherwise return to full Endurance (p. 154).
-        if (foe.wounds > 0) foe.wounds -= 1;
-        else foe.endurance = adv.endurance;
+        if (restoreEndurance) foe.endurance = adv.endurance;
+        else foe.wounds -= 1;
+        foe.roundHate ??= foe.hate;
         foe.hate -= 1;
         foe.spent += 1;
-        foe.out = foe.wounds >= adv.might;
+        foe.out = foe.endurance === 0 || foe.wounds >= adv.might;
         replace(foe);
         events.push({ code: "deathless", params: { name: foe.name } });
       });

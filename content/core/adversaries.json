@@ -6,12 +6,7 @@
       { "name": "Ancient Sword", "rating": 3, "damage": 5, "injury": 18, "special": ["pierce"] },
       { "name": "Icy Touch", "rating": 3, "damage": 6, "injury": 12, "special": ["break-shield"] }
     ],
-    "abilities": [
-      { "id": "darker-than-darkness", "name": "Darker than the Darkness", "text": "Spend 1 Hate to shroud the creature: close-combat heroes lose (2d) on their first attack against it; ranged attacks lose (2d) throughout the fight." },
-      { "id": "denizen-of-the-dark", "name": "Denizen of the Dark", "text": "Attack rolls are Favoured in darkness." },
-      { "id": "dreadful-spells", "name": "Dreadful Spells", "value": 3, "text": "Spend 1 Hate: one hero faces 3 Shadow (Sorcery). Failure or being Miserable causes unconsciousness; SONG can awaken the target, otherwise an hour must pass.", "shadow": { "points": 3, "source": "sorcery", "targets": "one", "onFail": "unconscious" } },
-      { "id": "hate-sunlight", "name": "Hate Sunlight", "text": "Lose 1 Hate at the beginning of each round in full sunlight." }
-    ],
+    "abilities": [{"id": "darker-than-darkness", "name": "Darker than the Darkness", "text": "Spend 1 Hate to shroud the creature: close-combat heroes lose (2d) on their first attack against it; ranged attacks lose (2d) throughout the fight."},{"id": "denizen-of-the-dark", "name": "Denizen of the Dark", "text": "Attack rolls are Favoured in darkness."},{"id": "dreadful-spells", "name": "Dreadful Spells", "value": 3, "text": "Spend 1 Hate: one hero faces 3 Shadow (Sorcery). Failure or being Miserable causes unconsciousness; SONG can awaken the target, otherwise an hour must pass.", "shadow": {"points": 3, "source": "sorcery", "targets": "one", "onFail": "unconscious"}},{"id": "hate-sunlight", "name": "Hate Sunlight", "text": "Lose 1 Hate at the beginning of each round in full sunlight."},{"id": "deathless", "name": "Deathless", "text": "Spend 1 Hate to cancel a Wound. When an attack would take the creature to zero Endurance, spend 1 Hate to bring it back to full Endurance instead. Ineffective against a magical weapon that is a Bane of the Undead."},{"id": "heartless", "name": "Heartless", "text": "Not affected by the Intimidate Foe combat task, unless a Magical success is obtained."},{"id": "thing-of-terror", "name": "Thing of Terror", "value": 3, "text": "At the start of the first round of the battle all Player-heroes in sight gain 3 Shadow points (Dread). Those who fail their Shadow test are daunted and cannot spend Hope for the rest of the fight."}],
     "source": { "book": "core", "page": 195, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 199, "errata": [{"book":"errata","documentId":"errata-and-faq","page":3,"pageKind":"pdf","pdfPage":3}] }
   },
   {
@@ -21,11 +16,7 @@
       { "name": "Scimitar", "rating": 3, "damage": 3, "injury": 16, "special": ["break-shield"] },
       { "name": "Spear", "rating": 2, "damage": 3, "injury": 14, "special": ["pierce"] }
     ],
-    "abilities": [
-      { "id": "orc-poison-icons", "name": "Orc-poison", "text": "An attack producing at least one Success icon poisons its target; a Wound is not required. Use the poison rules on core p. 134." },
-      { "id": "snake-like-speed", "name": "Snake-like Speed", "text": "Spend 1 Hate when attacked to make that attack Ill-favoured." },
-      { "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Hate to restore 1 Hate to each other Orc in the fight." }
-    ],
+    "abilities": [{"id": "orc-poison", "name": "Orc-poison", "text": "A Wound from this creature's attack also poisons the victim; use the poison rules on core p. 134."},{"id": "snake-like-speed", "name": "Snake-like Speed", "text": "Spend 1 Hate when attacked to make that attack Ill-favoured."},{"id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Hate to restore 1 Hate to each other Orc in the fight."},{"id": "hate-sunlight", "name": "Hate Sunlight", "text": "The creature loses 1 Hate for each round it is exposed to the full light of the sun."}],
     "source": { "book": "core", "page": 199, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 203, "errata": [{"book":"errata","documentId":"errata-and-faq","page":3,"pageKind":"pdf","pdfPage":3}] }
   },
   {
@@ -35,10 +26,7 @@
       { "name": "Fangs", "rating": 3, "damage": 4, "injury": 14, "special": ["pierce"] },
       { "name": "Claws", "rating": 2, "damage": 5, "injury": 14, "special": [] }
     ],
-    "abilities": [
-      { "id": "fear-of-fire-ill-favoured", "name": "Fear of Fire", "text": "All rolls are Ill-favoured while engaged in close combat with an opponent carrying a torch or another burning item; this variant does not cost Hate each round." },
-      { "id": "savage-assault", "name": "Savage Assault", "text": "After a Fangs attack, spend 1 Hate for an immediate Claws attack against the same target." }
-    ],
+    "abilities": [{"id": "fear-of-fire", "name": "Fear of Fire", "text": "At the start of each round spent in close combat with an opponent wielding fire, Ash loses 1 Hate."},{"id": "savage-assault", "name": "Savage Assault", "text": "After a Fangs attack, spend 1 Hate for an immediate Claws attack against the same target."},{"id": "great-leap", "name": "Great Leap", "text": "Spend 1 Hate to attack any Player-hero, in any combat stance, including Rearward."}],
     "source": { "book": "core", "page": 199, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 203, "errata": [{"book":"errata","documentId":"errata-and-faq","page":3,"pageKind":"pdf","pdfPage":3}] }
   },
   {
@@ -48,12 +36,7 @@
       { "name": "Pitted Blade", "rating": 3, "damage": 4, "injury": 16, "special": ["pierce"] },
       { "name": "Spear", "rating": 2, "damage": 4, "injury": 14, "special": ["pierce"] }
     ],
-    "abilities": [
-      { "id": "denizen-of-the-dark", "name": "Denizen of the Dark", "text": "Attack rolls are Favoured in darkness." },
-      { "id": "fear-of-fire", "name": "Fear of Fire", "text": "Lose 1 Hate at the start of a round engaged with an opponent carrying a burning item." },
-      { "id": "unliving", "name": "Unliving", "text": "Spend 1 Hate to cancel a Wound or damage that would reduce Endurance to zero. Intimidate Foe requires a Magical success to affect Elwen." },
-      { "id": "strike-fear-elwen", "name": "Strike Fear", "text": "Spend 1 Hate: heroes in sight face 3 Shadow (Dread). Failed tests separate their targets in the fog until the following round, rather than daunting them.", "shadow": { "points": 3, "source": "dread", "targets": "all", "onFail": "" } }
-    ],
+    "abilities": [{"id": "denizen-of-the-dark", "name": "Denizen of the Dark", "text": "Attack rolls are Favoured in darkness."},{"id": "fear-of-fire", "name": "Fear of Fire", "text": "Lose 1 Hate at the start of a round engaged with an opponent carrying a burning item."},{"id": "strike-fear-elwen", "name": "Strike Fear", "text": "Spend 1 Hate: heroes in sight face 3 Shadow (Dread). Failed tests separate their targets in the fog until the following round, rather than daunting them.", "shadow": {"points": 3, "source": "dread", "targets": "all", "onFail": ""}},{"id": "deathless", "name": "Deathless", "text": "Spend 1 Hate to cancel a Wound. When an attack would take the creature to zero Endurance, spend 1 Hate to bring it back to full Endurance instead. Ineffective against a magical weapon that is a Bane of the Undead."},{"id": "heartless", "name": "Heartless", "text": "Not affected by the Intimidate Foe combat task, unless a Magical success is obtained."},{"id": "thing-of-terror", "name": "Thing of Terror", "value": 3, "text": "At the start of the first round of the battle all Player-heroes in sight gain 3 Shadow points (Dread). Those who fail their Shadow test are daunted and cannot spend Hope for the rest of the fight."}],
     "source": { "book": "core", "page": 228, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 232, "errata": [{"book":"errata","documentId":"errata-and-faq","page":3,"pageKind":"pdf","pdfPage":3}] }
   },
   {
@@ -181,7 +164,7 @@
       { "name": "Spear", "rating": 2, "damage": 3, "injury": 14, "special": ["pierce"] }
     ],
     "abilities": [
-      { "id": "craven-flee", "name": "Craven", "text": "At the start of the round, the adversary flees the battlefield if at zero Hate and unengaged." },
+      { "id": "craven", "name": "Craven", "text": "Being affected by Intimidate Foe also costs this creature 1 Hate." },
       { "id": "hate-sunlight", "name": "Hate Sunlight", "text": "The creature loses 1 Hate for each round it is exposed to the full light of the sun." }
     ],
     "source": { "book": "core", "page": 150, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 154, "errata": [{"book":"errata","documentId":"errata-and-faq","page":3,"pageKind":"pdf","pdfPage":3}] }

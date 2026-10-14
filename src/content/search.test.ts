@@ -46,8 +46,13 @@ describe("compendium search", () => {
   });
 
   it("retains support status beside each adversary's ability descriptions", () => {
-    expect(entries.find((entry) => entry.key === "adversary:burzgul")?.mechanics).toContainEqual({ name: "Orc-poison", support: "reference" });
+    expect(entries.find((entry) => entry.key === "adversary:burzgul")?.mechanics).toContainEqual({ name: "Orc-poison", support: "calculated" });
     expect(entries.find((entry) => entry.key === "adversary:elwen")?.mechanics).toContainEqual({ name: "Strike Fear", support: "assisted" });
+  });
+
+  it("shows the dagger's erratum and Fiery Blow's icon cost in searchable rule entries", () => {
+    expect(searchCompendium(entries, "dagger pierce sword").results.map((entry) => entry.key)).toContain("gear:weapon-dagger");
+    expect(entries.find((entry) => entry.key === "adversary:zoril")?.text).toContain("severe fire loss per Success icon");
   });
 
   it("finds canonical reprints through Starter Set references without duplicating entries", () => {

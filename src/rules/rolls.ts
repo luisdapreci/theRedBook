@@ -554,7 +554,7 @@ export function analyzeAttack(content: CoreContent, c: Character, weaponId: stri
   const baseInjury = weapon ? (twoHanded && weapon.injury2h ? weapon.injury2h : weapon.injury) : null;
   // Brother to Bears (Peoples of Wilderland p. 4): unarmed attacks pierce on a Gandalf rune, Injury 12.
   const bear = weapon?.id === "unarmed" && !weapon.ranged && has(c, "brother-to-bears");
-  const stone = weapon?.id === "unarmed" && weapon.ranged && has(c, "sure-at-the-mark");
+  const stone = (weapon?.id === "unarmed" || weapon?.id === "starter-thrown-rocks") && weapon.ranged && has(c, "sure-at-the-mark");
   const injury = bear || stone ? 12 + injuryBonus : baseInjury === null ? null : baseInjury + injuryBonus;
   const damage = (weapon?.damage ?? 1) + damageBonus;
   const proficiency = weapon?.proficiency;

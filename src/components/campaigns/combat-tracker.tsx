@@ -288,6 +288,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, commit, oaths
   };
   const [counter, setCounter] = useState(0);
   const [heavy, setHeavy] = useState(0);
+  const [fieryBlows, setFieryBlows] = useState(0);
   const [pierce, setPierce] = useState(false);
   const [breakShield, setBreakShield] = useState(false);
   const [seize, setSeize] = useState(false);
@@ -330,6 +331,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, commit, oaths
       dice: { options: built.options, featDice: result.featDice, successDice: result.successDice } });
     setRolled({ id: nextId(), options: built.options, result, kind: "attack", targetId: target.id, input });
     setHeavy(0);
+    setFieryBlows(0);
     setPierce(false);
     setBreakShield(false);
     setSeize(false);
@@ -351,12 +353,12 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, commit, oaths
 
   const outcome = rolled?.kind === "attack" ? analyzeFoeAttack(adv, adv.attacks[rolled.input.attackIndex], rolled.result) : null;
   const hitHero = rolled?.targetId ? party.find((p) => p.id === rolled.targetId) : undefined;
-  const iconsLeft = outcome ? outcome.icons - heavy - (pierce ? (outcome.pierceIcons ?? 0) : 0) - (breakShield ? 1 : 0) - (seize ? 1 : 0) : 0;
+  const iconsLeft = outcome ? outcome.icons - heavy - fieryBlows - (pierce ? (outcome.pierceIcons ?? 0) : 0) - (breakShield ? 1 : 0) - (seize ? 1 : 0) : 0;
   const piercing = Boolean(outcome && (outcome.piercing || pierce));
 
   const applyHit = () => {
     if (!outcome || !hitHero || !rolled || iconsLeft < 0) return;
-    void save({ ...rolled.input, heavy, pierce, breakShield, seize, horrible });
+    void save({ ...rolled.input, heavy, fieryBlows, pierce, breakShield, seize, horrible });
   };
 
   const drainAttack = adv.attacks.find((a) => a.special.includes("drain"));
@@ -491,6 +493,14 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, commit, oaths
                           ))}
                         </select>
                       </label>
+                      {outcome.fire && (
+                        <label className="flex items-center gap-1">
+                          {t("fieryBlow", { level: t(`injuryLevels.${outcome.fire}`) })}
+                          <select className="h-7 rounded border border-ink/30" value={fieryBlows} onChange={(e) => setFieryBlows(Number(e.target.value))}>
+                            {Array.from({ length: outcome.icons + 1 }, (_, i) => <option key={i} value={i}>{i}</option>)}
+                          </select>
+                        </label>
+                      )}
                       {outcome.pierceIcons !== null && (
                         <Check label={t("pierce", { icons: outcome.pierceIcons })} checked={pierce} onChange={setPierce} />
                       )}
@@ -597,7 +607,7 @@ function AbilityButton(props: {
     case "howl-of-triumph":
       return b(t("use"), props.onYell);
     case "deathless":
-      return foe.wounds > 0 || foe.out ? b(t("use"), props.onDeathless) : null;
+      return (foe.endurance === 0 ? !foe.deathlessBlocked : foe.wounds > (foe.uncancellableWounds ?? 0)) ? b(t("use"), props.onDeathless) : null;
     case "dwimmerlaik":
       return foe.wounds > (foe.uncancellableWounds ?? 0) ? b(t("use"), props.onDeathless) : null;
     case "snake-like-speed":

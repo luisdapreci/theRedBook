@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import * as combatRules from "./combat";
 import { getCoreContent } from "@/content";
 import { createCharacter, deriveStats, resolveAttackWeapon, type Character } from "./character";
 import type { Creation } from "./creation";
@@ -8,7 +9,7 @@ import { foeActionSchema, heroAttackSchema, heroProtectionSchema, heroTaskSchema
 import { campaignStateSchema } from "@/lib/campaign";
 import { famousItemSchema, luminescenceGuards } from "./treasure";
 import { applyOperation, type Operation } from "./operations";
-import { fellAbilitySupport, SUPPORT_LEVELS } from "./fell-abilities";
+import { fellAbilitySupport, resolveFellAbility, SUPPORT_LEVELS } from "./fell-abilities";
 import {
   analyzeFoeAttack,
   applyEncounterAction,
@@ -73,7 +74,7 @@ describe("hero attacks in combat (p. 96, 102-103)", () => {
     for (const foe of content.adversaries) for (const ability of foe.abilities) expect(SUPPORT_LEVELS).toContain(fellAbilitySupport(ability));
     expect(fellAbilitySupport(adv("great-orc-bodyguard").abilities.find((ability) => ability.id === "hideous-toughness")!)).toBe("calculated");
     expect(fellAbilitySupport(adv("elwen").abilities.find((ability) => ability.id === "strike-fear-elwen")!)).toBe("assisted");
-    expect(fellAbilitySupport(adv("burzgul").abilities.find((ability) => ability.id === "orc-poison-icons")!)).toBe("reference");
+    expect(fellAbilitySupport(adv("burzgul").abilities.find((ability) => ability.id === "orc-poison")!)).toBe("calculated");
     expect(fellAbilitySupport(adv("ash").abilities.find((ability) => ability.id === "savage-assault")!)).toBe("reference");
     expect(fellAbilitySupport({ id: "future-ability", name: "Future ability", text: "Unimplemented" })).toBe("reference");
   });
@@ -514,7 +515,7 @@ describe("damaging adversaries (p. 143, 151, 154)", () => {
 
     e = act(e, { type: "setFoe", uid: "aaaa", patch: { hate: 0 } }).encounter;
     e = act(e, { type: "nextRound" }).encounter;
-    expect(e.foes[0].out).toBe(true); // Craven: flees at zero Hate when unengaged
+    expect(e.foes[0].out).toBe(false); // Errata Craven no longer causes automatic flight.
 
     e = act(e, { type: "setFoe", uid: "bbbb", patch: { hate: 1, engaged: ["hero"] } }).encounter;
     expect(engagedBy(e, "hero")).toBe(1);
@@ -526,6 +527,114 @@ describe("damaging adversaries (p. 143, 151, 154)", () => {
     e = act(e, { type: "deathless", uid: "eeee" }).encounter;
     expect(e.foes[4]).toMatchObject({ out: false, endurance: 24, hate: 5 });
     expect(applyEncounterAction(content, e, { type: "riddle", uid: "eeee", points: 2 })).toEqual({ error: "notAllowed" });
+  });
+});
+
+describe("F20 adversary corrections", () => {
+  const characterId = "00000000-0000-4000-8000-000000000001";
+  const instanceId = "00000000-0000-4000-8000-000000000002";
+  function attackPlan(id: string, icons = true) {
+    const enemy = adv(id);
+    const hero = make();
+    hero.state.stance = "open";
+    const foe = newFoe(enemy, "testfoe");
+    const encounter = enc({ instanceId, round: 1, foes: [foe] });
+    const options = foeAttackRoll(enemy, foe, enemy.attacks[0], { characterId, character: hero, derived: deriveStats(content, hero), runeShield: false }, encounter).options;
+    let first = true;
+    const rolled = rollTest(options, () => {
+      if (first) { first = false; return (EYE - 0.5) / 12; }
+      return icons ? 0.99 : 0;
+    });
+    const action = foeActionSchema.parse({ kind: "attack", instanceId, round: 1, foeUid: foe.uid, expectedFoe: foe, targetId: characterId, label: "Source regression",
+      dice: { options, featDice: rolled.featDice, successDice: rolled.successDice } });
+    return { enemy, hero, foe, encounter, action, rolled };
+  }
+
+  it("spends one icon per Fiery Blow, never burns automatically, and permits repeated uses", () => {
+    const injury = vi.spyOn(combatRules, "injuryOperation").mockReturnValue({ type: "injury", source: "fire", level: "severe", roll: 2 });
+    try {
+      for (const id of ["zoril", "udun-orc-fanatic", "udun-orc-fire-touched", "durins-bane", "ash-wraith", "thu-the-firespeaker"]) {
+        injury.mockClear();
+        const { enemy, hero, encounter, action, rolled } = attackPlan(id);
+        const normal = resolveFoeAction(content, { [characterId]: hero }, encounter, campaignStateSchema.parse({}), action);
+        if ("error" in normal) throw new Error(normal.error);
+        expect(normal.heroes[characterId].state.endurance, id).toBe(hero.state.endurance - enemy.attacks[0].damage);
+        expect(injury).not.toHaveBeenCalled();
+        const burnt = resolveFoeAction(content, { [characterId]: hero }, encounter, campaignStateSchema.parse({}), { ...action, fieryBlows: 2 });
+        if ("error" in burnt) throw new Error(burnt.error);
+        expect(burnt.heroes[characterId].state.endurance, id).toBe(hero.state.endurance - enemy.attacks[0].damage - 4);
+        expect(injury).toHaveBeenCalledTimes(2);
+        expect(injury.mock.calls.every((call) => call[1] === "fire" && call[2] === enemy.attacks[0].fire)).toBe(true);
+        expect(resolveFoeAction(content, { [characterId]: hero }, encounter, campaignStateSchema.parse({}), { ...action, fieryBlows: rolled.icons + 1 })).toHaveProperty("error", "invalid");
+        expect(resolveFoeAction(content, { [characterId]: hero }, encounter, campaignStateSchema.parse({}), { ...action, fieryBlows: 1, heavy: rolled.icons })).toHaveProperty("error", "invalid");
+      }
+      for (const [id, icons] of [["orc-soldier", true], ["zoril", false]] as const) {
+        const { hero, encounter, action } = attackPlan(id, icons);
+        expect(resolveFoeAction(content, { [characterId]: hero }, encounter, campaignStateSchema.parse({}), { ...action, fieryBlows: 1 })).toHaveProperty("error", "invalid");
+      }
+    } finally {
+      injury.mockRestore();
+    }
+  });
+
+  it("queues Burzgul's errata poison only as a consequence of a Wound", () => {
+    const { hero, encounter, action } = attackPlan("burzgul");
+    const hit = resolveFoeAction(content, { [characterId]: hero }, encounter, campaignStateSchema.parse({}), action);
+    if ("error" in hit) throw new Error(hit.error);
+    const target = hit.heroes[characterId];
+    expect(target.state.poison).toBe("");
+    expect(target.state.pending[0]).toMatchObject({ kind: "protection", poison: true });
+    expect(op(target, { type: "resolveTest", index: 0, passed: true }).character.state.poison).toBe("");
+    expect(op(target, { type: "resolveTest", index: 0, passed: false, severity: { kind: "moderate" } }).character.state.poison).toBe("severe");
+  });
+
+  it("uses errata Craven for both Orc Soldiers and their Drummer derivative", () => {
+    for (const id of ["orc-soldier", "orc-drummer"]) {
+      const foe = newFoe(adv(id), "testfoe");
+      const intimidated = act(enc({ round: 1, foes: [foe] }), { type: "intimidate", icons: 0, magical: false }).encounter.foes[0];
+      expect(intimidated.hate, id).toBe(foe.hate - 1);
+      expect(act(enc({ round: 1, foes: [{ ...foe, hate: 0 }] }), { type: "nextRound" }).encounter.foes[0].out, id).toBe(false);
+    }
+  });
+
+  it("gives Ash the inherited leap and once-per-round fire-related Hate loss", () => {
+    const { hero, foe, encounter } = attackPlan("ash");
+    hero.state.stance = "rearward";
+    const leap = foeAttackRoll(adv("ash"), foe, adv("ash").attacks[0], { characterId, character: hero, derived: deriveStats(content, hero), runeShield: false }, encounter);
+    expect(leap).toMatchObject({ reaches: true, hateCost: 1 });
+    foe.engaged = [characterId];
+    const action = { instanceId, round: 1, foeUid: foe.uid, abilityId: "fear-of-fire", asAttack: false };
+    const used = resolveFellAbility(content, { [characterId]: hero }, encounter, action);
+    if ("error" in used) throw new Error(used.error);
+    expect(used.encounter.foes[0].hate).toBe(foe.hate - 1);
+    expect(resolveFellAbility(content, { [characterId]: hero }, used.encounter, action)).toHaveProperty("error", "notAllowed");
+  });
+
+  it.each(["wight-king", "elwen"])("applies inherited Undead mechanics to %s without bypassing Bane exceptions", (id) => {
+    const enemy = adv(id);
+    const hero = make();
+    const foe = newFoe(enemy, "testfoe");
+    const encounter = enc({ instanceId, round: 1, foes: [foe] });
+    expect(act(encounter, { type: "intimidate", icons: 2, magical: false }).encounter.foes[0].weary).toBe(false);
+    expect(act(encounter, { type: "intimidate", icons: 2, magical: true }).encounter.foes[0].weary).toBe(true);
+    const terror = resolveFellAbility(content, { [characterId]: hero }, encounter, { instanceId, round: 1, foeUid: foe.uid, abilityId: "thing-of-terror", asAttack: false });
+    if ("error" in terror) throw new Error(terror.error);
+    expect(terror.encounter.foes[0].hate).toBe(foe.hate);
+    expect(terror.heroes[characterId].state.pending[0]).toMatchObject({ kind: "shadow", points: 3, source: "dread", onFail: "daunted" });
+    const dead = damageFoe(enemy, foe, enemy.endurance, null).foe;
+    expect(act(enc({ foes: [dead] }), { type: "deathless", uid: foe.uid }).encounter.foes[0]).toMatchObject({ endurance: enemy.endurance, out: false, hate: enemy.hate - 1 });
+    const previouslyWounded = damageFoe(enemy, { ...foe, wounds: 1 }, enemy.endurance, null).foe;
+    expect(act(enc({ foes: [previouslyWounded] }), { type: "deathless", uid: foe.uid }).encounter.foes[0]).toMatchObject({ endurance: enemy.endurance, wounds: 1, out: false });
+    const lastHate = act(enc({ round: 1, foes: [{ ...dead, hate: 1 }] }), { type: "deathless", uid: foe.uid }).encounter;
+    expect(foeProtectionRoll(enemy, lastHate.foes[0], 14).weary).toBe(false);
+    expect(foeProtectionRoll(enemy, act(lastHate, { type: "nextRound" }).encounter.foes[0], 14).weary).toBe(true);
+    const ordinaryWound = resolveFoeProtection(enemy, damageFoe(enemy, foe, 1, 14).foe, 0, false).foe;
+    expect(act(enc({ foes: [ordinaryWound] }), { type: "deathless", uid: foe.uid }).encounter.foes[0]).toMatchObject({ endurance: enemy.endurance - 1, wounds: 0, out: false });
+    const slainByBane = damageFoe(enemy, foe, enemy.endurance, null, false, { source: "magical", undeadBane: true }).foe;
+    expect(applyEncounterAction(content, enc({ foes: [slainByBane] }), { type: "deathless", uid: foe.uid })).toHaveProperty("error", "notAllowed");
+    const baneWound = resolveFoeProtection(enemy, damageFoe(enemy, foe, 1, 14, false, { source: "magical", undeadBane: true }).foe, 0, false).foe;
+    expect(applyEncounterAction(content, enc({ foes: [baneWound] }), { type: "deathless", uid: foe.uid })).toHaveProperty("error", "notAllowed");
+    expect(applyEncounterAction(content, enc({ foes: [{ ...foe, endurance: enemy.endurance - 1 }] }), { type: "deathless", uid: foe.uid })).toHaveProperty("error", "notAllowed");
   });
 });
 

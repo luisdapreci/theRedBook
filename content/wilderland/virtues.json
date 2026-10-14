@@ -54,7 +54,7 @@
     "name": "Elf-lights",
     "es": { "name": "Luces élficas" },
     "culture": "mirkwood",
-    "text": "Spend 1 Hope to light a torch or lamp with a magical flame: the Loremaster picks a group of watching creatures whose total MIGHT does not exceed your WISDOM, and they must draw near to it. You control the light at will, even from a distance, to quench it or make it flare. If attacked, enemies by the light are surprised: no opening volleys and no actions in the first Close Quarters round, and they fight as if Weary for the first two rounds.",
+    "text": "Spend 1 Hope to light a torch or lamp with a magical flame that enchants Mortals and humanoid creatures. The Loremaster chooses eligible observers whose combined Might is no greater than your Wisdom; they must approach it. You can extinguish or flare the flame remotely. Attacked targets near it cannot make opening volleys or act in the first Close Quarters round, and are treated as Weary for the first two combat rounds.",
     "source": { "book": "wilderland", "page": 7, "documentId": "peoples-of-wilderland", "pageKind": "printed", "pdfPage": 7 }
   },
   {

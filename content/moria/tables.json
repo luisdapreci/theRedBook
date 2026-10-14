@@ -52,7 +52,7 @@
       "id": "moria-orc-assault", "name": "Orc Assault", "group": "moria", "use": "revelation", "die": "feat", "source": { "book": "moria", "page": 41, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 45 },
       "rows": [
         { "roll": "eye", "name": "Smoke in the Air", "text": "The next Revelation comes from the Ghâsh! table." },
-        { "roll": "1", "name": "Infamous Orc", "text": "Orcs escort one of the Chiefs of Moria (roll on Moria Orc-chiefs)." },
+        { "roll": "1", "name": "Infamous Orc", "text": "Orcs escort one of the Chiefs of Moria. Roll on Moria Orc-chiefs, rerolling if the selected target is dead or otherwise makes no sense." },
         { "roll": "2", "name": "They Have a Cave-troll", "text": "A host of Orcs with a Cave-troll Slinker tries to pen the Company in a dead end." },
         { "roll": "3", "name": "Orc-slavers", "text": "One hero is captured and taken to a faction stronghold; leave them or attempt a rescue." },
         { "roll": "4", "name": "Orc-stalkers", "text": "Orcs herd the Company; unless tricked or escaped, the next battle is an Ambush and the heroes are Moderately hindered." },
@@ -236,7 +236,7 @@
     {
       "id": "moria-obscure-landmarks", "name": "Obscure Landmarks (2+ icons on LORE)", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 26, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 30 },
       "rows": [
-        { "roll": "eye", "name": "A trap", "text": "Roll again, but the teller is secretly an enemy luring the Company into a trap." },
+        { "roll": "eye", "name": "A trap", "text": "Roll again, rerolling any further Eye or Gandalf results. The teller is secretly an enemy trying to lure the Company into a trap." },
         { "roll": "1", "name": "The Mounds of Azanulbizar", "text": "" },
         { "roll": "2", "name": "The Chamber of Mazarbul", "text": "" },
         { "roll": "3", "name": "The Vault of Uruktharbun", "text": "" },

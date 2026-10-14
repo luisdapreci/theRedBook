@@ -32,12 +32,13 @@ import { FavouredMark } from "@/components/ui/favoured-mark";
 import { SheetBanner } from "@/components/ornaments";
 import { createCharacterAction, createPregenCharacter } from "@/app/characters/actions";
 
-export function PregenPicker({ templates }: { templates: { id: string; name: string; document: string; page: number; tnBase: number }[] }) {
+export function PregenPicker({ templates }: { templates: { id: string; name: string; document: string; page: number; tnBase: number; notes?: string }[] }) {
   const t = useTranslations("characters");
   const [selected, setSelected] = useState("");
   const [failed, setFailed] = useState(false);
   const [pending, startTransition] = useTransition();
   const documents = [...new Set(templates.map((template) => template.document))];
+  const notes = templates.find((template) => template.id === selected)?.notes;
   return <section className="mb-5 border-b border-gold/50 pb-4">
     <h2 className="font-display text-lg">{t("pregens.title")}</h2>
     <div className="mt-2 flex flex-wrap items-end gap-2">
@@ -49,6 +50,7 @@ export function PregenPicker({ templates }: { templates: { id: string; name: str
       </label>
       <button type="button" className="h-10 rounded-md bg-blood px-3 font-display text-parchment disabled:opacity-40" disabled={!selected || pending} onClick={() => startTransition(async () => { const result = await createPregenCharacter(selected); setFailed(!result.ok); })}>{t(pending ? "saving" : "pregens.create")}</button>
     </div>
+    {notes && <p className="mt-2 text-sm text-ink/70">{notes}</p>}
     {failed && <p role="alert" className="mt-2 text-sm text-blood">{t("issues.saveFailed")}</p>}
   </section>;
 }

@@ -29,7 +29,7 @@ export default async function NewCharacterPage({ searchParams }: PageProps<"/cha
       <AppHeader />
       <main className="mx-auto w-full max-w-3xl flex-1 p-4">
         <h1 className="mb-4 font-display text-2xl">{parent ? t("heirOf", { name: parent.character.name }) : t("new")}</h1>
-        {!parent && <PregenPicker templates={getPregens().map((template) => ({ id: template.id, name: template.name, document: template.document, page: template.source.page, tnBase: template.tnBase ?? 20 }))} />}
+        {!parent && <PregenPicker templates={getPregens().map((template) => ({ id: template.id, name: template.name, document: template.document, page: template.source.page, tnBase: template.tnBase ?? 20, notes: template.notes }))} />}
         <CreationWizard content={getCoreContent()} parent={parent ?? undefined} />
       </main>
     </>

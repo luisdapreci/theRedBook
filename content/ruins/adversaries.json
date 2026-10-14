@@ -215,7 +215,7 @@
       { "id": "fierce-folk", "name": "Fierce", "text": "Spend 1 Resolve to gain (1d) on an attack and make the roll Favoured." },
       { "id": "ghost-birds-nest", "name": "Ghost Bird's Nest", "text": "In the Hill of the Sleeper, all its rolls are Favoured and all attack rolls against it Ill-favoured." },
       { "id": "snake-like-speed", "name": "Ghost Bird's Speed", "text": "When targeted by an attack, spend 1 Resolve to make the attack roll lose (1d) and be Ill-favoured." },
-      { "id": "wooden-stilts", "name": "Wooden Stilts", "text": "May attack any hero in any stance, including Rearward, and leave the fight without a roll. Lost when Wounded twice or reduced to zero Endurance: then cancel the Wound and restore full Endurance instead." }
+      { "id": "wooden-stilts", "name": "Wooden Stilts", "text": "May attack any hero in any stance, including Rearward, and may leave combat on its own turn without a roll. If Wounded twice or reduced to zero Endurance, cancel the Wound, restore full Endurance, and remove this ability." }
     ],
     "source": { "book": "ruins", "page": 95, "documentId": "ruins-of-the-lost-realm", "pageKind": "printed", "pdfPage": 99 }
   },

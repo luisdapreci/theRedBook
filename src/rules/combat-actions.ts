@@ -186,6 +186,7 @@ export const foeActionSchema = z.object({
   targetId: z.uuid().optional(), attackIndex: z.number().int().min(0).max(9).default(0), protectionIndex: z.number().int().min(0).max(9).default(0),
   spendHate: z.boolean().default(false), fierce: z.boolean().default(false), thickHide: z.boolean().default(false), oath: z.boolean().default(false),
   heavy: z.number().int().min(0).max(20).default(0), pierce: z.boolean().default(false), breakShield: z.boolean().default(false), seize: z.boolean().default(false), horrible: z.boolean().default(false),
+  fieryBlows: z.number().int().min(0).max(20).default(0),
   dice: diceEvidenceSchema, label: z.string().min(1).max(120),
 });
 export type FoeAction = z.infer<typeof foeActionSchema>;
@@ -201,6 +202,7 @@ export function resolveFoeAction(content: CoreContent, party: Record<string, Cha
   let fellowship = 0;
   const heroes: Record<string, Character> = {};
   if (action.kind === "protection") {
+    if (action.fieryBlows > 0) return { error: "invalid" };
     const test = foe.protection[action.protectionIndex];
     if (!test || (action.thickHide && !hasAbility(adversary, "thick-hide"))) return { error: "invalid" };
     if (action.oath) {
@@ -233,7 +235,8 @@ export function resolveFoeAction(content: CoreContent, party: Record<string, Cha
   if (!result) return { error: "conflict" };
   const outcome = analyzeFoeAttack(adversary, attack, result);
   const pierceCost = action.pierce && !outcome.piercing ? outcome.pierceIcons : 0;
-  if (pierceCost === null || action.heavy + pierceCost + Number(action.breakShield) + Number(action.seize) > outcome.icons) return { error: "invalid" };
+  if (pierceCost === null || action.heavy + pierceCost + Number(action.breakShield) + Number(action.seize) + action.fieryBlows > outcome.icons) return { error: "invalid" };
+  if (action.fieryBlows > 0 && !attack.fire) return { error: "invalid" };
   if ((action.breakShield && !outcome.breakShield) || (action.seize && !outcome.seize) || (!outcome.hit && (action.pierce || action.horrible))) return { error: "invalid" };
   const piercing = outcome.piercing || action.pierce;
   if (action.horrible && (!piercing || !hasAbility(adversary, "horrible-strength"))) return { error: "invalid" };
@@ -263,7 +266,8 @@ export function resolveFoeAction(content: CoreContent, party: Record<string, Cha
       if ("error" in knocked) return knocked;
       character = knocked.character;
     }
-    if (attack.fire) {
+    for (let i = 0; i < action.fieryBlows; i++) {
+      if (!attack.fire) return { error: "invalid" };
       const burnt = applyOperation(content, character, injuryOperation(character, "fire", attack.fire));
       if ("error" in burnt) return burnt;
       character = burnt.character;

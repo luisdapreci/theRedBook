@@ -415,7 +415,7 @@
     "file": "core/adversaries.json",
     "pointer": "/0",
     "id": "wight-king",
-    "recordHash": "dc08b5f8a6157bb0f50ef08c0ab3c6784504ec5cc738220f75cdc1f56b9113dc",
+    "recordHash": "a4fa2de62cf2bb6ff1cc4603a8803851e54381d82eb915d643011ad26ccffb2c",
     "sourceHashes": [
       {
         "documentId": "core-rulebook",
@@ -426,18 +426,19 @@
         "sha256": "efa2ad136af8d0945d501ac9233438980d54fb2effe1fa84f523fdc9bd71df47"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "name/family/features",
       "attributeLevel=9,endurance=45,might=2,hate=9,hateType=hate,parry=0,armour=4",
       "both attacks: names,ratings,damage,injury,special",
       "all four listed abilities including Shadow object",
-      "Undead inherited abilities"
+      "Undead inherited abilities",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "Stored stats, attacks, darkness penalties and unconsciousness spell agree. Missing inherited Deathless, Heartless and Thing of Terror: the Core explicitly gives these to all Undead, with Thing of Terror replacing the old shared Strike Fear in Errata page 3.",
+    "notes": "Added the source's shared Deathless, Heartless and Thing of Terror abilities, reusing the established Undead definitions. Printed stats and bespoke powers remain unchanged. Regression tests exercise fear, Intimidate immunity, restoration and Bane exceptions.",
     "evidence": [
       {
         "documentId": "core-rulebook",
@@ -454,13 +455,20 @@
           3
         ]
       }
+    ],
+    "recordDependencies": [
+      {
+        "file": "core/adversaries.json",
+        "pointer": "/19",
+        "recordHash": "c6b5a91e30104be0bf032ab91c7b4a11718e4d34a6ff981b672823e2c1b650cb"
+      }
     ]
   },
   {
     "file": "core/adversaries.json",
     "pointer": "/1",
     "id": "burzgul",
-    "recordHash": "3529b0447975ec029955c985c050208e5037151d103a48f1a2087cf3cb2738c7",
+    "recordHash": "e25eb8a474be61441732a7cec70eab0fd6438bb7a26d2c215de105c7eef13668",
     "sourceHashes": [
       {
         "documentId": "core-rulebook",
@@ -471,30 +479,21 @@
         "sha256": "efa2ad136af8d0945d501ac9233438980d54fb2effe1fa84f523fdc9bd71df47"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "name/family/features",
       "attributeLevel=5,endurance=22,might=1,hate=5,hateType=hate,parry=3,armour=3",
       "both attacks: all fields",
       "all three ability effects and costs",
-      "inherited Orc ability"
+      "inherited Orc ability",
+      "corrected /abilities/0/id",
+      "corrected /abilities/0/text",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "Stats and attacks agree. Orc-poison explicitly preserves the obsolete Success-icon trigger and contradicts Errata page 3, which requires a Wound. Also missing the Hate Sunlight ability applying to all Orcs. Removal of the stray Overbear label is correct.",
-    "corrections": [
-      {
-        "path": "/abilities/0/id",
-        "value": "orc-poison",
-        "reason": "The icon-trigger variant is superseded by Errata page 3."
-      },
-      {
-        "path": "/abilities/0/text",
-        "value": "A Wound from this creature's attack also poisons the victim; use the poison rules on core p. 134.",
-        "reason": "Errata page 3 changes the prerequisite from a Success icon to an inflicted Wound."
-      }
-    ],
+    "notes": "Replaced the superseded icon-triggered poison with the official Wound-triggered Orc-poison and restored inherited Hate Sunlight. The committed attack now queues poison on Protection; passing avoids poison and a failed Protection Wound applies it.",
     "evidence": [
       {
         "documentId": "core-rulebook",
@@ -511,13 +510,20 @@
           3
         ]
       }
+    ],
+    "recordDependencies": [
+      {
+        "file": "core/adversaries.json",
+        "pointer": "/14",
+        "recordHash": "c05c546d50ef1d0024f6da5d50f8b31ed7c83d187e42432a8795cb4dd0a3c969"
+      }
     ]
   },
   {
     "file": "core/adversaries.json",
     "pointer": "/2",
     "id": "ash",
-    "recordHash": "38fa5079c85f8a0a3609703f4c5d00db93b7195b040a2de7b1723e7219a6ecbb",
+    "recordHash": "1713afd5807a589cbee05db084c6edaa6f1b7c957b97a9c73c715296267d33c8",
     "sourceHashes": [
       {
         "documentId": "core-rulebook",
@@ -528,30 +534,21 @@
         "sha256": "efa2ad136af8d0945d501ac9233438980d54fb2effe1fa84f523fdc9bd71df47"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "name/family/features",
       "attributeLevel=4,endurance=20,might=1,hate=4,hateType=hate,parry=2,armour=1",
       "Fangs and Claws: all fields",
       "Fear of Fire and Savage Assault",
-      "shared Wolf ability"
+      "shared Wolf ability",
+      "corrected /abilities/0/id",
+      "corrected /abilities/0/text",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "Stats, attacks and Savage Assault agree. Fear of Fire explicitly rejects Hate loss, contrary to Errata page 3. Ash is also missing the shared Wolves of the Wild Great Leap ability.",
-    "corrections": [
-      {
-        "path": "/abilities/0/id",
-        "value": "fear-of-fire",
-        "reason": "Remove the superseded variant designation."
-      },
-      {
-        "path": "/abilities/0/text",
-        "value": "At the start of each round spent in close combat with an opponent wielding fire, Ash loses 1 Hate.",
-        "reason": "Errata page 3 replaces Ill-favoured rolls with recurring Hate loss."
-      }
-    ],
+    "notes": "Replaced the obsolete fire-fear description with recurring Hate loss and added the Wolves' shared Great Leap. Savage Assault remains the separate printed ability. Tests confirm rearward reach and one fire-related Hate loss per round.",
     "evidence": [
       {
         "documentId": "core-rulebook",
@@ -568,13 +565,20 @@
           3
         ]
       }
+    ],
+    "recordDependencies": [
+      {
+        "file": "core/adversaries.json",
+        "pointer": "/22",
+        "recordHash": "0f7ffd7e5cf29fded46b78ee3b79c6277350778fa8bfda855549dceea5617a3f"
+      }
     ]
   },
   {
     "file": "core/adversaries.json",
     "pointer": "/3",
     "id": "elwen",
-    "recordHash": "050f923732f0e8338dd57eb86b1f38aa4979f9c72083e7332b42552296b3829e",
+    "recordHash": "91325e3b978245e9461a51504056f08f861c00b645f3daefe3ba9a967a59c9ad",
     "sourceHashes": [
       {
         "documentId": "core-rulebook",
@@ -585,18 +589,19 @@
         "sha256": "efa2ad136af8d0945d501ac9233438980d54fb2effe1fa84f523fdc9bd71df47"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "name/family/features",
       "attributeLevel=5,endurance=24,might=2,hate=5,hateType=hate,parry=2,armour=2",
       "both attacks: all fields",
       "all four listed abilities and Shadow object",
-      "Errata instruction granting all Fell Wraith abilities"
+      "Errata instruction granting all Fell Wraith abilities",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "Stats, weapons and bespoke fog-separation effect match the first-printing encounter. Errata page 3 explicitly adds all Fell Wraith abilities, including Deathless, Heartless and Thing of Terror. The current Unliving text does not supply Deathless's full restoration or its Undead-Bane exception, and no Thing of Terror is listed. Keep the encounter's bespoke fog effect distinct from the newly inherited ability.",
+    "notes": "Replaced the incomplete Unliving shorthand with Deathless and Heartless and added inherited Thing of Terror. Elwen's bespoke fog-related Strike Fear remains distinct. Bane-of-Undead attacks cannot be undone by Deathless.",
     "evidence": [
       {
         "documentId": "core-rulebook",
@@ -614,6 +619,13 @@
         "pdfPages": [
           3
         ]
+      }
+    ],
+    "recordDependencies": [
+      {
+        "file": "core/adversaries.json",
+        "pointer": "/20",
+        "recordHash": "66d40f24a8645d5b70ccc936875f10a1a1e924a5578641103d24b78240319514"
       }
     ]
   },
@@ -966,7 +978,7 @@
     "file": "core/adversaries.json",
     "pointer": "/14",
     "id": "orc-soldier",
-    "recordHash": "56edfa30ee28409534d0ac7a68dc6c8ca9edcfba5dc02ef25d2e4f986edfc692",
+    "recordHash": "c05c546d50ef1d0024f6da5d50f8b31ed7c83d187e42432a8795cb4dd0a3c969",
     "sourceHashes": [
       {
         "documentId": "core-rulebook",
@@ -977,30 +989,21 @@
         "sha256": "efa2ad136af8d0945d501ac9233438980d54fb2effe1fa84f523fdc9bd71df47"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "name/family/features",
       "attributeLevel=3,endurance=12,might=1,hate=3,hateType=hate,parry=1,armour=2",
       "Scimitar and Spear: all fields",
       "Craven",
-      "Hate Sunlight"
+      "Hate Sunlight",
+      "corrected /abilities/0/id",
+      "corrected /abilities/0/text",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "All stats, attacks and sunlight weakness agree. Craven uses the superseded flee-at-zero-Hate rule instead of the replacement Intimidate Foe interaction in Errata page 3.",
-    "corrections": [
-      {
-        "path": "/abilities/0/id",
-        "value": "craven",
-        "reason": "Errata replaces the flee variant."
-      },
-      {
-        "path": "/abilities/0/text",
-        "value": "Being affected by Intimidate Foe also costs this creature 1 Hate.",
-        "reason": "Use Errata page 3's replacement Craven effect."
-      }
-    ],
+    "notes": "Applied the replacement Craven erratum: Intimidate Foe causes an additional Hate loss. The current profile no longer auto-flees at zero Hate. Numeric stats and attacks are unchanged.",
     "evidence": [
       {
         "documentId": "core-rulebook",
@@ -3718,7 +3721,7 @@
     "file": "core/gear.json",
     "pointer": "/weapons/1",
     "id": "dagger",
-    "recordHash": "0e7fb1bc34ac20ae2e8723f60b641d92bb5cb63be09a0f018a61c01f92c2e46b",
+    "recordHash": "1c6d9e7803fdbee20c849e5b330781d9b4a2a4065679f5567433e1e847f2204d",
     "sourceHashes": [
       {
         "documentId": "core-rulebook",
@@ -3729,9 +3732,9 @@
         "sha256": "efa2ad136af8d0945d501ac9233438980d54fb2effe1fa84f523fdc9bd71df47"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "name",
@@ -3740,9 +3743,10 @@
       "load=0",
       "proficiency=brawling",
       "grip=one-handed",
-      "errata weapon note"
+      "errata weapon note",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "All stored numeric/category fields agree. The dagger record omits the official erratum permitting the Pierce special-damage option as for a Sword; a complete rules entry needs that exception. No new schema field is presumed here.",
+    "notes": "The existing engine already applied Pierce as for a Sword. Added the missing explicit erratum to the curated weapon text and Compendium projection, with regression coverage preserving the existing calculation and making the exception searchable.",
     "evidence": [
       {
         "documentId": "core-rulebook",
@@ -5959,16 +5963,16 @@
     "file": "core/tables.json",
     "pointer": "/encounters/0",
     "id": "chetwood",
-    "recordHash": "6ef26a7200b514fc7a90c6084290908ce66d37a7eaf5107cafff7d18b95bfe37",
+    "recordHash": "624e3f5b3c61f85ecb5254d29d6109b6665cf4af0338675cf4bbcbb2544bf069",
     "sourceHashes": [
       {
         "documentId": "core-rulebook",
         "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "name",
@@ -5976,21 +5980,12 @@
       "all ten rows: each name/text and duplicated die range",
       "eye name/text",
       "all skills, consequences and quantitative effects",
-      "Gandalf/Eye mapping from local PDF image"
+      "Gandalf/Eye mapping from local PDF image",
+      "corrected /rows/4/text",
+      "corrected /rows/5/text",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "All die ranges, skills and numeric effects agree. Minor semantic overstatement: both Hunted by Wolves rows make an attack inevitable without a successful HUNTING roll, whereas the source only says likely. Sinkhole correctly costs 3 Fatigue and a day. Direct PDF image confirms Gandalf=Fitch and Eye=Troll.",
-    "corrections": [
-      {
-        "path": "/rows/4/text",
-        "value": "A small wolf pack follows the heroes. A successful HUNTING roll throws it off; otherwise the wolves are likely to attack within hours.",
-        "reason": "Preserve the source's likelihood rather than requiring an attack."
-      },
-      {
-        "path": "/rows/5/text",
-        "value": "A small wolf pack follows the heroes. A successful HUNTING roll throws it off; otherwise the wolves are likely to attack within hours.",
-        "reason": "The duplicate result must retain the same conditional wording."
-      }
-    ],
+    "notes": "Follow-up corrected the recorded discrepancy and checked the resulting entry against the already documented source evidence. Preserve the source's likelihood rather than requiring an attack. The duplicate result must retain the same conditional wording. Other previously checked fields remain unchanged. Narrative, scenario and ancillary ability instructions remain manual where the application provides only reference or assisted support.",
     "evidence": [
       {
         "documentId": "core-rulebook",
@@ -6039,16 +6034,16 @@
     "file": "core/tables.json",
     "pointer": "/encounters/2",
     "id": "greenway-ruins",
-    "recordHash": "d2c21dba5a8044ca00f05b4bb7c060abf4384619633a98a53ff6bf75e5008b3b",
+    "recordHash": "adb865c3e3b86938847e3536705bbfd60c719e3033799ad014b1a2690060d843",
     "sourceHashes": [
       {
         "documentId": "core-rulebook",
         "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "name",
@@ -6058,16 +6053,11 @@
       "COURTESY/Shadow benefit",
       "all three horse-training successes, Success glyph and week limit",
       "all remaining skill checks, Hope benefit and consequences",
-      "Gandalf/Eye mapping from local PDF image"
+      "Gandalf/Eye mapping from local PDF image",
+      "corrected /gandalf/text",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "The Ancient Hospitality summary wrongly makes the keep vanish. The source leaves the keep standing but without signs of occupation. All numbered rows and Eye outcome otherwise agree; direct image confirms rune mappings and the horse-training Success icons.",
-    "corrections": [
-      {
-        "path": "/gandalf/text",
-        "value": "An old lord welcomes the Company into a small keep. A successful COURTESY roll leads to dreams of Annúminas and removes 1 Shadow at dawn. The host is gone in the morning, and the keep shows no sign that anyone lived there.",
-        "reason": "Correct the disappearing-building claim; the source says the host disappears and the keep appears uninhabited."
-      }
-    ],
+    "notes": "Follow-up corrected the recorded discrepancy and checked the resulting entry against the already documented source evidence. Correct the disappearing-building claim; the source says the host disappears and the keep appears uninhabited. Other previously checked fields remain unchanged. Narrative, scenario and ancillary ability instructions remain manual where the application provides only reference or assisted support.",
     "evidence": [
       {
         "documentId": "core-rulebook",
@@ -6082,7 +6072,7 @@
     "file": "core/tables.json",
     "pointer": "/namelessThing",
     "id": "namelessThing",
-    "recordHash": "e965a88da5e276ef3965ec4cb81a792b822dbd6c9843566e76e3bdd4f6dbdb1d",
+    "recordHash": "eca1bcdf3e2db629c3568f571f01cec77c4c6fe9a97a7088cc6a83afae0eaaa5",
     "sourceHashes": [
       {
         "documentId": "core-rulebook",
@@ -6093,9 +6083,9 @@
         "sha256": "efa2ad136af8d0945d501ac9233438980d54fb2effe1fa84f523fdc9bd71df47"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "names: both rune outcomes and all ten numbered outcomes",
@@ -6109,85 +6099,22 @@
       "attacks: all four fields in all six outcomes; damage offsets checked against Attribute-Level formula",
       "abilities: both rune outcomes and all ten numbered outcomes",
       "always: Fear of Fire and Hate Sunlight",
-      "actual rune glyphs in Core PDF236–237 and Errata PDF3–4"
+      "actual rune glyphs in Core PDF236–237 and Errata PDF3–4",
+      "corrected /names/gandalf",
+      "corrected /names/eye",
+      "corrected /shapes/gandalf",
+      "corrected /shapes/eye",
+      "corrected /before/gandalf",
+      "corrected /before/eye",
+      "corrected /first/gandalf",
+      "corrected /first/eye",
+      "corrected /stats/gandalf",
+      "corrected /stats/eye",
+      "corrected /abilities/gandalf",
+      "corrected /abilities/eye",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "Every stored row was assessed. Numeric rows and revised attacks correctly follow Errata pages 3–4; shape result 9 correctly follows Errata page 3. However, ALL six Feat-die sub-tables swap Gandalf and Eye endpoints. Direct PDF rendering establishes Eye at the top and Gandalf at the bottom, unlike the correctly ordered encounter tables. This reverses names, shape, warning, first sight, strongest/weakest stats, and Thing of Terror/Fear of Fire. Rumour/remembrance tables are absent from this curated record, not silently audited as present.",
-    "corrections": [
-      {
-        "path": "/names/gandalf",
-        "value": "The Flame",
-        "reason": "Actual bottom-row glyph is Gandalf."
-      },
-      {
-        "path": "/names/eye",
-        "value": "The Bane",
-        "reason": "Actual top-row glyph is Eye."
-      },
-      {
-        "path": "/shapes/gandalf",
-        "value": "Troll-like",
-        "reason": "Actual bottom-row glyph is Gandalf."
-      },
-      {
-        "path": "/shapes/eye",
-        "value": "Bat-like",
-        "reason": "Actual top-row glyph is Eye."
-      },
-      {
-        "path": "/before/gandalf",
-        "value": "feel a terrible cold",
-        "reason": "Actual bottom-row glyph is Gandalf."
-      },
-      {
-        "path": "/before/eye",
-        "value": "notice a deadly silence",
-        "reason": "Actual top-row glyph is Eye."
-      },
-      {
-        "path": "/first/gandalf",
-        "value": "a beautiful creature, a phantom of the mind",
-        "reason": "Actual bottom-row glyph is Gandalf."
-      },
-      {
-        "path": "/first/eye",
-        "value": "a great shadow, with a dark form in its midst",
-        "reason": "Actual top-row glyph is Eye."
-      },
-      {
-        "path": "/stats/gandalf",
-        "value": {
-          "level": 6,
-          "armour": 2,
-          "endurance": 60,
-          "might": 2,
-          "proficiency": 2,
-          "abilities": 2
-        },
-        "reason": "Errata PDF3 assigns the weakest row to Gandalf."
-      },
-      {
-        "path": "/stats/eye",
-        "value": {
-          "level": 12,
-          "armour": 5,
-          "endurance": 120,
-          "might": 3,
-          "proficiency": 4,
-          "abilities": 5
-        },
-        "reason": "Errata PDF3 assigns the strongest row to Eye."
-      },
-      {
-        "path": "/abilities/gandalf",
-        "value": "Fear of Fire",
-        "reason": "Errata PDF4 bottom-row glyph is Gandalf."
-      },
-      {
-        "path": "/abilities/eye",
-        "value": "Thing of Terror",
-        "reason": "Errata PDF4 top-row glyph is Eye."
-      }
-    ],
+    "notes": "Follow-up corrected the recorded discrepancy and checked the resulting entry against the already documented source evidence. Actual bottom-row glyph is Gandalf. Actual top-row glyph is Eye. Actual bottom-row glyph is Gandalf. Actual top-row glyph is Eye. Actual bottom-row glyph is Gandalf. Actual top-row glyph is Eye. Actual bottom-row glyph is Gandalf. Actual top-row glyph is Eye. Errata PDF3 assigns the weakest row to Gandalf. Errata PDF3 assigns the strongest row to Eye. Errata PDF4 bottom-row glyph is Gandalf. Errata PDF4 top-row glyph is Eye. Other previously checked fields remain unchanged. Narrative, scenario and ancillary ability instructions remain manual where the application provides only reference or assisted support.",
     "evidence": [
       {
         "documentId": "core-rulebook",
@@ -7294,32 +7221,27 @@
     "file": "core/virtues.json",
     "pointer": "/30",
     "id": "bree-pony",
-    "recordHash": "6d04f49ba8a46915df29bfcf8f39bb80bcd6a8452ab8503483ccdef296500b8f",
+    "recordHash": "1b763b718e16a3bb4fc1b4677434ff6f9e810b6478527c9a771668ec319d3a5a",
     "sourceHashes": [
       {
         "documentId": "core-rulebook",
         "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "name",
       "culture=men-of-bree",
       "effects.maxHope=1",
       "text: Hope +1, Vigour 4 regardless of wealth",
-      "remaining source benefit"
+      "remaining source benefit",
+      "corrected /text",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "All stored values are correct, but the rule summary omits the explicit owner choice after leaving the pony: find it waiting on return or have it return to Bree. This is a functional benefit rather than decorative description.",
-    "corrections": [
-      {
-        "path": "/text",
-        "value": "Increase maximum Hope by 1. Your pony's Vigour is 4 regardless of wealth. If you must leave it behind, choose whether it waits for your return or makes its way back to Bree.",
-        "reason": "Restore the omitted pony-return choice while preserving the two checked numerical benefits."
-      }
-    ],
+    "notes": "Follow-up corrected the recorded discrepancy and checked the resulting entry against the already documented source evidence. Restore the omitted pony-return choice while preserving the two checked numerical benefits. Other previously checked fields remain unchanged. Narrative, scenario and ancillary ability instructions remain manual where the application provides only reference or assisted support.",
     "evidence": [
       {
         "documentId": "core-rulebook",
@@ -9963,40 +9885,28 @@
     "file": "hobbit-tales/tables.json",
     "pointer": "/rolls/8",
     "id": "brandy-hall-talk",
-    "recordHash": "e5011650de46707a413b6b0474e2eeb84fdca43ccde4ec225c2f9adf384531c1",
+    "recordHash": "c412f624d9cba797fb3fc50fb31560dbe338480e76459e3b027c573470a78ff5",
     "sourceHashes": [
       {
         "documentId": "hobbit-tales",
         "sha256": "34ddda35cff57890860fdafd0c15dd76197dd52dd721675bc842e22cb5c12f78"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "die",
       "all 12 row descriptions",
       "numeric rolls 1–10",
       "rumour meaning and speakers' certainty",
-      "rows/0/roll and rows/11/roll: Eye/Gandalf"
+      "rows/0/roll and rows/11/roll: Eye/Gandalf",
+      "corrected /rows/7/text",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "Row 7 still reverses the speaker's disbelief in closing paths. Rune uncertainty is resolved: the local PDF render confirms Eye = Daisy May and Gandalf = the water-lily tale.",
-    "corrections": [
-      {
-        "path": "/rows/7/text",
-        "value": "A long-time forest visitor doubts that paths can close behind a traveller, dismissing such accounts as tavern or children's stories.",
-        "reason": "Preserve the denial in the original rumour instead of asserting its opposite."
-      }
-    ],
+    "notes": "Follow-up corrected the recorded discrepancy and checked the resulting entry against the already documented source evidence. Preserve the denial in the original rumour instead of asserting its opposite. Other previously checked fields remain unchanged. Narrative, scenario and ancillary ability instructions remain manual where the application provides only reference or assisted support.",
     "evidence": [
-      {
-        "documentId": "hobbit-tales",
-        "sha256": "34ddda35cff57890860fdafd0c15dd76197dd52dd721675bc842e22cb5c12f78",
-        "pdfPages": [
-          50
-        ]
-      },
       {
         "documentId": "hobbit-tales",
         "sha256": "34ddda35cff57890860fdafd0c15dd76197dd52dd721675bc842e22cb5c12f78",
@@ -12406,28 +12316,23 @@
     "file": "lone-lands/lore.json",
     "pointer": "/4",
     "id": "ancestor-jack-of-bree",
-    "recordHash": "597fdd91e710f8646f0ecfcca3c23be714510b3e2a7615a4310fd7ed48e99c46",
+    "recordHash": "4ba4e904134051d33cafb29f0956f770323153b38c71a80baa920999db693e73",
     "sourceHashes": [
       {
         "documentId": "tales-from-the-lone-lands",
         "sha256": "8eb78e81a7662bc6653d1f503191d7c069be06e80929a1d5c4effeecc077db60"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
-      "summary: occupation, three-giant story and allegory"
+      "summary: occupation, three-giant story and allegory",
+      "corrected /summary",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "The summary says Jack slew all three giants. Source says he set out against the third and never returned; it does not establish that victory.",
-    "corrections": [
-      {
-        "path": "/summary",
-        "value": "Example ancestor: a Bree pot-boy in a tale of three giants representing anarchy, Orcs and disasters. He killed the first, led resistance against the second, and departed to challenge the third without returning.",
-        "reason": "Do not turn the uncompleted final quest into a confirmed third victory."
-      }
-    ],
+    "notes": "Follow-up corrected the recorded discrepancy and checked the resulting entry against the already documented source evidence. Do not turn the uncompleted final quest into a confirmed third victory. Other previously checked fields remain unchanged. Narrative, scenario and ancillary ability instructions remain manual where the application provides only reference or assisted support.",
     "evidence": [
       {
         "documentId": "tales-from-the-lone-lands",
@@ -12736,32 +12641,27 @@
     "file": "lone-lands/lore.json",
     "pointer": "/14",
     "id": "snavas-blades",
-    "recordHash": "12070dcd3799594d6544f8ee74eddc213fb3d85745e6e561ed53c0bece71f4f5",
+    "recordHash": "05e478ce61e6316a7f7c259776509e775e6fba770c37071b8b797d5b212a17b4",
     "sourceHashes": [
       {
         "documentId": "tales-from-the-lone-lands",
         "sha256": "8eb78e81a7662bc6653d1f503191d7c069be06e80929a1d5c4effeecc077db60"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "both weapon types",
       "all qualities",
       "Wound poison and undead exception",
       "post-death transformation",
-      "curses and Misdeed cost"
+      "curses and Misdeed cost",
+      "corrected /summary",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "Listed qualities and poison effect agree, but the item-rule summary omits both blades' Curse of Weakness, the Morgul blade's additional Shadow Taint, the next-night timing and unavoidable 4-Shadow Misdeed for this killing.",
-    "corrections": [
-      {
-        "path": "/summary",
-        "value": "Two long knives treated as Short Swords. The Morgul blade has Superior Fell, Grievous and Keen (effects as Elven craftsmanship); the Angmar blade has ordinary Fell and Grievous. Both have the Curse of Weakness (Curse of Vengeance); the Morgul blade also has Shadow Taint. A Wound poisons a non-Undead target; dying from this poison produces a Fell Wraith the following night. Killing this way is always a Misdeed worth 4 Shadow.",
-        "reason": "Include the source's harmful properties and exact consequences, not only the weapons' benefits."
-      }
-    ],
+    "notes": "Follow-up corrected the recorded discrepancy and checked the resulting entry against the already documented source evidence. Include the source's harmful properties and exact consequences, not only the weapons' benefits. Other previously checked fields remain unchanged. Narrative, scenario and ancillary ability instructions remain manual where the application provides only reference or assisted support.",
     "evidence": [
       {
         "documentId": "tales-from-the-lone-lands",
@@ -13707,7 +13607,7 @@
     "file": "moria/adversaries.json",
     "pointer": "/0",
     "id": "orc-drummer",
-    "recordHash": "f5a7f945a3f0374deb55b23813ec878ec62dc363ce80230bb87e124f3b29493e",
+    "recordHash": "9a27db812bffd38b8625f0d6112ff8c68b02923041bef97fe75edbc910a65eec",
     "sourceHashes": [
       {
         "documentId": "core-rulebook",
@@ -13726,9 +13626,9 @@
         "sha256": "7fcd2485c075662e093998afd8c0583d2c1e9f8c20175345e685f3551769808e"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "inherited features and all base stats",
@@ -13736,21 +13636,12 @@
       "Drums in the Deep",
       "Denizen of the Dark",
       "Hate Sunlight",
-      "corrected Craven"
+      "corrected Craven",
+      "corrected /abilities/2/id",
+      "corrected /abilities/2/text",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "Core auditor's completed Orc Soldier entry confirms every inherited number, attack and feature. Moria's additions agree. Craven remains obsolete: Ruins and Errata replace fleeing with extra Hate loss under Intimidate Foe.",
-    "corrections": [
-      {
-        "path": "/abilities/2/id",
-        "value": "craven",
-        "reason": "Use the same replacement ability identified by the core profile audit."
-      },
-      {
-        "path": "/abilities/2/text",
-        "value": "When affected by the Intimidate Foe combat task, the creature also loses 1 Hate.",
-        "reason": "The Ruins p119 erratum explicitly replaces the Orc Soldier's Craven effect; Moria inherits that profile."
-      }
-    ],
+    "notes": "Applied the same official Craven replacement as the inherited Orc Soldier profile and added an exact Errata/FAQ source link. Drums in the Deep and other Moria additions are unchanged.",
     "evidence": [
       {
         "documentId": "moria-through-the-doors-of-durin",
@@ -13782,6 +13673,13 @@
           3
         ]
       }
+    ],
+    "recordDependencies": [
+      {
+        "file": "core/adversaries.json",
+        "pointer": "/14",
+        "recordHash": "c05c546d50ef1d0024f6da5d50f8b31ed7c83d187e42432a8795cb4dd0a3c969"
+      }
     ]
   },
   {
@@ -13791,27 +13689,39 @@
     "recordHash": "85cdc72fea1a900709d604670a03ce1a6fa8271d5817a36516f79cfc42ceb3fa",
     "sourceHashes": [
       {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
+      },
+      {
         "documentId": "moria-through-the-doors-of-durin",
         "sha256": "add42879ddfc50a9658dce434c938ff2acfd30e2e81c81e6a6a72a3d43bc4168"
       }
     ],
     "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "features",
       "all seven base stats",
       "attack rating/damage/injury/fire",
-      "both ability effects"
+      "both ability effects",
+      "Fiery Blow icon cost, repeated use and no automatic on-hit damage"
     ],
-    "notes": "4/16/1/4/0/3 profile, severe fire and magical-success exception agree.",
+    "notes": "4/16/1/4/0/3 profile, severe fire and magical-success exception agree. Follow-up confirmed that the attack's Fiery Blow is special damage under Core p.144: each optional use spends one Success icon, and repeated uses share the icon budget. The shared resolver and UI now implement that rule; printed severity and statistics are unchanged.",
     "evidence": [
       {
         "documentId": "moria-through-the-doors-of-durin",
         "sha256": "add42879ddfc50a9658dce434c938ff2acfd30e2e81c81e6a6a72a3d43bc4168",
         "pdfPages": [
           59
+        ]
+      },
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae",
+        "pdfPages": [
+          148
         ]
       }
     ]
@@ -13823,27 +13733,39 @@
     "recordHash": "d4e679fd8c0feae5754eedc8a0c08d6bb72873be618bcd9fead02882e336a12f",
     "sourceHashes": [
       {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
+      },
+      {
         "documentId": "moria-through-the-doors-of-durin",
         "sha256": "add42879ddfc50a9658dce434c938ff2acfd30e2e81c81e6a6a72a3d43bc4168"
       }
     ],
     "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "features",
       "all seven base stats",
       "attack rating/damage/injury/fire",
-      "all ability effects"
+      "all ability effects",
+      "Fiery Blow icon cost, repeated use and no automatic on-hit damage"
     ],
-    "notes": "Might 2, Endurance 24 and half-maximum recovery agree.",
+    "notes": "Might 2, Endurance 24 and half-maximum recovery agree. Follow-up confirmed that the attack's Fiery Blow is special damage under Core p.144: each optional use spends one Success icon, and repeated uses share the icon budget. The shared resolver and UI now implement that rule; printed severity and statistics are unchanged.",
     "evidence": [
       {
         "documentId": "moria-through-the-doors-of-durin",
         "sha256": "add42879ddfc50a9658dce434c938ff2acfd30e2e81c81e6a6a72a3d43bc4168",
         "pdfPages": [
           59
+        ]
+      },
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae",
+        "pdfPages": [
+          148
         ]
       }
     ]
@@ -13983,27 +13905,39 @@
     "recordHash": "5f4a66dfe6db26405f933223a9da0d41e4f57e880cdeb2f7270f3a6c8f63edc5",
     "sourceHashes": [
       {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
+      },
+      {
         "documentId": "moria-through-the-doors-of-durin",
         "sha256": "add42879ddfc50a9658dce434c938ff2acfd30e2e81c81e6a6a72a3d43bc4168"
       }
     ],
     "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "features",
       "all seven base stats",
       "all three attacks including fire",
-      "all nine abilities and exceptions"
+      "all nine abilities and exceptions",
+      "Fiery Blow icon cost, repeated use and no automatic on-hit damage"
     ],
-    "notes": "150 Endurance, Might 3, Armour 5; grievous sword fire versus severe retaliation, water exception, half recovery and Enemy-bane exception agree.",
+    "notes": "150 Endurance, Might 3, Armour 5; grievous sword fire versus severe retaliation, water exception, half recovery and Enemy-bane exception agree. Follow-up confirmed that the attack's Fiery Blow is special damage under Core p.144: each optional use spends one Success icon, and repeated uses share the icon budget. The shared resolver and UI now implement that rule; printed severity and statistics are unchanged.",
     "evidence": [
       {
         "documentId": "moria-through-the-doors-of-durin",
         "sha256": "add42879ddfc50a9658dce434c938ff2acfd30e2e81c81e6a6a72a3d43bc4168",
         "pdfPages": [
           64
+        ]
+      },
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae",
+        "pdfPages": [
+          148
         ]
       }
     ]
@@ -14015,27 +13949,39 @@
     "recordHash": "e6424edbcdc3632879715352c6c638c2db4e4c3fc6f68514e7eec33da1144396",
     "sourceHashes": [
       {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
+      },
+      {
         "documentId": "moria-through-the-doors-of-durin",
         "sha256": "add42879ddfc50a9658dce434c938ff2acfd30e2e81c81e6a6a72a3d43bc4168"
       }
     ],
     "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "features",
       "all seven base stats",
       "complete attack/fire",
-      "all three abilities"
+      "all three abilities",
+      "Fiery Blow icon cost, repeated use and no automatic on-hit damage"
     ],
-    "notes": "Severe attack fire versus moderate retaliation and water exception agree.",
+    "notes": "Severe attack fire versus moderate retaliation and water exception agree. Follow-up confirmed that the attack's Fiery Blow is special damage under Core p.144: each optional use spends one Success icon, and repeated uses share the icon budget. The shared resolver and UI now implement that rule; printed severity and statistics are unchanged.",
     "evidence": [
       {
         "documentId": "moria-through-the-doors-of-durin",
         "sha256": "add42879ddfc50a9658dce434c938ff2acfd30e2e81c81e6a6a72a3d43bc4168",
         "pdfPages": [
           67
+        ]
+      },
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae",
+        "pdfPages": [
+          148
         ]
       }
     ]
@@ -14656,27 +14602,39 @@
     "recordHash": "332971ddca4df37e6dd828255a3f0d074966a67a92067dfce7e5b4be63666257",
     "sourceHashes": [
       {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
+      },
+      {
         "documentId": "moria-through-the-doors-of-durin",
         "sha256": "add42879ddfc50a9658dce434c938ff2acfd30e2e81c81e6a6a72a3d43bc4168"
       }
     ],
     "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "features",
       "all seven base stats",
       "attack/fire",
-      "all six abilities"
+      "all six abilities",
+      "Fiery Blow icon cost, repeated use and no automatic on-hit damage"
     ],
-    "notes": "Severe torch fire versus grievous spell fire, 3 Sorcery Shadow, half recovery and all-allies triumph agree.",
+    "notes": "Severe torch fire versus grievous spell fire, 3 Sorcery Shadow, half recovery and all-allies triumph agree. Follow-up confirmed that the attack's Fiery Blow is special damage under Core p.144: each optional use spends one Success icon, and repeated uses share the icon budget. The shared resolver and UI now implement that rule; printed severity and statistics are unchanged.",
     "evidence": [
       {
         "documentId": "moria-through-the-doors-of-durin",
         "sha256": "add42879ddfc50a9658dce434c938ff2acfd30e2e81c81e6a6a72a3d43bc4168",
         "pdfPages": [
           168
+        ]
+      },
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae",
+        "pdfPages": [
+          148
         ]
       }
     ]
@@ -16271,31 +16229,26 @@
     "file": "moria/lore.json",
     "pointer": "/40",
     "id": "doors-of-durin",
-    "recordHash": "55e2cff4c6a943a2b622d6c1e991fc6d9037e4f796a03258b8e22b0a079a894c",
+    "recordHash": "8c47e9fae183c01398f78c1af396956fc3849f8a7253746cf077826415e2d012",
     "sourceHashes": [
       {
         "documentId": "moria-through-the-doors-of-durin",
         "sha256": "add42879ddfc50a9658dce434c938ff2acfd30e2e81c81e6a6a72a3d43bc4168"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "Ithildin activation",
       "West-gate",
       "2965 valley condition",
-      "Famous Renown"
+      "Famous Renown",
+      "corrected /summary",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "Famous heading now confirmed. Present-tense pool/Watcher still imports the later novel-era scene: source explicitly keeps the valley dry and Sirannon undammed in 2965.",
-    "corrections": [
-      {
-        "path": "/summary",
-        "value": "The West-gate has Ithildin signs revealed in star- or moonlight when awakened. In 2965 the Sirannon is undammed and the valley outside is dry and thick with holly; the Watcher's pool belongs to a later state of the site. Famous Landmark.",
-        "reason": "Preserve the source's explicit distinction between the campaign date and the War of the Ring."
-      }
-    ],
+    "notes": "Follow-up corrected the recorded discrepancy and checked the resulting entry against the already documented source evidence. Preserve the source's explicit distinction between the campaign date and the War of the Ring. Other previously checked fields remain unchanged. Narrative, scenario and ancillary ability instructions remain manual where the application provides only reference or assisted support.",
     "evidence": [
       {
         "documentId": "moria-through-the-doors-of-durin",
@@ -16946,29 +16899,24 @@
     "file": "moria/tables.json",
     "pointer": "/rolls/4",
     "id": "moria-orc-assault",
-    "recordHash": "d25465b39f82af9d21c48d83bd96d10c375692907b387dedc9f95f9d07bfabc4",
+    "recordHash": "8f9b6105816edd93aa8550cbd8994ac5aa5165116d51a5bdb57e3828d07a2e13",
     "sourceHashes": [
       {
         "documentId": "moria-through-the-doors-of-durin",
         "sha256": "add42879ddfc50a9658dce434c938ff2acfd30e2e81c81e6a6a72a3d43bc4168"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-visual",
     "checked": [
       "all 12 ranges/foes/modifiers/effects",
-      "both endpoint glyphs"
+      "both endpoint glyphs",
+      "corrected /rows/1/text",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "PDF confirms Eye/Smoke and Gandalf/Close Encounter. Infamous Orc still omits rejecting a dead or nonsensical target; internal page-XX links are genuinely printed.",
-    "corrections": [
-      {
-        "path": "/rows/1/text",
-        "value": "Orcs escort one of the Chiefs of Moria. Roll on Moria Orc-chiefs, rerolling if the selected target is dead or otherwise makes no sense.",
-        "reason": "The source explicitly requires rejecting an invalid chief result."
-      }
-    ],
+    "notes": "Follow-up corrected the recorded discrepancy and checked the resulting entry against the already documented source evidence. The source explicitly requires rejecting an invalid chief result. Other previously checked fields remain unchanged. Narrative, scenario and ancillary ability instructions remain manual where the application provides only reference or assisted support.",
     "evidence": [
       {
         "documentId": "moria-through-the-doors-of-durin",
@@ -17347,31 +17295,26 @@
     "file": "moria/tables.json",
     "pointer": "/rolls/16",
     "id": "moria-obscure-landmarks",
-    "recordHash": "1cd6bbd6643cd580ae4059d18b2268b45e203122edac0626fe67982420fb3ed5",
+    "recordHash": "e2ad4e80d937a5fef3637cf34ee72aafa27dd65379fee5fd4a0bbbc6edc801ff",
     "sourceHashes": [
       {
         "documentId": "moria-through-the-doors-of-durin",
         "sha256": "add42879ddfc50a9658dce434c938ff2acfd30e2e81c81e6a6a72a3d43bc4168"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-visual",
     "checked": [
       "all 12 identities/positions",
       "trap reroll",
       "hidden-landmark outcome",
-      "both endpoints and reroll symbols visually"
+      "both endpoints and reroll symbols visually",
+      "corrected /rows/0/text",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "PDF confirms the missing instruction specifically rerolls additional Eye or Gandalf results. Endpoint identities also agree; no glyph uncertainty remains.",
-    "corrections": [
-      {
-        "path": "/rows/0/text",
-        "value": "Roll again, rerolling any further Eye or Gandalf results. The teller is secretly an enemy trying to lure the Company into a trap.",
-        "reason": "Restore the now-visually-confirmed restriction on the reroll."
-      }
-    ],
+    "notes": "Follow-up corrected the recorded discrepancy and checked the resulting entry against the already documented source evidence. Restore the now-visually-confirmed restriction on the reroll. Other previously checked fields remain unchanged. Narrative, scenario and ancillary ability instructions remain manual where the application provides only reference or assisted support.",
     "evidence": [
       {
         "documentId": "moria-through-the-doors-of-durin",
@@ -18549,31 +18492,26 @@
     "file": "ruins/adversaries.json",
     "pointer": "/17",
     "id": "ghost-bird",
-    "recordHash": "10f9d95a541272efb8e22f8c8609b53fe1f45caa46055da6634e83738a9801f6",
+    "recordHash": "6038319729272664cd66c23dc96692141df3d35ba467a92093c42c50e429ebbe",
     "sourceHashes": [
       {
         "documentId": "ruins-of-the-lost-realm",
         "sha256": "7fcd2485c075662e093998afd8c0583d2c1e9f8c20175345e685f3551769808e"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "features",
       "all seven base stats",
       "complete attack",
-      "all four abilities"
+      "all four abilities",
+      "corrected /abilities/3/text",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "Wooden Stilts escape is explicitly on the Ghost Bird's turn; curated wording drops that timing. Other unusual stilts loss, wound cancellation and full recovery mechanics agree.",
-    "corrections": [
-      {
-        "path": "/abilities/3/text",
-        "value": "May attack any hero in any stance, including Rearward, and may leave combat on its own turn without a roll. If Wounded twice or reduced to zero Endurance, cancel the Wound, restore full Endurance, and remove this ability.",
-        "reason": "Restore the printed escape timing restriction."
-      }
-    ],
+    "notes": "Follow-up corrected the recorded discrepancy and checked the resulting entry against the already documented source evidence. Restore the printed escape timing restriction. Other previously checked fields remain unchanged. Narrative, scenario and ancillary ability instructions remain manual where the application provides only reference or assisted support.",
     "evidence": [
       {
         "documentId": "ruins-of-the-lost-realm",
@@ -19717,32 +19655,27 @@
     "file": "ruins/lore.json",
     "pointer": "/26",
     "id": "ruins-tainted-draughts",
-    "recordHash": "46131a49d4262a78fd371f4c7130a0d7616494a04af4581ec0eca633e4c1d04f",
+    "recordHash": "4ed9a14e96e5cf3cee9390da5579ab03d5d5fd0c506b1c7b4f93f039e5dc86bd",
     "sourceHashes": [
       {
         "documentId": "ruins-of-the-lost-realm",
         "sha256": "7fcd2485c075662e093998afd8c0583d2c1e9f8c20175345e685f3551769808e"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "season duration",
       "all three benefits",
       "Shadow costs",
       "3/6 Shadow thresholds",
-      "two-phase condition"
+      "two-phase condition",
+      "corrected /summary",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "Summary replaces the required higher of STRENGTH/HEART with an unspecified choice, and loses 'consecutive' in the fatal two-phase condition. Other numeric effects agree.",
-    "corrections": [
-      {
-        "path": "/summary",
-        "value": "Rule: for one season, a drinker may gain 1 Shadow to be Inspired when spending Hope on a Protection roll, regain Endurance equal to the higher of STRENGTH and HEART, or remove poison. Gaining 3 such Shadow in one Adventuring Phase begins a bark-like transformation; it subsides after a whole following Adventuring Phase without another draught. Gaining 6 or more such Shadow over two consecutive Adventuring Phases is fatal.",
-        "reason": "Preserve the deterministic healing amount, consecutive-phase window and stated reversible early symptom."
-      }
-    ],
+    "notes": "Follow-up corrected the recorded discrepancy and checked the resulting entry against the already documented source evidence. Preserve the deterministic healing amount, consecutive-phase window and stated reversible early symptom. Other previously checked fields remain unchanged. Narrative, scenario and ancillary ability instructions remain manual where the application provides only reference or assisted support.",
     "evidence": [
       {
         "documentId": "ruins-of-the-lost-realm",
@@ -20333,31 +20266,26 @@
     "file": "ruins/lore.json",
     "pointer": "/44",
     "id": "npc-arcinyas",
-    "recordHash": "66af7a73bfc7d231c9789f5a7f9ee08331eee5fb80dbf21d9c9a1ae868542ad7",
+    "recordHash": "3a5048df24116bca92b8d83f83b1d00097f094e93febe27ba8e971a3360f3f75",
     "sourceHashes": [
       {
         "documentId": "ruins-of-the-lost-realm",
         "sha256": "7fcd2485c075662e093998afd8c0583d2c1e9f8c20175345e685f3551769808e"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "Gondor healer",
       "Saruman service/intelligence",
       "age/bitterness",
-      "ring/longevity belief"
+      "ring/longevity belief",
+      "corrected /summary",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "Curated 'bitter that no ring will lengthen his life' reverses the source's hope: he believes Saruman can make a ring to stave off death and resents withheld lore.",
-    "corrections": [
-      {
-        "path": "/summary",
-        "value": "An ageing healer of Gondor who has long served as Saruman's eyes in the North. Bitter at being denied his master's secrets, he believes Saruman could make a ring to stave off his death.",
-        "reason": "Preserve his belief in a possible ring-made reprieve rather than asserting none can help him."
-      }
-    ],
+    "notes": "Follow-up corrected the recorded discrepancy and checked the resulting entry against the already documented source evidence. Preserve his belief in a possible ring-made reprieve rather than asserting none can help him. Other previously checked fields remain unchanged. Narrative, scenario and ancillary ability instructions remain manual where the application provides only reference or assisted support.",
     "evidence": [
       {
         "documentId": "ruins-of-the-lost-realm",
@@ -20372,31 +20300,26 @@
     "file": "ruins/lore.json",
     "pointer": "/45",
     "id": "npc-frecana",
-    "recordHash": "3ce2705b8b7c828909eca80e63cb447ae6605130f143f2509351c68ecc8d9c37",
+    "recordHash": "08e49e71371aff013246b7f18b95138bbe7e1477e192b205ea52bb061e9d7b9e",
     "sourceHashes": [
       {
         "documentId": "ruins-of-the-lost-realm",
         "sha256": "7fcd2485c075662e093998afd8c0583d2c1e9f8c20175345e685f3551769808e"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "Freca descent",
       "Saruman's tutelage",
       "tribal unification",
-      "exact marriage criterion"
+      "exact marriage criterion",
+      "corrected /summary",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "Completed passage specifies the chieftain who captures the most territory, not an open-ended measure of who is strongest. It also allows Frecana to sabotage an unsuitable winner.",
-    "corrections": [
-      {
-        "path": "/summary",
-        "value": "A Dunlending princess of Freca's line, sheltered and tutored by Saruman to unite the hill-tribes through marriage to the chieftain who captures the most territory.",
-        "reason": "Use the source's explicit selection criterion."
-      }
-    ],
+    "notes": "Follow-up corrected the recorded discrepancy and checked the resulting entry against the already documented source evidence. Use the source's explicit selection criterion. Other previously checked fields remain unchanged. Narrative, scenario and ancillary ability instructions remain manual where the application provides only reference or assisted support.",
     "evidence": [
       {
         "documentId": "ruins-of-the-lost-realm",
@@ -20845,16 +20768,24 @@
     "file": "starter-set/pregens.json",
     "pointer": "/6",
     "id": "starter-balin",
-    "recordHash": "18b70465061aca2854a338d921c6fc8c1a33631b9ddfb63f8bb1820c1e9d877e",
+    "recordHash": "0b295f5f642a79d6f63e04b17fa8a70100352fd3e0677d2d704ff8731817fa7b",
     "sourceHashes": [
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
+      },
+      {
+        "documentId": "errata-and-faq",
+        "sha256": "efa2ad136af8d0945d501ac9233438980d54fb2effe1fa84f523fdc9bd71df47"
+      },
       {
         "documentId": "pregen-characters-starter-set",
         "sha256": "ac99531455ad82ab3fbe3abb7fbc95a22a37863d92d48836030a6017757c1f40"
       }
     ],
-    "status": "discrepancy",
+    "status": "adjudicated",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-visual",
     "checked": [
       "identity and age",
@@ -20866,9 +20797,10 @@
       "virtues and rewards",
       "equipment and useful items",
       "Valour and Wisdom",
-      "source"
+      "source",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "Compared the actual rendered front sheet, including graphical skill/proficiency dots and favoured marks, with every stored template field. Printed totals, ranks, gear and traits match apart from any explicitly listed discrepancy. Blank Treasure/gear fields are represented as zero/empty; the absent Starter Calling remains empty, culture-derived standard of living is an app integration value, and TN base is inferred from printed attributes/TNs rather than Strider benefits. Display spelling is normalized. This verifies the stored template, not all behavior of the instantiated character. The PDF also lists Dour-handed and Durin's Way, absent from the template's virtue list. Starter wording differs from core rules; no unreviewed substitution was made.",
+    "notes": "Restored the missing virtue entries under the user's explicit Core-version policy. A note on instantiated characters discloses the adaptation. Tests confirm unchanged printed base totals and five favoured skills for Bilbo, plus Core Dour-handed, Durin's Way and Sure at the Mark behavior. This is an approved rules adaptation, not certification of original Starter wording.",
     "evidence": [
       {
         "documentId": "pregen-characters-starter-set",
@@ -20876,6 +20808,60 @@
         "pdfPages": [
           13
         ]
+      },
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae",
+        "pdfPages": [
+          84,
+          87
+        ]
+      },
+      {
+        "documentId": "errata-and-faq",
+        "sha256": "efa2ad136af8d0945d501ac9233438980d54fb2effe1fa84f523fdc9bd71df47",
+        "pdfPages": [
+          1,
+          2
+        ]
+      }
+    ],
+    "ruling": {
+      "approvedBy": "user",
+      "recordedAt": "2026-10-14T20:33:43.435Z",
+      "rationale": "The user explicitly chose current Core virtue versions for Balin and Bilbo instead of preserving distinct Starter variants. The template's complete virtue list implements that choice. Printed attributes, skill ranks, favoured marks, TNs and base derived totals are retained; existing saved characters are not retroactively rewritten.",
+      "fields": [
+        {
+          "path": "/virtues",
+          "value": [
+            {
+              "id": "dark-for-dark-business"
+            },
+            {
+              "id": "dour-handed"
+            },
+            {
+              "id": "durins-way"
+            }
+          ]
+        }
+      ]
+    },
+    "recordDependencies": [
+      {
+        "file": "core/virtues.json",
+        "pointer": "/14",
+        "recordHash": "dcfd08ccfecde59bb07d256b64f0350c0f2f9337ee72018b8dd4d46acb6b2ac6"
+      },
+      {
+        "file": "core/virtues.json",
+        "pointer": "/1",
+        "recordHash": "4d74dc78a9733172c6bb1713607b5189d1c4658ab435ba0b1d5d8a8fe747dd58"
+      },
+      {
+        "file": "core/virtues.json",
+        "pointer": "/15",
+        "recordHash": "899f91c0bcfda72aee13d4b7e8cc2c0eac0a0ba16cb2199b15d629d0be6bc51d"
       }
     ]
   },
@@ -20883,16 +20869,24 @@
     "file": "starter-set/pregens.json",
     "pointer": "/7",
     "id": "starter-bilbo",
-    "recordHash": "8a402bffccdad5dfeba8e36d27d1d187e779e81d65dac0b3a3d7304f3d7005f9",
+    "recordHash": "5b689f1a801f826e28b7b7bd61a3223e930e3016f773353b64cfe1279efce94a",
     "sourceHashes": [
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
+      },
+      {
+        "documentId": "errata-and-faq",
+        "sha256": "efa2ad136af8d0945d501ac9233438980d54fb2effe1fa84f523fdc9bd71df47"
+      },
       {
         "documentId": "pregen-characters-starter-set",
         "sha256": "ac99531455ad82ab3fbe3abb7fbc95a22a37863d92d48836030a6017757c1f40"
       }
     ],
-    "status": "discrepancy",
+    "status": "adjudicated",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-visual",
     "checked": [
       "identity and age",
@@ -20904,9 +20898,10 @@
       "virtues and rewards",
       "equipment and useful items",
       "Valour and Wisdom",
-      "source"
+      "source",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "Compared the actual rendered front sheet, including graphical skill/proficiency dots and favoured marks, with every stored template field. Printed totals, ranks, gear and traits match apart from any explicitly listed discrepancy. Blank Treasure/gear fields are represented as zero/empty; the absent Starter Calling remains empty, culture-derived standard of living is an app integration value, and TN base is inferred from printed attributes/TNs rather than Strider benefits. Display spelling is normalized. This verifies the stored template, not all behavior of the instantiated character. The PDF also lists Mastery and Sure at the Mark, absent from the template's virtue list. Starter wording differs from core rules; no unreviewed substitution was made.",
+    "notes": "Restored the missing virtue entries under the user's explicit Core-version policy. A note on instantiated characters discloses the adaptation. Tests confirm unchanged printed base totals and five favoured skills for Bilbo, plus Core Dour-handed, Durin's Way and Sure at the Mark behavior. This is an approved rules adaptation, not certification of original Starter wording.",
     "evidence": [
       {
         "documentId": "pregen-characters-starter-set",
@@ -20914,6 +20909,60 @@
         "pdfPages": [
           15
         ]
+      },
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae",
+        "pdfPages": [
+          84,
+          89,
+          90
+        ]
+      },
+      {
+        "documentId": "errata-and-faq",
+        "sha256": "efa2ad136af8d0945d501ac9233438980d54fb2effe1fa84f523fdc9bd71df47",
+        "pdfPages": [
+          1
+        ]
+      }
+    ],
+    "ruling": {
+      "approvedBy": "user",
+      "recordedAt": "2026-10-14T20:33:43.435Z",
+      "rationale": "The user explicitly chose current Core virtue versions for Balin and Bilbo instead of preserving distinct Starter variants. The template's complete virtue list implements that choice. Printed attributes, skill ranks, favoured marks, TNs and base derived totals are retained; existing saved characters are not retroactively rewritten.",
+      "fields": [
+        {
+          "path": "/virtues",
+          "value": [
+            {
+              "id": "brave-at-a-pinch"
+            },
+            {
+              "id": "mastery"
+            },
+            {
+              "id": "sure-at-the-mark"
+            }
+          ]
+        }
+      ]
+    },
+    "recordDependencies": [
+      {
+        "file": "core/virtues.json",
+        "pointer": "/25",
+        "recordHash": "a257cac48ded8056e2d8b14484daa8baaa672e86477a88e19836734b00329048"
+      },
+      {
+        "file": "core/virtues.json",
+        "pointer": "/3",
+        "recordHash": "4b1c63f6f7ddf64ceab2cf084e8fb88a7a1915ea85d76e1888540e246b402d31"
+      },
+      {
+        "file": "core/virtues.json",
+        "pointer": "/27",
+        "recordHash": "4ca7e9ddd21cb0958974536566c58daffe1d4e7e71e10495c74bfbcc36606c17"
       }
     ]
   },
@@ -21310,16 +21359,17 @@
     ],
     "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "reference document/page and item identity",
       "all represented numerical fields",
       "proficiency/type/grip and ranged/thrown flags",
       "minimum living standard where specified",
-      "target-record fingerprint"
+      "target-record fingerprint",
+      "Core erratum explicitly distinguished from the older card"
     ],
-    "notes": "Compared the corresponding War Gear Card with every stored equipment field: damage/injury (including versatile values), protection/parry, Load, type/proficiency, handling and any stated living-standard requirement agree. This is a related-source validation for the represented fields, not proof that every card rule or later erratum is implemented. The missing errata-based Pierce exception remains the separate open discrepancy on the primary dagger record; this alias does not certify that exception.",
+    "notes": "Rechecked the related War Gear Card against the updated Dagger record. Damage, Injury, Load, Brawling classification and handling match the card. The newly exposed Pierce exception is explicitly attributed to the later Core Errata/FAQ, not claimed to appear on the card. This is a related-source citation, not a declaration that the historical card incorporates later errata.",
     "evidence": [
       {
         "documentId": "war-gear-cards-starter-set",
@@ -21334,13 +21384,20 @@
         "pdfPages": [
           104
         ]
+      },
+      {
+        "documentId": "errata-and-faq",
+        "sha256": "efa2ad136af8d0945d501ac9233438980d54fb2effe1fa84f523fdc9bd71df47",
+        "pdfPages": [
+          1
+        ]
       }
     ],
     "recordDependencies": [
       {
         "file": "core/gear.json",
         "pointer": "/weapons/1",
-        "recordHash": "0e7fb1bc34ac20ae2e8723f60b641d92bb5cb63be09a0f018a61c01f92c2e46b"
+        "recordHash": "1c6d9e7803fdbee20c849e5b330781d9b4a2a4065679f5567433e1e847f2204d"
       }
     ]
   },
@@ -23483,31 +23540,26 @@
     "file": "three-rings/adversaries.json",
     "pointer": "/3",
     "id": "cauthlin",
-    "recordHash": "1faea5227cea7f571ec0e5d89f4d945b477d2c33f68ff3515ffbd9602eec53c8",
+    "recordHash": "79674894766b3031032c2077e23d4b2a993bdc6df459c382e101332f37d52155",
     "sourceHashes": [
       {
         "documentId": "realms-of-the-three-rings",
         "sha256": "6e085aab4e8541b1b477b6855194f0b3ef8ea48e5a2a5a401e053ee7e66108e0"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "features",
       "all seven base stats",
       "all four form-specific attacks",
-      "all six abilities"
+      "all six abilities",
+      "corrected /abilities/1/text",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "Deception drops restrictions on compelled Pierce expenditure: the weapon must allow it and it must produce a Piercing Blow. Other assessed mechanics agree.",
-    "corrections": [
-      {
-        "path": "/abilities/1/text",
-        "value": "Spend 1 Hate to give one Player-hero 3 Shadow points (Sorcery). A target who fails the Shadow test or is Miserable must use their next main action to attack an ally within range, against their own STRENGTH TN modified only by the ally's shield. On success, spend Success icons on Heavy Blow, or on Pierce only if the weapon permits it and it would produce a Piercing Blow.",
-        "reason": "Restore both explicit constraints and the in-range target requirement."
-      }
-    ],
+    "notes": "Follow-up corrected the recorded discrepancy and checked the resulting entry against the already documented source evidence. Restore both explicit constraints and the in-range target requirement. Other previously checked fields remain unchanged. Narrative, scenario and ancillary ability instructions remain manual where the application provides only reference or assisted support.",
     "evidence": [
       {
         "documentId": "realms-of-the-three-rings",
@@ -23778,31 +23830,26 @@
     "file": "three-rings/adversaries.json",
     "pointer": "/12",
     "id": "osklhug",
-    "recordHash": "81f36aefdd5166aa1b5a2b86fd8717d7ac6ae26b91c8af006338caf6e753a92b",
+    "recordHash": "a115c0361f15771a67984538f879346114c6729a536873dad120440f62b99359",
     "sourceHashes": [
       {
         "documentId": "realms-of-the-three-rings",
         "sha256": "6e085aab4e8541b1b477b6855194f0b3ef8ea48e5a2a5a401e053ee7e66108e0"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "features",
       "all seven base stats",
       "both attacks/Knockback",
-      "all five abilities"
+      "all five abilities",
+      "corrected /abilities/0/text",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "Breath of Smoke restricts the next close-combat stance, not all stances. Curated 'only Defensive' incorrectly excludes Rearward. Other effects agree.",
-    "corrections": [
-      {
-        "path": "/abilities/0/text",
-        "value": "Spend 1 Resolve to inflict a moderate Endurance loss from fire on all Player-heroes in close combat stances. Each target makes a VALOUR roll; those who fail may choose only Defensive if they use a close combat stance next round.",
-        "reason": "Restore the source's close-combat qualification."
-      }
-    ],
+    "notes": "Follow-up corrected the recorded discrepancy and checked the resulting entry against the already documented source evidence. Restore the source's close-combat qualification. Other previously checked fields remain unchanged. Narrative, scenario and ancillary ability instructions remain manual where the application provides only reference or assisted support.",
     "evidence": [
       {
         "documentId": "realms-of-the-three-rings",
@@ -23951,32 +23998,27 @@
     "file": "three-rings/lore.json",
     "pointer": "/1",
     "id": "staying-in-an-elf-land",
-    "recordHash": "91c700d2c678351fc9d6e8456b945e520119e1b59de6702c2fb1849087318cd5",
+    "recordHash": "8d926c32bfa700a6fd542ccff11ee9e727b7a37afafd6d71c7e9b2588c1b2230",
     "sourceHashes": [
       {
         "documentId": "realms-of-the-three-rings",
         "sha256": "6e085aab4e8541b1b477b6855194f0b3ef8ea48e5a2a5a401e053ee7e66108e0"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "automatic Fellowship Phase",
       "recovery",
       "hurried visit",
       "Shadow Scar cost",
-      "Yule eligibility"
+      "Yule eligibility",
+      "corrected /summary",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "Yule statement excludes a printed additional exception for Companies on a mission in times of great peril. A short visit also needs the ruler to consider the matter urgent, not merely player hurry.",
-    "corrections": [
-      {
-        "path": "/summary",
-        "value": "Rule: entering an Elf-land normally begins a Fellowship Phase lasting at least a week, allowing Endurance, Fatigue and Wounds to recover. A brief visit without those benefits requires a matter the ruler considers urgent. Speak No Evil removes 1 Shadow Scar for 5 Adventure points plus 1 per Flaw. Yule normally requires being native to that realm, permission to stay indefinitely, or a Company mission in a time of great peril.",
-        "reason": "Restore both explicit exceptions/conditions rather than treating all hurried visits or only natives/long-term guests as eligible."
-      }
-    ],
+    "notes": "Follow-up corrected the recorded discrepancy and checked the resulting entry against the already documented source evidence. Restore both explicit exceptions/conditions rather than treating all hurried visits or only natives/long-term guests as eligible. Other previously checked fields remain unchanged. Narrative, scenario and ancillary ability instructions remain manual where the application provides only reference or assisted support.",
     "evidence": [
       {
         "documentId": "realms-of-the-three-rings",
@@ -25013,32 +25055,27 @@
     "file": "three-rings/lore.json",
     "pointer": "/32",
     "id": "mirror-of-galadriel",
-    "recordHash": "1300ed0942afaae8862900f0fa3aa18d7522c0671be3ee388e656ca596073084",
+    "recordHash": "23e1d9ce717e1916d2cb3356437eee247ea638d3b55fba9d60701b65ac69ea23",
     "sourceHashes": [
       {
         "documentId": "realms-of-the-three-rings",
         "sha256": "6e085aab4e8541b1b477b6855194f0b3ef8ea48e5a2a5a401e053ee7e66108e0"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-visual",
     "checked": [
       "eligibility",
       "viewers",
       "all three outcomes",
       "Eye/Gandalf symbols",
-      "before-roll timing and next-phase duration"
+      "before-roll timing and next-phase duration",
+      "corrected /summary",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "PDF confirms both symbols, but curated automatic-Gandalf outcome omits the required pre-roll choice and its next-Adventuring-Phase limit.",
-    "corrections": [
-      {
-        "path": "/summary",
-        "value": "Rule: with Galadriel as Patron and Meet Patron, one hero and their Fellowship Focus may gaze into the Mirror and each roll a Feat die. Eye gives 1 Shadow that no Shadow Test can reduce or cancel; a number allows one complete reroll during the next Adventuring Phase; Gandalf allows one automatic Gandalf result during that phase, chosen before making the roll.",
-        "reason": "Restore the automatic-result timing and expiry expressly printed in the source."
-      }
-    ],
+    "notes": "Follow-up corrected the recorded discrepancy and checked the resulting entry against the already documented source evidence. Restore the automatic-result timing and expiry expressly printed in the source. Other previously checked fields remain unchanged. Narrative, scenario and ancillary ability instructions remain manual where the application provides only reference or assisted support.",
     "evidence": [
       {
         "documentId": "realms-of-the-three-rings",
@@ -25678,16 +25715,16 @@
     "file": "three-rings/lore.json",
     "pointer": "/52",
     "id": "elf-lords-solo",
-    "recordHash": "987bf3f32cf619108708cf525de45a27efa9d0ac1c5760d1c1e0bc457d60d4d7",
+    "recordHash": "34ccf26bfd4ddc0833d7dbabfcdf5151dd984c9731006623b5cfc159c74a8d40",
     "sourceHashes": [
       {
         "documentId": "realms-of-the-three-rings",
         "sha256": "6e085aab4e8541b1b477b6855194f0b3ef8ea48e5a2a5a401e053ee7e66108e0"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-visual",
     "checked": [
       "Favoured Skill",
@@ -25697,28 +25734,17 @@
       "heirlooms",
       "extra action",
       "halving",
-      "Wound rules and symbols"
+      "Wound rules and symbols",
+      "corrected /summary",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "PDF confirms first Wound treated as Gandalf; later Gandalf unharmed, Eye dying, numeric Endurance loss not halved. Curated unqualified halving still contradicts that exception; symbol uncertainty resolved.",
-    "corrections": [
-      {
-        "path": "/summary",
-        "value": "Rules for mighty Elf-lords in Strider mode: an extra Favoured Skill, two Callings, 20 previous-experience points, VALOUR and WISDOM 3, heirlooms, an extra main action in combat, and special Wound rules. Endurance loss from attacks and other injury sources, and all Fatigue gains, are halved rounding up; numerical Wound-severity Endurance loss is not halved.",
-        "reason": "Limit the halving rule to its stated scope and preserve its explicit exception."
-      }
-    ],
+    "notes": "Follow-up corrected the recorded discrepancy and checked the resulting entry against the already documented source evidence. Limit the halving rule to its stated scope and preserve its explicit exception. Other previously checked fields remain unchanged. Narrative, scenario and ancillary ability instructions remain manual where the application provides only reference or assisted support.",
     "evidence": [
       {
         "documentId": "realms-of-the-three-rings",
         "sha256": "6e085aab4e8541b1b477b6855194f0b3ef8ea48e5a2a5a401e053ee7e66108e0",
         "pdfPages": [
-          135
-        ]
-      },
-      {
-        "documentId": "realms-of-the-three-rings",
-        "sha256": "6e085aab4e8541b1b477b6855194f0b3ef8ea48e5a2a5a401e053ee7e66108e0",
-        "pdfPages": [
+          135,
           136
         ]
       }
@@ -27458,8 +27484,12 @@
     "file": "white-wizard/adversaries.json",
     "pointer": "/8",
     "id": "zoril",
-    "recordHash": "be4b9af89e21f2d77d9853d1d947a3baaf5324f6c782e3e09fd46946064abaf6",
+    "recordHash": "1a2e77b16fc49bdb5adc78408a273b8ad793a2dac8e5e760944971f639108e99",
     "sourceHashes": [
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
+      },
       {
         "documentId": "hands-of-the-white-wizard",
         "sha256": "adbc247fa09da3d6dbe30a9c8d253243b38e03873b1a772c1596bd0685dc7f6f"
@@ -27469,9 +27499,9 @@
         "sha256": "7fcd2485c075662e093998afd8c0583d2c1e9f8c20175345e685f3551769808e"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "features",
@@ -27479,22 +27509,24 @@
       "hateType",
       "both attacks: rating/damage/injury",
       "all abilities",
-      "Magolach fire severity and trigger"
+      "Magolach fire severity and trigger",
+      "corrected /abilities/3/text",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "Stats agree. Magolach grants a Fiery Blow special-damage option; curated prose says a hit burns the target, implying automatic extra fire damage on every hit.",
-    "corrections": [
-      {
-        "path": "/abilities/3/text",
-        "value": "Magolach retains its forging heat and grants the Fiery Blow special-damage option, which inflicts a severe Endurance loss from fire when selected.",
-        "reason": "The source labels Fiery Blow an optional special-damage effect, not an automatic on-hit rider."
-      }
-    ],
+    "notes": "Corrected Magolach's description and the shared fire-attack resolver: Fiery Blow is optional special damage, costs one Success icon per use, and can be repeated with more icons. No icons or no selection means no additional fire loss. Server budget/availability checks and EN/ES controls agree.",
     "evidence": [
       {
         "documentId": "hands-of-the-white-wizard",
         "sha256": "adbc247fa09da3d6dbe30a9c8d253243b38e03873b1a772c1596bd0685dc7f6f",
         "pdfPages": [
           91
+        ]
+      },
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae",
+        "pdfPages": [
+          148
         ]
       }
     ]
@@ -27781,16 +27813,16 @@
     "file": "white-wizard/adversaries.json",
     "pointer": "/17",
     "id": "saruman-revealed",
-    "recordHash": "788e2c1d83cd7088b72797bf4b7e810e5ef8acad6593056dad3cd91d5d45b4e6",
+    "recordHash": "84c8af11b86327bbf298191f6c5b69beb3d262ac6fce12e09a8d86843dc09036",
     "sourceHashes": [
       {
         "documentId": "hands-of-the-white-wizard",
         "sha256": "adbc247fa09da3d6dbe30a9c8d253243b38e03873b1a772c1596bd0685dc7f6f"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "features",
@@ -27798,16 +27830,11 @@
       "hateType",
       "Staff: rating/damage/injury/special",
       "all eight abilities",
-      "shadow quantities/conditions"
+      "shadow quantities/conditions",
+      "corrected /abilities/4/text",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "Numbers agree. Voice of Saruman omits that only a non-enthralled hero can break the spell, omits the compelled attack's next-main-action limit, and omits its special TN/stance/weapon rules.",
-    "corrections": [
-      {
-        "path": "/abilities/4/text",
-        "value": "Once per round, spend 1 Hate: hearing heroes gain 4 Shadow (Sorcery), with an Ill-favoured Wisdom test. Failure or being Miserable prevents attacking Saruman for the fight, ending early upon any Endurance loss. Both conditions also compel the next main action to attack a hero chosen by the Loremaster, regardless of stance. Use the greater of the attacker's Strength TN and defender's Parry, ignore stance modifiers, and let the Loremaster select the weapon and allocate Success icons. A non-enthralled hero can spend a main action on a successful Awe or Persuade roll to break the enchantment.",
-        "reason": "Preserve rescue eligibility and the source's precise compelled-attack timing and resolution."
-      }
-    ],
+    "notes": "Follow-up corrected the recorded discrepancy and checked the resulting entry against the already documented source evidence. Preserve rescue eligibility and the source's precise compelled-attack timing and resolution. Other previously checked fields remain unchanged. Narrative, scenario and ancillary ability instructions remain manual where the application provides only reference or assisted support.",
     "evidence": [
       {
         "documentId": "hands-of-the-white-wizard",
@@ -28249,28 +28276,23 @@
     "file": "white-wizard/lore.json",
     "pointer": "/13",
     "id": "command-of-a-host",
-    "recordHash": "1d62329344312a90b2f7178fb887d53e6edb96d95407deac8578b398680a0b6d",
+    "recordHash": "9032229a26891640a24636db35dd0c1fa5206160a2c062e54d2c655b8a4000b0",
     "sourceHashes": [
       {
         "documentId": "hands-of-the-white-wizard",
         "sha256": "adbc247fa09da3d6dbe30a9c8d253243b38e03873b1a772c1596bd0685dc7f6f"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
-      "summary: abstract Host, timing, die and Favoured/Ill-favoured triggers"
+      "summary: abstract Host, timing, die and Favoured/Ill-favoured triggers",
+      "corrected /summary",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "Source makes the roll Ill-favoured against overwhelming odds, not simply whenever outnumbered.",
-    "corrections": [
-      {
-        "path": "/summary",
-        "value": "Rule: followers fight as an abstract Host. Roll a Feat die on the Battle Outcome table when battle starts. The roll is Ill-favoured if the Host is poorly prepared or faces overwhelming odds; a notably clever stratagem, such as a successful BATTLE roll, or an inspiring ENHEARTEN speech can make it Favoured.",
-        "reason": "Do not broaden overwhelming opposition into any numerical disadvantage."
-      }
-    ],
+    "notes": "Follow-up corrected the recorded discrepancy and checked the resulting entry against the already documented source evidence. Do not broaden overwhelming opposition into any numerical disadvantage. Other previously checked fields remain unchanged. Narrative, scenario and ancillary ability instructions remain manual where the application provides only reference or assisted support.",
     "evidence": [
       {
         "documentId": "hands-of-the-white-wizard",
@@ -28835,16 +28857,16 @@
     "file": "white-wizard/tables.json",
     "pointer": "/rolls/5",
     "id": "open-river-encounters",
-    "recordHash": "fa7c6227b274b39fe5bedc7e6704273923d26f30a90b83f3018112196f7a228b",
+    "recordHash": "2affccf594d2d2d9c555142644a649bdf08ec7b69ae7547a1c31fad144e50a5b",
     "sourceHashes": [
       {
         "documentId": "hands-of-the-white-wizard",
         "sha256": "adbc247fa09da3d6dbe30a9c8d253243b38e03873b1a772c1596bd0685dc7f6f"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "die",
@@ -28852,24 +28874,12 @@
       "all numeric rolls",
       "all tests, damage, Fatigue, Hope and Eye Awareness",
       "corpse subtable",
-      "rows/0/roll and rows/11/roll: Eye/Gandalf"
+      "rows/0/roll and rows/11/roll: Eye/Gandalf",
+      "corrected /rows/7/text",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "Row 7 still omits the corpse subtable's die-to-identity mapping. Rune uncertainty is resolved: the local PDF render confirms Eye = A Strange Encounter and Gandalf = A Dream of Better Days.",
-    "corrections": [
-      {
-        "path": "/rows/7/text",
-        "value": "A corpse floats past. Roll a Success die: 1, too decomposed to identify; 2–3, a Dunlending raider; 4–5, a Rohirrim peasant; 6, a Rider of Rohan.",
-        "reason": "Restore every outcome and probability in the source's nested table."
-      }
-    ],
+    "notes": "Follow-up corrected the recorded discrepancy and checked the resulting entry against the already documented source evidence. Restore every outcome and probability in the source's nested table. Other previously checked fields remain unchanged. Narrative, scenario and ancillary ability instructions remain manual where the application provides only reference or assisted support.",
     "evidence": [
-      {
-        "documentId": "hands-of-the-white-wizard",
-        "sha256": "adbc247fa09da3d6dbe30a9c8d253243b38e03873b1a772c1596bd0685dc7f6f",
-        "pdfPages": [
-          125
-        ]
-      },
       {
         "documentId": "hands-of-the-white-wizard",
         "sha256": "adbc247fa09da3d6dbe30a9c8d253243b38e03873b1a772c1596bd0685dc7f6f",
@@ -28883,16 +28893,16 @@
     "file": "white-wizard/tables.json",
     "pointer": "/rolls/6",
     "id": "wetwang-encounters",
-    "recordHash": "c16a2c477ed220189f49869998d261e3ff99f04605dd354643666d5a226e6c49",
+    "recordHash": "2e276e8e4b25c3b34b9fd1fd54523770bd5763a6fe5b1e60b9f9b14cb8bd312f",
     "sourceHashes": [
       {
         "documentId": "hands-of-the-white-wizard",
         "sha256": "adbc247fa09da3d6dbe30a9c8d253243b38e03873b1a772c1596bd0685dc7f6f"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "die",
@@ -28900,24 +28910,12 @@
       "all numeric rolls",
       "tests and Endurance/Shadow/Fatigue/Eye Awareness effects",
       "Marshlights eligibility",
-      "rows/0/roll and rows/11/roll: Eye/Gandalf"
+      "rows/0/roll and rows/11/roll: Eye/Gandalf",
+      "corrected /rows/6/text",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "Marshlights still reduces a passive Lore rank requirement to an ambiguous '(LORE)'. Rune uncertainty is resolved: the local PDF render confirms Eye = Unseen Shambler and Gandalf = Hidden from Sight.",
-    "corrections": [
-      {
-        "path": "/rows/6/text",
-        "value": "Will-o'-wisps dance above the marsh. Anyone with at least one rank in Lore remembers stories that they lead to buried treasure; no Lore roll is required.",
-        "reason": "Preserve the source's rank-based automatic knowledge rather than suggesting a skill test."
-      }
-    ],
+    "notes": "Follow-up corrected the recorded discrepancy and checked the resulting entry against the already documented source evidence. Preserve the source's rank-based automatic knowledge rather than suggesting a skill test. Other previously checked fields remain unchanged. Narrative, scenario and ancillary ability instructions remain manual where the application provides only reference or assisted support.",
     "evidence": [
-      {
-        "documentId": "hands-of-the-white-wizard",
-        "sha256": "adbc247fa09da3d6dbe30a9c8d253243b38e03873b1a772c1596bd0685dc7f6f",
-        "pdfPages": [
-          126
-        ]
-      },
       {
         "documentId": "hands-of-the-white-wizard",
         "sha256": "adbc247fa09da3d6dbe30a9c8d253243b38e03873b1a772c1596bd0685dc7f6f",
@@ -28931,16 +28929,16 @@
     "file": "white-wizard/tables.json",
     "pointer": "/rolls/7",
     "id": "white-wizard-revelations-east",
-    "recordHash": "fcb2ebbd1da0a206f73c9a0e82f00240495eafc191fa7921a3175f97863903e0",
+    "recordHash": "7af80eb5dfb559afe27264d7450fbcab59600a1bd9eb237a91c2714beb22d73b",
     "sourceHashes": [
       {
         "documentId": "hands-of-the-white-wizard",
         "sha256": "adbc247fa09da3d6dbe30a9c8d253243b38e03873b1a772c1596bd0685dc7f6f"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "die",
@@ -28948,16 +28946,11 @@
       "Shadow values/types",
       "Stealth penalty",
       "Hunt Threshold reduction",
-      "Strife choice structure"
+      "Strife choice structure",
+      "corrected /rows/4/text",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "Row 5 makes Shadow gain and Fellowship Focus loss read cumulatively. Source gives three mutually exclusive choices, and Focus costs remain even if benefits are lost.",
-    "corrections": [
-      {
-        "path": "/rows/4/text",
-        "value": "Each hero chooses one: gain 2 Shadow (Sorcery); lose Fellowship Focus benefits, but not its costs, for the rest of this adventure; or blame Saruman, raising his Shadow by 1.",
-        "reason": "Restore the three alternatives and retained Focus costs."
-      }
-    ],
+    "notes": "Follow-up corrected the recorded discrepancy and checked the resulting entry against the already documented source evidence. Restore the three alternatives and retained Focus costs. Other previously checked fields remain unchanged. Narrative, scenario and ancillary ability instructions remain manual where the application provides only reference or assisted support.",
     "evidence": [
       {
         "documentId": "hands-of-the-white-wizard",
@@ -29216,16 +29209,16 @@
     "file": "wilderland/cultures.json",
     "pointer": "/2",
     "id": "woodmen",
-    "recordHash": "684b071eff4dcc7435f4a5b885ff1722d5b20bb63e1b3238d57ab3648b69f541",
+    "recordHash": "961089c627bda509e8ab95a6f9262272b61ed0d98948048b79eb6534b6563e6d",
     "sourceHashes": [
       {
         "documentId": "peoples-of-wilderland",
         "sha256": "04bc85c9cba68fe9166e6ea7d9d39f202ac874324114e76c1d0e305924bf8847"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "blessing",
@@ -29237,16 +29230,11 @@
       "distinctiveFeatures",
       "adventuringAge",
       "names: all male/female entries",
-      "favouredSkillOptions: Hunting and Healing underlines"
+      "favouredSkillOptions: Hunting and Healing underlines",
+      "corrected /adventuringAge",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "Numerical values and names agree, but adventuringAge stops in the forties while the source explicitly allows adventuring well beyond them. Direct local-PDF visual inspection confirms Hunting and Healing are underlined; that uncertainty is resolved.",
-    "corrections": [
-      {
-        "path": "/adventuringAge",
-        "value": "16–beyond 40s",
-        "reason": "The age paragraph permits journeys well beyond the forties."
-      }
-    ],
+    "notes": "Follow-up corrected the recorded discrepancy and checked the resulting entry against the already documented source evidence. The age paragraph permits journeys well beyond the forties. Other previously checked fields remain unchanged. Narrative, scenario and ancillary ability instructions remain manual where the application provides only reference or assisted support.",
     "evidence": [
       {
         "documentId": "peoples-of-wilderland",
@@ -29254,13 +29242,6 @@
         "pdfPages": [
           8,
           9
-        ]
-      },
-      {
-        "documentId": "peoples-of-wilderland",
-        "sha256": "04bc85c9cba68fe9166e6ea7d9d39f202ac874324114e76c1d0e305924bf8847",
-        "pdfPages": [
-          8
         ]
       }
     ]
@@ -29590,29 +29571,24 @@
     "file": "wilderland/virtues.json",
     "pointer": "/6",
     "id": "elf-lights",
-    "recordHash": "3fe48756d0b78604708d0aedbe31bc9a17361d2623013fa8e7eeee98d14a0ffb",
+    "recordHash": "7eb3cf05d471220ea2b59e7fdb4830366baa1489bbdee175b2e1913f94e43ffb",
     "sourceHashes": [
       {
         "documentId": "peoples-of-wilderland",
         "sha256": "04bc85c9cba68fe9166e6ea7d9d39f202ac874324114e76c1d0e305924bf8847"
       }
     ],
-    "status": "discrepancy",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T20:33:43.435Z",
     "method": "pdf-text",
     "checked": [
       "culture",
-      "text: target eligibility, cost, Might limit, surprise and Weary durations"
+      "text: target eligibility, cost, Might limit, surprise and Weary durations",
+      "corrected /text",
+      "follow-up: source-backed corrections consumed by the existing loaders and relevant tests"
     ],
-    "notes": "Cost, Might/Wisdom cap and combat timing agree. Summary omits the introductory restriction to Mortals and humanoid creatures, broadening the apparent targets.",
-    "corrections": [
-      {
-        "path": "/text",
-        "value": "Spend 1 Hope to light a torch or lamp with a magical flame that enchants Mortals and humanoid creatures. The Loremaster chooses eligible observers whose combined Might is no greater than your Wisdom; they must approach it. You can extinguish or flare the flame remotely. Attacked targets near it cannot make opening volleys or act in the first Close Quarters round, and are treated as Weary for the first two combat rounds.",
-        "reason": "Restore the source's target-type restriction while retaining its costs and effects."
-      }
-    ],
+    "notes": "Follow-up corrected the recorded discrepancy and checked the resulting entry against the already documented source evidence. Restore the source's target-type restriction while retaining its costs and effects. Other previously checked fields remain unchanged. Narrative, scenario and ancillary ability instructions remain manual where the application provides only reference or assisted support.",
     "evidence": [
       {
         "documentId": "peoples-of-wilderland",

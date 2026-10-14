@@ -125,7 +125,7 @@
         { "roll": "4", "name": "Forest Hobbits", "text": "Merry Hobbits living on the banks of the Withywindle." },
         { "roll": "5", "name": "Gandalf's tower", "text": "A secret Wizard's tower leaking magic twists the forest." },
         { "roll": "6", "name": "The root", "text": "A root gripped an ankle and recoiled from the axe like a serpent." },
-        { "roll": "7", "name": "Paths that close", "text": "No path in that wood stays open behind you." },
+        { "roll": "7", "name": "Paths that close", "text": "A long-time forest visitor doubts that paths can close behind a traveller, dismissing such accounts as tavern or children's stories." },
         { "roll": "8", "name": "It told me to leave", "text": "A leafy branch spoke." },
         { "roll": "9", "name": "The badger guide", "text": "A badger led a lost Hobbit home." },
         { "roll": "10", "name": "Over the Hedge", "text": "A branch reached over the Hedge to snatch a Hobbit." },

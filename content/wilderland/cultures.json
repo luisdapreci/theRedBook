@@ -87,7 +87,7 @@
     "favouredSkillOptions": ["hunting", "healing"],
     "combatProficiencyOptions": ["axes", "bows"],
     "distinctiveFeatures": ["cunning", "eager", "faithful", "patient", "stern", "swift", "true-hearted", "wary"],
-    "adventuringAge": "16–40s",
+    "adventuringAge": "16–beyond 40s",
     "names": {
       "male": ["Amalric", "Ansegisel", "Audovald", "Balderic", "Beranald", "Beormud", "Ebrimuth", "Euric", "Gisalric", "Grimbald", "Gundovald", "Hartgard", "Hartnid", "Imnachar", "Ingelram", "Malaric", "Munderic", "Odo", "Odovacar", "Reginar", "Ricfried", "Sigibert", "Sunnegisil", "Theodebert", "Theodemir", "Theudebald", "Theuderic", "Waleran", "Willicar"],
       "female": ["Adosinda", "Amalfrida", "Amalina", "Avagisa", "Avina", "Basina", "Beranhild", "Brunihild", "Deuteria", "Gailavira", "Garsendis", "Geleswinta", "Gelvira", "Grimhild", "Gunteuch", "Hermesind", "Heva", "Hilduara", "Ingund", "Radegund", "Sichild", "Verich", "Waldrada", "Wisigard"]

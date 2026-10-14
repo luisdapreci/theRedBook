@@ -62,7 +62,7 @@ The first repair batch changes gameplay code and promotes all nine original expe
 | F08 | Atomic commits cover shared company actions, tracked combat, consented supported Skill rolls, and heir succession. The tenth batch adds persisted Fellowship progression limits. Other mutation paths and live multiplayer verification remain open. |
 | F14-F16 | Addressed in the fifth batch below: stored terrain, explicit mounts, Hobbit Walks, role-free Strider journeys, solo campaign Fellowship, and independent base TN. Remaining boundaries are explicit. |
 | F18 | Partially addressed by the seventh batch: four named core stat blocks, core lore, fourteen playable pregen templates, and verified Starter Set reprint/card references. Remaining source and automation gaps are listed below. |
-| F20 | Provenance tracking implemented; record-level accuracy outcomes, source limitations and unresolved review work are recorded separately below. This is not blanket accuracy certification. |
+| F20 | Provenance tracking and the reviewed-record follow-ups are complete at the documented scope: 826 verified records and 8 explicit user-adjudicated adaptations/defaults. Upstream limitations and manual-workflow boundaries remain visible; this is not blanket rules-engine certification. |
 | F19 | All expansions always enabled is the approved product policy; selectable book lists are not planned. Independent base TN is already implemented. Revision precedence and preservation of historical calculations remain separate considerations. |
 | F20, F22 | Not repaired in these batches. |
 | F21 | Approved map, guide and lore visibility is enforced by server routes and search. The storage-policy migration is applied and its allowlist and policy verified in the linked database; live authenticated browser and storage-service verification remain outstanding. Other content collections are outside this batch. |
@@ -165,6 +165,8 @@ Remaining boundaries: quest interpretation and progress are narrative, not an au
 
 ### Source Imports
 
+F20 follow-up: the original import behavior described below is superseded for the named Core foes by official errata and inherited abilities; Elwen's distinct fog effect remains. New Balin/Bilbo imports now include their missing virtues using the explicitly approved Core-version policy, with a visible note. Existing saved characters are not retroactively rewritten.
+
 The seventh batch extends the curated source library without treating reprints as new, duplicate content:
 
 - Added the Wight-king (core p. 195), Búrzgul and Ash (p. 199), and Lady Elwen (pp. 228-229), plus concise core lore for their locations and relationships and Talandil's role at Fornost. Numerical stat blocks and distinct ability texts are preserved. Búrzgul's icon-triggered poison, Ash's Ill-favoured fire variant, and Elwen's fog effect have distinct IDs so they cannot silently inherit a different generic effect.
@@ -188,7 +190,7 @@ The seventh batch extends the curated source library without treating reprints a
 
 Validation: 435 tests pass; TypeScript, ESLint, production build and public-bundle privacy checks pass. The privacy scan checked 1,218 phrases from 57 content files against 29 public files and found zero leaks. An unchanged company retry test failed during the first full run, then passed in isolation and on subsequent full runs; it was not modified. New tests cover template totals and references, all fourteen imported character sheets, trusted-ID/auth rejection, EN/ES selection and failed-save retention, reprint search, and card/screen numerical equivalence. The sheet checks caught and corrected Regin's Enemy-lore identifier.
 
-Remaining boundaries: F18 is not fully closed. The revised Hobbit Tales sheets add Callings and other details and are not substituted for the original Starter Set templates. Portraits and full backstories are not reproduced. The magic ring's narrative effect, Búrzgul's special poison trigger, Ash's Savage Assault/fire variant, the Wight-king's darkness, and Elwen's Unliving/fog effects are not claimed fully automated by these imports. Core gear/errata calculations remain authoritative where older printed weapon totals omit a modifier. Unknown-response retries of new-character creation can create another copy, as with ordinary creation. Fillable-PDF import/export and exhaustive source equivalence remain separate work.
+Remaining boundaries: F18 is not fully closed. The revised Hobbit Tales sheets add Callings and other details and are not substituted for the original Starter Set templates. Portraits and full backstories are not reproduced. The magic ring's narrative effect, Ash's Savage Assault, the Wight-king's darkness, and Elwen's fog separation are not claimed fully automated. F20 applies the official poison/fire-fear errata and replaces Elwen's incomplete Unliving shorthand with the inherited Undead abilities. Core gear/errata calculations remain authoritative where older printed weapon totals omit a modifier. Unknown-response retries of new-character creation can create another copy, as with ordinary creation. Fillable-PDF import/export and exhaustive source equivalence remain separate work.
 
 No new migration is required. This batch is uncommitted and unpushed. The authenticated creation action is tested with mocked persistence; live signed-in browser creation has not been verified.
 
@@ -405,7 +407,7 @@ Culture names, calling names, some expansion virtue names, and map titles have S
 
 The [source registry](content/provenance/documents.json) identifies all 31 supplied PDFs and both map PNGs by exact relative filename and SHA-256, with PDF page counts and known printed-page offsets. Printing numbers remain explicitly unknown rather than being inferred from filenames. The music workbooks and homebrew DOCX are outside this curated rules/map registry.
 
-All curated citations now identify a specific document and distinguish printed folios from one-based PDF locations. The two sample Treasure Indexes and the two pregen collections no longer collapse into their book-family IDs. Range validation rejects reversed/inconsistent spans. Thirty-nine Core records link their exact Errata/FAQ pages. Eight explicit supersession/republication links preserve the existing Realms-over-Rivendell and Hands-over-Ruins choices without introducing duplicate legacy rules or changing revision precedence. The map manifest records every source, including ordered spread pages, endpapers and unpaginated images, and now drives the renderer directly. Map generation verifies the source hash and output dimensions before writing.
+All curated citations now identify a specific document and distinguish printed folios from one-based PDF locations. The two sample Treasure Indexes and the two pregen collections no longer collapse into their book-family IDs. Range validation rejects reversed/inconsistent spans. Thirty-nine Core records and the Moria Orc Drummer link their exact Errata/FAQ pages. Eight explicit supersession/republication links preserve the existing Realms-over-Rivendell and Hands-over-Ruins choices without introducing duplicate legacy rules or changing revision precedence. The map manifest records every source, including ordered spread pages, endpapers and unpaginated images, and now drives the renderer directly. Map generation verifies the source hash and output dimensions before writing.
 
 The [review ledger](content/provenance/reviews.json) records an explicit outcome for each source-bearing record and reference alias, including composite tables/guides and all maps. Each entry contains the checked scope, method, AI reviewer identity, timestamp, source evidence and a canonical hash of the entire curated record. Dependency hashes include linked errata and superseded files even when those files are not the primary reviewed pages. Changing a record or its source invalidates the recorded evidence in CI. Unsourced nested values are covered by their enclosing record's hash; a first-page citation alone is never taken as proof that all fields match.
 
@@ -413,9 +415,9 @@ The [review ledger](content/provenance/reviews.json) records an explicit outcome
 
 | Outcome | Records | Meaning |
 | --- | ---: | --- |
-| Verified | 792 | The stored claims and recorded scope were checked, including explicit warnings where the supplied source remains incomplete. |
-| Adjudicated | 6 | Exact local values were explicitly approved by the user; these are not publisher-verified rules or errata. |
-| Discrepancy | 36 | At least one mismatch, material omission or misleading summary was identified. |
+| Verified | 826 | The stored claims and recorded scope were checked, including explicit warnings where the supplied source remains incomplete. |
+| Adjudicated | 8 | Six local defaults/rulings and two Core-version pregen adaptations were explicitly approved by the user; these are not publisher-verified rules or errata. |
+| Discrepancy | 0 | The 36 prior discrepancies were addressed through 34 source-backed corrections and two approved adaptations. |
 | Unresolved | 0 | Every initially unresolved record now has a bounded evidence-based resolution or an explicit user ruling. Upstream source defects are still documented. |
 | Unreviewed | 0 | No inventoried record was silently left without an assessment outcome. |
 | Total | 834 | Source-bearing records, composite tables/guides, reference aliases and map entries; not a count of individual rules or PDF pages. |
@@ -424,7 +426,7 @@ The initial pass left 68 records unresolved. The follow-up checked all 30 refere
 
 Eleven content records were resolved by additional evidence or narrower, source-supported wording. Starter Rules printed p. 17 / PDF p. 19 explicitly classifies a thrown stone under Brawling. Other changes remove unsupported Stone Toad, Ring-lore and hidden-loyalty assertions; preserve ambiguity in the Breredon song and Aragorn scenario; distinguish identification of Isildur's first two treasures from his unrecorded casket; omit the disputed Isengard year; and explicitly disclose the missing fire interval, Ghash severity and Roadwarden passage. No new interval, severity or extra staff power was invented. A `verified` warning about missing source information does not resolve the missing rule itself.
 
-The user separately approved six rulings, all preserving existing values:
+The unresolved follow-up's six approved rulings are unchanged:
 
 | Record | Approved local ruling |
 | --- | --- |
@@ -435,20 +437,27 @@ The user separately approved six rulings, all preserving existing values:
 | Moria Orc-band leader | Complete numbered bands 1-3, 4-6 and 7-10, retaining Eye/Gandalf outcomes |
 | Tangling Roots | Loss of one Success die on ATHLETICS until a Prolonged Rest |
 
-These are stored as `adjudicated`, with exact approved fields and rationale; schema validation rejects presenting a ruling as source-verified. Publisher pages returned HTTP 403 during the supplementary errata check, so no unverified web-search assertion was promoted to authoritative errata. The ledger's `checked`, `notes`, `evidence`, `recordDependencies`, `ruling` and optional proposed `corrections` provide the record-by-record boundary. **The 68 review gaps are closed at the stated scope; the 36 separate discrepancies and upstream defects have not been erased, and overall curated accuracy is not certified.**
+These are stored as `adjudicated`, with exact approved fields and rationale; schema validation rejects presenting a ruling as source-verified. Two additional adjudicated records are the Core-version adaptations for Balin and Bilbo described below. Publisher pages returned HTTP 403 during the supplementary errata check, so no unverified web-search assertion was promoted to authoritative errata. The ledger's `checked`, `notes`, `evidence`, `recordDependencies`, `ruling` and optional proposed `corrections` provide the record-by-record boundary. **All previously open reviewed-record outcomes are now addressed at the stated scope. Upstream defects remain documented, and this does not certify missing content or every executable rule.**
 
-Representative outstanding discrepancies:
+### Discrepancy follow-up
 
-| Area | Finding |
+All 36 discrepancy records were revisited after correction, including any dependent reviews. The dagger's related card citation was rechecked against the newly exposed erratum, rather than having its dependency hash refreshed without review. Five additional Moria fire profiles were checked against Core's Special Damage rule because they share the same formerly incorrect fire resolver.
+
+| Area | Correction |
 | --- | --- |
-| Core Nameless Thing generator | All six Feat-die sub-tables reverse the Eye/Gandalf endpoints, including the strongest/weakest stat rows. |
-| Core/Moria adversaries | Some records retain superseded Craven, poison or fire-fear descriptions; named Undead/Orcs/Wolves omit inherited abilities. |
-| Realms | Several summaries omit timing or eligibility exceptions, including the Mirror's pre-roll decision/expiry and the Elf-lord damage-halving exception. |
-| Hands | Zoril's optional fire damage reads as automatic; Saruman's enthrallment restrictions and some nested encounter/choice distinctions are missing. |
-| Expansion lore | Examples include the later Watcher/pool scene placed in 2965, Jack credited with defeating the third giant, and missing curses on Snava's blades. |
-| Starter pregens | Balin and Bilbo omit printed virtues whose Starter descriptions differ from Core variants. |
+| Core Nameless Thing generator | Corrected all six Eye/Gandalf endpoint pairs, including weakest/strongest statistics and the Fell Ability endpoints; deterministic generator tests exercise the resulting profiles. |
+| Core/Moria adversaries | Applied the Craven, Orc-poison and Fear of Fire errata; restored the named Undead, Orc and Wolf inherited abilities. Elwen's bespoke fog effect remains distinct. |
+| Realms | Restored Mirror timing/expiry, Elf-land eligibility, the Elf-lord Wound-loss exception, and the precise Deception/Breath of Smoke conditions. |
+| Hands | Corrected optional Fiery Blow, Saruman's enthrallment instructions, nested encounter probabilities, passive Lore recognition, mutually exclusive revelation choices and overwhelming-odds wording. |
+| Expansion lore and tables | Corrected the 2965 West-gate scene, Jack's unfinished third quest, Snava's curses, tainted draughts, Arcinyas/Frecana motivations, rumour polarity and required rerolls. |
+| Virtues, culture and gear | Restored Bree-pony's return choice, Elf-lights' target restriction and Woodmen's later adventuring years; exposed Dagger's already implemented Pierce exception in curated text and search. |
+| Starter pregens | Restored all missing virtues under the user's explicit choice to use current Core versions, not pretend the original Starter wording is identical. |
 
-These pre-existing rule/content discrepancies are recorded, not silently changed as part of the provenance work. The narrow bilingual Fellowship introduction error was corrected to distinguish shared Fellowship from personal Hope. Hollow Steel's apparent singular-Bow ambiguity was resolved against the existing category predicate and a regression test for both Bow and Great Bow.
+Fiery Blow now costs one Success icon for each selected use, sharing the attack's budget with other special results. The server rejects overspending, attempts without icons and attacks without the option. All six fire attacks use the corrected resolver; EN/ES controls expose the count and preserve it on uncertain-save retry. This does not alter the separate retaliatory Flame of Udun ability. The inherited Deathless integration also rejects cancellation of Bane-of-Undead Wounds, restoration of fatal Bane damage and healing at merely reduced Endurance; existing round-start Hate handling is preserved.
+
+Balin now has Dark for Dark Business, Dour-handed and Durin's Way; Bilbo has Brave at a Pinch, Mastery and Sure at the Mark. Both adaptations are separately `adjudicated`, with exact virtue-list values and dependencies on the selected Core definitions. Printed attributes, ranks, favoured marks and base derived totals remain intact. The warning is visible in the picker before creation and is saved in character notes. Current Core effects are tested, including Bilbo's Favoured stone attacks and rune-only Piercing Blows. No previously saved character is automatically granted these virtues.
+
+These are source/data corrections plus fixes to directly coupled executable mechanics, not a new complete automation layer. Cauthlin/Saruman's compelled-attack consequences, Osklhug's stance condition, Ghost Bird's escape timing, and narrative choices remain manual or assisted where no dedicated state/action workflow exists. The prior bilingual Fellowship introduction correction and Hollow Steel category verification remain in place.
 
 Review distinguishes semantic comparison from text extraction and source-location validation. The 30 Treasure Index items were compared against populated PDF widget annotations: ordinary extracted page text contains only the blank form labels. Strider's numbered table rows were compared with the PDFs, and Eye/Gandalf assignments were checked on rendered pages 8, 11 and 14. All fourteen pregen front sheets were rendered to inspect numerical values, skill/proficiency dots and favoured marks rather than relying on flattened text.
 
@@ -459,6 +468,8 @@ Verification is reproducible with `npm run test:provenance`. The ordinary suite 
 Initial F20 validation: **516 tests passed across 43 files**; TypeScript, ESLint, the production build and patch whitespace checks passed. That public-bundle check found **0 leaks** across 1,586 sampled prose fields.
 
 Unresolved follow-up validation: **45 focused provenance/content/search tests passed**, plus the separate local PDF extraction comparison. TypeScript, lint on changed TypeScript files, the production build and patch whitespace checks passed; the new public-bundle check found **0 leaks** across 1,587 sampled prose fields. All 21 maps were regenerated from fingerprinted sources and visually reviewed, preserving dimensions and approved access classifications. The six approved ruling values are pinned by regression tests, and all 30 aliases have checked target-record dependencies. The full suite was not rerun for this follow-up. No database changes, source-PDF publication, hosted map replacement or deployment were performed.
+
+Discrepancy follow-up validation: **537 tests passed across 44 files**, including persistence tests, all local source/provenance checks, deterministic generator/combat regressions, both UI locales, retry preservation and the pregen warning. TypeScript, ESLint, production build and patch whitespace checks passed. The public-bundle check found **0 leaks** across 1,597 sampled prose fields. No migrations, source-PDF publication or deployment were performed. Reload clients when deploying the corrected action semantics; existing saved foes remain readable, but historical outcomes and already-created characters are not retroactively rewritten.
 
 ## Overall Verdict
 

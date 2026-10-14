@@ -131,6 +131,7 @@ export const distinctiveFeatureSchema = namedText.extend({
 export const weaponSchema = z.object({
   id,
   name: z.string(),
+  text: z.string().optional(),
   es,
   damage: z.number().int(),
   /** Injury TN; for versatile weapons this is the one-handed value. */
@@ -274,7 +275,7 @@ export const adversarySchema = z.object({
         injury: z.number().int(),
         special: z.array(z.enum(["pierce", "break-shield", "seize", "drain", "knockback"])),
         ranged: z.boolean().default(false),
-        /** Fiery Blow (Moria p. 55): a hit also burns the target with this Endurance loss. */
+        /** Fiery Blow severity; each use costs a Success icon (core p. 144). */
         fire: z.enum(["moderate", "severe", "grievous"]).optional(),
       }),
     ),

@@ -48,11 +48,11 @@ export function compendiumEntries(content: CoreContent, tables: Tables, lore: Lo
       ({ ...entry("adversary", a, [
         `Attribute Level ${a.attributeLevel}; Endurance ${a.endurance}; Might ${a.might}; ${a.hateType} ${a.hate}; Parry ${a.parry}; Armour ${a.armour}d`,
         a.features.join(", "),
-        ...a.attacks.map((attack) => `${attack.name} ${attack.rating} (${attack.damage}/${attack.injury}${attack.special.length ? `; ${attack.special.join(", ")}` : ""})`),
+        ...a.attacks.map((attack) => `${attack.name} ${attack.rating} (${attack.damage}/${attack.injury}${attack.special.length ? `; ${attack.special.join(", ")}` : ""}${attack.fire ? `; Fiery Blow: ${attack.fire} fire loss per Success icon` : ""})`),
         ...a.abilities.map((ability) => `${ability.name}: ${ability.text}`),
       ].join(". "), a.family), mechanics: a.abilities.map((ability) => ({ name: ability.name, support: fellAbilitySupport(ability) })) }),
     ),
-    ...content.weapons.map((weapon) => entry("gear", { ...weapon, id: `weapon-${weapon.id}` }, `Damage ${weapon.damage}; Injury ${weapon.injury ?? "none"}${weapon.injury2h ? ` / ${weapon.injury2h} two-handed` : ""}; Load ${weapon.load}; ${weapon.proficiency}; ${weapon.grip}${weapon.thrown ? "; throwable" : ""}${weapon.ranged ? "; ranged" : ""}`, "weapon")),
+    ...content.weapons.map((weapon) => entry("gear", { ...weapon, id: `weapon-${weapon.id}` }, `Damage ${weapon.damage}; Injury ${weapon.injury ?? "none"}${weapon.injury2h ? ` / ${weapon.injury2h} two-handed` : ""}; Load ${weapon.load}; ${weapon.proficiency}; ${weapon.grip}${weapon.thrown ? "; throwable" : ""}${weapon.ranged ? "; ranged" : ""}${weapon.text ? `; ${weapon.text}` : ""}`, "weapon")),
     ...content.armour.map((armour) => entry("gear", { ...armour, id: `armour-${armour.id}` }, `Protection ${armour.protection}d; Load ${armour.load}; ${armour.type}${armour.minStandard ? `; ${armour.minStandard}` : ""}`, "armour")),
     ...content.shields.map((shield) => entry("gear", { ...shield, id: `shield-${shield.id}` }, `Parry +${shield.parry}; Load ${shield.load}${shield.minStandard ? `; ${shield.minStandard}` : ""}`, "shield")),
     ...content.curses.map((c) => entry("item", c, c.text, "curse")),

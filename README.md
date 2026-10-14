@@ -26,9 +26,15 @@ Run `npm run test:provenance` to validate document references, page ranges/offse
 
 When editing content, review the changed record and update its ledger entry deliberately. The record fingerprint is SHA-256 of UTF-8 JSON with object keys sorted recursively (array order preserved, no whitespace); source evidence must retain the exact registry hash. A changed source or record invalidates its old evidence. Do not refresh hashes or mark records verified merely to silence a failing check. Preserve unresolved upstream issues, such as Moria's `page XX` references, separately from import defects. See [F20](CONTENT_AUDIT.md#f20-provenance-and-record-review) for the current audit outcome and limits.
 
-Approved rulings are not inferred from existing values. Obtain explicit user approval before adding a `ruling`; validation requires `adjudicated` status and checks that every approved value still matches its record. The six currently approved rulings preserve existing gameplay, rather than replacing missing or inconsistent source data with unlabelled guesses.
+Approved rulings are not inferred from existing values. Obtain explicit user approval before adding a `ruling`; validation requires `adjudicated` status and checks that every approved value still matches its record. Six rulings preserve existing local values. Two additional approved adaptations use current Core virtues for the Balin and Bilbo Starter templates instead of claiming their original Starter wording is identical. These choices are not publisher errata.
 
 Where established, pending `corrections` contain record-relative JSON pointers, proposed values and reasons. They are audit recommendations, not automatically applied patches; resolve rule-version and gameplay implications before applying them.
+
+The discrepancy follow-up applies official errata and inherited abilities to the named Core adversaries and Orc Drummer, and corrects the six Nameless Thing Eye/Gandalf endpoints. Dagger's already implemented Pierce exception is now explicit in its curated text and search results.
+
+Fiery Blow is an optional special-damage result, not automatic fire damage on every hit. Each selected use costs one Success icon and may be repeated; the server and EN/ES combat controls enforce the shared icon budget for all six affected attacks. Attack `fire` stores the available severity; `fieryBlows` in a committed foe action stores the selected count, defaulting to zero. Retaliatory Flame of Udun remains a separate ability. Deathless cannot cancel Bane-of-Undead Wounds or restore fatal Bane damage, and cannot be used to heal a merely injured foe.
+
+New Balin/Bilbo imports include all three virtues under the approved Core policy, while retaining their printed attributes, skill ranks, favoured marks and base totals. The adaptation is shown before creation and saved in character notes. Existing saved characters are not rewritten. Reload clients when deploying these corrections; source-driven behavior changes apply to subsequent encounter actions. More complex spell consequences and narrative decisions remain manual or assisted where no dedicated workflow exists.
 
 ## Adding a Source Book
 

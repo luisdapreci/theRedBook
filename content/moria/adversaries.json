@@ -9,10 +9,10 @@
     "abilities": [
       { "id": "drums-in-the-deep", "name": "Drums in the Deep", "value": 3, "text": "Instead of attacking, spend 1 Hate to raise the Company's Eye Awareness by 3." },
       { "id": "denizen-of-the-dark", "name": "Denizen of the Dark", "text": "All attack rolls are Favoured while in darkness." },
-      { "id": "craven-flee", "name": "Craven", "text": "At the start of the round, the adversary flees the battlefield if at zero Hate and unengaged." },
+      { "id": "craven", "name": "Craven", "text": "When affected by the Intimidate Foe combat task, the creature also loses 1 Hate." },
       { "id": "hate-sunlight", "name": "Hate Sunlight", "text": "The creature loses 1 Hate for each round it is exposed to the full light of the sun." }
     ],
-    "source": { "book": "moria", "page": 53, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 57 }
+    "source": { "book": "moria", "page": 53, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 57, "errata": [{ "book": "errata", "documentId": "errata-and-faq", "page": 3, "pageKind": "pdf", "pdfPage": 3 }] }
   },
   {
     "id": "udun-orc-fanatic", "name": "Udûn-orc Fanatic", "family": "orcs", "features": ["Crazed", "Tough"],
