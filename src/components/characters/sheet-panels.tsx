@@ -252,8 +252,9 @@ export function WoundsPanel({ character, derived, busy, run, openRoll, onTakeWou
   );
 }
 
-export function RecoveryPanel({ derived, content, busy, run, openRoll, character }: PanelProps) {
+export function RecoveryPanel({ derived, content, busy, run, openRoll, character, campaignManaged = false }: PanelProps & { campaignManaged?: boolean }) {
   const t = useTranslations("sheet");
+  const tf = useTranslations("fellowship");
   const locale = useLocale();
   const [safe, setSafe] = useState(false);
   const [shadowRemoved, setShadowRemoved] = useState(0);
@@ -329,11 +330,13 @@ export function RecoveryPanel({ derived, content, busy, run, openRoll, character
         <button
           type="button"
           className={primary}
-          disabled={busy}
+          disabled={busy || campaignManaged || Boolean(character.fellowship?.open)}
           onClick={() => confirm(t("recovery.confirmPhase")) && run({ type: "fellowshipPhase", shadowRemoved, yule, elfLand: lorien ? "lorien" : undefined })}
         >
           {t("recovery.apply")}
         </button>
+        <span>{tf(character.fellowship?.open ? "phaseOpen" : "phaseClosed")}</span>
+        {character.fellowship?.open && !campaignManaged && !character.fellowship.campaignId && <button type="button" className={btn} disabled={busy} onClick={() => run({ type: "endFellowshipPhase", phaseId: character.fellowship!.id })}>{tf("endPhase")}</button>}
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
         {has("favour-of-the-lady") && (

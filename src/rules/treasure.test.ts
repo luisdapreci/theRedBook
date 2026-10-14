@@ -6,7 +6,7 @@ import { EYE, GANDALF, rollTest, type Rng } from "./dice";
 import { analyzeAttack, buildRoll } from "./rolls";
 import { applyOperation, type Operation } from "./operations";
 import { applyAdvancement, validateAdvancement } from "./advancement";
-import { applyHeirlooms, heirContext } from "./heir";
+import { applyHeirlooms, heirContext, validateInheritedGear } from "./heir";
 import { blessingFor, findNature, rollHoard, validateFamousItem, type FamousItem } from "./treasure";
 import { featTableEntry, fortuneFor, loreEntry, oracleEyeDelta, patronQuestEntry, striderStartingEye, tellingAnswer } from "./strider";
 
@@ -208,6 +208,7 @@ describe("magical treasure (p. 158-169)", () => {
   it("Treasury visit trades rewarded gear for awakened qualities; a Valour rank can awaken one", () => {
     let c = make({ reward: { id: "keen", target: "short-sword" } });
     c = op(c, { type: "addMagicalItem", item: famous(), shadow: 0 }).character;
+    c = op(c, { type: "fellowshipPhase", shadowRemoved: 0, yule: false }).character;
     const visit = op(c, { type: "treasury", uid: "item000001", target: "short-sword" });
     expect(visit.character.gear.weapons).toEqual(["bow"]);
     expect(visit.character.rewards).toEqual([]);
@@ -362,14 +363,37 @@ describe("Strider Mode", () => {
 });
 
 describe("heirs (p. 56-57)", () => {
+  it("carries both inherited famous shields but equips only one", () => {
+    const parent = make();
+    parent.magicalItems = [famous({ uid: "shield001", slot: "shield", baseId: "buckler" }), famous({ uid: "shield002", slot: "shield", baseId: "buckler" })];
+    const heir = applyHeirlooms(make(), parent, ["famous:shield001", "famous:shield002"]);
+    expect(heir.magicalItems).toMatchObject([{ carried: true, equipped: true }, { carried: true, equipped: false }]);
+    expect(validateInheritedGear(content, heir)).toEqual([]);
+  });
+
+  it("checks inherited ordinary and famous gear against the heir's culture", () => {
+    const parent = structuredClone(make());
+    parent.gear.weapons.push("great-axe");
+    parent.rewards.push({ id: "keen", target: "great-axe" });
+    parent.magicalItems.push(famous({ baseId: "great-axe" }));
+    expect(validateInheritedGear(content, applyHeirlooms(make(), parent, ["great-axe"]))).toContainEqual({ field: "heir", code: "forbidden", params: { id: "great-axe" } });
+    expect(validateInheritedGear(content, applyHeirlooms(make(), parent, ["famous:item000001"]))).toContainEqual({ field: "heir", code: "forbidden", params: { id: "great-axe" } });
+    expect(validateInheritedGear(content, applyHeirlooms(make(), parent, ["armour"]))).toEqual([]);
+  });
+
   it("raises the reserve with Treasure and Adventure points, up to 20", () => {
     const c = make();
     c.treasure = 30;
     c.adventurePoints = 30;
     expect(fail(c, { type: "raiseHeir", name: "", points: 5 })).toEqual({ error: "heirNeedsName" });
-    let r = op(c, { type: "raiseHeir", name: "Frodo", points: 5 });
+    const opened = op(c, { type: "fellowshipPhase", shadowRemoved: 0, yule: true }).character;
+    let r = op(opened, { type: "raiseHeir", name: "Frodo", points: 5 });
     expect(r.character).toMatchObject({ treasure: 25, adventurePoints: 25, heir: { name: "Frodo", reserve: 5 } });
-    for (let i = 0; i < 3; i++) r = op(r.character, { type: "raiseHeir", name: "", points: 5 });
+    for (let i = 0; i < 3; i++) {
+      const closed = op(r.character, { type: "endFellowshipPhase", phaseId: r.character.fellowship!.id }).character;
+      const next = op(closed, { type: "fellowshipPhase", shadowRemoved: 0, yule: true }).character;
+      r = op(next, { type: "raiseHeir", name: "", points: 5 });
+    }
     expect(r.character.heir.reserve).toBe(20);
     expect(fail(r.character, { type: "raiseHeir", name: "", points: 1 })).toEqual({ error: "heirReserveFull" });
   });

@@ -269,6 +269,7 @@
     "awaken": "Awaken {item}: {quality}",
     "issues": {
       "nothingDormant": "That item has no dormant quality left.",
+      "phaseRequired": "An open Fellowship Phase is required.",
       "invalid": "Some choices are incomplete.",
       "oneRankEach": "Only one rank per ability each Fellowship Phase.",
       "atMaximum": "{id} is already at its maximum.",
@@ -582,6 +583,12 @@
         "noRewardsToTrade": "That gear has no Rewards to trade.",
         "nothingDormant": "All qualities are already awake.",
         "heirNeedsName": "Name your heir first.",
+        "phaseRequired": "An open Fellowship Phase is required.",
+        "phaseAlreadyOpen": "This Fellowship Phase is already open.",
+        "companyPhaseRequired": "Manage this hero's Fellowship Phase from the Company.",
+        "undertakingUsed": "This undertaking has already been completed in this phase.",
+        "undertakingNotChosen": "This undertaking is not available in this phase's choices.",
+        "yuleOnly": "This undertaking requires a Yule Fellowship Phase.",
         "heirReserveFull": "The reserve is already at its maximum (20).",
         "notEnoughTreasure": "Not enough Treasure.",
         "notEnoughAdventurePoints": "Not enough Adventure points.",
@@ -1027,6 +1034,9 @@
     "phaseHelp": "Every hero mends wounds, Endurance and Fatigue, and the pool is reset to the new rating. Raise an Heir and Recount a Story are completed on the hero's sheet.",
     "confirmPhase": "Run the Fellowship Phase for the whole Company?",
     "runPhase": "Run Fellowship Phase",
+    "phaseOpen": "Fellowship Phase open",
+    "phaseClosed": "Adventuring Phase",
+    "endPhase": "End Fellowship Phase",
     "patron": "Patron",
     "anyPatron": "A patron",
     "undertakings": {
@@ -1038,6 +1048,7 @@
       "recount-story": { "name": "Recount a Story (Yule)", "text": "Replace one Distinctive Feature (on the sheet)." },
       "strengthen-fellowship": { "name": "Strengthen Fellowship", "text": "+1 Fellowship rating until the next Fellowship Phase. Free for a Captain." },
       "study-magical-items": { "name": "Study Magical Items", "text": "Learn all the qualities of the Company's Marvellous Artefacts and Wondrous Items. Free for a Treasure Hunter." },
+      "visit-treasury": { "name": "Visit the Treasury", "text": "Gift rewarded war gear to your folk to awaken qualities of a Famous Weapon or Armour." },
       "write-song": { "name": "Write a Song", "text": "Add a Lay, Song of Victory or Walking-song to the Company's songs. Free for a Champion." },
       "fortify-halls": { "name": "Fortify the Ancient Halls", "text": "In or near Moria, at a Landmark cleansed of foes: its Hunt Threshold rises by 4 until the Enemy retakes it (turn on Fortified hall in the Eye panel there)." },
       "stone-of-the-hapless": { "name": "Journey to the Stone of the Hapless", "text": "At the graves on the Isle of the Mother: recover Hope equal to your Shadow Scars." },
@@ -1045,6 +1056,10 @@
     },
     "errors": {
       "tooManyFree": "Only one free undertaking.",
+      "phaseAlreadyOpen": "This Fellowship Phase is already open.",
+      "phaseRequired": "An open Fellowship Phase is required.",
+      "undertakingUsed": "This undertaking has already been completed.",
+      "undertakingNotChosen": "This undertaking was not chosen for this hero.",
       "notFree": "That undertaking is not free for this Company.",
       "tooMany": "Only one Company undertaking outside Yule.",
       "yuleOnly": "That undertaking is only available at Yule.",
@@ -1446,6 +1461,7 @@
       "prowessNeedsAttribute": "Choose an Attribute for Prowess.",
       "invalidTarget": "Choose a piece of gear for the Reward.",
       "heirNotReady": "The heir's reserve is {reserve}; it must reach {ready}.",
+      "alreadySucceeded": "This hero already has a successor. Check your characters before creating another.",
       "tooManyHeirlooms": "At most {max} heirlooms.",
       "saveFailed": "Could not save the hero. Try again."
     }

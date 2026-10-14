@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent, Culture } from "@/content/schemas";
 import { ATTRIBUTES, COMBAT_PROFICIENCIES, SKILLS_BY_ATTRIBUTE, type CombatProficiency, type SkillId } from "@/rules/constants";
@@ -24,7 +24,7 @@ import {
 import { createCharacter, deriveStats, type Character } from "@/rules/character";
 import { EVENT_SKILLS, EVENT_TN } from "@/rules/lifepath";
 import { MAJOR_EVENTS, SKILLS } from "@/rules/constants";
-import { heirContext } from "@/rules/heir";
+import { applyHeirlooms, heirContext, validateInheritedGear } from "@/rules/heir";
 import { localName, localText } from "@/lib/localize";
 import { Chip, OptionCard, Section } from "@/components/ui/choice";
 import { RankPips } from "@/components/ui/rank-pips";
@@ -113,16 +113,18 @@ export function CreationWizard({ content, parent }: { content: CoreContent; pare
   const [draft, setDraft] = useState<Creation | null>(null);
   const [serverIssues, setServerIssues] = useState<CreationIssue[]>([]);
   const [saving, startSaving] = useTransition();
+  const heirRequest = useRef<string | null>(null);
   const heir = useMemo(() => (parent ? heirContext(content, parent.character) : undefined), [content, parent]);
 
   const culture = draft ? content.cultures.find((c) => c.id === draft.cultureId) : undefined;
   const issues = useMemo(() => {
     if (!draft) return [{ field: "cultureId", code: "required" }] as CreationIssue[];
     const list = validateCreation(content, draft, heir);
+    if (parent && draft.heir && list.length === 0) list.push(...validateInheritedGear(content, applyHeirlooms(createCharacter(content, draft, heir), parent.character, draft.heir.heirlooms)));
     if (!draft.name.trim()) list.push({ field: "name", code: "required" });
     if (draft.distinctiveFeatures.length < 2) list.push({ field: "distinctiveFeatures", code: "required" });
     return list;
-  }, [content, draft, heir]);
+  }, [content, draft, heir, parent]);
 
   const stepIssues = (s: Step) => issues.filter((i) => STEP_FIELDS[s].includes(i.field));
   const index = STEPS.indexOf(step);
@@ -133,8 +135,20 @@ export function CreationWizard({ content, parent }: { content: CoreContent; pare
   const save = () =>
     startSaving(async () => {
       if (!draft) return;
-      const result = await createCharacterAction(draft);
-      setServerIssues(result?.issues ?? []);
+      if (parent && !heirRequest.current) {
+        const key = `heir-request:${parent.id}`;
+        try {
+          heirRequest.current = localStorage.getItem(key) ?? crypto.randomUUID();
+          localStorage.setItem(key, heirRequest.current);
+        } catch { heirRequest.current ??= crypto.randomUUID(); }
+      }
+      try {
+        const result = await createCharacterAction(draft, heirRequest.current ?? undefined);
+        setServerIssues(result?.issues ?? []);
+      } catch (error) {
+        if (error && typeof error === "object" && "digest" in error && String(error.digest).startsWith("NEXT_REDIRECT")) throw error;
+        setServerIssues([{ field: "heir", code: "saveFailed" }]);
+      }
     });
 
   return (

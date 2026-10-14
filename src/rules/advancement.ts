@@ -14,6 +14,7 @@ const skillId = z.enum(SKILLS as [SkillId, ...SkillId[]]);
 
 /** Purchases made during one Fellowship Phase. */
 export const advancementSchema = z.object({
+  phaseId: z.string().min(1).max(60).optional(),
   skills: z.array(skillId).max(SKILLS.length),
   proficiencies: z.array(z.enum(COMBAT_PROFICIENCIES)).max(COMBAT_PROFICIENCIES.length),
   rank: z
@@ -79,6 +80,11 @@ export function validateVirtueChoice(content: CoreContent, choice: { id: string;
 
 export function validateAdvancement(content: CoreContent, c: Character, a: Advancement): AdvancementIssue[] {
   const issues: AdvancementIssue[] = [];
+  if (!c.fellowship?.open || c.retired || c.succumbed) issues.push({ field: "phase", code: "phaseRequired" });
+  if (a.phaseId && a.phaseId !== c.fellowship?.id) issues.push({ field: "phase", code: "phaseRequired" });
+  if (a.skills.some((skill) => c.fellowship?.skills.includes(skill))) issues.push({ field: "skills", code: "oneRankEach" });
+  if (a.proficiencies.some((proficiency) => c.fellowship?.proficiencies.includes(proficiency))) issues.push({ field: "proficiencies", code: "oneRankEach" });
+  if (a.rank && c.fellowship?.rank) issues.push({ field: "rank", code: "oneRankEach" });
   // p. 119: at most one rank per Skill and per Combat Proficiency each Fellowship Phase.
   if (new Set(a.skills).size !== a.skills.length) issues.push({ field: "skills", code: "oneRankEach" });
   if (new Set(a.proficiencies).size !== a.proficiencies.length) issues.push({ field: "proficiencies", code: "oneRankEach" });
@@ -118,6 +124,11 @@ export function validateAdvancement(content: CoreContent, c: Character, a: Advan
 export function applyAdvancement(c: Character, a: Advancement): Character {
   const { skillCost, adventureCost } = advancementCost(c, a);
   const next: Character = structuredClone(c);
+  if (next.fellowship) {
+    next.fellowship.skills.push(...a.skills);
+    next.fellowship.proficiencies.push(...a.proficiencies);
+    next.fellowship.rank ||= Boolean(a.rank);
+  }
   for (const s of a.skills) next.skills[s] += 1;
   for (const p of a.proficiencies as CombatProficiency[]) next.proficiencies[p] += 1;
   next.skillPoints -= skillCost;

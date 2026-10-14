@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getCoreContent } from "@/content";
-import { createCharacter, deriveStats, type Character } from "./character";
+import { characterSchema, createCharacter, deriveStats, type Character } from "./character";
 import { advancementCost, applyAdvancement, availableVirtues, validateAdvancement } from "./advancement";
 import type { SkillId } from "./constants";
 
@@ -27,7 +27,7 @@ function dwarf(): Character {
     virtue: { id: "hardiness" },
     reward: { id: "keen", target: "axe" },
   });
-  return { ...c, skillPoints: 20, adventurePoints: 20 };
+  return { ...c, skillPoints: 20, adventurePoints: 20, fellowship: { id: "phase-1", open: true, yule: false, skills: [], proficiencies: [], rank: false, undertakings: [], completed: [] } };
 }
 
 describe("advancement costs (p. 119)", () => {
@@ -43,6 +43,19 @@ describe("advancement costs (p. 119)", () => {
 });
 
 describe("validateAdvancement", () => {
+  it("preserves phase limits across separate purchases and serialization", () => {
+    const hero = dwarf();
+    hero.skillPoints = 100;
+    hero.adventurePoints = 100;
+    const saved = characterSchema.parse(JSON.parse(JSON.stringify(applyAdvancement(hero, { skills: ["lore"], proficiencies: ["axes"], rank: { kind: "wisdom", virtue: { id: "confidence" } } }))));
+    expect(validateAdvancement(content, saved, { skills: ["lore"], proficiencies: ["axes"], rank: { kind: "valour", reward: { id: "cunning-make", target: "armour" } } }).filter((issue) => issue.code === "oneRankEach")).toHaveLength(3);
+    expect(validateAdvancement(content, saved, { skills: ["riddle"], proficiencies: [] })).toEqual([]);
+    saved.fellowship!.open = false;
+    expect(validateAdvancement(content, saved, { skills: ["riddle"], proficiencies: [] })).toContainEqual({ field: "phase", code: "phaseRequired" });
+    delete saved.fellowship;
+    expect(validateAdvancement(content, saved, { skills: ["riddle"], proficiencies: [] })).toContainEqual({ field: "phase", code: "phaseRequired" });
+  });
+
   it("rejects spending more than available", () => {
     const issues = validateAdvancement(content, dwarf(), { skills: ["scan", "travel"], proficiencies: [] }); // 20 + 20
     expect(issues).toContainEqual(expect.objectContaining({ field: "skillPoints", code: "notEnoughPoints" }));

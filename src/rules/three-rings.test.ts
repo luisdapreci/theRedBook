@@ -114,9 +114,11 @@ describe("Elves of Lórien", () => {
     const once = op(c, { type: "fellowshipPhase", shadowRemoved: 0, yule: false, elfLand: "lorien" }).character;
     expect(once.state.hope).toBe(2);
     expect(once.lorienVisits).toBe(1);
-    const twice = op({ ...once, state: { ...once.state, hope: 0 } }, { type: "fellowshipPhase", shadowRemoved: 0, yule: false, elfLand: "lorien" }).character;
+    const closed = op(once, { type: "endFellowshipPhase", phaseId: once.fellowship!.id }).character;
+    const twice = op({ ...closed, state: { ...closed.state, hope: 0 } }, { type: "fellowshipPhase", shadowRemoved: 0, yule: false, elfLand: "lorien" }).character;
     expect(twice.state.hope).toBe(3);
-    const favoured = withVirtue({ ...twice, state: { ...twice.state, hope: 0 } }, "favour-of-the-lady");
+    const closedAgain = op(twice, { type: "endFellowshipPhase", phaseId: twice.fellowship!.id }).character;
+    const favoured = withVirtue({ ...closedAgain, state: { ...closedAgain.state, hope: 0 } }, "favour-of-the-lady");
     expect(op(favoured, { type: "fellowshipPhase", shadowRemoved: 0, yule: false, elfLand: "lorien" }).character.state.hope).toBe(2 * 2 + 2);
     expect(op(favoured, { type: "fellowshipPhase", shadowRemoved: 0, yule: false }).character.state.hope).toBe(2);
   });
@@ -147,10 +149,14 @@ describe("Galadriel and the Elf-lands", () => {
   });
 
   it("Speak No Evil: healing a Scar in an Elf-land costs 5 plus 1 per Flaw", () => {
-    const c = { ...make(), adventurePoints: 6, flaws: ["arrogant", "spiteful"], state: { ...make().state, shadowScars: 1 } };
+    const c = op({ ...make(), adventurePoints: 6, flaws: ["arrogant", "spiteful"], state: { ...make().state, shadowScars: 1 } }, { type: "fellowshipPhase", shadowRemoved: 0, yule: true, elfLand: "lorien" }).character;
     expect(applyOperation(content, c, { type: "healScars", elfLand: true })).toEqual({ error: "notEnoughAdventurePoints" });
     expect(op({ ...c, adventurePoints: 7 }, { type: "healScars", elfLand: true }).character).toMatchObject({ adventurePoints: 0, state: { shadowScars: 0 } });
     expect(op(c, { type: "healScars" }).character.adventurePoints).toBe(1);
+    const healed = op({ ...c, adventurePoints: 20, state: { ...c.state, shadowScars: 3 } }, { type: "healScars", elfLand: true }).character;
+    expect(healed.fellowship?.undertakings).toEqual([]);
+    expect(applyOperation(content, healed, { type: "healScars", elfLand: true })).toEqual({ error: "undertakingUsed" });
+    expect(op(healed, { type: "healScars" }).character.state.shadowScars).toBe(1);
   });
 
   it("Círdan's hearth lets each hero remove 1 Shadow", () => {

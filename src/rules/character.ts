@@ -69,6 +69,18 @@ export const characterSchema = z.object({
   treasure: count,
   skillPoints: count,
   adventurePoints: count,
+  fellowship: z.object({
+    id: z.string().min(1).max(60),
+    open: z.boolean(),
+    yule: z.boolean(),
+    elfLand: z.string().optional(),
+    campaignId: z.uuid().optional(),
+    skills: z.array(skillId),
+    proficiencies: z.array(z.enum(COMBAT_PROFICIENCIES)),
+    rank: z.boolean(),
+    undertakings: z.array(z.string()),
+    completed: z.array(z.string()),
+  }).optional(),
   state: z.object({
     endurance: count,
     hope: count,

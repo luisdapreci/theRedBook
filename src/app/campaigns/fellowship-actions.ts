@@ -17,21 +17,25 @@ export async function runFellowshipPhase(campaignId: string, input: unknown, req
   const plan = phasePlanSchema.safeParse(input);
   if (!plan.success) return { ok: false, error: "invalid" };
   return runCampaignTransaction(campaignId, requestId, { type: "fellowship", plan: plan.data }, ({ state, heroes }) => {
-    const invalid = validatePlan(plan.data, heroes);
+    if (state.fellowshipPhase?.open) return { error: "phaseAlreadyOpen" };
+    const active = heroes.filter((hero) => !hero.character.retired && !hero.character.succumbed);
+    if (!active.length) return { error: "phaseRequired" };
+    const invalid = validatePlan(plan.data, active);
     if (invalid) return { error: invalid };
     const content = getCoreContent();
     const effects = phaseEffects(plan.data, content.patrons);
-    const prepared = prepareHeroUpdates(heroes, (id) => [
+    const prepared = prepareHeroUpdates(heroes, (id) => !active.some((hero) => hero.id === id) ? [] : [
       { type: "fellowshipPhase", shadowRemoved: plan.data.shadowRemoved, yule: plan.data.yule, elfLand: plan.data.elfLand },
       ...effects.heroOps.filter((operation) => operation.characterId === id).map((operation) => operation.op),
       ...effects.everyHero,
-    ]);
+    ], (id) => ({ combat: false, fellowship: { id: requestId, campaignId, undertakings: plan.data.picks.filter((pick) => !pick.by || pick.by === id || pick.free).map((pick) => pick.id) } }));
     if ("error" in prepared) return prepared;
     const updatedHeroes = prepared.heroes.map((hero) => hero.data);
     const patron = content.patrons.find((entry) => entry.id === state.patrons[0]);
     const rating = fellowshipRating(updatedHeroes, patron, effects.bonus).total;
     const next: CampaignState = {
       ...state, fellowship: rating, fellowshipMax: rating, fellowshipBonus: effects.bonus,
+      fellowshipPhase: { id: requestId, open: true, yule: plan.data.yule },
       pondered: effects.pondered, counselled: effects.counselled, voiceSkills: [],
       songs: [...state.songs.map((song) => ({ ...song, used: false })), ...effects.songs].slice(-40),
       year: plan.data.yule ? state.year + 1 : state.year,
@@ -42,6 +46,19 @@ export async function runFellowshipPhase(campaignId: string, input: unknown, req
       }].slice(-20),
     };
     return { ...prepared, state: next };
+  });
+}
+
+export async function endFellowshipPhase(campaignId: string, phaseId: string, requestId: string): Promise<FellowshipResult> {
+  if (!uuid.safeParse(phaseId).success) return { ok: false, error: "invalid" };
+  return runCampaignTransaction(campaignId, requestId, { type: "endFellowship", phaseId }, ({ state, heroes }) => {
+    if (!state.fellowshipPhase?.open || state.fellowshipPhase.id !== phaseId) return { error: "phaseRequired" };
+    const prepared = prepareHeroUpdates(heroes, (id) => {
+      const hero = heroes.find((entry) => entry.id === id)!.character;
+      return hero.fellowship?.open && hero.fellowship.id === phaseId ? [{ type: "endFellowshipPhase", phaseId }] : [];
+    });
+    if ("error" in prepared) return prepared;
+    return { ...prepared, state: { ...state, fellowshipPhase: { ...state.fellowshipPhase, open: false } } };
   });
 }
 

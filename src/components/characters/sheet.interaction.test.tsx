@@ -368,6 +368,8 @@ describe("character sheet interactions", () => {
   });
   it("heals a Shadow Scar with Adventure points", async () => {
     setup((c) => {
+      const phase = applyOperation(content, c, { type: "fellowshipPhase", yule: true, shadowRemoved: 0 });
+      if (!("error" in phase)) c.fellowship = phase.character.fellowship;
       c.state.shadowScars = 1;
       c.adventurePoints = 5;
     });
@@ -482,6 +484,8 @@ describe("character sheet interactions", () => {
 
   it("raises an heir at Yule", async () => {
     setup((c) => {
+      const phase = applyOperation(content, c, { type: "fellowshipPhase", yule: true, shadowRemoved: 0 });
+      if (!("error" in phase)) c.fellowship = phase.character.fellowship;
       c.adventurePoints = 5;
     });
     fireEvent.change(screen.getByRole("textbox", { name: "Heir's name" }), { target: { value: "Pippin" } });
@@ -489,6 +493,7 @@ describe("character sheet interactions", () => {
     fireEvent.click(screen.getByRole("button", { name: "Raise an Heir (Yule)" }));
     await waitFor(() => expect(stored.heir).toEqual({ name: "Pippin", reserve: 3 }));
     expect(stored.adventurePoints).toBe(2);
+    expect((screen.getByRole("button", { name: "Raise an Heir (Yule)" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it("offers Strider Mode tools", () => {

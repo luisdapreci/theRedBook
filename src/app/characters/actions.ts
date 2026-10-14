@@ -3,13 +3,14 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { isDeepStrictEqual } from "node:util";
 import { getCoreContent } from "@/content";
 import { createClient } from "@/lib/supabase/server";
 import { characterSchema, createCharacter, type Character } from "@/rules/character";
-import { creationSchema, validateCreation, type CreationIssue } from "@/rules/creation";
+import { creationSchema, validateCreation, type Creation, type CreationIssue } from "@/rules/creation";
 import { advancementSchema, applyAdvancement, validateAdvancement, type AdvancementIssue } from "@/rules/advancement";
 import { applyOperation, operationSchema } from "@/rules/operations";
-import { applyHeirlooms, heirContext } from "@/rules/heir";
+import { applyHeirlooms, heirContext, validateInheritedGear } from "@/rules/heir";
 import { instantiatePregen } from "@/content/pregens";
 
 export type CreateResult = { issues: CreationIssue[] };
@@ -28,30 +29,58 @@ export async function createPregenCharacter(input: unknown) {
   redirect(`/characters/${data.id}`);
 }
 
-/** The retiring hero an heir is created from (RLS: only characters the user can read). */
-async function loadParent(id: string) {
-  if (!z.uuid().safeParse(id).success) return null;
+async function createHeir(creation: Creation, requestId: string | undefined): Promise<{ id: string } | CreateResult> {
+  if (!creation.heir || !z.uuid().safeParse(requestId).success) return { issues: [{ field: "heir", code: "invalid" }] };
   const supabase = await createClient();
-  const { data } = await supabase.from("characters").select("data").eq("id", id).maybeSingle();
-  const parsed = characterSchema.safeParse(data?.data);
-  return parsed.success ? parsed.data : null;
+  const { data: claims, error: authError } = await supabase.auth.getClaims();
+  const actor = claims?.claims?.sub;
+  if (authError || !actor) return { issues: [{ field: "heir", code: "unknown" }] };
+  const intent = JSON.parse(JSON.stringify(creation)) as Creation;
+  const content = getCoreContent();
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const { data: receipt, error: receiptError } = await supabase.from("heir_successions").select("heir_id, request_id, intent").eq("parent_id", creation.heir.of).maybeSingle();
+    if (receiptError) return { issues: [{ field: "heir", code: "saveFailed" }] };
+    if (receipt) return receipt.request_id === requestId && isDeepStrictEqual(receipt.intent, intent)
+      ? { id: receipt.heir_id } : { issues: [{ field: "heir", code: "alreadySucceeded" }] };
+    const { data: row, error: readError } = await supabase.from("characters").select("data, owner_id, updated_at").eq("id", creation.heir.of).maybeSingle();
+    const parent = characterSchema.safeParse(row?.data);
+    if (readError || !parent.success || row?.owner_id !== actor || !row.updated_at) return { issues: [{ field: "heir", code: "unknown" }] };
+    if (parent.data.retired || parent.data.succumbed || !parent.data.heir.name) return { issues: [{ field: "heir", code: "invalid" }] };
+    const context = heirContext(content, parent.data);
+    const issues = validateCreation(content, creation, context);
+    if (issues.length) return { issues };
+    const base = createCharacter(content, creation, context);
+    const inherited = applyHeirlooms(base, parent.data, creation.heir.heirlooms);
+    const gearIssues = validateInheritedGear(content, inherited);
+    if (gearIssues.length) return { issues: gearIssues };
+    if (!characterSchema.safeParse(inherited).success) return { issues: [{ field: "heir", code: "invalid" }] };
+    const { data, error } = await supabase.rpc("commit_heir_succession", {
+      parent_key: creation.heir.of, request_key: requestId, payload: { intent, parentUpdatedAt: row.updated_at, heir: base },
+    });
+    if (error?.code === "40001") continue;
+    if (error || !z.uuid().safeParse(data?.id).success) return { issues: [{ field: "heir", code: "saveFailed" }] };
+    return { id: data.id };
+  }
+  return { issues: [{ field: "heir", code: "saveFailed" }] };
 }
 
-export async function createCharacterAction(input: unknown): Promise<CreateResult> {
+export async function createCharacterAction(input: unknown, requestId?: string): Promise<CreateResult> {
   const parsed = creationSchema.safeParse(input);
   if (!parsed.success) {
     return { issues: parsed.error.issues.map((i) => ({ field: String(i.path[0] ?? ""), code: "invalid" })) };
   }
   const content = getCoreContent();
   const creation = parsed.data;
-  const parent = creation.heir ? await loadParent(creation.heir.of) : null;
-  if (creation.heir && !parent) return { issues: [{ field: "heir", code: "unknown" }] };
-  const heir = parent ? heirContext(content, parent) : undefined;
-  const issues = validateCreation(content, creation, heir);
+  if (creation.heir) {
+    const result = await createHeir(creation, requestId);
+    if ("issues" in result) return result;
+    revalidatePath("/characters");
+    redirect(`/characters/${result.id}`);
+  }
+  const issues = validateCreation(content, creation);
   if (issues.length > 0) return { issues };
 
-  let character = createCharacter(content, creation, heir);
-  if (parent && creation.heir) character = applyHeirlooms(character, parent, creation.heir.heirlooms);
+  const character = createCharacter(content, creation);
 
   const supabase = await createClient();
   const { data, error } = await supabase.from("characters").insert({ data: character }).select("id").single();
@@ -59,8 +88,6 @@ export async function createCharacterAction(input: unknown): Promise<CreateResul
     console.error("insert character failed:", error?.message);
     return { issues: [{ field: "", code: "saveFailed" }] };
   }
-  // The retiring hero leaves active play; heirlooms have passed on.
-  if (creation.heir) await mutateCharacter(creation.heir.of, (c) => ({ ...c, retired: true }));
   revalidatePath("/characters");
   redirect(`/characters/${data.id}`);
 }
@@ -110,10 +137,19 @@ export type OperationEvent = { code: string; params?: Record<string, string | nu
 export async function runCharacterOperation(id: string, input: unknown) {
   const parsed = operationSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "invalid" };
+  if (parsed.data.type === "fellowshipPhase" || parsed.data.type === "endFellowshipPhase") {
+    const supabase = await createClient();
+    const { data: memberships, error } = await supabase.from("campaign_members").select("campaign_id").eq("character_id", id);
+    if (error || memberships?.length) return { ok: false, error: "companyPhaseRequired" };
+  }
   const content = getCoreContent();
   let events: OperationEvent[] = [];
   let error: string | undefined;
   const res = await mutateCharacter(id, async (c) => {
+    if ((parsed.data.type === "fellowshipPhase" || parsed.data.type === "endFellowshipPhase") && c.fellowship?.campaignId && c.fellowship.open) {
+      error = "companyPhaseRequired";
+      return { error };
+    }
     let combat = Boolean(c.state.stance);
     if (c.striderMode) {
       const supabase = await createClient();
@@ -140,6 +176,7 @@ export async function runCharacterOperation(id: string, input: unknown) {
 export async function advanceCharacter(id: string, input: unknown) {
   const parsed = advancementSchema.safeParse(input);
   if (!parsed.success) return { ok: false, issues: [{ field: "", code: "invalid" }] as AdvancementIssue[] };
+  if (!parsed.data.phaseId) return { ok: false, issues: [{ field: "phase", code: "phaseRequired" }] as AdvancementIssue[] };
   const content = getCoreContent();
   let issues: AdvancementIssue[] = [];
   const res = await mutateCharacter(id, (c) => {

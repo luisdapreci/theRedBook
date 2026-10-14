@@ -141,7 +141,8 @@ describe("Fellowship Phase undertakings (p. 121-123)", () => {
   });
 
   it("Heal Scars and Recount a Story on the sheet; Yule ages the hero", () => {
-    const c = make({ adventurePoints: 6, age: 33 });
+    const before = make({ adventurePoints: 6, age: 33 });
+    const c = op(before, { type: "fellowshipPhase", shadowRemoved: 0, yule: true });
     c.state.shadowScars = 1;
     const healed = op(c, { type: "healScars" });
     expect(healed.state.shadowScars).toBe(0);
@@ -152,9 +153,24 @@ describe("Fellowship Phase undertakings (p. 121-123)", () => {
     expect(op(c, { type: "recountStory", from: "merry", to: fresh }).distinctiveFeatures).toEqual([fresh, "rustic"]);
     expect(applyOperation(content, c, { type: "recountStory", from: "merry", to: "rustic" })).toEqual({ error: "invalidFeature" });
 
-    expect(op(c, { type: "fellowshipPhase", shadowRemoved: 0, yule: true }).age).toBe(34);
+    expect(c.age).toBe(34);
+    expect(applyOperation(content, c, { type: "fellowshipPhase", shadowRemoved: 0, yule: true })).toEqual({ error: "phaseAlreadyOpen" });
     const awarded = op(c, { type: "awardPoints", skill: 3, adventure: 2 });
     expect([awarded.skillPoints - c.skillPoints, awarded.adventurePoints - c.adventurePoints]).toEqual([3, 2]);
+  });
+
+  it("keeps recovery and undertaking limits until an explicit phase end", () => {
+    const hero = make({ treasure: 30, adventurePoints: 30 });
+    const opened = op(hero, { type: "fellowshipPhase", shadowRemoved: 0, yule: true });
+    const raised = op(opened, { type: "raiseHeir", name: "Heir", points: 5 });
+    const saved = JSON.parse(JSON.stringify(raised)) as Character;
+    expect(applyOperation(content, saved, { type: "raiseHeir", name: "", points: 5 })).toEqual({ error: "undertakingUsed" });
+    const fresh = content.distinctiveFeatures.find((feature) => !saved.distinctiveFeatures.includes(feature.id))!.id;
+    expect(applyOperation(content, saved, { type: "recountStory", from: "merry", to: fresh })).toEqual({ error: "undertakingNotChosen" });
+    const closed = op(saved, { type: "endFellowshipPhase", phaseId: saved.fellowship!.id });
+    expect(applyOperation(content, closed, { type: "raiseHeir", name: "", points: 5 })).toEqual({ error: "phaseRequired" });
+    const next = op(closed, { type: "fellowshipPhase", shadowRemoved: 0, yule: true });
+    expect(op(next, { type: "raiseHeir", name: "", points: 5 }).heir.reserve).toBe(10);
   });
 });
 

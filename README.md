@@ -96,6 +96,18 @@ Apply [supabase/migrations/20261020000000_roll_support.sql](supabase/migrations/
 
 Run `npx vitest run src/rules/fellowship.test.ts src/app/campaigns/transactions.test.ts src/components/characters/sheet.interaction.test.tsx` for focused consent, payment, retry and UI verification.
 
+## Fellowship Progression and Heirs
+
+Start a Fellowship Phase from the Company controls, choose its undertakings, then make advancement purchases on each hero's sheet. The phase stays open until explicitly ended. Its identity, selected undertakings, recovery and purchase allowances persist across reloads. Each Skill and Combat Proficiency can rise once per phase; only one Valour or Wisdom rank may be purchased. Linked heroes cannot reset these allowances through the standalone sheet controls.
+
+Unlinked heroes can open/end a phase on their sheet. Raise an Heir, Heal Scars, Recount a Story and Visit the Treasury share its single implemented undertaking allowance; Company heroes use their recorded choices. Speak No Evil is a separate once-per-phase Elf-land benefit. Yule points are awarded at phase opening, not by a second advancement-panel button. Narrative eligibility and outcomes remain adjudicated.
+
+Creating a ready, named heir requires the parent's owner and a parent not already marked retired or succumbed. The server validates inherited gear against the heir's culture. One database transaction creates the heir, transfers selected items and their Rewards/notes, retires the parent, and records the result. Failed transactions leave everything unchanged. Replaying the same request returns the same heir; another request cannot create a second successor. A per-parent browser request ID survives reload when storage is available, but the creation draft is not persisted. Choose the heir in campaign membership separately after creation.
+
+Apply [supabase/migrations/20261021000000_heir_succession.sql](supabase/migrations/20261021000000_heir_succession.sql) before rollout. Review pending migrations with `npx supabase db push --dry-run` before applying the reviewed set. This migration has been applied to the linked project, and a subsequent dry run confirmed the remote database is up to date. Heir creation fails closed without it; reload clients after rollout. Existing historical phases and purchases are not reconstructed.
+
+Run `npx vitest run src/rules/advancement.test.ts src/rules/fellowship.test.ts src/rules/treasure.test.ts src/app/campaigns/transactions.test.ts src/components/campaigns/company-panel.test.tsx src/components/characters/sheet.interaction.test.tsx` for focused checks. PostgreSQL tests cover rollback, ownership, stale versions, retry receipts, cultural restrictions, and persistent phase allowances. Live signed-in multiplayer behavior remains unverified.
+
 ## Equipment and Ability Support
 
 The combat panel distinguishes melee and thrown use for throwable weapons. Mode selection controls stance modifiers, ranged or close-combat qualities, Special Damage, and the server-validated attack. Choosing thrown use for Unarmed enables the core stone attack, including Sure at the Mark's rune-only Piercing Blow. Physical weapon retrieval and ammunition remain manual.

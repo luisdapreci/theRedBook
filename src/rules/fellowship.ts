@@ -23,6 +23,7 @@ export const UNDERTAKINGS = {
   "strengthen-fellowship": { yule: false, free: "captain" },
   "study-magical-items": { yule: false, free: "treasure-hunter" },
   "write-song": { yule: false, free: "champion" },
+  "visit-treasury": { yule: false, free: null },
   // Tales from the Lone-lands p. 40.
   "stone-of-the-hapless": { yule: false, free: null },
   "hunt-with-the-lossoth": { yule: false, free: null },
@@ -82,6 +83,7 @@ export function validatePlan(plan: PhasePlan, heroes: Hero[]): string | null {
   if (free.length > 1) return "tooManyFree";
   if (free.some((p) => !freeUndertakings(heroes.map((h) => h.character)).includes(p.id))) return "notFree";
   const ids = new Set(heroes.map((h) => h.id));
+  if (plan.picks.some((pick) => pick.by && !ids.has(pick.by))) return "needsHero";
   if (plan.yule) {
     if (chosen.some((p) => !ids.has(p.by))) return "needsHero";
     if (new Set(chosen.map((p) => p.by)).size < chosen.length) return "onePerHero";

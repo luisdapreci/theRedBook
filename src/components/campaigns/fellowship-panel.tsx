@@ -8,7 +8,7 @@ import { localName, localText } from "@/lib/localize";
 import type { Character } from "@/rules/character";
 import { freeUndertakings, fellowshipRating, UNDERTAKING_IDS, UNDERTAKINGS, validatePlan, type PhasePlan, type UndertakingId } from "@/rules/fellowship";
 import { newUid } from "@/rules/treasure";
-import { distributeHope, runFellowshipPhase } from "@/app/campaigns/fellowship-actions";
+import { distributeHope, endFellowshipPhase, runFellowshipPhase } from "@/app/campaigns/fellowship-actions";
 import { Chip } from "@/components/ui/choice";
 import { createActionRequest } from "@/lib/action-request";
 
@@ -83,7 +83,13 @@ export function FellowshipPanel({ campaignId, isLm, state, patchState, onState, 
       <Patrons isLm={isLm} state={state} patchState={patchState} content={content} />
       {isLm && <HopeDistribution pending={pending} party={party} pool={state.fellowship} onSpend={(alloc, done) => call({ type: "hope", alloc }, (requestId) => distributeHope(campaignId, alloc, requestId), done)} />}
       <Songs isLm={isLm} songs={state.songs} onSongs={(songs) => patchState({ songs })} />
-      {isLm && <PhaseWizard pending={pending} party={party} content={content} onRun={(plan, done) => call({ type: "phase", plan }, (requestId) => runFellowshipPhase(campaignId, plan, requestId), done)} />}
+      <p className="mt-3 text-sm font-semibold">{t(state.fellowshipPhase?.open ? "phaseOpen" : "phaseClosed")}</p>
+      {isLm && (state.fellowshipPhase?.open
+        ? <button type="button" className={`${primary} mt-2`} disabled={pending} onClick={() => {
+          const phaseId = state.fellowshipPhase!.id;
+          call({ type: "endPhase", phaseId }, (requestId) => endFellowshipPhase(campaignId, phaseId, requestId), () => {});
+        }}>{t("endPhase")}</button>
+        : <PhaseWizard pending={pending} party={party.filter((hero) => !hero.character.retired && !hero.character.succumbed)} content={content} onRun={(plan, done) => call({ type: "phase", plan }, (requestId) => runFellowshipPhase(campaignId, plan, requestId), done)} />)}
       {state.pondered && <p className="mt-2 text-sm text-ink/70">{t("ponderedNote")}</p>}
       {state.counselled && <p className="mt-2 text-sm text-ink/70">{t("counselledNote")}</p>}
 

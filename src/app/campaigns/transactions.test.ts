@@ -5,7 +5,7 @@ import { getCoreContent } from "@/content";
 import { createCharacter } from "@/rules/character";
 import { journeySchema } from "@/rules/activities";
 import { runCompanyAction } from "./company-actions";
-import { distributeHope, runFellowshipPhase } from "./fellowship-actions";
+import { distributeHope, endFellowshipPhase, runFellowshipPhase } from "./fellowship-actions";
 import { completeJourneyEvent, endActivity, runActivityAction, startActivity } from "./activity-actions";
 import { updateCampaignState } from "./actions";
 import { commitFellAbility, commitFoeAction, commitHeroAttack, commitHeroProtection, commitHeroTask, endEncounter, runEncounterAction } from "./encounter-actions";
@@ -14,11 +14,15 @@ import { characterSchema, deriveStats } from "@/rules/character";
 import { buildRoll } from "@/rules/rolls";
 import { rollTest } from "@/rules/dice";
 import { famousItemSchema } from "@/rules/treasure";
-import { runCharacterOperation } from "@/app/characters/actions";
+import { advanceCharacter, createCharacterAction, runCharacterOperation } from "@/app/characters/actions";
+import type { Creation } from "@/rules/creation";
+import { weaponAllowed } from "@/rules/creation";
+import { applyHeirlooms } from "@/rules/heir";
 import { commitSupportedSkill, grantSupport, listSupport } from "./support-actions";
 
 const provider = vi.hoisted(() => ({ client: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: () => provider.client() }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 const db = new PGlite();
 const campaignId = "00000000-0000-4000-8000-000000000001";
@@ -39,7 +43,7 @@ const adapter = {
     return { data: { claims: { sub: result.rows[0].actor } }, error: null };
   } },
   from(table: string) {
-    if (!["campaigns", "campaign_members", "characters", "activities", "encounters", "campaign_action_receipts", "roll_support"].includes(table)) throw new Error(`Unexpected table ${table}`);
+    if (!["campaigns", "campaign_members", "characters", "activities", "encounters", "campaign_action_receipts", "roll_support", "heir_successions"].includes(table)) throw new Error(`Unexpected table ${table}`);
     let columns = "*";
     let returning = false;
     const filters: string[] = [];
@@ -71,10 +75,10 @@ const adapter = {
       then: (resolve: (result: Awaited<ReturnType<typeof execute>>) => unknown) => execute().then(resolve),
     };
   },
-  async rpc(name: string, parameters: { cid: string; request_key: string; payload: unknown }) {
-    if (!["commit_campaign_action", "commit_combat_action", "commit_flame_of_hope", "grant_roll_support", "revoke_roll_support", "commit_supported_roll"].includes(name)) throw new Error(`Unexpected RPC ${name}`);
+  async rpc(name: string, parameters: { cid?: string; parent_key?: string; request_key: string; payload: unknown }) {
+    if (!["commit_campaign_action", "commit_combat_action", "commit_flame_of_hope", "grant_roll_support", "revoke_roll_support", "commit_supported_roll", "commit_heir_succession"].includes(name)) throw new Error(`Unexpected RPC ${name}`);
     try {
-      const result = await db.query<{ response: unknown }>(`select public.${name}($1,$2,$3::jsonb) as response`, [parameters.cid, parameters.request_key, JSON.stringify(parameters.payload)]);
+      const result = await db.query<{ response: unknown }>(`select public.${name}($1,$2,$3::jsonb) as response`, [parameters.cid ?? parameters.parent_key, parameters.request_key, JSON.stringify(parameters.payload)]);
       return { data: result.rows[0].response, error: null };
     } catch (error) {
       return { data: null, error: error as { code: string } };
@@ -96,7 +100,7 @@ beforeAll(async () => {
   for (const migration of [
     "20261013000000_profiles.sql", "20261013010000_characters.sql", "20261013020000_campaigns.sql",
     "20261013020100_campaigns_owner_select.sql", "20261013020200_private_helpers.sql", "20261014010000_activities.sql",
-    "20261014000000_encounters.sql", "20261017000000_campaign_transactions.sql", "20261018000000_combat_transactions.sql", "20261019000000_flame_of_hope.sql", "20261020000000_roll_support.sql",
+    "20261014000000_encounters.sql", "20261017000000_campaign_transactions.sql", "20261018000000_combat_transactions.sql", "20261019000000_flame_of_hope.sql", "20261020000000_roll_support.sql", "20261021000000_heir_succession.sql",
   ]) {
     await db.exec(await readFile(new URL(`../../../supabase/migrations/${migration}`, import.meta.url), "utf8"));
   }
@@ -118,6 +122,8 @@ beforeEach(async () => {
   vi.restoreAllMocks();
   provider.client.mockReturnValue(adapter);
   await db.exec(`reset role;
+    delete from public.heir_successions;
+    delete from public.characters where id not in ('${firstHero}', '${secondHero}');
     delete from public.campaign_action_receipts;
     delete from public.roll_support;
     delete from public.roll_log;
@@ -161,6 +167,123 @@ async function state() {
 }
 
 describe("PostgreSQL campaign transactions", () => {
+  it("matches every current culture's weapon and shield restrictions in the succession database", async () => {
+    const content = getCoreContent();
+    await db.exec("reset role");
+    for (const culture of content.cultures) {
+      for (const weapon of content.weapons) {
+        const result = await db.query<{ allowed: boolean }>("select private.heir_gear_allowed($1,'weapon',$2) as allowed", [culture.id, weapon.id]);
+        expect(result.rows[0].allowed, `${culture.id}: ${weapon.id}`).toBe(weaponAllowed(culture, weapon.id));
+      }
+      for (const shield of content.shields) {
+        const result = await db.query<{ allowed: boolean }>("select private.heir_gear_allowed($1,'shield',$2) as allowed", [culture.id, shield.id]);
+        expect(result.rows[0].allowed, `${culture.id}: ${shield.id}`).toBe(!culture.shieldsForbidden.includes(shield.id));
+      }
+    }
+  });
+
+  it("creates an heir through the server action, retries a lost response, and refuses another owner's parent", async () => {
+    const parent = structuredClone(initialHero);
+    parent.heir = { name: "Heir", reserve: 20 };
+    parent.magicalItems = ["shield001", "shield002"].map((uid) => famousItemSchema.parse({ uid, kind: "famous", name: uid, slot: "shield", baseId: "buckler", craftsmanship: "dwarven", qualities: [{ id: "superior-reinforced", active: true }, { id: "rune-scored-shield", active: true }] }));
+    parent.gearNotes["famous:shield001"] = "Family crest";
+    await db.query("update public.characters set data=$1 where id=$2", [JSON.stringify(parent), firstHero]);
+    const creation: Creation = {
+      name: "Heir", cultureId: "hobbits", attributeSet: 0, cultureFavouredSkill: "stealth", cultureProficiency: "bows", extraProficiency: "swords",
+      distinctiveFeatures: ["merry", "rustic"], callingId: "warden", callingFavouredSkills: ["healing", "insight"], skillRaises: {}, proficiencyRaises: {},
+      weapons: ["bow"], armour: null, helm: false, shield: null, usefulItems: [], virtue: { id: "confidence" }, reward: { id: "keen", target: "bow" },
+      heir: { of: firstHero, heritageSkill: "stealth", heirlooms: ["famous:shield001", "famous:shield002"] },
+    };
+    await db.exec(`set request.jwt.claim.sub = '${playerId}'`);
+    expect(await createCharacterAction(creation, requestId)).toMatchObject({ issues: [{ field: "heir", code: "unknown" }] });
+    await db.exec(`set request.jwt.claim.sub = '${loremasterId}'`);
+    const original = adapter.rpc.bind(adapter);
+    vi.spyOn(adapter, "rpc").mockImplementationOnce(async (name, parameters) => {
+      const response = await original(name, parameters);
+      expect(response.error).toBeNull();
+      return { data: null, error: { code: "network" } };
+    });
+    expect(await createCharacterAction(creation, requestId)).toMatchObject({ issues: [{ code: "saveFailed" }] });
+    await expect(createCharacterAction(creation, requestId)).rejects.toThrow("NEXT_REDIRECT");
+    expect(await createCharacterAction({ ...creation, name: "Another" }, requestId)).toMatchObject({ issues: [{ code: "alreadySucceeded" }] });
+    expect(await createCharacterAction(creation, crypto.randomUUID())).toMatchObject({ issues: [{ code: "alreadySucceeded" }] });
+    const receipt = (await db.query<{ heir_id: string }>("select heir_id from public.heir_successions where parent_id=$1", [firstHero])).rows[0];
+    const heir = (await db.query<{ data: unknown }>("select data from public.characters where id=$1", [receipt.heir_id])).rows[0].data;
+    expect(heir).toEqual(applyHeirlooms(createCharacter(getCoreContent(), creation, { reserve: 20, standard: "common", favouredSkills: parent.favouredSkills, heirlooms: creation.heir!.heirlooms }), parent, creation.heir!.heirlooms));
+    expect((await db.query<{ count: number }>("select count(*)::int as count from public.characters")).rows[0].count).toBe(3);
+  });
+
+  it("persists Company advancement and undertaking budgets through reloads, retries and phase transitions", async () => {
+    await db.exec(`update public.characters set data = data || '{"skillPoints":100,"adventurePoints":100,"treasure":30}'::jsonb`);
+    const plan = { yule: true, shadowRemoved: 0, picks: [{ id: "raise-heir", by: firstHero, free: false }, { id: "recount-story", by: secondHero, free: false }] };
+    expect((await runFellowshipPhase(campaignId, plan, requestId)).ok).toBe(true);
+    const purchase = { phaseId: requestId, skills: ["lore"], proficiencies: ["bows"], rank: { kind: "wisdom", virtue: { id: "hardiness" } } };
+    expect((await advanceCharacter(firstHero, purchase)).ok).toBe(true);
+    expect((await advanceCharacter(firstHero, purchase)).ok).toBe(false);
+    expect((await runCharacterOperation(firstHero, { type: "raiseHeir", name: "Heir", points: 5 })).ok).toBe(true);
+    expect(await runCharacterOperation(firstHero, { type: "raiseHeir", name: "Heir", points: 5 })).toMatchObject({ ok: false, error: "undertakingUsed" });
+    expect(await runCharacterOperation(secondHero, { type: "raiseHeir", name: "Wrong", points: 5 })).toMatchObject({ ok: false, error: "undertakingNotChosen" });
+    expect(await runCharacterOperation(firstHero, { type: "fellowshipPhase", yule: true, shadowRemoved: 0 })).toMatchObject({ ok: false, error: "companyPhaseRequired" });
+    expect((await runFellowshipPhase(campaignId, plan, requestId)).ok).toBe(true);
+    const saved = characterSchema.parse((await db.query<{ data: unknown }>("select data from public.characters where id=$1", [firstHero])).rows[0].data);
+    expect(saved.fellowship).toMatchObject({ skills: ["lore"], proficiencies: ["bows"], rank: true, completed: ["raise-heir"] });
+    expect(saved.heir.reserve).toBe(5);
+    await db.exec(`set request.jwt.claim.sub = '${playerId}'`);
+    expect((await endFellowshipPhase(campaignId, requestId, crypto.randomUUID())).ok).toBe(false);
+    await db.exec(`set request.jwt.claim.sub = '${loremasterId}'`);
+    const closeRequest = crypto.randomUUID();
+    expect((await endFellowshipPhase(campaignId, requestId, closeRequest)).ok).toBe(true);
+    expect((await endFellowshipPhase(campaignId, requestId, closeRequest)).ok).toBe(true);
+    const nextPhase = crypto.randomUUID();
+    expect((await runFellowshipPhase(campaignId, plan, nextPhase)).ok).toBe(true);
+    expect((await advanceCharacter(firstHero, { phaseId: requestId, skills: ["lore"], proficiencies: [] })).ok).toBe(false);
+    expect((await advanceCharacter(firstHero, { phaseId: nextPhase, skills: ["lore"], proficiencies: [] })).ok).toBe(true);
+    expect((await runCharacterOperation(firstHero, { type: "raiseHeir", name: "", points: 5 })).ok).toBe(true);
+  });
+
+  it("atomically transfers heirlooms, retires the parent, and replays the same successor", async () => {
+    const parent = structuredClone(initialHero);
+    parent.heir = { name: "Heir", reserve: 20 };
+    parent.magicalItems.push(famousItemSchema.parse({ uid: "heirloom1", kind: "famous", name: "Legacy", slot: "weapon", baseId: "short-sword", craftsmanship: "elven", banes: ["orcs"], qualities: [{ id: "superior-keen", active: true }, { id: "superior-fell", active: true }] }));
+    await db.query("update public.characters set data=$1 where id=$2", [JSON.stringify(parent), firstHero]);
+    const version = (await db.query<{ version: string }>("select updated_at::text as version from public.characters where id=$1", [firstHero])).rows[0].version;
+    const intent = { cultureId: "hobbits", heir: { of: firstHero, heritageSkill: parent.favouredSkills[0], heirlooms: ["bow", "famous:heirloom1"] } };
+    const input = { intent, parentUpdatedAt: version, heir: { ...initialHero, name: "Heir" } };
+    const commitHeir = (key = requestId, value = input) => db.query<{ result: { id: string } }>("select public.commit_heir_succession($1,$2,$3::jsonb) as result", [firstHero, key, JSON.stringify(value)]);
+    const result = (await commitHeir()).rows[0].result;
+    expect((await commitHeir()).rows[0].result).toEqual(result);
+    await expect(commitHeir(crypto.randomUUID())).rejects.toMatchObject({ code: "22023" });
+    const after = (await db.query<{ data: typeof parent }>("select data from public.characters where id=$1", [firstHero])).rows[0].data;
+    expect(after).toMatchObject({ retired: true, magicalItems: [], rewards: [], gear: { weapons: [] } });
+    const heir = (await db.query<{ data: typeof parent }>("select data from public.characters where id=$1", [result.id])).rows[0].data;
+    expect(heir.magicalItems[0]).toMatchObject({ carried: true, equipped: true, qualities: [{ active: true }, { active: false }] });
+    expect(heir.gear.weapons).toEqual(["bow"]);
+    expect(heir.rewards).toHaveLength(1);
+    await expect(db.query("delete from public.heir_successions")).rejects.toMatchObject({ code: "42501" });
+  });
+
+  it("rejects stale, unauthorized, invalid-culture and failed heir transactions without partial effects", async () => {
+    const parent = structuredClone(initialHero);
+    parent.heir = { name: "Heir", reserve: 20 };
+    parent.gear.weapons.push("great-axe");
+    parent.rewards.push({ id: "keen", target: "great-axe" });
+    await db.query("update public.characters set data=$1 where id=$2", [JSON.stringify(parent), firstHero]);
+    const version = (await db.query<{ version: string }>("select updated_at::text as version from public.characters where id=$1", [firstHero])).rows[0].version;
+    const input = { intent: { cultureId: "hobbits", heir: { of: firstHero, heritageSkill: parent.favouredSkills[0], heirlooms: ["bow"] } }, parentUpdatedAt: version, heir: initialHero };
+    const commitHeir = (value = input) => db.query("select public.commit_heir_succession($1,$2,$3::jsonb)", [firstHero, requestId, JSON.stringify(value)]);
+    await db.exec(`set request.jwt.claim.sub = '${playerId}'`);
+    await expect(commitHeir()).rejects.toMatchObject({ code: "42501" });
+    await db.exec(`set request.jwt.claim.sub = '${loremasterId}'`);
+    await expect(commitHeir({ ...input, parentUpdatedAt: "2000-01-01T00:00:00Z" })).rejects.toMatchObject({ code: "40001" });
+    await expect(commitHeir({ ...input, intent: { ...input.intent, heir: { ...input.intent.heir, heirlooms: ["great-axe"] } } })).rejects.toMatchObject({ code: "22023" });
+    await db.exec("reset role; alter table public.heir_successions add constraint test_receipt_failure check (false); set role authenticated");
+    try { await expect(commitHeir()).rejects.toMatchObject({ code: "23514" }); }
+    finally { await db.exec("reset role; alter table public.heir_successions drop constraint test_receipt_failure; set role authenticated"); }
+    expect((await db.query<{ count: number }>("select count(*)::int as count from public.characters")).rows[0].count).toBe(2);
+    expect((await db.query<{ data: typeof parent }>("select data from public.characters where id=$1", [firstHero])).rows[0].data).toEqual(parent);
+    await commitHeir();
+  });
+
   it("consumes one authorized Hope with the roll and rejects altered supporter fields", async () => {
     await db.exec("delete from public.encounters");
     await db.query("select public.grant_roll_support($1,$2,$3::jsonb)", [campaignId, requestId, JSON.stringify({ supporterId: firstHero, recipientId: secondHero, skill: "stealth", recipientSkill: "craft" })]);
@@ -372,6 +495,8 @@ describe("application actions using PostgreSQL transactions", () => {
     expect((await distributeHope(campaignId, { [firstHero]: 3 }, spendId)).state?.fellowship).toBe(0);
     expect((await distributeHope(campaignId, { [firstHero]: 3 }, spendId)).state?.fellowship).toBe(0);
     expect((await runFellowshipPhase(campaignId, plan, phaseId)).state?.fellowship).toBe(0);
+    expect(await runFellowshipPhase(campaignId, plan, crypto.randomUUID())).toMatchObject({ ok: false, error: "phaseAlreadyOpen" });
+    expect((await endFellowshipPhase(campaignId, phaseId, crypto.randomUUID())).ok).toBe(true);
     expect((await runFellowshipPhase(campaignId, plan, crypto.randomUUID())).state?.fellowship).toBe(3);
   });
 

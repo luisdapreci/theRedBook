@@ -1,6 +1,6 @@
 import type { CoreContent } from "@/content/schemas";
 import { deriveStats, type Character } from "./character";
-import type { HeirContext } from "./creation";
+import { weaponAllowed, type CreationIssue, type HeirContext } from "./creation";
 import { famousByRef, famousRef, type MagicalItem } from "./treasure";
 
 // Core Rulebook p. 56-57: Raising and creating an heir.
@@ -30,6 +30,17 @@ export function heirContext(content: CoreContent, parent: Character): HeirContex
   };
 }
 
+export function validateInheritedGear(content: CoreContent, heir: Character): CreationIssue[] {
+  const culture = content.cultures.find((entry) => entry.id === heir.cultureId);
+  if (!culture) return [{ field: "heir", code: "unknown" }];
+  const weapons = [...heir.gear.weapons, ...heir.magicalItems.flatMap((item) => item.kind === "famous" && item.slot === "weapon" ? [item.baseId] : [])];
+  const shields = [heir.gear.shield, ...heir.magicalItems.flatMap((item) => item.kind === "famous" && item.slot === "shield" ? [item.baseId] : [])];
+  return [
+    ...weapons.filter((id) => !weaponAllowed(culture, id)),
+    ...shields.filter((id): id is string => Boolean(id && culture.shieldsForbidden.includes(id))),
+  ].map((id) => ({ field: "heir", code: "forbidden", params: { id } }));
+}
+
 /** Hand the chosen Heirlooms to a freshly created heir. Famous gear restarts with only its first quality awake. */
 export function applyHeirlooms(heir: Character, parent: Character, ids: string[]): Character {
   const next = structuredClone(heir);
@@ -39,6 +50,7 @@ export function applyHeirlooms(heir: Character, parent: Character, ids: string[]
     }
   };
   for (const id of ids) {
+    if (parent.gearNotes[id]) next.gearNotes[id] = parent.gearNotes[id];
     if (id === "armour") {
       next.gear.armour = parent.gear.armour;
       addRewards("armour");
@@ -65,6 +77,13 @@ export function applyHeirlooms(heir: Character, parent: Character, ids: string[]
       if (!next.gear.weapons.includes(id)) next.gear.weapons.push(id);
       addRewards(id);
     }
+  }
+  const occupied = new Set<string>();
+  for (const slot of ["armour", "helm", "shield"] as const) if (next.gear[slot]) occupied.add(slot);
+  for (const item of next.magicalItems) {
+    if (item.kind !== "famous" || item.slot === "weapon") continue;
+    if (occupied.has(item.slot)) item.equipped = false;
+    if (item.equipped) occupied.add(item.slot);
   }
   return next;
 }

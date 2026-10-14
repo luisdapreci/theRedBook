@@ -3,7 +3,7 @@ import type { CoreContent } from "@/content/schemas";
 import { ATTRIBUTES, kinOf, SKILLS, STANDARDS_OF_LIVING, type SkillId } from "./constants";
 import { deriveStats, gearNotesSchema, portraitPathSchema, type Character } from "./character";
 import { HEIR_MAX_RESERVE, HEIR_READY, weaponAllowed } from "./creation";
-import { awaken, CURSE_IDS, equippedFamous, isCarried, magicalItemSchema, validateFamousItem, type FamousItem } from "./treasure";
+import { awaken, CURSE_IDS, equippedFamous, isCarried, magicalItemSchema, newUid, validateFamousItem, type FamousItem } from "./treasure";
 import { striderStartingEye } from "./strider";
 import { CONDITIONS, INJURY_LEVELS, pendingTestSchema, STANCES, type Condition } from "./combat-state";
 import { EYE, GANDALF } from "./dice";
@@ -40,6 +40,7 @@ export const MORIA_MADNESS = [
 export const operationSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("striderEye"), delta: z.number().int().min(-99).max(99), source: z.enum(["roll", "oracle", "magic", "manual"]) }),
   z.object({ type: z.literal("striderPhase"), phase: z.enum(["adventure", "fellowship"]) }),
+  z.object({ type: z.literal("endFellowshipPhase"), phaseId: z.string().min(1).max(60) }),
   z.object({ type: z.literal("striderRevelation") }),
   z.object({ type: z.literal("shortRest"), cram: z.number().int().min(0).max(6).optional() }),
   /** `lembas`: someone in the Company has the Lembas Virtue (Realms p. 129). */
@@ -210,7 +211,7 @@ export function knockbackRecovery(character: Character): number {
   return Math.max(0, before - Math.ceil(damage / 2)) - Math.max(0, before - damage);
 }
 
-export function applyOperation(content: CoreContent, input: Character, op: Operation, context = { combat: Boolean(input.state.stance) }): OperationResult {
+export function applyOperation(content: CoreContent, input: Character, op: Operation, context: { combat: boolean; fellowship?: { id: string; campaignId: string; undertakings: string[] } } = { combat: Boolean(input.state.stance) }): OperationResult {
   const c: Character = structuredClone(input);
   if (c.state.shireFatigue !== undefined) c.state.shireFatigue = Math.min(c.state.shireFatigue, c.state.fatigue);
   const d = deriveStats(content, c);
@@ -287,6 +288,11 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
       prolonged(op.safe, op.lembas);
       break;
     case "fellowshipPhase": {
+      if (c.fellowship?.open) return { error: "phaseAlreadyOpen" };
+      if (c.retired || c.succumbed) return { error: "phaseRequired" };
+      c.fellowship = { id: context.fellowship?.id ?? newUid(), open: true, yule: op.yule, elfLand: op.elfLand,
+        campaignId: context.fellowship?.campaignId, skills: [], proficiencies: [], rank: false,
+        undertakings: context.fellowship?.undertakings ?? [], completed: [] };
       // p. 119: recover HEART Hope (all at Yule); Rangers at most half HEART (p. 42).
       if (op.yule) gainHope(d.maxHope - c.state.hope);
       else gainHope(usualHope(op.elfLand === "lorien") + (op.elfLand === "lorien" ? c.lorienVisits : 0));
@@ -327,6 +333,14 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
       }
       break;
     }
+    case "endFellowshipPhase":
+      if (!c.fellowship?.open || c.fellowship.id !== op.phaseId) return { error: "phaseRequired" };
+      c.fellowship.open = false;
+      if (c.striderMode) {
+        c.state.soloPhase = "adventure";
+        c.state.eyeAwareness = striderStartingEye(c);
+      }
+      break;
     case "gainShadow": {
       // p. 137: Shadow cannot exceed maximum Hope.
       const room = Math.max(0, d.maxHope - d.totalShadow);
@@ -820,6 +834,19 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
   if (c.striderMode && c.state.soloPhase !== "fellowship" && !context.combat) {
     const gained = Math.max(0, c.state.shadow + c.state.shadowScars - input.state.shadow - input.state.shadowScars);
     c.state.eyeAwareness = Math.min(99, c.state.eyeAwareness + gained);
+  }
+  const undertaking = op.type === "raiseHeir" ? "raise-heir" : op.type === "healScars" ? op.elfLand ? "speak-no-evil" : "heal-scars" : op.type === "recountStory" ? "recount-story" : op.type === "treasury" ? "visit-treasury" : null;
+  if (undertaking) {
+    const phase = c.fellowship;
+    if (!phase?.open || c.retired || c.succumbed) return { error: "phaseRequired" };
+    if (!phase.yule && undertaking !== "visit-treasury" && !(op.type === "healScars" && op.elfLand && phase.elfLand)) return { error: "yuleOnly" };
+    if (op.type === "healScars" && op.elfLand && !phase.elfLand) return { error: "phaseRequired" };
+    if (phase.completed.includes(undertaking)) return { error: "undertakingUsed" };
+    if (undertaking !== "speak-no-evil" && !phase.undertakings.includes(undertaking)) {
+      if (phase.campaignId || phase.undertakings.length) return { error: "undertakingNotChosen" };
+      phase.undertakings.push(undertaking);
+    }
+    phase.completed.push(undertaking);
   }
   return { character: c, events };
 }

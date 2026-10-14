@@ -27,6 +27,7 @@ export function AdvancementPanel({
   const t = useTranslations();
   const locale = useLocale();
   const [open, setOpen] = useState(false);
+  const [phaseId, setPhaseId] = useState(character.fellowship?.id);
   const [skills, setSkills] = useState<SkillId[]>([]);
   const [profs, setProfs] = useState<(typeof COMBAT_PROFICIENCIES)[number][]>([]);
   const [rankKind, setRankKind] = useState<"" | "valour" | "wisdom">("");
@@ -40,6 +41,7 @@ export function AdvancementPanel({
 
   const advancement: Advancement = useMemo(
     () => ({
+      phaseId,
       skills,
       proficiencies: profs,
       rank:
@@ -51,7 +53,7 @@ export function AdvancementPanel({
             ? { kind: "wisdom", virtue }
             : undefined,
     }),
-    [skills, profs, rankKind, reward, virtue, awakenUid],
+    [skills, profs, rankKind, reward, virtue, awakenUid, phaseId],
   );
   const cost = advancementCost(character, advancement);
   const issues = validateAdvancement(content, character, advancement);
@@ -112,9 +114,6 @@ export function AdvancementPanel({
         <button type="button" className={btn} disabled={pending} onClick={() => award(SESSION_POINTS, SESSION_POINTS)}>
           {t("advancement.endSession", { points: SESSION_POINTS })}
         </button>
-        <button type="button" className={btn} disabled={pending} onClick={() => award(character.attributes.wits, 0)}>
-          {t("advancement.yule", { points: character.attributes.wits })}
-        </button>
         <button type="button" className={btn} disabled={pending || character.skillPoints === 0} onClick={() => award(-1, 0)} aria-label={t("advancement.removeSkillPoint")}>
           −1 SP
         </button>
@@ -123,7 +122,8 @@ export function AdvancementPanel({
         </button>
       </div>
 
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="mt-3 rounded-md bg-blood px-4 py-2 font-display text-parchment">
+      <p className="mt-2 text-sm">{t(character.fellowship?.open ? "fellowship.phaseOpen" : "fellowship.phaseClosed")}</p>
+      <button type="button" onClick={() => { if (!open) { setPhaseId(character.fellowship?.id); reset(); } setOpen(!open); }} aria-expanded={open} className="mt-3 rounded-md bg-blood px-4 py-2 font-display text-parchment">
         {open ? t("advancement.close") : t("advancement.open")}
       </button>
 
@@ -141,7 +141,7 @@ export function AdvancementPanel({
                       <li key={s}>
                         <label className="flex items-center justify-between gap-2 border-b border-ink/10 py-1 text-sm">
                           <span>
-                            <input type="checkbox" className="mr-2 h-4 w-4 align-middle" disabled={r >= MAX_SKILL} checked={skills.includes(s)} onChange={() => setSkills((l) => toggle(l, s))} />
+                            <input type="checkbox" className="mr-2 h-4 w-4 align-middle" disabled={!character.fellowship?.open || character.fellowship.skills.includes(s) || r >= MAX_SKILL} checked={skills.includes(s)} onChange={() => setSkills((l) => toggle(l, s))} />
                             {t(`terms.skills.${s}`)} {r}→{Math.min(r + 1, MAX_SKILL)}
                           </span>
                           <span className="text-xs text-ink/60">{r < MAX_SKILL ? EXPERIENCE_COST[r + 1] : "—"}</span>
@@ -162,7 +162,7 @@ export function AdvancementPanel({
                   <li key={p}>
                     <label className="flex items-center justify-between gap-2 border-b border-ink/10 py-1 text-sm">
                       <span>
-                        <input type="checkbox" className="mr-2 h-4 w-4 align-middle" disabled={r >= MAX_PROFICIENCY} checked={profs.includes(p)} onChange={() => setProfs((l) => toggle(l, p))} />
+                        <input type="checkbox" className="mr-2 h-4 w-4 align-middle" disabled={!character.fellowship?.open || character.fellowship.proficiencies.includes(p) || r >= MAX_PROFICIENCY} checked={profs.includes(p)} onChange={() => setProfs((l) => toggle(l, p))} />
                         {t(`terms.proficiencies.${p}`)} {r}→{Math.min(r + 1, MAX_PROFICIENCY)}
                       </span>
                       <span className="text-xs text-ink/60">{r < MAX_PROFICIENCY ? EXPERIENCE_COST[r + 1] : "—"}</span>
@@ -178,7 +178,7 @@ export function AdvancementPanel({
               {(["valour", "wisdom"] as const).map((k) => {
                 const current = k === "valour" ? character.valour : character.wisdom;
                 return (
-                  <Chip key={k} selected={rankKind === k} disabled={current >= MAX_RANK} onClick={() => setRankKind(k)}>
+                  <Chip key={k} selected={rankKind === k} disabled={!character.fellowship?.open || character.fellowship.rank || current >= MAX_RANK} onClick={() => setRankKind(k)}>
                     {t(`characters.${k}`)} {current}→{current + 1} ({EXPERIENCE_COST[Math.min(current + 1, MAX_RANK)]})
                   </Chip>
                 );

@@ -646,12 +646,12 @@ export function HeirPanel({ id, character, busy, run }: { id: string; character:
         <button
           type="button"
           className={btn}
-          disabled={busy || max === 0 || (!heir.name && !name.trim())}
+          disabled={busy || !character.fellowship?.open || !character.fellowship.yule || character.fellowship.completed.includes("raise-heir") || (Boolean(character.fellowship.campaignId) && !character.fellowship.undertakings.includes("raise-heir")) || max === 0 || (!heir.name && !name.trim())}
           onClick={() => run({ type: "raiseHeir", name: name.trim(), points: Math.min(points, max) })}
         >
           {t("raise")}
         </button>
-        {heir.reserve >= HEIR_READY && (
+        {heir.reserve >= HEIR_READY && !character.retired && !character.succumbed && (
           <Link href={`/characters/new?heir=${id}`} className={primary}>
             {t("create", { name: heir.name })}
           </Link>

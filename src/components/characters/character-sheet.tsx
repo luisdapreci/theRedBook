@@ -344,7 +344,7 @@ export function CharacterSheet({
         />
         <ShadowPanel character={character} derived={d} content={content} busy={busy} run={run} openRoll={setIntent} />
         <WoundsPanel character={character} derived={d} content={content} busy={busy} run={run} openRoll={setIntent} onTakeWound={takeWound} />
-        <RecoveryPanel character={character} derived={d} content={content} busy={busy} run={run} openRoll={setIntent} />
+        <RecoveryPanel character={character} derived={d} content={content} busy={busy} run={run} openRoll={setIntent} campaignManaged={campaignIds.length > 0} />
         {campaign && <SupportPanel campaignId={campaign.id} characterId={id} character={character} party={party} offers={supportOffers} onOffers={(offers) => setSupportOffers((current) => [...current.filter((offer) => offer.campaign_id !== campaign.id), ...offers])} />}
         {character.striderMode && (
           <StriderPanel character={character} content={content} busy={busy} onOperation={run} onAward={award} />

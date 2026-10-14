@@ -55,14 +55,14 @@ export async function loremasterCampaign(campaignId: string, allowPlayer = false
 
 export type CampaignSnapshot = NonNullable<Awaited<ReturnType<typeof loremasterCampaign>>>;
 
-export function prepareHeroUpdates(heroes: CampaignSnapshot["heroes"], opsFor: (id: string) => Operation[]) {
+export function prepareHeroUpdates(heroes: CampaignSnapshot["heroes"], opsFor: (id: string) => Operation[], contextFor?: (id: string) => Parameters<typeof applyOperation>[3]) {
   const errors: Record<string, string> = {};
   const updates: HeroUpdate[] = [];
   const content = getCoreContent();
   for (const hero of heroes) {
     let character = hero.character;
     for (const op of opsFor(hero.id)) {
-      const out = applyOperation(content, character, op);
+      const out = applyOperation(content, character, op, contextFor?.(hero.id));
       if ("error" in out) {
         errors[hero.id] = out.error;
         break;

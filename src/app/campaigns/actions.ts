@@ -47,7 +47,7 @@ export async function setMyCharacter(campaignId: string, characterId: string | n
   return { ok: !error && count === 1 };
 }
 
-const statePatch = campaignStateSchema.partial();
+const statePatch = campaignStateSchema.omit({ fellowshipPhase: true, phases: true }).partial();
 
 export async function updateCampaignState(campaignId: string, patch: unknown) {
   const parsed = statePatch.safeParse(patch);
