@@ -76,6 +76,14 @@ The Google button uses Google's official mark from https://developers.google.com
 
 Import the private GitHub repo in Vercel and set the same env vars, with `NEXT_PUBLIC_SITE_URL` set to the production URL.
 
+## Navigation Performance
+
+Routes share a localized, reduced-motion-aware loading skeleton so dynamic navigation can show feedback while server data loads. Character and campaign detail loaders use React's request-scoped `cache` to share work between page rendering and metadata; private records are not cached across requests or users. Independent authentication/profile and record reads run concurrently, with existing access checks and realtime behavior preserved.
+
+Run `npm test -- "src/app/loading.test.tsx" "src/app/characters/[id]/page.test.tsx" "src/app/campaigns/[id]/page.test.tsx"` for loading-feedback and query-scheduling regressions. These unit tests do not measure production latency or exercise React's server-render cache lifetime.
+
+After deployment, measure authenticated first and repeat transitions through characters, campaigns, compendium and maps. Compare click-to-feedback and click-to-usable time, server response time, transferred page data and JavaScript under the same network conditions. Check Vercel compute/Supabase region alignment before changing deployment settings. No production speedup percentage has been established yet.
+
 ## Transaction Safety
 
 Apply [supabase/migrations/20261017000000_campaign_transactions.sql](supabase/migrations/20261017000000_campaign_transactions.sql) before deploying the transaction-enabled app. Review pending migrations first with `npx supabase db push --dry-run`, then apply the reviewed set with `npx supabase db push`. The new shared-action code fails closed if the migration is missing; there is no non-transactional fallback.

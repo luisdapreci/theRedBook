@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
@@ -8,13 +9,15 @@ import { getCoreContent } from "@/content";
 import { createClient } from "@/lib/supabase/server";
 import { characterSchema } from "@/rules/character";
 
-async function load(id: string) {
+const load = cache(async (id: string) => {
   if (!z.uuid().safeParse(id).success) return null;
   const supabase = await createClient();
-  const { data } = await supabase.from("characters").select("id, data").eq("id", id).maybeSingle();
+  const [{ data }, { data: claims }] = await Promise.all([
+    supabase.from("characters").select("id, data").eq("id", id).maybeSingle(),
+    supabase.auth.getClaims(),
+  ]);
   const parsed = characterSchema.safeParse(data?.data);
   if (!parsed.success) return null;
-  const { data: claims } = await supabase.auth.getClaims();
   const { data: memberships } = await supabase
     .from("campaign_members")
     .select("campaign_id")
@@ -25,7 +28,7 @@ async function load(id: string) {
     character: parsed.data,
     campaignIds: (memberships ?? []).map((m) => m.campaign_id as string),
   };
-}
+});
 
 export async function generateMetadata({ params }: PageProps<"/characters/[id]">): Promise<Metadata> {
   const row = await load((await params).id);

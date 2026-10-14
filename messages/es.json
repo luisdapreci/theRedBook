@@ -14,6 +14,7 @@
   },
   "app": {
     "name": "The One Ring Red Book Companion",
+    "loading": "Cargando página...",
     "subtitle": "Red Book Companion",
     "tagline": "Un compañero para el juego de rol El Anillo Único"
   },

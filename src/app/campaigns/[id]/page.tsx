@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
@@ -13,10 +14,13 @@ import { characterSchema } from "@/rules/character";
 import { encounterSchema } from "@/rules/combat";
 import { activityDataSchema, ACTIVITY_KINDS, type ActivityData } from "@/rules/activities";
 
-async function load(id: string) {
+const load = cache(async (id: string) => {
   if (!z.uuid().safeParse(id).success) return null;
-  const [user, supabase] = await Promise.all([getCurrentUser(), createClient()]);
-  const { data: campaign } = await supabase.from("campaigns").select("id, name, join_code, owner_id, state").eq("id", id).maybeSingle();
+  const supabase = await createClient();
+  const [user, { data: campaign }] = await Promise.all([
+    getCurrentUser(),
+    supabase.from("campaigns").select("id, name, join_code, owner_id, state").eq("id", id).maybeSingle(),
+  ]);
   if (!campaign) return null;
 
   const [{ data: members }, { data: rolls }, { data: mine }, { data: encounterRow }, { data: activityRows }] = await Promise.all([
@@ -74,7 +78,7 @@ async function load(id: string) {
     encounter: encounterRow ? (encounterSchema.safeParse(encounterRow.data).data ?? null) : null,
     activities,
   };
-}
+});
 
 export async function generateMetadata({ params }: PageProps<"/campaigns/[id]">): Promise<Metadata> {
   const data = await load((await params).id);
