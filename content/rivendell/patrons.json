@@ -7,6 +7,6 @@
     "advantage": "journeyFeat",
     "text": "Greatest of Lore-masters. Choosing the Meet Patron undertaking to visit Elrond adds +1 to all Feat die rolls made to determine journey events, and reveals all the qualities of the Marvellous Artefacts and Wondrous Items in the Company's possession.",
     "agenda": "Protect the land, preserve the legacy of the ages.",
-    "source": { "book": "rivendell", "page": 7 }
+    "source": { "book": "rivendell", "page": 7, "documentId": "rivendell", "pageKind": "printed", "pdfPage": 9 }
   }
 ]

@@ -3,7 +3,7 @@
     "id": "high-elves",
     "name": "High Elves of Rivendell",
     "es": { "name": "Altos Elfos de Rivendel" },
-    "source": { "book": "three-rings", "page": 124 },
+    "source": { "book": "three-rings", "page": 124, "documentId": "realms-of-the-three-rings", "pageKind": "printed", "pdfPage": 128, "supersedes": [{"recordId":"high-elves","source":{"book":"rivendell","documentId":"rivendell","page":10,"pageKind":"printed","pdfPage":12,"endPage":11,"pdfEndPage":13},"reason":"Revised culture; Realms removes the older Elven-wise Miserable restriction."}] },
     "blessing": { "id": "elven-wise", "name": "Elven-wise", "text": "Whenever you are making a Skill roll, you can spend 1 Hope to achieve a Magical success. In addition, add 1 point to one Attribute of your choice." },
     "limitations": [
       { "id": "beset-by-woe", "name": "Beset by Woe", "text": "You can remove accumulated Shadow points exclusively during a Yule Fellowship Phase." }
@@ -36,7 +36,7 @@
     "id": "lorien",
     "name": "Elves of Lórien",
     "es": { "name": "Elfos de Lórien" },
-    "source": { "book": "three-rings", "page": 127 },
+    "source": { "book": "three-rings", "page": 127, "documentId": "realms-of-the-three-rings", "pageKind": "printed", "pdfPage": 131 },
     "blessing": { "id": "tree-people", "name": "Tree-people", "text": "When you are in a forest, or when using a Skill associated with a useful item, you can spend 1 point of Hope to achieve a Magical success. In addition, you start the game with 1 more useful item." },
     "limitations": [],
     "standardOfLiving": "frugal",

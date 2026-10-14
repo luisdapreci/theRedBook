@@ -12,7 +12,7 @@
       { "id": "dreadful-spells", "name": "Dreadful Spells", "value": 3, "text": "Spend 1 Hate: one hero faces 3 Shadow (Sorcery). Failure or being Miserable causes unconsciousness; SONG can awaken the target, otherwise an hour must pass.", "shadow": { "points": 3, "source": "sorcery", "targets": "one", "onFail": "unconscious" } },
       { "id": "hate-sunlight", "name": "Hate Sunlight", "text": "Lose 1 Hate at the beginning of each round in full sunlight." }
     ],
-    "source": { "book": "core", "page": 195 }
+    "source": { "book": "core", "page": 195, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 199, "errata": [{"book":"errata","documentId":"errata-and-faq","page":3,"pageKind":"pdf","pdfPage":3}] }
   },
   {
     "id": "burzgul", "name": "Búrzgul", "family": "orcs", "features": ["Cruel", "Keen-eyed"],
@@ -26,7 +26,7 @@
       { "id": "snake-like-speed", "name": "Snake-like Speed", "text": "Spend 1 Hate when attacked to make that attack Ill-favoured." },
       { "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Hate to restore 1 Hate to each other Orc in the fight." }
     ],
-    "source": { "book": "core", "page": 199 }
+    "source": { "book": "core", "page": 199, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 203, "errata": [{"book":"errata","documentId":"errata-and-faq","page":3,"pageKind":"pdf","pdfPage":3}] }
   },
   {
     "id": "ash", "name": "Ash", "family": "wolves", "features": ["Cunning", "Swift"],
@@ -39,7 +39,7 @@
       { "id": "fear-of-fire-ill-favoured", "name": "Fear of Fire", "text": "All rolls are Ill-favoured while engaged in close combat with an opponent carrying a torch or another burning item; this variant does not cost Hate each round." },
       { "id": "savage-assault", "name": "Savage Assault", "text": "After a Fangs attack, spend 1 Hate for an immediate Claws attack against the same target." }
     ],
-    "source": { "book": "core", "page": 199 }
+    "source": { "book": "core", "page": 199, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 203, "errata": [{"book":"errata","documentId":"errata-and-faq","page":3,"pageKind":"pdf","pdfPage":3}] }
   },
   {
     "id": "elwen", "name": "Lady Elwen", "family": "undead", "features": ["Horrific", "Sorrowful"],
@@ -54,7 +54,7 @@
       { "id": "unliving", "name": "Unliving", "text": "Spend 1 Hate to cancel a Wound or damage that would reduce Endurance to zero. Intimidate Foe requires a Magical success to affect Elwen." },
       { "id": "strike-fear-elwen", "name": "Strike Fear", "text": "Spend 1 Hate: heroes in sight face 3 Shadow (Dread). Failed tests separate their targets in the fog until the following round, rather than daunting them.", "shadow": { "points": 3, "source": "dread", "targets": "all", "onFail": "" } }
     ],
-    "source": { "book": "core", "page": 228 }
+    "source": { "book": "core", "page": 228, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 232, "errata": [{"book":"errata","documentId":"errata-and-faq","page":3,"pageKind":"pdf","pdfPage":3}] }
   },
   {
     "id": "southerner-raider", "name": "Southerner Raider", "family": "evil-men", "features": ["Canny", "Hardened"],
@@ -64,7 +64,7 @@
       { "name": "Short Spear", "rating": 2, "damage": 3, "injury": 14, "special": ["pierce"] }
     ],
     "abilities": [{ "id": "fierce-folk", "name": "Fierce Folk", "text": "Spend 1 Resolve to gain (1d) and make the attack roll Favoured." }],
-    "source": { "book": "core", "page": 146 }
+    "source": { "book": "core", "page": 146, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 150 }
   },
   {
     "id": "southerner-champion", "name": "Southerner Champion", "family": "evil-men", "features": ["Cruel", "Tough"],
@@ -74,7 +74,7 @@
       { "name": "Long-hafted Axe", "rating": 3, "damage": 6, "injury": 18, "special": ["break-shield"] }
     ],
     "abilities": [{ "id": "fierce-folk", "name": "Fierce Folk", "text": "Spend 1 Resolve to gain (1d) on an attack and make the roll Favoured." }],
-    "source": { "book": "core", "page": 146 }
+    "source": { "book": "core", "page": 146, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 150 }
   },
   {
     "id": "footpad", "name": "Footpad", "family": "evil-men", "features": ["Nimble", "Wary"],
@@ -84,7 +84,7 @@
       { "name": "Bow", "rating": 2, "damage": 3, "injury": 14, "special": ["pierce"], "ranged": true }
     ],
     "abilities": [{ "id": "craven", "name": "Craven", "text": "When affected by the Intimidate Foe combat task, the creature also loses 1 Resolve." }],
-    "source": { "book": "core", "page": 147 }
+    "source": { "book": "core", "page": 147, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 151 }
   },
   {
     "id": "ruffian-chief", "name": "Ruffian Chief", "family": "evil-men", "features": ["Ruthless", "Secretive"],
@@ -94,7 +94,7 @@
       { "name": "Bow", "rating": 2, "damage": 3, "injury": 14, "special": ["pierce"], "ranged": true }
     ],
     "abilities": [{ "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Resolve to restore 1 Resolve to all other Ruffians in the fight." }],
-    "source": { "book": "core", "page": 147 }
+    "source": { "book": "core", "page": 147, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 151 }
   },
   {
     "id": "highway-robber", "name": "Highway Robber", "family": "evil-men", "features": ["Swift", "Vengeful"],
@@ -104,7 +104,7 @@
       { "name": "Bow", "rating": 2, "damage": 3, "injury": 14, "special": ["pierce"], "ranged": true }
     ],
     "abilities": [{ "id": "snake-like-speed", "name": "Snake-like Speed", "text": "When targeted by an attack, spend 1 Resolve to make the attack roll Ill-favoured." }],
-    "source": { "book": "core", "page": 147 }
+    "source": { "book": "core", "page": 147, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 151 }
   },
   {
     "id": "great-orc-chief", "name": "Great Orc Chief", "family": "orcs", "features": ["Bold", "Cunning"],
@@ -119,7 +119,7 @@
       { "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Hate to restore 1 Hate to all other Orcs in the fight." },
       { "id": "hate-sunlight", "name": "Hate Sunlight", "text": "The creature loses 1 Hate for each round it is exposed to the full light of the sun." }
     ],
-    "source": { "book": "core", "page": 148 }
+    "source": { "book": "core", "page": 148, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 152 }
   },
   {
     "id": "great-orc-bodyguard", "name": "Great Orc Bodyguard", "family": "orcs", "features": ["Fierce", "Wary"],
@@ -132,7 +132,7 @@
       { "id": "hideous-toughness", "name": "Hideous Toughness", "text": "Unaffected by unarmed attacks. When an attack would take the creature to zero Endurance, it causes a Piercing Blow instead; if the creature is still alive, its Endurance is set back to half its maximum." },
       { "id": "hate-sunlight", "name": "Hate Sunlight", "text": "The creature loses 1 Hate for each round it is exposed to the full light of the sun." }
     ],
-    "source": { "book": "core", "page": 149 }
+    "source": { "book": "core", "page": 149, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 153, "errata": [{"book":"errata","documentId":"errata-and-faq","page":2,"pageKind":"pdf","pdfPage":2}] }
   },
   {
     "id": "goblin-archer", "name": "Goblin Archer", "family": "orcs", "features": ["Cunning", "Keen-eyed"],
@@ -146,7 +146,7 @@
       { "id": "orc-poison", "name": "Orc-poison", "text": "If an attack results in a Wound, the target is also poisoned (Severe)." },
       { "id": "hate-sunlight", "name": "Hate Sunlight", "text": "The creature loses 1 Hate for each round it is exposed to the full light of the sun." }
     ],
-    "source": { "book": "core", "page": 150 }
+    "source": { "book": "core", "page": 150, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 154 }
   },
   {
     "id": "orc-chieftain", "name": "Orc-chieftain", "family": "orcs", "features": ["Cruel", "Hardened"],
@@ -161,7 +161,7 @@
       { "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Hate to restore 1 Hate to all other Orcs in the fight." },
       { "id": "hate-sunlight", "name": "Hate Sunlight", "text": "The creature loses 1 Hate for each round it is exposed to the full light of the sun." }
     ],
-    "source": { "book": "core", "page": 150 }
+    "source": { "book": "core", "page": 150, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 154 }
   },
   {
     "id": "orc-guard", "name": "Orc Guard", "family": "orcs", "features": ["Strong", "Vigilant"],
@@ -171,7 +171,7 @@
       { "name": "Spear", "rating": 3, "damage": 3, "injury": 14, "special": ["pierce"] }
     ],
     "abilities": [{ "id": "hate-sunlight", "name": "Hate Sunlight", "text": "The creature loses 1 Hate for each round it is exposed to the full light of the sun." }],
-    "source": { "book": "core", "page": 150 }
+    "source": { "book": "core", "page": 150, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 154 }
   },
   {
     "id": "orc-soldier", "name": "Orc Soldier", "family": "orcs", "features": ["Rebellious", "Vengeful"],
@@ -184,7 +184,7 @@
       { "id": "craven-flee", "name": "Craven", "text": "At the start of the round, the adversary flees the battlefield if at zero Hate and unengaged." },
       { "id": "hate-sunlight", "name": "Hate Sunlight", "text": "The creature loses 1 Hate for each round it is exposed to the full light of the sun." }
     ],
-    "source": { "book": "core", "page": 150 }
+    "source": { "book": "core", "page": 150, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 154, "errata": [{"book":"errata","documentId":"errata-and-faq","page":3,"pageKind":"pdf","pdfPage":3}] }
   },
   {
     "id": "great-cave-troll", "name": "Great Cave-troll", "family": "trolls", "features": ["Brutish", "Wicked"],
@@ -199,7 +199,7 @@
       { "id": "hideous-toughness", "name": "Hideous Toughness", "text": "Unaffected by unarmed attacks. When an attack would take the creature to zero Endurance, it causes a Piercing Blow instead; if the creature is still alive, its Endurance is set back to half its maximum." },
       { "id": "dull-witted", "name": "Dull-witted", "text": "In Forward stance, a hero can make a RIDDLE roll as main action: on a success the Troll loses 1 Hate, plus 1 per Success icon." }
     ],
-    "source": { "book": "core", "page": 152 }
+    "source": { "book": "core", "page": 152, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 156, "errata": [{"book":"errata","documentId":"errata-and-faq","page":2,"pageKind":"pdf","pdfPage":2}] }
   },
   {
     "id": "cave-troll-slinker", "name": "Cave-troll Slinker", "family": "trolls", "features": ["Stealthy", "Wary"],
@@ -215,7 +215,7 @@
       { "id": "hideous-toughness", "name": "Hideous Toughness", "text": "Unaffected by unarmed attacks. When an attack would take the creature to zero Endurance, it causes a Piercing Blow instead; if the creature is still alive, its Endurance is set back to half its maximum." },
       { "id": "dull-witted", "name": "Dull-witted", "text": "In Forward stance, a hero can make a RIDDLE roll as main action: on a success the Troll loses 1 Hate, plus 1 per Success icon." }
     ],
-    "source": { "book": "core", "page": 152 }
+    "source": { "book": "core", "page": 152, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 156, "errata": [{"book":"errata","documentId":"errata-and-faq","page":2,"pageKind":"pdf","pdfPage":2}] }
   },
   {
     "id": "stone-troll-robber", "name": "Stone-troll Robber", "family": "trolls", "features": ["Hungry", "Irritable"],
@@ -230,7 +230,7 @@
       { "id": "hideous-toughness", "name": "Hideous Toughness", "text": "Unaffected by unarmed attacks. When an attack would take the creature to zero Endurance, it causes a Piercing Blow instead; if the creature is still alive, its Endurance is set back to half its maximum." },
       { "id": "dull-witted", "name": "Dull-witted", "text": "In Forward stance, a hero can make a RIDDLE roll as main action: on a success the Troll loses 1 Hate, plus 1 per Success icon." }
     ],
-    "source": { "book": "core", "page": 152 }
+    "source": { "book": "core", "page": 152, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 156, "errata": [{"book":"errata","documentId":"errata-and-faq","page":2,"pageKind":"pdf","pdfPage":2}] }
   },
   {
     "id": "stone-troll-chief", "name": "Stone-troll Chief", "family": "trolls", "features": ["Cruel", "Suspicious"],
@@ -246,7 +246,7 @@
       { "id": "hideous-toughness", "name": "Hideous Toughness", "text": "Unaffected by unarmed attacks. When an attack would take the creature to zero Endurance, it causes a Piercing Blow instead; if the creature is still alive, its Endurance is set back to half its maximum." },
       { "id": "dull-witted", "name": "Dull-witted", "text": "In Forward stance, a hero can make a RIDDLE roll as main action: on a success the Troll loses 1 Hate, plus 1 per Success icon." }
     ],
-    "source": { "book": "core", "page": 153 }
+    "source": { "book": "core", "page": 153, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 157, "errata": [{"book":"errata","documentId":"errata-and-faq","page":2,"pageKind":"pdf","pdfPage":2}] }
   },
   {
     "id": "barrow-wight", "name": "Barrow-wight", "family": "undead", "features": ["Cunning", "Vengeful"],
@@ -263,7 +263,7 @@
       { "id": "heartless", "name": "Heartless", "text": "Not affected by the Intimidate Foe combat task, unless a Magical success is obtained." },
       { "id": "thing-of-terror", "name": "Thing of Terror", "value": 3, "text": "At the start of the first round of the battle all Player-heroes in sight gain 3 Shadow points (Dread). Those who fail their Shadow test are daunted and cannot spend Hope for the rest of the fight." }
     ],
-    "source": { "book": "core", "page": 154 }
+    "source": { "book": "core", "page": 154, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 158, "errata": [{"book":"errata","documentId":"errata-and-faq","page":3,"pageKind":"pdf","pdfPage":3}] }
   },
   {
     "id": "fell-wraith", "name": "Fell Wraith", "family": "undead", "features": ["Swift", "Wary"],
@@ -279,7 +279,7 @@
       { "id": "heartless", "name": "Heartless", "text": "Not affected by the Intimidate Foe combat task, unless a Magical success is obtained." },
       { "id": "thing-of-terror", "name": "Thing of Terror", "value": 3, "text": "At the start of the first round of the battle all Player-heroes in sight gain 3 Shadow points (Dread). Those who fail their Shadow test are daunted and cannot spend Hope for the rest of the fight." }
     ],
-    "source": { "book": "core", "page": 155 }
+    "source": { "book": "core", "page": 155, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 159, "errata": [{"book":"errata","documentId":"errata-and-faq","page":3,"pageKind":"pdf","pdfPage":3}] }
   },
   {
     "id": "marsh-dweller", "name": "Marsh-dweller", "family": "undead", "features": ["Fierce", "Stealthy"],
@@ -295,7 +295,7 @@
       { "id": "heartless", "name": "Heartless", "text": "Not affected by the Intimidate Foe combat task, unless a Magical success is obtained." },
       { "id": "thing-of-terror", "name": "Thing of Terror", "value": 3, "text": "At the start of the first round of the battle all Player-heroes in sight gain 3 Shadow points (Dread). Those who fail their Shadow test are daunted and cannot spend Hope for the rest of the fight." }
     ],
-    "source": { "book": "core", "page": 155 }
+    "source": { "book": "core", "page": 155, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 159, "errata": [{"book":"errata","documentId":"errata-and-faq","page":3,"pageKind":"pdf","pdfPage":3}] }
   },
   {
     "id": "wild-wolf", "name": "Wild Wolf", "family": "wolves", "features": ["Keen-eyed", "Grim"],
@@ -306,7 +306,7 @@
       { "id": "snake-like-speed", "name": "Snake-like Speed", "text": "When targeted by an attack, spend 1 Hate to make the attack roll Ill-favoured." },
       { "id": "great-leap", "name": "Great Leap", "text": "Spend 1 Hate to attack any Player-hero, in any combat stance, including Rearward." }
     ],
-    "source": { "book": "core", "page": 156 }
+    "source": { "book": "core", "page": 156, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 160 }
   },
   {
     "id": "wolf-chieftain", "name": "Wolf-chieftain", "family": "wolves", "features": ["Swift", "Vicious"],
@@ -321,7 +321,7 @@
       { "id": "howl-of-triumph", "name": "Howl of Triumph", "text": "Spend 1 Hate to restore 1 Hate to all other Wargs in the fight." },
       { "id": "great-leap", "name": "Great Leap", "text": "Spend 1 Hate to attack any Player-hero, in any combat stance, including Rearward." }
     ],
-    "source": { "book": "core", "page": 157 }
+    "source": { "book": "core", "page": 157, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 161 }
   },
   {
     "id": "hound-of-sauron", "name": "Hound of Sauron", "family": "wolves", "features": ["Cunning", "Fierce"],
@@ -336,6 +336,6 @@
       { "id": "strike-fear", "name": "Strike Fear", "value": 3, "text": "Spend 1 Hate to make all Player-heroes in sight gain 3 Shadow points (Dread). Those who fail their Shadow test are daunted and cannot spend Hope for the rest of the fight." },
       { "id": "great-leap", "name": "Great Leap", "text": "Spend 1 Hate to attack any Player-hero, in any combat stance, including Rearward." }
     ],
-    "source": { "book": "core", "page": 157 }
+    "source": { "book": "core", "page": 157, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 161, "errata": [{"book":"errata","documentId":"errata-and-faq","page":2,"pageKind":"pdf","pdfPage":2}] }
   }
 ]

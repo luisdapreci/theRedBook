@@ -3,7 +3,7 @@
     "id": "bardings",
     "name": "Bardings",
     "es": { "name": "Bárdidos" },
-    "source": { "book": "core", "page": 32 },
+    "source": { "book": "core", "page": 32, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 36 },
     "blessing": { "id": "stout-hearted", "name": "Stout-hearted", "text": "Your VALOUR rolls are Favoured." },
     "limitations": [],
     "standardOfLiving": "prosperous",
@@ -34,7 +34,7 @@
     "id": "dwarves",
     "name": "Dwarves of Durin's Folk",
     "es": { "name": "Enanos del Pueblo de Durin" },
-    "source": { "book": "core", "page": 34 },
+    "source": { "book": "core", "page": 34, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 38, "errata": [{"book":"errata","documentId":"errata-and-faq","page":5,"pageKind":"pdf","pdfPage":5}] },
     "blessing": { "id": "redoubtable", "name": "Redoubtable", "text": "You halve the Load rating of any armour you're wearing (rounding fractions up), including helms (but not shields)." },
     "limitations": [
       { "id": "naugrim", "name": "Naugrim", "text": "Dwarven adventurers cannot use the following pieces of war gear: great bow, great spear, and great shield." }
@@ -69,7 +69,7 @@
     "id": "elves",
     "name": "Elves of Lindon",
     "es": { "name": "Elfos de Lindon" },
-    "source": { "book": "core", "page": 36 },
+    "source": { "book": "core", "page": 36, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 40, "errata": [{"book":"errata","documentId":"errata-and-faq","page":1,"pageKind":"pdf","pdfPage":1}] },
     "blessing": { "id": "elven-skill", "name": "Elven-skill", "text": "If you are not Miserable, you can spend 1 point of Hope to achieve a Magical success on a roll when using a Skill in which you possess at least one rank." },
     "limitations": [
       { "id": "the-long-defeat", "name": "The Long Defeat", "text": "When it is time to remove accumulated Shadow during the Fellowship Phase, you can only remove a maximum of 1 point." }
@@ -102,7 +102,7 @@
     "id": "hobbits",
     "name": "Hobbits of the Shire",
     "es": { "name": "Hobbits de la Comarca" },
-    "source": { "book": "core", "page": 38 },
+    "source": { "book": "core", "page": 38, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 42 },
     "blessing": { "id": "hobbit-sense", "name": "Hobbit-sense", "text": "Your WISDOM rolls are Favoured, and you gain (1d) on all Shadow Tests made to resist the effects of Greed." },
     "limitations": [
       { "id": "halflings", "name": "Halflings", "text": "The weapons available to Hobbits are: axe, bow, club, cudgel, dagger, short sword, short spear, spear. Additionally, Hobbits cannot use a great shield." }
@@ -138,7 +138,7 @@
     "id": "men-of-bree",
     "name": "Men of Bree",
     "es": { "name": "Hombres de Bree" },
-    "source": { "book": "core", "page": 40 },
+    "source": { "book": "core", "page": 40, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 44 },
     "blessing": { "id": "bree-blood", "name": "Bree-blood", "text": "Each Man of Bree in the Company increases the Fellowship Rating by 1 point." },
     "limitations": [],
     "standardOfLiving": "common",
@@ -170,7 +170,7 @@
     "id": "rangers",
     "name": "Rangers of the North",
     "es": { "name": "Montaraces del Norte" },
-    "source": { "book": "core", "page": 42 },
+    "source": { "book": "core", "page": 42, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 46 },
     "blessing": { "id": "kings-of-men", "name": "Kings of Men", "text": "Add 1 point to one Attribute of your choice." },
     "limitations": [
       { "id": "allegiance-of-the-dunedain", "name": "Allegiance of the Dúnedain", "text": "During the Fellowship phase you recover a maximum number of Hope points equal to half your HEART score (rounding fractions up)." }

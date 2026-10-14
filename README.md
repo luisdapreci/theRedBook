@@ -12,6 +12,20 @@ Rules are summarized from the supplied Core Rulebook, Loremaster Screen and Stri
 
 Guide data uses a separate server-only loader and is excluded from character/campaign payloads and public JavaScript. Authoring requires complete Spanish text, valid citation targets and related-guide links. Run `npx vitest run src/content/content.test.ts src/content/search.test.ts src/app/guides/guides.test.tsx` for focused checks, then the normal typecheck, lint, tests, build and leak-check gates. See [CONTENT_AUDIT.md](CONTENT_AUDIT.md#mechanics-guides) for source discrepancies and verification limits.
 
+## Source Provenance and Accuracy Review
+
+Every curated citation identifies a document in [the source registry](content/provenance/documents.json), its printed or PDF page convention, and its one-based PDF location. The registry fingerprints the supplied PDFs/images with SHA-256 and records pagination offsets. `printing: null` explicitly means unknown: a filename or hash is not evidence of a publisher's printing number. Errata and superseded source records can be linked separately without changing global revision precedence.
+
+The two sample Treasure Indexes have distinct document IDs, including in Compendium citations. Pregen sheets identify their own PDFs rather than the Core/Starter book alone. [The map manifest](content/maps.json) is also the renderer's single source of truth for source documents and ordered PDF pages; PNG maps use an empty page list. Rendering refuses changed source hashes or dimensions.
+
+[The record review ledger](content/provenance/reviews.json) stores a reviewer, method, checked fields, evidence pages and source hashes, and the SHA-256 of each complete curated record. `sourceHashes` freezes all dependencies, including linked errata and superseded documents; `evidence` identifies the pages actually used in the assessment. `verified` means the recorded comparison was completed; `discrepancy`, `unresolved`, and `unreviewed` are not approval. An AI-assisted review is not human sign-off. Nested unsourced fields inherit their containing record's review; composite tables and guides are fingerprinted in full. The ledger does not certify every rule's executable implementation.
+
+Run `npm run test:provenance` to validate document references, page ranges/offsets, map origins, complete review coverage and review freshness. These checks run in the normal CI suite without purchased files. When `source/` is present, the same command also verifies every registered file hash and PDF page count; without it that local-file test is explicitly skipped. Run `npx vitest run scripts/content-audit.test.ts -t "local source audit"` to additionally compare the extracted page text with the original PDFs. Neither check substitutes for semantic or visual review: PDF widgets, skill dots and die glyphs can be absent from extracted text.
+
+When editing content, review the changed record and update its ledger entry deliberately. The record fingerprint is SHA-256 of UTF-8 JSON with object keys sorted recursively (array order preserved, no whitespace); source evidence must retain the exact registry hash. A changed source or record invalidates its old evidence. Do not refresh hashes or mark records verified merely to silence a failing check. Preserve unresolved upstream issues, such as Moria's `page XX` references, separately from import defects. See [F20](CONTENT_AUDIT.md#f20-provenance-and-record-review) for the current audit outcome and limits.
+
+Where established, pending `corrections` contain record-relative JSON pointers, proposed values and reasons. They are audit recommendations, not automatically applied patches; resolve rule-version and gameplay implications before applying them.
+
 ## Setup
 
 1. `npm install`

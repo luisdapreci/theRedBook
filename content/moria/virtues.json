@@ -6,7 +6,7 @@
     "culture": "nogrod-belegost",
     "effects": { "maxEndurance": 1 },
     "text": "Raise your maximum Endurance by 1. Any Endurance loss you suffer from extreme cold, fire and poison is reduced by one level (grievous to severe, severe to moderate, moderate to none).",
-    "source": { "book": "moria", "page": 188 }
+    "source": { "book": "moria", "page": 188, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 192 }
   },
   {
     "id": "telchars-secrets",
@@ -14,6 +14,6 @@
     "es": { "name": "Secretos de Telchar" },
     "culture": "nogrod-belegost",
     "text": "Next Yule, you may either add a single Enchanted Reward of Dwarven craftsmanship to a mail armour or close combat weapon of your choice, or create a Marvellous Artefact.",
-    "source": { "book": "moria", "page": 188 }
+    "source": { "book": "moria", "page": 188, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 192 }
   }
 ]

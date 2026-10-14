@@ -1,7 +1,7 @@
 {
   "rolls": [
     {
-      "id": "grey-havens-markets", "name": "Exploring the Markets of Mithlond", "group": "three-rings", "use": "", "die": "feat", "source": { "book": "three-rings", "page": 17 },
+      "id": "grey-havens-markets", "name": "Exploring the Markets of Mithlond", "group": "three-rings", "use": "", "die": "feat", "source": { "book": "three-rings", "page": 17, "documentId": "realms-of-the-three-rings", "pageKind": "printed", "pdfPage": 21 },
       "rows": [
         { "roll": "eye", "name": "Lost in Sadness", "text": "The Company wanders the stalls, caught by the melancholy of a vanishing world." },
         { "roll": "1", "name": "Grocers", "text": "Wondrous fruit and vegetables; Hobbits and Rustic heroes may learn something for their next gardening." },
@@ -18,7 +18,7 @@
       ]
     },
     {
-      "id": "rivendell-many-meetings", "name": "Many Meetings in Rivendell", "group": "three-rings", "use": "", "die": "feat", "source": { "book": "three-rings", "page": 36 },
+      "id": "rivendell-many-meetings", "name": "Many Meetings in Rivendell", "group": "three-rings", "use": "", "die": "feat", "source": { "book": "three-rings", "page": 36, "documentId": "realms-of-the-three-rings", "pageKind": "printed", "pdfPage": 40 },
       "rows": [
         { "roll": "eye", "name": "Rival", "text": "An old acquaintance with a grudge against one of the heroes." },
         { "roll": "1", "name": "Weary Elf", "text": "A grieving Elf bound for the Havens tells tales of sorrow as a warning." },
@@ -35,7 +35,7 @@
       ]
     },
     {
-      "id": "elf-minstrel-songs", "name": "Elf-minstrel Songs", "group": "three-rings", "use": "", "die": "feat", "source": { "book": "three-rings", "page": 47 },
+      "id": "elf-minstrel-songs", "name": "Elf-minstrel Songs", "group": "three-rings", "use": "", "die": "feat", "source": { "book": "three-rings", "page": 47, "documentId": "realms-of-the-three-rings", "pageKind": "printed", "pdfPage": 51 },
       "rows": [
         { "roll": "eye", "name": "Song of Lamentation", "text": "A sad ballad; grief can inspire determination in a steady heart." },
         { "roll": "1", "name": "Song of Longing", "text": "Fills hearts with a desire for lofty pursuits." },

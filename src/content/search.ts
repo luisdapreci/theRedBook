@@ -1,5 +1,6 @@
 import { GUIDE_AUDIENCES, GUIDE_MODES, GUIDE_TOPICS, type CoreContent, type Guide, type GuideCitation, type LoreEntry, type Tables } from "./schemas";
 import type { BookId } from "./books";
+import type { SourceRef } from "./provenance";
 import { fellAbilitySupport, type MechanicSupport } from "@/rules/fell-abilities";
 import { localName, localText } from "@/lib/localize";
 
@@ -16,12 +17,12 @@ export type CompendiumEntry = {
   citations?: GuideCitation[];
   /** Lore sub-kind, adversary family, weapon proficiency... */
   detail?: string;
-  source: { book: BookId; page: number; document?: string };
+  source: SourceRef;
   relatedSources?: CompendiumEntry["source"][];
   mechanics?: { name: string; support: MechanicSupport }[];
 };
 
-type Named = { id: string; name: string; text?: string; source: { book: BookId; page: number } };
+type Named = { id: string; name: string; text?: string; source: SourceRef };
 const entry = (kind: EntryKind, x: Named, text = x.text ?? "", detail?: string): CompendiumEntry => ({
   key: `${kind}:${x.id}`,
   kind,

@@ -7,6 +7,6 @@
     "advantage": "meetMirror",
     "text": "Gifts of Galadriel: visiting them with the Meet Patron undertaking lets each Player-hero receive a Useful Item until the start of the next Fellowship Phase, and one Player-hero and their Fellowship Focus may gaze into the Mirror of Galadriel.",
     "agenda": "Protect the Golden Wood, foil the schemes of the Dark Lord.",
-    "source": { "book": "three-rings", "page": 51 }
+    "source": { "book": "three-rings", "page": 51, "documentId": "realms-of-the-three-rings", "pageKind": "printed", "pdfPage": 55 }
   }
 ]

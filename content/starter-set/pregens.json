@@ -1,6 +1,6 @@
 [
   {
-    "id": "starter-drogo", "name": "Drogo Baggins", "source": { "book": "starter-set", "page": 1 }, "document": "Pregen Characters (Starter Set)", "age": 52,
+    "id": "starter-drogo", "name": "Drogo Baggins", "source": { "book": "starter-set", "page": 1, "documentId": "pregen-characters-starter-set", "pageKind": "pdf", "pdfPage": 1 }, "document": "Pregen Characters (Starter Set)", "age": 52,
     "cultureId": "hobbits", "callingId": "", "tnBase": 18, "baseStandard": "common",
     "attributes": { "strength": 3, "heart": 6, "wits": 5 },
     "skills": { "awe": 0, "athletics": 0, "awareness": 2, "hunting": 0, "song": 2, "craft": 1, "enhearten": 0, "travel": 1, "insight": 2, "healing": 1, "courtesy": 3, "battle": 0, "persuade": 2, "stealth": 3, "scan": 0, "explore": 0, "riddle": 3, "lore": 1 },
@@ -11,7 +11,7 @@
     "printed": { "tn": [15, 12, 13], "endurance": 21, "hope": 18, "parry": 17, "load": 0 }
   },
   {
-    "id": "starter-esmeralda", "name": "Esmeralda Took", "source": { "book": "starter-set", "page": 3 }, "document": "Pregen Characters (Starter Set)", "age": 24,
+    "id": "starter-esmeralda", "name": "Esmeralda Took", "source": { "book": "starter-set", "page": 3, "documentId": "pregen-characters-starter-set", "pageKind": "pdf", "pdfPage": 3 }, "document": "Pregen Characters (Starter Set)", "age": 24,
     "cultureId": "hobbits", "callingId": "", "tnBase": 18, "baseStandard": "common", "attributes": { "strength": 2, "heart": 7, "wits": 5 },
     "skills": { "awe": 1, "athletics": 1, "awareness": 2, "hunting": 0, "song": 2, "craft": 1, "enhearten": 2, "travel": 0, "insight": 2, "healing": 1, "courtesy": 2, "battle": 0, "persuade": 2, "stealth": 3, "scan": 0, "explore": 0, "riddle": 3, "lore": 0 },
     "favouredSkills": ["enhearten", "courtesy", "persuade"], "proficiencies": { "axes": 1, "bows": 2, "spears": 0, "swords": 0 },
@@ -20,7 +20,7 @@
     "printed": { "tn": [15, 11, 13], "endurance": 20, "hope": 17, "parry": 17 }
   },
   {
-    "id": "starter-lobelia", "name": "Lobelia Bracegirdle", "source": { "book": "starter-set", "page": 5 }, "document": "Pregen Characters (Starter Set)", "age": 42,
+    "id": "starter-lobelia", "name": "Lobelia Bracegirdle", "source": { "book": "starter-set", "page": 5, "documentId": "pregen-characters-starter-set", "pageKind": "pdf", "pdfPage": 5 }, "document": "Pregen Characters (Starter Set)", "age": 42,
     "cultureId": "hobbits", "callingId": "", "tnBase": 18, "baseStandard": "common", "attributes": { "strength": 2, "heart": 6, "wits": 6 },
     "skills": { "awe": 2, "athletics": 0, "awareness": 2, "hunting": 0, "song": 2, "craft": 1, "enhearten": 0, "travel": 0, "insight": 2, "healing": 1, "courtesy": 2, "battle": 0, "persuade": 2, "stealth": 3, "scan": 1, "explore": 0, "riddle": 3, "lore": 1 },
     "favouredSkills": ["awe", "insight", "courtesy", "stealth", "scan"], "proficiencies": { "axes": 0, "bows": 1, "spears": 0, "swords": 2 },
@@ -29,7 +29,7 @@
     "printed": { "tn": [16, 12, 12], "endurance": 20, "hope": 16, "parry": 18 }
   },
   {
-    "id": "starter-paladin", "name": "Paladin Took II", "source": { "book": "starter-set", "page": 7 }, "document": "Pregen Characters (Starter Set)", "age": 27,
+    "id": "starter-paladin", "name": "Paladin Took II", "source": { "book": "starter-set", "page": 7, "documentId": "pregen-characters-starter-set", "pageKind": "pdf", "pdfPage": 7 }, "document": "Pregen Characters (Starter Set)", "age": 27,
     "cultureId": "hobbits", "callingId": "", "tnBase": 18, "baseStandard": "common", "attributes": { "strength": 3, "heart": 7, "wits": 4 },
     "skills": { "awe": 0, "athletics": 1, "awareness": 2, "hunting": 1, "song": 2, "craft": 1, "enhearten": 0, "travel": 0, "insight": 2, "healing": 1, "courtesy": 2, "battle": 0, "persuade": 2, "stealth": 3, "scan": 0, "explore": 2, "riddle": 3, "lore": 0 },
     "favouredSkills": ["athletics", "hunting", "stealth"], "proficiencies": { "axes": 1, "bows": 0, "spears": 0, "swords": 2 },
@@ -38,7 +38,7 @@
     "printed": { "tn": [15, 11, 14], "endurance": 21, "hope": 17, "parry": 17 }
   },
   {
-    "id": "starter-primula", "name": "Primula Brandybuck", "source": { "book": "starter-set", "page": 9 }, "document": "Pregen Characters (Starter Set)", "age": 40,
+    "id": "starter-primula", "name": "Primula Brandybuck", "source": { "book": "starter-set", "page": 9, "documentId": "pregen-characters-starter-set", "pageKind": "pdf", "pdfPage": 9 }, "document": "Pregen Characters (Starter Set)", "age": 40,
     "cultureId": "hobbits", "callingId": "", "tnBase": 18, "baseStandard": "common", "attributes": { "strength": 4, "heart": 6, "wits": 4 },
     "skills": { "awe": 0, "athletics": 0, "awareness": 2, "hunting": 0, "song": 2, "craft": 1, "enhearten": 0, "travel": 0, "insight": 2, "healing": 2, "courtesy": 2, "battle": 0, "persuade": 2, "stealth": 3, "scan": 0, "explore": 0, "riddle": 3, "lore": 2 },
     "favouredSkills": ["courtesy", "riddle", "lore"], "proficiencies": { "axes": 0, "bows": 2, "spears": 1, "swords": 0 },
@@ -47,7 +47,7 @@
     "printed": { "tn": [14, 12, 13], "endurance": 22, "hope": 16, "parry": 16 }
   },
   {
-    "id": "starter-rorimac", "name": "Rorimac Brandybuck", "source": { "book": "starter-set", "page": 11 }, "document": "Pregen Characters (Starter Set)", "age": 58,
+    "id": "starter-rorimac", "name": "Rorimac Brandybuck", "source": { "book": "starter-set", "page": 11, "documentId": "pregen-characters-starter-set", "pageKind": "pdf", "pdfPage": 11 }, "document": "Pregen Characters (Starter Set)", "age": 58,
     "cultureId": "hobbits", "callingId": "", "tnBase": 18, "baseStandard": "common", "attributes": { "strength": 4, "heart": 5, "wits": 5 },
     "skills": { "awe": 0, "athletics": 1, "awareness": 2, "hunting": 2, "song": 2, "craft": 1, "enhearten": 0, "travel": 0, "insight": 2, "healing": 1, "courtesy": 2, "battle": 0, "persuade": 2, "stealth": 3, "scan": 1, "explore": 0, "riddle": 3, "lore": 0 },
     "favouredSkills": ["awareness", "insight", "stealth"], "proficiencies": { "axes": 0, "bows": 0, "spears": 1, "swords": 2 },
@@ -56,7 +56,7 @@
     "printed": { "tn": [14, 13, 13], "endurance": 24, "hope": 15, "parry": 17 }
   },
   {
-    "id": "starter-balin", "name": "Balin, son of Fundin", "source": { "book": "starter-set", "page": 13 }, "document": "Pregen Characters (Starter Set)", "age": 197,
+    "id": "starter-balin", "name": "Balin, son of Fundin", "source": { "book": "starter-set", "page": 13, "documentId": "pregen-characters-starter-set", "pageKind": "pdf", "pdfPage": 13 }, "document": "Pregen Characters (Starter Set)", "age": 197,
     "cultureId": "dwarves", "callingId": "", "tnBase": 18, "baseStandard": "prosperous", "attributes": { "strength": 5, "heart": 4, "wits": 5 },
     "skills": { "awe": 2, "athletics": 1, "awareness": 2, "hunting": 0, "song": 2, "craft": 3, "enhearten": 2, "travel": 3, "insight": 0, "healing": 0, "courtesy": 2, "battle": 3, "persuade": 2, "stealth": 0, "scan": 3, "explore": 2, "riddle": 2, "lore": 3 },
     "favouredSkills": ["travel", "scan", "explore"], "proficiencies": { "axes": 3, "bows": 0, "spears": 0, "swords": 1 },
@@ -68,7 +68,7 @@
     "printed": { "tn": [13, 14, 13], "endurance": 27, "hope": 12, "parry": 15 }
   },
   {
-    "id": "starter-bilbo", "name": "Bilbo Baggins", "source": { "book": "starter-set", "page": 15 }, "document": "Pregen Characters (Starter Set)", "age": 70,
+    "id": "starter-bilbo", "name": "Bilbo Baggins", "source": { "book": "starter-set", "page": 15, "documentId": "pregen-characters-starter-set", "pageKind": "pdf", "pdfPage": 15 }, "document": "Pregen Characters (Starter Set)", "age": 70,
     "cultureId": "hobbits", "callingId": "", "tnBase": 18, "baseStandard": "common", "attributes": { "strength": 3, "heart": 6, "wits": 5 },
     "skills": { "awe": 0, "athletics": 1, "awareness": 2, "hunting": 0, "song": 2, "craft": 1, "enhearten": 0, "travel": 2, "insight": 3, "healing": 1, "courtesy": 3, "battle": 0, "persuade": 3, "stealth": 3, "scan": 2, "explore": 1, "riddle": 3, "lore": 2 },
     "favouredSkills": ["courtesy", "scan", "explore", "riddle", "lore"], "proficiencies": { "axes": 0, "bows": 2, "spears": 0, "swords": 2 },

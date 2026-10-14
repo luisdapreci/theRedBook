@@ -8,7 +8,7 @@
       { "id": "murder-of-crows", "name": "Dreadful Spells: Murder of Crows", "text": "Spend 1 Hate: every hero in sight gains 2 Shadow points (Sorcery) and loses (1d) on attack rolls next turn. Those who fail or are Miserable also suffer a severe Endurance loss (as from falling).", "shadow": { "points": 2, "source": "sorcery", "targets": "all" } },
       { "id": "snake-like-speed", "name": "Snake-like Speed", "text": "When targeted by an attack, spend 1 Hate to make the attack roll Ill-favoured." }
     ],
-    "source": { "book": "white-wizard", "page": 30 }
+    "source": { "book": "white-wizard", "page": 30, "documentId": "hands-of-the-white-wizard", "pageKind": "printed", "pdfPage": 34 }
   },
   {
     "id": "snow-troll", "name": "Snow-troll (the Beast of Dunland)", "family": "trolls", "features": ["Fierce", "Stealthy"], "size": "large",
@@ -24,7 +24,7 @@
       { "id": "hideous-toughness", "name": "Hideous Toughness", "text": "Unaffected by unarmed attacks. Damage that would take it to zero Endurance causes a Piercing Blow instead; if it survives, its Endurance is set back to half its maximum." },
       { "id": "horrible-strength", "name": "Horrible Strength", "text": "If it scores a Piercing Blow, spend 1 Hate to make the target's Protection roll Ill-favoured." }
     ],
-    "source": { "book": "white-wizard", "page": 38 }
+    "source": { "book": "white-wizard", "page": 38, "documentId": "hands-of-the-white-wizard", "pageKind": "printed", "pdfPage": 42 }
   },
   {
     "id": "beithir", "name": "The Beithir", "family": "beasts", "features": ["Hungry", "Stealthy"], "size": "large",
@@ -40,7 +40,7 @@
       { "id": "horrible-strength", "name": "Horrible Strength", "text": "If it scores a Piercing Blow, spend 1 Hate to make the target's Protection roll Ill-favoured." },
       { "id": "orc-poison", "name": "Poison", "text": "If an attack results in a Wound, the target is also poisoned." }
     ],
-    "source": { "book": "white-wizard", "page": 45 }
+    "source": { "book": "white-wizard", "page": 45, "documentId": "hands-of-the-white-wizard", "pageKind": "printed", "pdfPage": 49 }
   },
   {
     "id": "sea-prince-guard", "name": "Sea-prince Guard", "family": "evil-men", "features": ["Disciplined", "Wary"],
@@ -53,7 +53,7 @@
       { "id": "fearless", "name": "Fearless", "text": "Its Might counts as 1 higher when resisting the Intimidate Foe combat task." },
       { "id": "thick-hide", "name": "Thick Armour", "text": "Spend 1 Resolve to gain (2d) on a Protection roll." }
     ],
-    "source": { "book": "white-wizard", "page": 51 }
+    "source": { "book": "white-wizard", "page": 51, "documentId": "hands-of-the-white-wizard", "pageKind": "printed", "pdfPage": 55 }
   },
   {
     "id": "nambar", "name": "Nambar, the Sea-prince", "family": "evil-men", "features": ["Arrogant", "Vain"],
@@ -65,7 +65,7 @@
       { "id": "snake-like-speed", "name": "Snake-like Speed", "text": "When targeted by an attack, spend 1 Hate to make the attack roll Ill-favoured." },
       { "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Hate to restore 1 Hate to all allies in the fight." }
     ],
-    "source": { "book": "white-wizard", "page": 52 }
+    "source": { "book": "white-wizard", "page": 52, "documentId": "hands-of-the-white-wizard", "pageKind": "printed", "pdfPage": 56 }
   },
   {
     "id": "baugrim", "name": "Baugrim", "family": "orcs", "features": ["Cruel", "Hardened"],
@@ -78,7 +78,7 @@
       { "id": "horrible-strength", "name": "Horrible Strength", "text": "If he scores a Piercing Blow in close combat, spend 1 Hate to make the target's Protection roll Ill-favoured." },
       { "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Hate to restore 1 Hate to all allies in the fight." }
     ],
-    "source": { "book": "white-wizard", "page": 66 }
+    "source": { "book": "white-wizard", "page": 66, "documentId": "hands-of-the-white-wizard", "pageKind": "printed", "pdfPage": 70 }
   },
   {
     "id": "black-uruk-soldier", "name": "Black Uruk Soldier", "family": "orcs", "features": ["Fierce", "Strong"],
@@ -91,7 +91,7 @@
       { "id": "horrible-strength", "name": "Horrible Strength", "text": "If it scores a Piercing Blow in close combat, spend 1 Hate to make the target's Protection roll Ill-favoured." },
       { "id": "thick-hide", "name": "Thick Armour", "text": "Spend 1 Hate to gain (2d) on a Protection roll." }
     ],
-    "source": { "book": "white-wizard", "page": 66 }
+    "source": { "book": "white-wizard", "page": 66, "documentId": "hands-of-the-white-wizard", "pageKind": "printed", "pdfPage": 70 }
   },
   {
     "id": "lightroot", "name": "Lightroot", "family": "beasts", "features": ["Eager", "Wary"], "size": "large",
@@ -103,7 +103,7 @@
       { "id": "hideous-toughness", "name": "Mighty Toughness", "text": "Unaffected by unarmed attacks. Damage that would take him to zero Endurance causes a Piercing Blow instead; if he survives, his Endurance is set back to half its maximum." },
       { "id": "thick-hide", "name": "Thick Bark", "text": "Spend 1 Resolve to gain (2d) on a Protection roll." }
     ],
-    "source": { "book": "white-wizard", "page": 84 }
+    "source": { "book": "white-wizard", "page": 84, "documentId": "hands-of-the-white-wizard", "pageKind": "printed", "pdfPage": 88 }
   },
   {
     "id": "zoril", "name": "Zoril", "family": "evil-men", "features": ["Proud", "Wilful"],
@@ -118,7 +118,7 @@
       { "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Hate to restore 1 Hate or Resolve to all allies in the fight." },
       { "id": "magolach", "name": "The Blade Magolach", "text": "A long sword that keeps the heat of its forging. Fiery Blow: a hit burns the target with a severe Endurance loss from fire." }
     ],
-    "source": { "book": "white-wizard", "page": 87 }
+    "source": { "book": "white-wizard", "page": 87, "documentId": "hands-of-the-white-wizard", "pageKind": "printed", "pdfPage": 91, "supersedes": [{"recordId":"zoril","source":{"book":"ruins","documentId":"ruins-of-the-lost-realm","page":35,"pageKind":"printed","pdfPage":39},"reason":"Hands of the White Wizard is the revised profile selected by the existing loader."}] }
   },
   {
     "id": "usapthon", "name": "Usapthon", "family": "evil-men", "features": ["Secretive", "Unsettling"],
@@ -135,7 +135,7 @@
       { "id": "fearless", "name": "Fearless", "text": "Her Might counts as 1 higher when resisting the Intimidate Foe combat task." },
       { "id": "strike-fear", "name": "Strike Fear", "value": 2, "text": "Spend 1 Hate: all heroes in sight gain 2 Shadow points (Dread). Those who fail are daunted and cannot spend Hope for the rest of the fight." }
     ],
-    "source": { "book": "white-wizard", "page": 88 }
+    "source": { "book": "white-wizard", "page": 88, "documentId": "hands-of-the-white-wizard", "pageKind": "printed", "pdfPage": 92, "supersedes": [{"recordId":"usapthon","source":{"book":"ruins","documentId":"ruins-of-the-lost-realm","page":36,"pageKind":"printed","pdfPage":40},"reason":"Hands of the White Wizard is the revised profile selected by the existing loader."}] }
   },
   {
     "id": "gorgol", "name": "Gorgol, Son of Bolg", "family": "orcs", "features": ["Bold", "Cunning"],
@@ -148,7 +148,7 @@
       { "id": "snake-like-speed", "name": "Snake-like Speed", "text": "When targeted by an attack, spend 1 Hate to make the attack roll Ill-favoured." },
       { "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Hate to restore 1 Hate to all other Orcs in the fight." }
     ],
-    "source": { "book": "white-wizard", "page": 107 }
+    "source": { "book": "white-wizard", "page": 107, "documentId": "hands-of-the-white-wizard", "pageKind": "printed", "pdfPage": 111 }
   },
   {
     "id": "kinir", "name": "Kinir the Ring-wight", "family": "undead", "features": ["Doleful", "Dreadful"],
@@ -161,7 +161,7 @@
       { "id": "heartless", "name": "Heartless", "text": "Not affected by the Intimidate Foe combat task, unless a Magical success is obtained." },
       { "id": "thing-of-terror", "name": "Thing of Terror", "value": 3, "text": "At the start of the first round, every hero in sight gains 3 Shadow points (Dread); those who fail are daunted and cannot spend Hope for the rest of the fight." }
     ],
-    "source": { "book": "white-wizard", "page": 112 }
+    "source": { "book": "white-wizard", "page": 112, "documentId": "hands-of-the-white-wizard", "pageKind": "printed", "pdfPage": 116 }
   },
   {
     "id": "ranger-of-ithilien", "name": "Ranger of Ithilien", "family": "men", "features": ["Stealthy", "Wary"],
@@ -174,7 +174,7 @@
       { "id": "fearless", "name": "Fearless", "text": "Its Might counts as 1 higher when resisting the Intimidate Foe combat task." },
       { "id": "snake-like-speed", "name": "Wind-like Speed", "text": "When targeted by an attack, spend 1 Resolve to make the attack roll Ill-favoured." }
     ],
-    "source": { "book": "white-wizard", "page": 129 }
+    "source": { "book": "white-wizard", "page": 129, "documentId": "hands-of-the-white-wizard", "pageKind": "printed", "pdfPage": 133 }
   },
   {
     "id": "heledirien", "name": "Heledirien", "family": "men", "features": ["Fierce", "True-hearted"],
@@ -188,7 +188,7 @@
       { "id": "snake-like-speed", "name": "Wind-like Speed", "text": "When targeted by an attack, spend 1 Resolve to make the attack roll Ill-favoured." },
       { "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Resolve to restore 1 Resolve to all allies in the fight." }
     ],
-    "source": { "book": "white-wizard", "page": 129 }
+    "source": { "book": "white-wizard", "page": 129, "documentId": "hands-of-the-white-wizard", "pageKind": "printed", "pdfPage": 133 }
   },
   {
     "id": "hill-troll", "name": "Hill-troll", "family": "trolls", "features": ["Fierce", "Strong"], "size": "large",
@@ -202,7 +202,7 @@
       { "id": "hate-sunlight", "name": "Hate Sunlight", "text": "Loses 1 Hate at the start of each round it is exposed to the full light of the sun (instead of the usual Trolls' sunlight curse)." },
       { "id": "horrible-strength", "name": "Horrible Strength", "text": "If it scores a Piercing Blow, spend 1 Hate to make the target's Protection roll Ill-favoured." }
     ],
-    "source": { "book": "white-wizard", "page": 130 }
+    "source": { "book": "white-wizard", "page": 130, "documentId": "hands-of-the-white-wizard", "pageKind": "printed", "pdfPage": 134 }
   },
   {
     "id": "ringwraith", "name": "Ringwraith", "family": "undead", "features": ["Merciless", "Proud"],
@@ -219,7 +219,7 @@
       { "id": "hate-sunlight", "name": "Hate Sunlight", "text": "Loses 1 Hate at the start of each round it is exposed to the full light of the sun." },
       { "id": "heartless", "name": "Heartless", "text": "Not affected by the Intimidate Foe combat task, unless a Magical success is obtained." }
     ],
-    "source": { "book": "white-wizard", "page": 136 }
+    "source": { "book": "white-wizard", "page": 136, "documentId": "hands-of-the-white-wizard", "pageKind": "printed", "pdfPage": 140 }
   },
   {
     "id": "shelob", "name": "Shelob", "family": "beasts", "features": ["Stealthy", "Swift"], "size": "large",
@@ -240,7 +240,7 @@
       { "id": "thick-hide", "name": "Thick Hide", "text": "Spend 1 Hate to gain (2d) on a Protection roll." },
       { "id": "thing-of-terror", "name": "Thing of Terror", "value": 3, "text": "At the start of the first round, every hero in sight gains 3 Shadow points (Dread); those who fail are daunted and cannot spend Hope for the rest of the fight." }
     ],
-    "source": { "book": "white-wizard", "page": 137 }
+    "source": { "book": "white-wizard", "page": 137, "documentId": "hands-of-the-white-wizard", "pageKind": "printed", "pdfPage": 141 }
   },
   {
     "id": "saruman-revealed", "name": "Saruman of Many Colours, Revealed", "family": "spirits", "features": ["Cunning", "Lordly", "Traitorous"],
@@ -256,6 +256,6 @@
       { "id": "dwimmer-crafty", "name": "Dwimmer-crafty", "text": "Unless surprised, no opening volleys can target him, he acts first each round, and all attack rolls against him are Ill-favoured." },
       { "id": "spirit", "name": "Istar", "text": "Spend 1 Hate to cancel a Wound. Damage that would take him to zero Endurance causes a Piercing Blow instead; if he survives, his Endurance is set back to half its maximum." }
     ],
-    "source": { "book": "white-wizard", "page": 140 }
+    "source": { "book": "white-wizard", "page": 140, "documentId": "hands-of-the-white-wizard", "pageKind": "printed", "pdfPage": 144 }
   }
 ]

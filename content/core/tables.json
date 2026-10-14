@@ -3,7 +3,7 @@
     {
       "id": "chetwood",
       "name": "Travelling in the Chetwood",
-      "source": { "book": "core", "page": 189 },
+      "source": { "book": "core", "page": 189, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 193 },
       "gandalf": { "name": "Fitch Talltree", "text": "The Forester of Archet himself. Depending on their errand he may aid them, share what goes on in the Chetwood, or guide them back to Archet." },
       "rows": [
         { "name": "Mistaken for Orcs", "text": "A hidden Chetwood hunter shoots an arrow at the heroes, taking them for Orcs in the gloom of the forest." },
@@ -22,7 +22,7 @@
     {
       "id": "east-road",
       "name": "Encounters on the East Road",
-      "source": { "book": "core", "page": 191 },
+      "source": { "book": "core", "page": 191, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 195 },
       "gandalf": { "name": "Rangers", "text": "Pursuers reveal themselves as Rangers of the North and guide the heroes for a while: gain (1d) on the next TRAVEL roll on the East Road." },
       "rows": [
         { "name": "Mournful Stones", "text": "An unnaturally cold wind howls through a nearby ruin; its melancholy sinks into the heroes' bones." },
@@ -41,7 +41,7 @@
     {
       "id": "greenway-ruins",
       "name": "Ruins along the Greenway",
-      "source": { "book": "core", "page": 193 },
+      "source": { "book": "core", "page": 193, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 197 },
       "gandalf": { "name": "Ancient Hospitality", "text": "A lordly old man in a small keep offers hospitality. With a COURTESY roll the heroes dream of Annúminas and wake with 1 less Shadow; keep and host are gone at dawn." },
       "rows": [
         { "name": "Abandoned Stable", "text": "A wild steed grazes by a ruined stable. HUNTING or ENHEARTEN calms it; three rolls with a Success icon within a week train it for riding." },
@@ -59,7 +59,7 @@
     }
   ],
   "namelessThing": {
-    "source": { "book": "core", "page": 232 },
+    "source": { "book": "core", "page": 232, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 236, "errata": [{"book":"errata","documentId":"errata-and-faq","page":3,"pageKind":"pdf","pdfPage":3},{"book":"errata","documentId":"errata-and-faq","page":4,"pageKind":"pdf","pdfPage":4}] },
     "names": {
       "gandalf": "The Bane",
       "rows": ["The Scourge", "The Horror", "The Terror", "The Defiler", "The Devourer", "The Stalker", "The Hunter", "The Watcher", "The Crawler", "The Lurker"],

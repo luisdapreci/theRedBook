@@ -1,7 +1,7 @@
 {
   "rolls": [
     {
-      "id": "voyage-events", "name": "Voyage Events", "group": "lone-lands", "use": "", "die": "feat", "source": { "book": "lone-lands", "page": 31 },
+      "id": "voyage-events", "name": "Voyage Events", "group": "lone-lands", "use": "", "die": "feat", "source": { "book": "lone-lands", "page": 31, "documentId": "tales-from-the-lone-lands", "pageKind": "printed", "pdfPage": 35 },
       "rows": [
         { "roll": "eye", "name": "Terrible Accident", "text": "Someone overboard or falling from the mast, a fire aboard, running aground: if the roll fails, the target is Wounded. Fatigue 3." },
         { "roll": "1", "name": "Attacked", "text": "A sea monster, foes on the shore or pirates: if the roll fails, everyone makes a Protection roll (TN 12) or is Wounded. Fatigue 2." },
@@ -13,7 +13,7 @@
       ]
     },
     {
-      "id": "northern-waste-events", "name": "Northern Waste Events", "group": "lone-lands", "use": "", "die": "feat", "source": { "book": "lone-lands", "page": 95 },
+      "id": "northern-waste-events", "name": "Northern Waste Events", "group": "lone-lands", "use": "", "die": "feat", "source": { "book": "lone-lands", "page": 95, "documentId": "tales-from-the-lone-lands", "pageKind": "printed", "pdfPage": 99 },
       "rows": [
         { "roll": "eye", "name": "Snava's Malice", "text": "Snava spots the Company and calls down Orcs or the spirits of the Hill to delay them." },
         { "roll": "1", "name": "Dreams of the Hill", "text": "The Hill of Fear rises like a dark wave in everyone's dreams: 2 Shadow (Dread) each." },

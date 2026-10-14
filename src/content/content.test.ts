@@ -45,6 +45,12 @@ describe("content visibility", () => {
 });
 
 describe("mechanics guides", () => {
+  it("distinguishes shared Fellowship from personal Hope in both introduction languages", () => {
+    const guide = getGuides().find((guide) => guide.id === "fellowship")!;
+    expect(guide.text).toContain("shared Fellowship and personal Hope");
+    expect(guide.es.text).toContain("Comunidad compartida y la Esperanza personal");
+  });
+
   it("contains the complete bilingual inventory with valid related guides and section types", () => {
     const guides = getGuides();
     expect(guides).toHaveLength(14);
@@ -64,7 +70,8 @@ describe("mechanics guides", () => {
     expect(guideSchema.safeParse(guide).success).toBe(false);
     expect(guidesSchema.safeParse([getGuides()[0], getGuides()[0]]).success).toBe(false);
     expect(guidesSchema.safeParse([{ ...getGuides()[0], related: ["missing"] }]).success).toBe(false);
-    const citation = { id: "test", book: "core", page: 19, pageKind: "printed", pdfPage: 23 };
+    const citation = { id: "test", book: "core", documentId: "core-rulebook", page: 19, pageKind: "printed", pdfPage: 23 };
+    expect(guideCitationSchema.safeParse(citation).success).toBe(true);
     for (const invalid of [{ pdfPage: undefined }, { endPage: 18 }, { page: 0 }, { endPage: 20, pdfEndPage: 25 }, { book: "loremaster-screen" }]) expect(guideCitationSchema.safeParse({ ...citation, ...invalid }).success).toBe(false);
   });
 

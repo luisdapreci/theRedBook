@@ -1,14 +1,13 @@
 import { z } from "zod";
 import { COMBAT_PROFICIENCIES, MAJOR_EVENTS, SKILLS, STANDARDS_OF_LIVING, type SkillId } from "@/rules/constants";
-import { BOOK_IDS } from "./books";
+import { sourceRef } from "./provenance";
+export { sourceRef } from "./provenance";
 
 const skillId = z.enum(SKILLS as [SkillId, ...SkillId[]]);
 const proficiency = z.enum(COMBAT_PROFICIENCIES);
 const standard = z.enum(STANDARDS_OF_LIVING);
 const id = z.string().regex(/^[a-z0-9-]+$/);
 const rating = z.number().int().min(0).max(7);
-
-export const sourceRef = z.object({ book: z.enum(BOOK_IDS), page: z.number().int().positive(), document: z.string().optional() });
 
 export const visibilitySchema = z.enum(["player", "loremaster"]);
 
@@ -17,12 +16,12 @@ export const GUIDE_MODES = ["core", "strider"] as const;
 export const GUIDE_TOPICS = ["rolls", "combat", "journeys", "councils", "recovery", "fellowship", "shadow", "adjudication", "solo"] as const;
 const guideText = z.object({ name: z.string().trim().min(1), text: z.string().trim().min(1) });
 
-export const guideCitationSchema = sourceRef.extend({
+export const guideCitationSchema = sourceRef.safeExtend({
   id,
   book: z.enum(["core", "loremaster-screen", "strider"]),
   pageKind: z.enum(["printed", "pdf"]),
   endPage: z.number().int().positive().optional(),
-  pdfPage: z.number().int().positive().optional(),
+  pdfPage: z.number().int().positive(),
   pdfEndPage: z.number().int().positive().optional(),
 }).superRefine((citation, context) => {
   if ((citation.endPage ?? citation.page) < citation.page) context.addIssue({ code: "custom", message: "Reversed page range" });
@@ -216,6 +215,7 @@ const loreSection = z.array(loreRow).length(6);
 
 /** Strider Mode solo tables (Strider Mode p. 7-14). */
 export const striderTablesSchema = z.object({
+  source: sourceRef,
   patronQuests: z.array(z.object({ patronId: id, rows: z.array(z.string().min(1)).length(6), source: sourceRef })).length(6),
   fortune: featTable,
   illFortune: featTable,

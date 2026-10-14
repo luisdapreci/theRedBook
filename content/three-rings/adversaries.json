@@ -11,7 +11,7 @@
       { "id": "heartless", "name": "Heartless", "text": "Not affected by the Intimidate Foe combat task, unless a Magical success is obtained." },
       { "id": "invisible", "name": "Invisible", "text": "AWARENESS, SCAN and attack rolls against him lose (2d); his attack rolls gain (2d) against heroes who cannot see him. A Magical success on AWARENESS or SCAN lets a hero see him for the rest of the fight." }
     ],
-    "source": { "book": "three-rings", "page": 57 }
+    "source": { "book": "three-rings", "page": 57, "documentId": "realms-of-the-three-rings", "pageKind": "printed", "pdfPage": 61 }
   },
   {
     "id": "zagruk", "name": "Zagruk, the Voice From Beyond", "family": "orcs", "features": ["Cruel", "Wilful"],
@@ -23,7 +23,7 @@
       { "id": "thick-hide", "name": "Thick Hide", "text": "Spend 1 Hate to gain (2d) on a Protection roll." },
       { "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Hate to restore 1 Hate to all Orcs and Undead in the fight." }
     ],
-    "source": { "book": "three-rings", "page": 58 }
+    "source": { "book": "three-rings", "page": 58, "documentId": "realms-of-the-three-rings", "pageKind": "printed", "pdfPage": 62 }
   },
   {
     "id": "vorag", "name": "Vorag the Elf-hunter", "family": "orcs", "features": ["Brutal", "Ruthless"],
@@ -37,7 +37,7 @@
       { "id": "snake-like-speed", "name": "Snake-like Speed", "text": "When targeted by an attack, spend 1 Hate to make the attack roll Ill-favoured." },
       { "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Hate to restore 1 Hate to all other Orcs in the fight." }
     ],
-    "source": { "book": "three-rings", "page": 59 }
+    "source": { "book": "three-rings", "page": 59, "documentId": "realms-of-the-three-rings", "pageKind": "printed", "pdfPage": 63 }
   },
   {
     "id": "cauthlin", "name": "Cauthlin, the Weasel-lady", "family": "spirits", "features": ["Cruel", "Deceitful"],
@@ -56,7 +56,7 @@
       { "id": "spirit", "name": "Spirit", "text": "Spend 1 Hate to cancel a Wound. Zero Endurance causes a Piercing Blow instead, then Endurance is set back to half its maximum. Useless against any magical weapon." },
       { "id": "poison-bow", "name": "Poison", "text": "A Wound from her Great Bow also poisons the target (grievous)." }
     ],
-    "source": { "book": "three-rings", "page": 63 }
+    "source": { "book": "three-rings", "page": 63, "documentId": "realms-of-the-three-rings", "pageKind": "printed", "pdfPage": 67 }
   },
   {
     "id": "daegur", "name": "Daegûr", "family": "beasts", "features": ["Cruel", "Lazy"], "size": "large",
@@ -72,7 +72,7 @@
       { "id": "snake-like-speed", "name": "Snake-like Speed", "text": "When targeted by an attack, spend 1 Hate to make the attack roll Ill-favoured." },
       { "id": "thick-hide", "name": "Thick Hide", "text": "Spend 1 Hate to gain (2d) on a Protection roll." }
     ],
-    "source": { "book": "three-rings", "page": 65 }
+    "source": { "book": "three-rings", "page": 65, "documentId": "realms-of-the-three-rings", "pageKind": "printed", "pdfPage": 69 }
   },
   {
     "id": "noredhel", "name": "Noredhel Flame-eyed", "family": "elves", "features": ["Eager", "Faithful"],
@@ -84,7 +84,7 @@
     "abilities": [
       { "id": "wavering", "name": "Wavering", "text": "In Defensive stance, a hero can make a PERSUADE roll as main action: on a success she loses 1 Resolve, plus 1 per Success icon." }
     ],
-    "source": { "book": "three-rings", "page": 72 }
+    "source": { "book": "three-rings", "page": 72, "documentId": "realms-of-the-three-rings", "pageKind": "printed", "pdfPage": 76 }
   },
   {
     "id": "arblaud", "name": "Arblaud", "family": "elves", "features": ["Arrogant", "Wilful"],
@@ -96,7 +96,7 @@
     "abilities": [
       { "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Resolve to restore 1 Resolve to all other Elves in the fight." }
     ],
-    "source": { "book": "three-rings", "page": 73 }
+    "source": { "book": "three-rings", "page": 73, "documentId": "realms-of-the-three-rings", "pageKind": "printed", "pdfPage": 77 }
   },
   {
     "id": "vestri", "name": "Vestri, son of Vindi", "family": "dwarves", "features": ["Proud", "Vengeful"],
@@ -106,7 +106,7 @@
       { "id": "thick-hide", "name": "Thick Armour", "value": 1, "text": "Spend 1 Resolve to gain (1d) on a Protection roll." },
       { "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Resolve to restore 1 Resolve to all other Dwarves in the fight." }
     ],
-    "source": { "book": "three-rings", "page": 74 }
+    "source": { "book": "three-rings", "page": 74, "documentId": "realms-of-the-three-rings", "pageKind": "printed", "pdfPage": 78 }
   },
   {
     "id": "follower-of-arblaud", "name": "Follower of Arblaud and Noredhel", "family": "elves", "features": ["Proud", "Swift"],
@@ -118,7 +118,7 @@
     "abilities": [
       { "id": "wavering", "name": "Wavering", "text": "In Defensive stance, a hero can make a PERSUADE roll as main action: on a success the creature loses 1 Resolve, plus 1 per Success icon." }
     ],
-    "source": { "book": "three-rings", "page": 74 }
+    "source": { "book": "three-rings", "page": 74, "documentId": "realms-of-the-three-rings", "pageKind": "printed", "pdfPage": 78 }
   },
   {
     "id": "dwarf-of-copperhall", "name": "Dwarf of Copperhall", "family": "dwarves", "features": ["Fierce", "Vengeful"],
@@ -127,7 +127,7 @@
     "abilities": [
       { "id": "wavering", "name": "Wavering", "text": "In Defensive stance, a hero can make a PERSUADE roll as main action: on a success the creature loses 1 Resolve, plus 1 per Success icon." }
     ],
-    "source": { "book": "three-rings", "page": 74 }
+    "source": { "book": "three-rings", "page": 74, "documentId": "realms-of-the-three-rings", "pageKind": "printed", "pdfPage": 78 }
   },
   {
     "id": "blaest", "name": "Blaest", "family": "spirits", "features": ["Indifferent", "Primal"],
@@ -140,7 +140,7 @@
       { "id": "shapeshift", "name": "Shapeshift", "text": "Takes the shape of a great snow-wolf or a young man." },
       { "id": "spirit", "name": "Spirit", "text": "Spend 1 Resolve to cancel a Wound. Zero Endurance causes a Piercing Blow instead, then Endurance is set back to half its maximum. Useless against any magical weapon." }
     ],
-    "source": { "book": "three-rings", "page": 101 }
+    "source": { "book": "three-rings", "page": 101, "documentId": "realms-of-the-three-rings", "pageKind": "printed", "pdfPage": 105 }
   },
   {
     "id": "longmaple", "name": "Longmaple, the Guardian Tree", "family": "beasts", "features": ["Fierce", "Patient"], "size": "large",
@@ -152,7 +152,7 @@
       { "id": "hideous-toughness", "name": "Mighty Toughness", "text": "When an attack would take it to zero Endurance, it causes a Piercing Blow instead; if still alive, its Endurance is set back to half its maximum." },
       { "id": "thick-hide", "name": "Thick Bark", "text": "Spend 1 Resolve to gain (2d) on a Protection roll." }
     ],
-    "source": { "book": "three-rings", "page": 113 }
+    "source": { "book": "three-rings", "page": 113, "documentId": "realms-of-the-three-rings", "pageKind": "printed", "pdfPage": 117 }
   },
   {
     "id": "osklhug", "name": "Osklhûg", "family": "beasts", "features": ["Idle", "Stout"], "size": "large",
@@ -168,6 +168,6 @@
       { "id": "strike-fear", "name": "Strike Fear", "value": 3, "text": "Spend 1 Resolve to make all Player-heroes in sight gain 3 Shadow points (Dread). Those who fail their Shadow test are daunted and cannot spend Hope for the rest of the fight." },
       { "id": "weak-spot", "name": "Weak Spot", "text": "In any stance, a hero can make a LORE or SCAN roll as main action: on a success Osklhûg loses (1d) on its next Protection roll, plus (1d) per Success icon." }
     ],
-    "source": { "book": "three-rings", "page": 114 }
+    "source": { "book": "three-rings", "page": 114, "documentId": "realms-of-the-three-rings", "pageKind": "printed", "pdfPage": 118 }
   }
 ]

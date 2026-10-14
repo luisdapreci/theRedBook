@@ -1,7 +1,7 @@
 {
   "rolls": [
     {
-      "id": "moria-journey-events", "name": "Moria Journey Events", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 37 },
+      "id": "moria-journey-events", "name": "Moria Journey Events", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 37, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 41 },
       "rows": [
         { "roll": "eye", "name": "Deadly Dark", "text": "On a failure the target is Wounded and Eye Awareness rises by 1. Fatigue 3." },
         { "roll": "1-2", "name": "The Long Dark of Moria", "text": "On a failure everyone gains 2 Shadow (Dread). Fatigue 2." },
@@ -12,7 +12,7 @@
       ]
     },
     {
-      "id": "moria-event-target", "name": "Moria Event Target", "group": "moria", "use": "", "die": "success", "source": { "book": "moria", "page": 37 },
+      "id": "moria-event-target", "name": "Moria Event Target", "group": "moria", "use": "", "die": "success", "source": { "book": "moria", "page": 37, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 41 },
       "rows": [
         { "roll": "1-2", "name": "Scouts", "text": "EXPLORE" },
         { "roll": "3-4", "name": "Look-outs", "text": "AWARENESS" },
@@ -20,7 +20,7 @@
       ]
     },
     {
-      "id": "moria-water-peril", "name": "Many Streams and Wells (Peril Table)", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 35 },
+      "id": "moria-water-peril", "name": "Many Streams and Wells (Peril Table)", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 35, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 39 },
       "rows": [
         { "roll": "eye", "name": "Lurking Foe", "text": "The water is drinkable, but Orcs or a Nameless Thing lie in wait here." },
         { "roll": "1-2", "name": "Malice of Durin's Bane", "text": "Drinking gives 2 Shadow (Sorcery); those who fail or are Miserable suffer hallucinations like Moria-madness." },
@@ -32,7 +32,7 @@
       ]
     },
     {
-      "id": "moria-dire-portents", "name": "Dire Portents", "group": "moria", "use": "revelation", "die": "feat", "source": { "book": "moria", "page": 40 },
+      "id": "moria-dire-portents", "name": "Dire Portents", "group": "moria", "use": "revelation", "die": "feat", "source": { "book": "moria", "page": 40, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 44 },
       "rows": [
         { "roll": "eye", "name": "Smoke in the Air", "text": "Ash rises from below: the next Revelation comes from the Ghâsh! table, rolled Favoured." },
         { "roll": "1", "name": "Cave-in", "text": "Everyone rolls AWARENESS; those who fail suffer a severe Endurance loss." },
@@ -49,7 +49,7 @@
       ]
     },
     {
-      "id": "moria-orc-assault", "name": "Orc Assault", "group": "moria", "use": "revelation", "die": "feat", "source": { "book": "moria", "page": 41 },
+      "id": "moria-orc-assault", "name": "Orc Assault", "group": "moria", "use": "revelation", "die": "feat", "source": { "book": "moria", "page": 41, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 45 },
       "rows": [
         { "roll": "eye", "name": "Smoke in the Air", "text": "The next Revelation comes from the Ghâsh! table." },
         { "roll": "1", "name": "Infamous Orc", "text": "Orcs escort one of the Chiefs of Moria (roll on Moria Orc-chiefs)." },
@@ -66,7 +66,7 @@
       ]
     },
     {
-      "id": "moria-terrors-of-the-dark", "name": "Terrors of the Dark", "group": "moria", "use": "revelation", "die": "feat", "source": { "book": "moria", "page": 42 },
+      "id": "moria-terrors-of-the-dark", "name": "Terrors of the Dark", "group": "moria", "use": "revelation", "die": "feat", "source": { "book": "moria", "page": 42, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 46 },
       "rows": [
         { "roll": "eye", "name": "Doom Approaches", "text": "Smoke in the air: the next Revelation comes from the Ghâsh! table, rolled Ill-favoured." },
         { "roll": "1", "name": "Stalked by a Nameless Thing", "text": "Unless thrown off the scent, it attacks during the next rest." },
@@ -83,7 +83,7 @@
       ]
     },
     {
-      "id": "moria-ghash", "name": "Ghâsh!", "group": "moria", "use": "revelation", "die": "feat", "source": { "book": "moria", "page": 42 },
+      "id": "moria-ghash", "name": "Ghâsh!", "group": "moria", "use": "revelation", "die": "feat", "source": { "book": "moria", "page": 42, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 46 },
       "rows": [
         { "roll": "eye", "name": "Durin's Bane!", "text": "The Balrog engages the Company. Fleeing is the only hope; one hero may stay behind so the rest can fly." },
         { "roll": "1", "name": "Nameless Horror", "text": "A Nameless Thing slithers up from the depths." },
@@ -100,7 +100,7 @@
       ]
     },
     {
-      "id": "moria-chamber-type", "name": "Chamber Type", "group": "moria", "use": "chamber", "die": "feat", "source": { "book": "moria", "page": 44 },
+      "id": "moria-chamber-type", "name": "Chamber Type", "group": "moria", "use": "chamber", "die": "feat", "source": { "book": "moria", "page": 44, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 48 },
       "rows": [
         { "roll": "eye", "name": "Orc-nest", "text": "" },
         { "roll": "1", "name": "Utility", "text": "" },
@@ -117,7 +117,7 @@
       ]
     },
     {
-      "id": "moria-chamber-condition", "name": "Chamber Condition", "group": "moria", "use": "chamber", "die": "feat", "source": { "book": "moria", "page": 46 },
+      "id": "moria-chamber-condition", "name": "Chamber Condition", "group": "moria", "use": "chamber", "die": "feat", "source": { "book": "moria", "page": 46, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 50 },
       "rows": [
         { "roll": "eye", "name": "Held by foes", "text": "" },
         { "roll": "1", "name": "Blocked", "text": "" },
@@ -134,7 +134,7 @@
       ]
     },
     {
-      "id": "moria-chamber-appearance", "name": "Chamber Appearance", "group": "moria", "use": "chamber", "die": "feat", "source": { "book": "moria", "page": 47 },
+      "id": "moria-chamber-appearance", "name": "Chamber Appearance", "group": "moria", "use": "chamber", "die": "feat", "source": { "book": "moria", "page": 47, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 51 },
       "rows": [
         { "roll": "eye", "name": "Shunned", "text": "" },
         { "roll": "1", "name": "Unfinished", "text": "" },
@@ -151,7 +151,7 @@
       ]
     },
     {
-      "id": "moria-chamber-challenge", "name": "Chamber Challenge", "group": "moria", "use": "chamber", "die": "feat", "source": { "book": "moria", "page": 48 },
+      "id": "moria-chamber-challenge", "name": "Chamber Challenge", "group": "moria", "use": "chamber", "die": "feat", "source": { "book": "moria", "page": 48, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 52 },
       "rows": [
         { "roll": "eye", "name": "Combat", "text": "An unavoidable peril must be overcome." },
         { "roll": "1", "name": "None (Desolation)", "text": "Empty and long-abandoned." },
@@ -168,7 +168,7 @@
       ]
     },
     {
-      "id": "moria-orc-band-leader", "name": "Orc-band Leader", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 49 },
+      "id": "moria-orc-band-leader", "name": "Orc-band Leader", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 49, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 53 },
       "rows": [
         { "roll": "eye", "name": "A named Orc leader, a Great Orc Chief or a Great Cave-troll", "text": "" },
         { "roll": "1-3", "name": "Cave-troll Slinker", "text": "" },
@@ -178,7 +178,7 @@
       ]
     },
     {
-      "id": "moria-orc-band-foes", "name": "Orc-band Foes (1 die per hero)", "group": "moria", "use": "", "die": "success", "source": { "book": "moria", "page": 49 },
+      "id": "moria-orc-band-foes", "name": "Orc-band Foes (1 die per hero)", "group": "moria", "use": "", "die": "success", "source": { "book": "moria", "page": 49, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 53 },
       "rows": [
         { "roll": "1", "name": "1 Great Orc Bodyguard", "text": "" },
         { "roll": "2", "name": "1 Orc Guard and 1 Goblin Archer", "text": "" },
@@ -189,7 +189,7 @@
       ]
     },
     {
-      "id": "moria-false-rumours", "name": "False Rumours (failed LORE)", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 25 },
+      "id": "moria-false-rumours", "name": "False Rumours (failed LORE)", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 25, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 29 },
       "rows": [
         { "roll": "eye", "name": "Overheard", "text": "Someone assumes the heroes are rich from Moria; the Company is robbed or attacked that night." },
         { "roll": "1", "name": "Bad luck", "text": "It's bad luck to speak of that place." },
@@ -206,7 +206,7 @@
       ]
     },
     {
-      "id": "moria-genuine-rumours", "name": "Genuine Rumours (successful LORE)", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 25 },
+      "id": "moria-genuine-rumours", "name": "Genuine Rumours (successful LORE)", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 25, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 29 },
       "rows": [
         { "roll": "eye", "name": "Dáin's ban", "text": "King Dáin forbids the Dwarves to return; only a fool or a thief would defy him." },
         { "roll": "1", "name": "Pilgrims", "text": "Dwarven pilgrims gather near the Stair Falls east of Moria." },
@@ -223,7 +223,7 @@
       ]
     },
     {
-      "id": "moria-famous-landmarks", "name": "Famous Landmarks (1 icon on LORE)", "group": "moria", "use": "", "die": "success", "source": { "book": "moria", "page": 26 },
+      "id": "moria-famous-landmarks", "name": "Famous Landmarks (1 icon on LORE)", "group": "moria", "use": "", "die": "success", "source": { "book": "moria", "page": 26, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 30 },
       "rows": [
         { "roll": "1", "name": "The First Hall", "text": "" },
         { "roll": "2", "name": "The Second Hall and Durin's Bridge", "text": "" },
@@ -234,7 +234,7 @@
       ]
     },
     {
-      "id": "moria-obscure-landmarks", "name": "Obscure Landmarks (2+ icons on LORE)", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 26 },
+      "id": "moria-obscure-landmarks", "name": "Obscure Landmarks (2+ icons on LORE)", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 26, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 30 },
       "rows": [
         { "roll": "eye", "name": "A trap", "text": "Roll again, but the teller is secretly an enemy luring the Company into a trap." },
         { "roll": "1", "name": "The Mounds of Azanulbizar", "text": "" },
@@ -251,7 +251,7 @@
       ]
     },
     {
-      "id": "moria-orc-chiefs", "name": "Moria Orc-chiefs", "group": "moria", "use": "", "die": "success", "source": { "book": "moria", "page": 15 },
+      "id": "moria-orc-chiefs", "name": "Moria Orc-chiefs", "group": "moria", "use": "", "die": "success", "source": { "book": "moria", "page": 15, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 19 },
       "rows": [
         { "roll": "1", "name": "Malech One-eye", "text": "Chieftain of the Moria-orcs." },
         { "roll": "2", "name": "Thu the Firespeaker", "text": "Servant of the Balrog." },
@@ -262,7 +262,7 @@
       ]
     },
     {
-      "id": "moria-gates-status", "name": "Moria Gates Status", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 84 },
+      "id": "moria-gates-status", "name": "Moria Gates Status", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 84, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 88 },
       "rows": [
         { "roll": "eye", "name": "Shut", "text": "The Company must wait for the Orcs to sally forth." },
         { "roll": "1-2", "name": "Heavily guarded", "text": "No sneaking in: a double-strength guard-post (four Orcs per hero)." },
@@ -273,7 +273,7 @@
       ]
     },
     {
-      "id": "redhorn-pass-events", "name": "Redhorn Pass Journey Events", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 119 },
+      "id": "redhorn-pass-events", "name": "Redhorn Pass Journey Events", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 119, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 123 },
       "rows": [
         { "roll": "eye", "name": "Falling Stones and Shifting Snow", "text": "On a failure the target suffers a grievous Endurance loss from falling, everyone else a severe one. Fatigue 4." },
         { "roll": "1", "name": "Eerie Noises in the Darkness", "text": "On a failure everyone gains 1 Shadow (Dread). Fatigue 3." },
@@ -284,7 +284,7 @@
       ]
     },
     {
-      "id": "goblin-village-goods", "name": "Goblin Village Goods for Trade", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 157 },
+      "id": "goblin-village-goods", "name": "Goblin Village Goods for Trade", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 157, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 161 },
       "rows": [
         { "roll": "eye", "name": "A prisoner from the surface", "text": "" },
         { "roll": "1", "name": "A crude map", "text": "The way to a Hidden Landmark or an exit from Moria." },
@@ -298,7 +298,7 @@
       ]
     },
     {
-      "id": "ledge-of-woe-prisoners", "name": "Prisoners of the Ledge", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 160 },
+      "id": "ledge-of-woe-prisoners", "name": "Prisoners of the Ledge", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 160, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 164 },
       "rows": [
         { "roll": "eye", "name": "Imri the Traitor", "text": "Tries to lure the Company into Yagul's clutches." },
         { "roll": "1-2", "name": "A corpse", "text": "A prisoner who died scratching at the gates." },
@@ -310,7 +310,7 @@
       ]
     },
     {
-      "id": "udun-temple-blasphemies", "name": "Udûn-temple's Blasphemies", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 164 },
+      "id": "udun-temple-blasphemies", "name": "Udûn-temple's Blasphemies", "group": "moria", "use": "", "die": "feat", "source": { "book": "moria", "page": 164, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 168 },
       "rows": [
         { "roll": "eye", "name": "Greater Ceremony", "text": "All Orcs +3 Hate; on arrival every hero gains 3 Shadow (Dread); Eye Awareness gains here are tripled." },
         { "roll": "1-2", "name": "Lesser Ceremony", "text": "Eye Awareness gains here are doubled." },

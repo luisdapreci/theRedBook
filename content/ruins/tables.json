@@ -1,7 +1,7 @@
 {
   "rolls": [
     {
-      "id": "lost-in-mount-gram", "name": "Lost in Mount Gram", "group": "ruins", "use": "", "die": "feat", "source": { "book": "ruins", "page": 106 },
+      "id": "lost-in-mount-gram", "name": "Lost in Mount Gram", "group": "ruins", "use": "", "die": "feat", "source": { "book": "ruins", "page": 106, "documentId": "ruins-of-the-lost-realm", "pageKind": "printed", "pdfPage": 110 },
       "rows": [
         { "roll": "eye", "name": "Radgul", "text": "The Company has drawn the attention of the Orc-chieftain of Mount Gram." },
         { "roll": "1", "name": "Grisly Remains", "text": "Chambers of beheaded, mummified Dwarves, stripped of every valuable." },
@@ -16,7 +16,7 @@
       ]
     },
     {
-      "id": "wise-women-disposition", "name": "The Wise-women at the Hill of the Sleeper", "group": "ruins", "use": "", "die": "success", "source": { "book": "ruins", "page": 95 },
+      "id": "wise-women-disposition", "name": "The Wise-women at the Hill of the Sleeper", "group": "ruins", "use": "", "die": "success", "source": { "book": "ruins", "page": 95, "documentId": "ruins-of-the-lost-realm", "pageKind": "printed", "pdfPage": 99 },
       "rows": [
         { "roll": "1-2", "name": "None present", "text": "No Wise-women at the Hill, but they respond with fury if they learn of intruders." },
         { "roll": "3", "name": "One studying", "text": "One Wise-woman studies in the Chamber of Healing." },

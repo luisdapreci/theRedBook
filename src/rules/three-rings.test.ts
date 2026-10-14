@@ -53,7 +53,7 @@ const adversary = (id: string) => content.adversaries.find((a) => a.id === id)!;
 describe("Elves of Lórien", () => {
   it("loads the culture, Galadriel, adversaries, tables and lore", () => {
     const culture = content.cultures.find((c) => c.id === "lorien")!;
-    expect(culture.source).toEqual({ book: "three-rings", page: 127 });
+    expect(culture.source).toMatchObject({ book: "three-rings", page: 127, documentId: "realms-of-the-three-rings", pageKind: "printed", pdfPage: 131 });
     expect(content.patrons.find((p) => p.id === "galadriel")?.advantage).toBe("meetMirror");
     expect(content.adversaries.filter((a) => a.source.book === "three-rings")).toHaveLength(13);
     expect(getTables().rolls.some((t) => t.id === "elf-minstrel-songs")).toBe(true);

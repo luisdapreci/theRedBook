@@ -62,6 +62,7 @@ The first repair batch changes gameplay code and promotes all nine original expe
 | F08 | Atomic commits cover shared company actions, tracked combat, consented supported Skill rolls, and heir succession. The tenth batch adds persisted Fellowship progression limits. Other mutation paths and live multiplayer verification remain open. |
 | F14-F16 | Addressed in the fifth batch below: stored terrain, explicit mounts, Hobbit Walks, role-free Strider journeys, solo campaign Fellowship, and independent base TN. Remaining boundaries are explicit. |
 | F18 | Partially addressed by the seventh batch: four named core stat blocks, core lore, fourteen playable pregen templates, and verified Starter Set reprint/card references. Remaining source and automation gaps are listed below. |
+| F20 | Provenance tracking implemented; record-level accuracy outcomes, source limitations and unresolved review work are recorded separately below. This is not blanket accuracy certification. |
 | F19 | All expansions always enabled is the approved product policy; selectable book lists are not planned. Independent base TN is already implemented. Revision precedence and preservation of historical calculations remain separate considerations. |
 | F20, F22 | Not repaired in these batches. |
 | F21 | Approved map, guide and lore visibility is enforced by server routes and search. The storage-policy migration is applied and its allowlist and policy verified in the linked database; live authenticated browser and storage-service verification remain outstanding. Other content collections are outside this batch. |
@@ -386,6 +387,8 @@ All books are merged for every character and campaign. There is no persisted ena
 
 **F20. Provenance cannot yet demonstrate curated accuracy record by record. Static.**
 
+Update: the provenance model and record-level review ledger now address the traceability gap; see [F20: Provenance and Record Review](#f20-provenance-and-record-review). The following paragraph preserves the original finding.
+
 `sourceRef` stores a book ID and one positive page number. It does not identify the actual file, printing, PDF-page offset, source hash, erratum, reviewer, or superseded record. Both sample Treasure Indexes share the same book ID and page numbers; their prose distinguishes them, but structured provenance does not. Several maps have no page/file provenance in the manifest. The Moria source itself contains unresolved `page XX` references: those are upstream limitations, not automatically import errors. Evidence: [schemas.ts](src/content/schemas.ts#L11), [famous.json](content/treasure-index/famous.json#L2), [maps.json](content/maps.json).
 
 **F21. Authentication does not separate player knowledge from Loremaster knowledge. Static.**
@@ -397,6 +400,47 @@ Maps and the compendium require sign-in, but all invited users can access Lorema
 **F22. Spanish UI coverage should not be confused with Spanish game-content coverage. Measured and statically traced.**
 
 Culture names, calling names, some expansion virtue names, and map titles have Spanish overrides. The inspected top-level content arrays have no Spanish rules-text overrides; lore schemas have no Spanish fields. The compendium uses the English names/text directly rather than the localization helpers. Changing locale therefore does not produce a Spanish rules reference. Evidence: [localize.ts](src/lib/localize.ts#L1), [search.ts](src/content/search.ts#L19), [schemas.ts](src/content/schemas.ts#L373).
+
+## F20: Provenance and Record Review
+
+The [source registry](content/provenance/documents.json) identifies all 31 supplied PDFs and both map PNGs by exact relative filename and SHA-256, with PDF page counts and known printed-page offsets. Printing numbers remain explicitly unknown rather than being inferred from filenames. The music workbooks and homebrew DOCX are outside this curated rules/map registry.
+
+All curated citations now identify a specific document and distinguish printed folios from one-based PDF locations. The two sample Treasure Indexes and the two pregen collections no longer collapse into their book-family IDs. Range validation rejects reversed/inconsistent spans. Thirty-nine Core records link their exact Errata/FAQ pages. Eight explicit supersession/republication links preserve the existing Realms-over-Rivendell and Hands-over-Ruins choices without introducing duplicate legacy rules or changing revision precedence. The map manifest records every source, including ordered spread pages, endpapers and unpaginated images, and now drives the renderer directly. Map generation verifies the source hash and output dimensions before writing.
+
+The [review ledger](content/provenance/reviews.json) records an explicit outcome for each source-bearing record and reference alias, including composite tables/guides and all maps. Each entry contains the checked scope, method, AI reviewer identity, timestamp, source evidence and a canonical hash of the entire curated record. Dependency hashes include linked errata and superseded files even when those files are not the primary reviewed pages. Changing a record or its source invalidates the recorded evidence in CI. Unsourced nested values are covered by their enclosing record's hash; a first-page citation alone is never taken as proof that all fields match.
+
+### Audit outcome
+
+| Outcome | Records | Meaning |
+| --- | ---: | --- |
+| Verified | 730 | The recorded fields were assessed against the supplied source evidence, with visual checks where extraction lost relevant information. |
+| Discrepancy | 36 | At least one mismatch, material omission or misleading summary was identified. |
+| Unresolved | 68 | Evidence is insufficient, the source conflicts with itself, or only location-level review was completed. |
+| Unreviewed | 0 | No inventoried record was silently left without an assessment outcome. |
+| Total | 834 | Source-bearing records, composite tables/guides, reference aliases and map entries; not a count of individual rules or PDF pages. |
+
+Of the 68 unresolved entries, 51 are the 30 reference aliases and 21 map records: their exact origins are traced, but full cross-edition equivalence or fresh visual cartographic/translation accuracy was not certified. The remaining 17 identify specific source ambiguities, unsupported assertions or application-adapter assumptions. The ledger's `checked`, `notes`, `evidence` and optional proposed `corrections` provide the record-by-record boundary. **The provenance gap is addressed; overall curated accuracy is not certified.**
+
+Representative outstanding discrepancies:
+
+| Area | Finding |
+| --- | --- |
+| Core Nameless Thing generator | All six Feat-die sub-tables reverse the Eye/Gandalf endpoints, including the strongest/weakest stat rows. |
+| Core/Moria adversaries | Some records retain superseded Craven, poison or fire-fear descriptions; named Undead/Orcs/Wolves omit inherited abilities. |
+| Realms | Several summaries omit timing or eligibility exceptions, including the Mirror's pre-roll decision/expiry and the Elf-lord damage-halving exception. |
+| Hands | Zoril's optional fire damage reads as automatic; Saruman's enthrallment restrictions and some nested encounter/choice distinctions are missing. |
+| Expansion lore | Examples include the later Watcher/pool scene placed in 2965, Jack credited with defeating the third giant, and missing curses on Snava's blades. |
+| Starter pregens | Balin and Bilbo omit printed virtues whose Starter descriptions differ from Core variants. |
+
+These pre-existing rule/content discrepancies are recorded, not silently changed as part of the provenance work. The narrow bilingual Fellowship introduction error was corrected to distinguish shared Fellowship from personal Hope. Hollow Steel's apparent singular-Bow ambiguity was resolved against the existing category predicate and a regression test for both Bow and Great Bow.
+
+Review distinguishes semantic comparison from text extraction and source-location validation. The 30 Treasure Index items were compared against populated PDF widget annotations: ordinary extracted page text contains only the blank form labels. Strider's numbered table rows were compared with the PDFs, and Eye/Gandalf assignments were checked on rendered pages 8, 11 and 14. All fourteen pregen front sheets were rendered to inspect numerical values, skill/proficiency dots and favoured marks rather than relying on flattened text.
+
+Confirmed source limitations remain explicit. Moria's unresolved `page XX` references are attached to the affected source pages as upstream limitations, not labelled as import errors. Rendered Lone-lands pages confirm that the Wood-wight's attack rank is actually omitted and the Worm-wight's Injury actually prints as `204`; the curated rank `3` and Injury `20` are not certified by silently treating those defects as extraction failures. Hobbit Tales' Tangling Roots notation and Hands' conflicting Isengard dates are also recorded upstream. Source-location checks alone do not certify map accuracy or cross-edition reprint equivalence.
+
+Verification is reproducible with `npm run test:provenance`. The ordinary suite validates registry integrity, every citation's document/page/offset, complete ledger coverage and fingerprints, and rejects approval based only on location checks. With local purchased files present, it also verifies file hashes and PDF page counts. The separate extracted-text audit was run against all 26 existing PDF drafts (1,412 pages). Local-source tests skip explicitly when the purchased files are absent; a CI pass without them is not fresh source verification.
+
+Final validation: **516 tests passed across 43 files**; TypeScript, ESLint, the production build and patch whitespace checks passed. The public-bundle check found **0 leaks** across 1,586 sampled prose fields. Rendering from the shared manifest was exercised for a PNG map and a two-page PDF spread, preserving their existing dimensions. No database changes, source-PDF publication or deployment were performed.
 
 ## Overall Verdict
 

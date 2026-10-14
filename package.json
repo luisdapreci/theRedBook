@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:provenance": "vitest run scripts/provenance.test.ts",
     "test:watch": "vitest",
     "leak-check": "node scripts/leak-check.mts"
   },

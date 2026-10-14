@@ -38,6 +38,13 @@ describe("guide search", () => {
 });
 
 describe("compendium search", () => {
+  it("retains distinct sample document identities even when book and page match", () => {
+    const erebor = entries.find((entry) => entry.key === "item:famous-orcrist")!;
+    const loneLands = entries.find((entry) => entry.key === "item:famous-sword-of-tempests")!;
+    expect(erebor.source).toMatchObject({ book: "treasure-index", page: 2, documentId: "sample-magical-treasue-index-erebor", document: "The Quest for Erebor sample index", pageKind: "pdf", pdfPage: 2 });
+    expect(loneLands.source).toMatchObject({ book: "treasure-index", page: 2, documentId: "sample-magical-treasue-index-lone-lands", document: "Tales from the Lone-lands sample index", pageKind: "pdf", pdfPage: 2 });
+  });
+
   it("retains support status beside each adversary's ability descriptions", () => {
     expect(entries.find((entry) => entry.key === "adversary:burzgul")?.mechanics).toContainEqual({ name: "Orc-poison", support: "reference" });
     expect(entries.find((entry) => entry.key === "adversary:elwen")?.mechanics).toContainEqual({ name: "Strike Fear", support: "assisted" });

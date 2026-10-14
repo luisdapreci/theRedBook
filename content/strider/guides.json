@@ -7,10 +7,10 @@
 		"audience": ["player", "loremaster"], "mode": "strider", "topic": "solo",
 		"keywords": ["Strider", "solo", "setup", "creation", "Patron", "Fellowship Focus", "Inspired", "Hope", "TN", "Modo Montaraz", "solitario", "creación", "Patrón", "Foco de Comunidad", "inspirado", "Esperanza", "NO"],
 		"citations": [
-			{ "id": "creation", "book": "strider", "page": 4, "pageKind": "printed", "pdfPage": 4 },
-			{ "id": "feature-and-patron", "book": "strider", "page": 5, "pageKind": "printed", "pdfPage": 5 },
-			{ "id": "solo-tn", "book": "strider", "page": 8, "pageKind": "printed", "pdfPage": 8 },
-			{ "id": "hope-cost", "book": "core", "page": 20, "pageKind": "printed", "pdfPage": 24 }
+			{ "id": "creation", "book": "strider", "page": 4, "pageKind": "printed", "pdfPage": 4, "documentId": "strider-mode" },
+			{ "id": "feature-and-patron", "book": "strider", "page": 5, "pageKind": "printed", "pdfPage": 5, "documentId": "strider-mode" },
+			{ "id": "solo-tn", "book": "strider", "page": 8, "pageKind": "printed", "pdfPage": 8, "documentId": "strider-mode" },
+			{ "id": "hope-cost", "book": "core", "page": 20, "pageKind": "printed", "pdfPage": 24, "documentId": "core-rulebook" }
 		],
 		"quickReference": [
 			{ "id": "starting-resources", "name": "Creation adjustments", "text": "Spend 15 previous-experience points instead of 10. Your Fellowship score is 3 plus applicable Virtue, Cultural Blessing and Patron bonuses. You have no Fellowship Focus.", "es": { "name": "Ajustes de creación", "text": "Gasta 15 puntos de experiencia previa en vez de 10. Tu puntuación de Comunidad es 3 más las bonificaciones aplicables de Virtudes, Bendición cultural y Patrón. No tienes Foco de Comunidad." }, "citations": ["creation", "feature-and-patron"] },
@@ -42,11 +42,11 @@
 		"audience": ["player", "loremaster"], "mode": "strider", "topic": "solo",
 		"keywords": ["oracle", "Telling Table", "Lore Table", "Fortune", "Ill-Fortune", "risk", "special success", "oráculo", "tabla de respuestas", "tabla de saber", "fortuna", "infortunio", "riesgo", "éxito especial"],
 		"citations": [
-			{ "id": "action-and-fortune", "book": "strider", "page": 8, "pageKind": "printed", "pdfPage": 8 },
-			{ "id": "risk-and-success", "book": "strider", "page": 9, "pageKind": "printed", "pdfPage": 9 },
-			{ "id": "telling", "book": "strider", "page": 10, "pageKind": "printed", "pdfPage": 10 },
-			{ "id": "lore", "book": "strider", "page": 11, "endPage": 12, "pageKind": "printed", "pdfPage": 11, "pdfEndPage": 12 },
-			{ "id": "eye-changes", "book": "strider", "page": 13, "pageKind": "printed", "pdfPage": 13 }
+			{ "id": "action-and-fortune", "book": "strider", "page": 8, "pageKind": "printed", "pdfPage": 8, "documentId": "strider-mode" },
+			{ "id": "risk-and-success", "book": "strider", "page": 9, "pageKind": "printed", "pdfPage": 9, "documentId": "strider-mode" },
+			{ "id": "telling", "book": "strider", "page": 10, "pageKind": "printed", "pdfPage": 10, "documentId": "strider-mode" },
+			{ "id": "lore", "book": "strider", "page": 11, "endPage": 12, "pageKind": "printed", "pdfPage": 11, "pdfEndPage": 12, "documentId": "strider-mode" },
+			{ "id": "eye-changes", "book": "strider", "page": 13, "pageKind": "printed", "pdfPage": 13, "documentId": "strider-mode" }
 		],
 		"quickReference": [
 			{ "id": "telling-thresholds", "name": "Telling: yes or no", "text": "Ask so that yes is favourable when the alternatives help or hinder the hero. Roll one Feat die: Certain 1+, Likely 4+, Middling 6+, Doubtful 8+, Unthinkable 10. Default to Middling. Gandalf always means yes with an extreme result or twist; the Eye always means no with an extreme result or twist.", "es": { "name": "Respuestas: sí o no", "text": "Si las alternativas ayudan o perjudican al héroe, formula la pregunta para que sí sea favorable. Tira un dado de Proeza: seguro 1+, probable 4+, incierto 6+, dudoso 8+, impensable 10. Usa incierto si no sabes qué elegir. Gandalf siempre indica sí con un resultado extremo o giro; el Ojo siempre indica no con un resultado extremo o giro." }, "citations": ["telling"] },
@@ -79,10 +79,10 @@
 		"audience": ["player", "loremaster"], "mode": "strider", "topic": "shadow",
 		"keywords": ["Eye of Mordor", "Eye Awareness", "Hunt threshold", "Revelation Episode", "optional", "Shadow", "Ojo de Mordor", "atención del Ojo", "umbral de caza", "episodio de revelación", "opcional", "Sombra"],
 		"citations": [
-			{ "id": "solo-eye", "book": "strider", "page": 13, "pageKind": "printed", "pdfPage": 13 },
-			{ "id": "revelation", "book": "strider", "page": 14, "pageKind": "printed", "pdfPage": 14 },
-			{ "id": "fortune-eye", "book": "strider", "page": 8, "pageKind": "printed", "pdfPage": 8 },
-			{ "id": "magic", "book": "core", "page": 170, "endPage": 171, "pageKind": "printed", "pdfPage": 174, "pdfEndPage": 175 }
+			{ "id": "solo-eye", "book": "strider", "page": 13, "pageKind": "printed", "pdfPage": 13, "documentId": "strider-mode" },
+			{ "id": "revelation", "book": "strider", "page": 14, "pageKind": "printed", "pdfPage": 14, "documentId": "strider-mode" },
+			{ "id": "fortune-eye", "book": "strider", "page": 8, "pageKind": "printed", "pdfPage": 8, "documentId": "strider-mode" },
+			{ "id": "magic", "book": "core", "page": 170, "endPage": 171, "pageKind": "printed", "pdfPage": 174, "pdfEndPage": 175, "documentId": "core-rulebook" }
 		],
 		"quickReference": [
 			{ "id": "opt-in-and-baseline", "name": "Optional, with a solo baseline", "text": "Use Eye Awareness only if you choose this optional system. Start at 0; add 1 for Valour 4+, your culture's adjustment (Dwarf +1, Elf or Dúnadan +2, High Elf +3), and +1 for each famous weapon or armour carried. Use one applicable culture adjustment, not cumulative Elf entries.", "es": { "name": "Opcional, con un valor inicial propio", "text": "Usa la atención del Ojo solo si eliges este sistema opcional. Parte de 0; suma 1 por Valor 4+, el ajuste cultural correspondiente (enano +1, elfo o dúnadan +2, alto elfo +3) y 1 por cada arma o armadura famosa que lleves. Aplica un solo ajuste cultural, sin acumular las entradas de elfos." }, "citations": ["solo-eye"] },
@@ -116,17 +116,17 @@
 		"audience": ["player", "loremaster"], "mode": "strider", "topic": "journeys",
 		"keywords": ["solo journey", "journey roles", "Skirmish", "Gain Ground", "escape", "council", "Noteworthy Encounter", "Fatigue", "viaje solitario", "funciones de viaje", "escaramuza", "ganar terreno", "huir", "consejo", "encuentro destacado", "Fatiga"],
 		"citations": [
-			{ "id": "solo-combat", "book": "strider", "page": 15, "pageKind": "printed", "pdfPage": 15 },
-			{ "id": "solo-travel-and-councils", "book": "strider", "page": 16, "pageKind": "printed", "pdfPage": 16 },
-			{ "id": "solo-events", "book": "strider", "page": 17, "pageKind": "printed", "pdfPage": 17 },
-			{ "id": "event-details", "book": "strider", "page": 18, "pageKind": "printed", "pdfPage": 18 },
-			{ "id": "noteworthy", "book": "strider", "page": 19, "pageKind": "printed", "pdfPage": 19 },
-			{ "id": "marching", "book": "core", "page": 110, "pageKind": "printed", "pdfPage": 114 },
-			{ "id": "arrival", "book": "core", "page": 111, "pageKind": "printed", "pdfPage": 115 },
-			{ "id": "core-events", "book": "core", "page": 112, "pageKind": "printed", "pdfPage": 116 },
-			{ "id": "shadow-tests", "book": "core", "page": 137, "pageKind": "printed", "pdfPage": 141 },
-			{ "id": "strider-feature", "book": "strider", "page": 5, "pageKind": "printed", "pdfPage": 5 },
-			{ "id": "hope", "book": "core", "page": 20, "pageKind": "printed", "pdfPage": 24 }
+			{ "id": "solo-combat", "book": "strider", "page": 15, "pageKind": "printed", "pdfPage": 15, "documentId": "strider-mode" },
+			{ "id": "solo-travel-and-councils", "book": "strider", "page": 16, "pageKind": "printed", "pdfPage": 16, "documentId": "strider-mode" },
+			{ "id": "solo-events", "book": "strider", "page": 17, "pageKind": "printed", "pdfPage": 17, "documentId": "strider-mode" },
+			{ "id": "event-details", "book": "strider", "page": 18, "pageKind": "printed", "pdfPage": 18, "documentId": "strider-mode" },
+			{ "id": "noteworthy", "book": "strider", "page": 19, "pageKind": "printed", "pdfPage": 19, "documentId": "strider-mode" },
+			{ "id": "marching", "book": "core", "page": 110, "pageKind": "printed", "pdfPage": 114, "documentId": "core-rulebook" },
+			{ "id": "arrival", "book": "core", "page": 111, "pageKind": "printed", "pdfPage": 115, "documentId": "core-rulebook" },
+			{ "id": "core-events", "book": "core", "page": 112, "pageKind": "printed", "pdfPage": 116, "documentId": "core-rulebook" },
+			{ "id": "shadow-tests", "book": "core", "page": 137, "pageKind": "printed", "pdfPage": 141, "documentId": "core-rulebook" },
+			{ "id": "strider-feature", "book": "strider", "page": 5, "pageKind": "printed", "pdfPage": 5, "documentId": "strider-mode" },
+			{ "id": "hope", "book": "core", "page": 20, "pageKind": "printed", "pdfPage": 24, "documentId": "core-rulebook" }
 		],
 		"quickReference": [
 			{ "id": "solo-target", "name": "No roles or target roll", "text": "A solo hero handles every journey duty. Do not assign company roles or roll for an event's target: it is always you. Events test EXPLORE, AWARENESS or HUNTING as the fiction or Event Detail result indicates. Strider inspiration still requires spending Hope to add dice.", "es": { "name": "Sin funciones ni tirada de objetivo", "text": "El héroe solitario atiende todas las tareas del viaje. No asignes funciones de compañía ni tires para elegir el objetivo del suceso: siempre eres tú. Los sucesos prueban EXPLORAR, ATENCIÓN o CAZA según la ficción o su detalle. La inspiración de Montaraz sigue requiriendo gastar Esperanza para añadir dados." }, "citations": ["solo-travel-and-councils", "solo-events", "strider-feature", "hope"] },
@@ -167,13 +167,13 @@
 		"audience": ["player", "loremaster"], "mode": "strider", "topic": "fellowship",
 		"keywords": ["milestones", "experience", "Adventure points", "Skill points", "Fellowship Phase", "Yule", "Undertakings", "spiritual recovery", "hitos", "experiencia", "puntos de Aventura", "puntos de Habilidad", "fase de comunidad", "Yule", "empresas", "recuperación espiritual"],
 		"citations": [
-			{ "id": "milestones", "book": "strider", "page": 7, "pageKind": "printed", "pdfPage": 7 },
-			{ "id": "solo-fellowship", "book": "strider", "page": 20, "pageKind": "printed", "pdfPage": 20 },
-			{ "id": "phase-structure", "book": "core", "page": 118, "endPage": 119, "pageKind": "printed", "pdfPage": 122, "pdfEndPage": 123 },
-			{ "id": "updates", "book": "core", "page": 119, "pageKind": "printed", "pdfPage": 123 },
-			{ "id": "yule", "book": "core", "page": 120, "pageKind": "printed", "pdfPage": 124 },
-			{ "id": "undertakings", "book": "core", "page": 121, "pageKind": "printed", "pdfPage": 125 },
-			{ "id": "eye-reset", "book": "strider", "page": 13, "pageKind": "printed", "pdfPage": 13 }
+			{ "id": "milestones", "book": "strider", "page": 7, "pageKind": "printed", "pdfPage": 7, "documentId": "strider-mode" },
+			{ "id": "solo-fellowship", "book": "strider", "page": 20, "pageKind": "printed", "pdfPage": 20, "documentId": "strider-mode" },
+			{ "id": "phase-structure", "book": "core", "page": 118, "endPage": 119, "pageKind": "printed", "pdfPage": 122, "pdfEndPage": 123, "documentId": "core-rulebook" },
+			{ "id": "updates", "book": "core", "page": 119, "pageKind": "printed", "pdfPage": 123, "documentId": "core-rulebook" },
+			{ "id": "yule", "book": "core", "page": 120, "pageKind": "printed", "pdfPage": 124, "documentId": "core-rulebook" },
+			{ "id": "undertakings", "book": "core", "page": 121, "pageKind": "printed", "pdfPage": 125, "documentId": "core-rulebook" },
+			{ "id": "eye-reset", "book": "strider", "page": 13, "pageKind": "printed", "pdfPage": 13, "documentId": "strider-mode" }
 		],
 		"quickReference": [
 			{ "id": "award-method", "name": "Choose sessions or milestones", "text": "Keep the default 3 Skill points and 3 Adventure points per session if that suits your play, or replace session awards with milestones. When several milestones fit the same scene or challenge, choose just one. Points are earned when the milestone happens and spent during Fellowship.", "es": { "name": "Elige sesiones o hitos", "text": "Conserva los 3 puntos de Habilidad y 3 de Aventura por sesión si encajan con tu juego, o sustituye esas recompensas por hitos. Cuando varios hitos correspondan a una misma escena o desafío, elige solo uno. Ganas los puntos cuando ocurre el hito y los gastas durante la fase de comunidad." }, "citations": ["milestones"] },

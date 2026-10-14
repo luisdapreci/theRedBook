@@ -1,6 +1,7 @@
 {
+  "source": { "book": "strider", "page": 5, "endPage": 19, "documentId": "strider-mode", "pageKind": "printed", "pdfPage": 5, "pdfEndPage": 19 },
   "patronQuests": [
-    { "patronId": "balin", "source": { "book": "strider", "page": 5 }, "rows": [
+    { "patronId": "balin", "source": { "book": "strider", "page": 5, "documentId": "strider-mode", "pageKind": "printed", "pdfPage": 5 }, "rows": [
       "Investigate a nameless threat haunting Dwarven lands.",
       "Find someone able to restore a broken relic for the struggle against the Enemy.",
       "Explore Dwarven ruins for knowledge or weapons that could aid the Free Peoples.",
@@ -8,7 +9,7 @@
       "Discover who commands an occupied Dwarven stronghold and what has happened there.",
       "Learn how an enemy lieutenant is gathering strength and followers."
     ] },
-    { "patronId": "bilbo", "source": { "book": "strider", "page": 6 }, "rows": [
+    { "patronId": "bilbo", "source": { "book": "strider", "page": 6, "documentId": "strider-mode", "pageKind": "printed", "pdfPage": 6 }, "rows": [
       "Seek a rare delicacy and discover where it can be obtained.",
       "Survey landmarks and changes in the countryside for a map.",
       "Deliver an important letter despite dangers on the road.",
@@ -16,7 +17,7 @@
       "Recover an important map held by the Enemy and uncover its secrets.",
       "Locate a rediscovered relic before hostile forces claim it."
     ] },
-    { "patronId": "cirdan", "source": { "book": "strider", "page": 6 }, "rows": [
+    { "patronId": "cirdan", "source": { "book": "strider", "page": 6, "documentId": "strider-mode", "pageKind": "printed", "pdfPage": 6 }, "rows": [
       "Bring scarce shipbuilding supplies through lands threatened by the Enemy.",
       "Investigate the return of an ancient foe of the Elves and their grievance.",
       "Relight a distant beacon despite the presence working against it.",
@@ -24,7 +25,7 @@
       "Retrieve an Elven relic carried by a servant of the Enemy.",
       "Find the cause of a sickness affecting the sacred trees used for ships."
     ] },
-    { "patronId": "gandalf", "source": { "book": "strider", "page": 6 }, "rows": [
+    { "patronId": "gandalf", "source": { "book": "strider", "page": 6, "documentId": "strider-mode", "pageKind": "printed", "pdfPage": 6 }, "rows": [
       "Bring hopeful news to an isolated community.",
       "Warn an ally about enemy movements and learn what aid they can offer.",
       "Win the confidence of a potential ally.",
@@ -32,7 +33,7 @@
       "Investigate a terrible enemy weapon and its wielder.",
       "Find and rescue an imprisoned ally."
     ] },
-    { "patronId": "gilraen", "source": { "book": "strider", "page": 7 }, "rows": [
+    { "patronId": "gilraen", "source": { "book": "strider", "page": 7, "documentId": "strider-mode", "pageKind": "printed", "pdfPage": 7 }, "rows": [
       "Trace the disappearance of a Ranger.",
       "Identify a dangerous enemy servant hunting the Rangers.",
       "Find the leader of patrols attacking merchants and supply wagons.",
@@ -40,7 +41,7 @@
       "Investigate approaching monsters and the weapon they bear.",
       "Reach a silent Ranger refuge and discover what happened to its inhabitants."
     ] },
-    { "patronId": "tom-and-goldberry", "source": { "book": "strider", "page": 7 }, "rows": [
+    { "patronId": "tom-and-goldberry", "source": { "book": "strider", "page": 7, "documentId": "strider-mode", "pageKind": "printed", "pdfPage": 7 }, "rows": [
       "Find a rare ingredient to cure an affliction of wild creatures.",
       "Cleanse a corrupted spring and confront its guardian.",
       "Escort travellers carrying out an important mission through the wilderness.",
@@ -64,7 +65,7 @@
       "You encounter an opportunity suited to your nature or abilities"
     ],
     "gandalf": "An unexpected ally appears or sends aid",
-    "source": { "book": "strider", "page": 8 }
+    "source": { "book": "strider", "page": 8, "documentId": "strider-mode", "pageKind": "printed", "pdfPage": 8 }
   },
   "illFortune": {
     "eye": "Your actions catch the Eye of the Enemy. Increase Eye Awareness by 2.",
@@ -81,11 +82,11 @@
       "You face a test which is contrary to your nature or abilities"
     ],
     "gandalf": "An ally becomes a hindrance or liability",
-    "source": { "book": "strider", "page": 8 }
+    "source": { "book": "strider", "page": 8, "documentId": "strider-mode", "pageKind": "printed", "pdfPage": 8 }
   },
   "telling": {
     "thresholds": { "certain": 1, "likely": 4, "middling": 6, "doubtful": 8, "unthinkable": 10 },
-    "source": { "book": "strider", "page": 10 }
+    "source": { "book": "strider", "page": 10, "documentId": "strider-mode", "pageKind": "printed", "pdfPage": 10 }
   },
   "lore": {
     "eye": [
@@ -108,7 +109,7 @@
       [["Slay", "Stony", "Story"], ["Steal", "Stout", "Strength"], ["Summon", "Stricken", "Time"], ["Surrender", "Stubborn", "Tool"], ["Surround", "Twisted", "Treasure"], ["Threaten", "Unnatural", "Trust"]],
       [["Transform", "Veiled", "Truth"], ["Trap", "Vigorous", "Vengeance"], ["Trick", "Weary", "Wealth"], ["Uncover", "Wild", "Weapon"], ["Uphold", "Wretched", "Wilds"], ["Withstand", "Young", "Wish"]]
     ],
-    "source": { "book": "strider", "page": 11 }
+    "source": { "book": "strider", "page": 11, "endPage": 12, "documentId": "strider-mode", "pageKind": "printed", "pdfPage": 11, "pdfEndPage": 12 }
   },
   "revelation": {
     "eye": "Internal strife or an external threat puts your Safe Haven in peril",
@@ -125,7 +126,7 @@
       "Conflict brews between allies"
     ],
     "gandalf": "An important ally is put in danger",
-    "source": { "book": "strider", "page": 14 }
+    "source": { "book": "strider", "page": 14, "documentId": "strider-mode", "pageKind": "printed", "pdfPage": 14 }
   },
   "milestones": [
     { "id": "accept-mission", "name": "Accept a mission from a patron", "adventure": 1, "skill": 0 },
@@ -141,7 +142,7 @@
   ],
   "huntThresholds": { "border": 18, "wild": 16, "dark": 14 },
   "journeyEvents": [
-    { "event": "terribleMisfortune", "source": { "book": "strider", "page": 17 }, "rows": [
+    { "event": "terribleMisfortune", "source": { "book": "strider", "page": 17, "documentId": "strider-mode", "pageKind": "printed", "pdfPage": 17 }, "rows": [
       { "name": "Dire confrontation", "skill": null },
       { "name": "Rival predator", "skill": "hunting" },
       { "name": "Violent weather", "skill": "explore" },
@@ -149,7 +150,7 @@
       { "name": "Dangerous terrain", "skill": "explore" },
       { "name": "Stalking enemy", "skill": "awareness" }
     ] },
-    { "event": "despair", "source": { "book": "strider", "page": 18 }, "rows": [
+    { "event": "despair", "source": { "book": "strider", "page": 18, "documentId": "strider-mode", "pageKind": "printed", "pdfPage": 18 }, "rows": [
       { "name": "Servants of the Enemy", "skill": null },
       { "name": "Torrential weather", "skill": "explore" },
       { "name": "Nightmarish presence", "skill": "awareness" },
@@ -157,7 +158,7 @@
       { "name": "Corrupted site", "skill": "explore" },
       { "name": "Grisly scene or foreboding portent", "skill": "awareness" }
     ] },
-    { "event": "illChoices", "source": { "book": "strider", "page": 18 }, "rows": [
+    { "event": "illChoices", "source": { "book": "strider", "page": 18, "documentId": "strider-mode", "pageKind": "printed", "pdfPage": 18 }, "rows": [
       { "name": "Mismanaged provisions", "skill": "hunting" },
       { "name": "Wayward path", "skill": "explore" },
       { "name": "Overlooked hazard", "skill": "awareness" },
@@ -165,7 +166,7 @@
       { "name": "Disorienting environs", "skill": "explore" },
       { "name": "Haunting visions", "skill": "awareness" }
     ] },
-    { "event": "mishap", "source": { "book": "strider", "page": 18 }, "rows": [
+    { "event": "mishap", "source": { "book": "strider", "page": 18, "documentId": "strider-mode", "pageKind": "printed", "pdfPage": 18 }, "rows": [
       { "name": "Sparse wildlife", "skill": "hunting" },
       { "name": "Lost direction", "skill": "explore" },
       { "name": "Obstructed path", "skill": "awareness" },
@@ -173,7 +174,7 @@
       { "name": "Rough terrain", "skill": "explore" },
       { "name": "Wandering enemies", "skill": "awareness" }
     ] },
-    { "event": "shortCut", "source": { "book": "strider", "page": 18 }, "rows": [
+    { "event": "shortCut", "source": { "book": "strider", "page": 18, "documentId": "strider-mode", "pageKind": "printed", "pdfPage": 18 }, "rows": [
       { "name": "Game trail", "skill": "hunting" },
       { "name": "Secluded path", "skill": "explore" },
       { "name": "Helpful tracks", "skill": "awareness" },
@@ -181,7 +182,7 @@
       { "name": "Favourable weather", "skill": "explore" },
       { "name": "Familiar waypoint", "skill": "awareness" }
     ] },
-    { "event": "chanceMeeting", "source": { "book": "strider", "page": 19 }, "rows": [
+    { "event": "chanceMeeting", "source": { "book": "strider", "page": 19, "documentId": "strider-mode", "pageKind": "printed", "pdfPage": 19 }, "rows": [
       { "name": "Lone hunter", "skill": "hunting" },
       { "name": "Fellow traveller", "skill": "explore" },
       { "name": "Discreet watcher", "skill": "awareness" },
@@ -189,7 +190,7 @@
       { "name": "Secluded encampment", "skill": "explore" },
       { "name": "Auspicious gathering", "skill": null }
     ] },
-    { "event": "joyfulSight", "source": { "book": "strider", "page": 19 }, "rows": [
+    { "event": "joyfulSight", "source": { "book": "strider", "page": 19, "documentId": "strider-mode", "pageKind": "printed", "pdfPage": 19 }, "rows": [
       { "name": "Majestic creatures", "skill": "hunting" },
       { "name": "Inspiring vista", "skill": "explore" },
       { "name": "Benevolent being", "skill": "awareness" },

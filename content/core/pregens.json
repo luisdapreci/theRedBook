@@ -1,6 +1,6 @@
 [
   {
-    "id": "geira", "name": "Geira, daughter of Gautarr", "source": { "book": "core", "page": 1 }, "document": "The One Ring - Pregens", "age": 25,
+    "id": "geira", "name": "Geira, daughter of Gautarr", "source": { "book": "core", "page": 1, "documentId": "pregens", "pageKind": "pdf", "pdfPage": 1 }, "document": "The One Ring - Pregens", "age": 25,
     "cultureId": "bardings", "callingId": "captain", "tnBase": 20, "baseStandard": "prosperous",
     "attributes": { "strength": 5, "heart": 5, "wits": 4 },
     "skills": { "awe": 2, "athletics": 2, "awareness": 0, "hunting": 2, "song": 1, "craft": 1, "enhearten": 2, "travel": 1, "insight": 2, "healing": 0, "courtesy": 2, "battle": 2, "persuade": 3, "stealth": 0, "scan": 1, "explore": 1, "riddle": 0, "lore": 1 },
@@ -12,7 +12,7 @@
     "printed": { "tn": [15, 15, 16], "endurance": 27, "hope": 13, "parry": 16, "load": 16 }
   },
   {
-    "id": "regin", "name": "Regin Stonefist", "source": { "book": "core", "page": 3 }, "document": "The One Ring - Pregens", "age": 76,
+    "id": "regin", "name": "Regin Stonefist", "source": { "book": "core", "page": 3, "documentId": "pregens", "pageKind": "pdf", "pdfPage": 3 }, "document": "The One Ring - Pregens", "age": 76,
     "cultureId": "dwarves", "callingId": "champion", "tnBase": 20, "baseStandard": "prosperous", "attributes": { "strength": 7, "heart": 2, "wits": 5 },
     "skills": { "awe": 2, "athletics": 2, "awareness": 0, "hunting": 0, "song": 1, "craft": 2, "enhearten": 0, "travel": 3, "insight": 0, "healing": 0, "courtesy": 1, "battle": 2, "persuade": 0, "stealth": 0, "scan": 3, "explore": 2, "riddle": 2, "lore": 1 },
     "favouredSkills": ["awe", "athletics", "craft"], "proficiencies": { "axes": 3, "bows": 0, "spears": 1, "swords": 0 },
@@ -22,7 +22,7 @@
     "printed": { "tn": [13, 17, 15], "endurance": 29, "hope": 10, "parry": 15, "load": 15 }
   },
   {
-    "id": "fimbrethil", "name": "Fimbrethil of the Havens", "source": { "book": "core", "page": 5 }, "document": "The One Ring - Pregens", "age": 135,
+    "id": "fimbrethil", "name": "Fimbrethil of the Havens", "source": { "book": "core", "page": 5, "documentId": "pregens", "pageKind": "pdf", "pdfPage": 5 }, "document": "The One Ring - Pregens", "age": 135,
     "cultureId": "elves", "callingId": "scholar", "tnBase": 20, "baseStandard": "frugal", "attributes": { "strength": 4, "heart": 3, "wits": 7 },
     "skills": { "awe": 2, "athletics": 2, "awareness": 2, "hunting": 0, "song": 2, "craft": 2, "enhearten": 1, "travel": 2, "insight": 0, "healing": 3, "courtesy": 1, "battle": 0, "persuade": 0, "stealth": 3, "scan": 1, "explore": 0, "riddle": 1, "lore": 3 },
     "favouredSkills": ["song", "riddle", "lore"], "proficiencies": { "axes": 0, "bows": 2, "spears": 1, "swords": 0 },
@@ -32,7 +32,7 @@
     "printed": { "tn": [16, 17, 13], "endurance": 24, "hope": 13, "parry": 19, "load": 10 }
   },
   {
-    "id": "artie", "name": "Artie Wayward", "source": { "book": "core", "page": 7 }, "document": "The One Ring - Pregens", "age": 34,
+    "id": "artie", "name": "Artie Wayward", "source": { "book": "core", "page": 7, "documentId": "pregens", "pageKind": "pdf", "pdfPage": 7 }, "document": "The One Ring - Pregens", "age": 34,
     "cultureId": "men-of-bree", "callingId": "messenger", "tnBase": 20, "baseStandard": "common", "attributes": { "strength": 3, "heart": 5, "wits": 6 },
     "skills": { "awe": 0, "athletics": 1, "awareness": 2, "hunting": 2, "song": 1, "craft": 2, "enhearten": 2, "travel": 2, "insight": 2, "healing": 0, "courtesy": 3, "battle": 0, "persuade": 2, "stealth": 1, "scan": 1, "explore": 1, "riddle": 2, "lore": 1 },
     "favouredSkills": ["travel", "insight", "courtesy"], "proficiencies": { "axes": 2, "bows": 2, "spears": 0, "swords": 0 },
@@ -42,7 +42,7 @@
     "printed": { "tn": [17, 15, 14], "endurance": 23, "hope": 15, "parry": 17, "load": 10 }
   },
   {
-    "id": "mentha", "name": "Mentha North-tooks", "source": { "book": "core", "page": 9 }, "document": "The One Ring - Pregens", "age": 29,
+    "id": "mentha", "name": "Mentha North-tooks", "source": { "book": "core", "page": 9, "documentId": "pregens", "pageKind": "pdf", "pdfPage": 9 }, "document": "The One Ring - Pregens", "age": 29,
     "cultureId": "hobbits", "callingId": "treasure-hunter", "tnBase": 20, "baseStandard": "common", "attributes": { "strength": 2, "heart": 6, "wits": 6 },
     "skills": { "awe": 0, "athletics": 1, "awareness": 3, "hunting": 0, "song": 2, "craft": 1, "enhearten": 0, "travel": 1, "insight": 2, "healing": 1, "courtesy": 2, "battle": 0, "persuade": 2, "stealth": 3, "scan": 1, "explore": 2, "riddle": 3, "lore": 1 },
     "favouredSkills": ["athletics", "awareness", "stealth", "scan", "explore"], "proficiencies": { "axes": 0, "bows": 1, "spears": 0, "swords": 2 },
@@ -52,7 +52,7 @@
     "printed": { "tn": [18, 14, 14], "endurance": 20, "hope": 16, "parry": 18, "load": 6 }
   },
   {
-    "id": "duinhir", "name": "Duinhir Eaglenose", "source": { "book": "core", "page": 11 }, "document": "The One Ring - Pregens", "age": 30,
+    "id": "duinhir", "name": "Duinhir Eaglenose", "source": { "book": "core", "page": 11, "documentId": "pregens", "pageKind": "pdf", "pdfPage": 11 }, "document": "The One Ring - Pregens", "age": 30,
     "cultureId": "rangers", "callingId": "warden", "tnBase": 20, "baseStandard": "frugal", "attributes": { "strength": 6, "heart": 5, "wits": 4 },
     "skills": { "awe": 1, "athletics": 2, "awareness": 2, "hunting": 2, "song": 0, "craft": 1, "enhearten": 0, "travel": 2, "insight": 0, "healing": 2, "courtesy": 0, "battle": 2, "persuade": 0, "stealth": 2, "scan": 1, "explore": 3, "riddle": 0, "lore": 2 },
     "favouredSkills": ["awareness", "hunting", "healing"], "proficiencies": { "axes": 0, "bows": 0, "spears": 1, "swords": 3 },

@@ -7,7 +7,7 @@
       { "name": "Bow", "rating": 2, "damage": 3, "injury": 14, "special": ["pierce"], "ranged": true }
     ],
     "abilities": [{ "id": "fierce-folk", "name": "Fierce Folk", "value": "favoured", "text": "Spend 1 Resolve to make an attack roll Favoured." }],
-    "source": { "book": "hobbit-tales", "page": 21 }
+    "source": { "book": "hobbit-tales", "page": 21, "documentId": "hobbit-tales", "pageKind": "printed", "pdfPage": 25 }
   },
   {
     "id": "jack-the-stone-troll", "name": "Jack, the Stone-troll", "family": "trolls", "features": ["Angry", "Dim-witted"], "size": "large",
@@ -17,14 +17,14 @@
       { "id": "horrible-strength", "name": "Horrible Strength", "text": "If he scores a Piercing Blow, spend 1 Hate to make the target's Protection roll Ill-favoured." },
       { "id": "thick-hide", "name": "Thick Hide", "text": "Spend 1 Hate to gain (2d) on a Protection roll." }
     ],
-    "source": { "book": "hobbit-tales", "page": 68 }
+    "source": { "book": "hobbit-tales", "page": 68, "documentId": "hobbit-tales", "pageKind": "printed", "pdfPage": 72 }
   },
   {
     "id": "orc-veteran", "name": "Orc Veteran", "family": "orcs", "features": ["Cunning", "Mad"],
     "attributeLevel": 4, "endurance": 16, "might": 1, "hate": 4, "hateType": "hate", "parry": 2, "armour": 3,
     "attacks": [{ "name": "Jagged Spear", "rating": 3, "damage": 3, "injury": 14, "special": ["pierce"] }],
     "abilities": [{ "id": "denizen-of-the-dark", "name": "Denizen of the Dark", "text": "All its attack rolls are Favoured while in darkness." }],
-    "source": { "book": "hobbit-tales", "page": 73 }
+    "source": { "book": "hobbit-tales", "page": 73, "documentId": "hobbit-tales", "pageKind": "printed", "pdfPage": 77 }
   },
   {
     "id": "burnt-beast", "name": "Burnt Beast", "family": "beasts", "features": ["Savage", "Stealthy"],
@@ -34,6 +34,6 @@
       { "id": "snake-like-speed", "name": "Snake-like Speed", "text": "When targeted by an attack, spend 1 Hate to make the attack roll Ill-favoured." },
       { "id": "strike-fear", "name": "Strike Fear", "value": 2, "text": "Spend 1 Hate: every hero in sight gains 2 Shadow points (Dread). Those who fail are daunted and cannot spend Hope for the rest of the fight." }
     ],
-    "source": { "book": "hobbit-tales", "page": 81 }
+    "source": { "book": "hobbit-tales", "page": 81, "documentId": "hobbit-tales", "pageKind": "printed", "pdfPage": 85 }
   }
 ]

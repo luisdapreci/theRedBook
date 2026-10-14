@@ -1,32 +1,32 @@
 {
   "weapons": [
-    { "id": "unarmed", "name": "Unarmed", "damage": 1, "injury": null, "load": 0, "proficiency": "brawling", "grip": "one-handed", "thrown": true, "noPiercingBlow": true, "source": { "book": "core", "page": 100 } },
-    { "id": "dagger", "name": "Dagger", "damage": 2, "injury": 14, "load": 0, "proficiency": "brawling", "grip": "one-handed", "source": { "book": "core", "page": 100 } },
-    { "id": "cudgel", "name": "Cudgel", "damage": 3, "injury": 12, "load": 0, "proficiency": "brawling", "grip": "one-handed", "source": { "book": "core", "page": 100 } },
-    { "id": "club", "name": "Club", "damage": 4, "injury": 14, "load": 1, "proficiency": "brawling", "grip": "one-handed", "source": { "book": "core", "page": 100 } },
-    { "id": "short-sword", "name": "Short Sword", "damage": 3, "injury": 16, "load": 1, "proficiency": "swords", "grip": "one-handed", "source": { "book": "core", "page": 100 } },
-    { "id": "sword", "name": "Sword", "damage": 4, "injury": 16, "load": 2, "proficiency": "swords", "grip": "one-handed", "source": { "book": "core", "page": 100 } },
-    { "id": "long-sword", "name": "Long Sword", "damage": 5, "injury": 16, "injury2h": 18, "load": 3, "proficiency": "swords", "grip": "versatile", "source": { "book": "core", "page": 100 } },
-    { "id": "short-spear", "name": "Short Spear", "damage": 3, "injury": 14, "load": 2, "proficiency": "spears", "grip": "one-handed", "thrown": true, "source": { "book": "core", "page": 100 } },
-    { "id": "spear", "name": "Spear", "damage": 4, "injury": 14, "injury2h": 16, "load": 3, "proficiency": "spears", "grip": "versatile", "thrown": true, "source": { "book": "core", "page": 100 } },
-    { "id": "great-spear", "name": "Great Spear", "damage": 5, "injury": 16, "load": 4, "proficiency": "spears", "grip": "two-handed", "source": { "book": "core", "page": 100 } },
-    { "id": "axe", "name": "Axe", "damage": 5, "injury": 18, "load": 2, "proficiency": "axes", "grip": "one-handed", "source": { "book": "core", "page": 100 } },
-    { "id": "long-hafted-axe", "name": "Long-hafted Axe", "damage": 6, "injury": 18, "injury2h": 20, "load": 3, "proficiency": "axes", "grip": "versatile", "source": { "book": "core", "page": 100 } },
-    { "id": "great-axe", "name": "Great Axe", "damage": 7, "injury": 20, "load": 4, "proficiency": "axes", "grip": "two-handed", "source": { "book": "core", "page": 100 } },
-    { "id": "mattock", "name": "Mattock", "damage": 7, "injury": 18, "load": 3, "proficiency": "axes", "grip": "two-handed", "source": { "book": "core", "page": 100 } },
-    { "id": "bow", "name": "Bow", "damage": 3, "injury": 14, "load": 2, "proficiency": "bows", "grip": "two-handed", "ranged": true, "source": { "book": "core", "page": 100 } },
-    { "id": "great-bow", "name": "Great Bow", "damage": 4, "injury": 16, "load": 4, "proficiency": "bows", "grip": "two-handed", "ranged": true, "source": { "book": "core", "page": 100 } }
+    { "id": "unarmed", "name": "Unarmed", "damage": 1, "injury": null, "load": 0, "proficiency": "brawling", "grip": "one-handed", "thrown": true, "noPiercingBlow": true, "source": { "book": "core", "page": 100, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 104 } },
+    { "id": "dagger", "name": "Dagger", "damage": 2, "injury": 14, "load": 0, "proficiency": "brawling", "grip": "one-handed", "source": { "book": "core", "page": 100, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 104, "errata": [{"book":"errata","documentId":"errata-and-faq","page":1,"pageKind":"pdf","pdfPage":1}] } },
+    { "id": "cudgel", "name": "Cudgel", "damage": 3, "injury": 12, "load": 0, "proficiency": "brawling", "grip": "one-handed", "source": { "book": "core", "page": 100, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 104 } },
+    { "id": "club", "name": "Club", "damage": 4, "injury": 14, "load": 1, "proficiency": "brawling", "grip": "one-handed", "source": { "book": "core", "page": 100, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 104 } },
+    { "id": "short-sword", "name": "Short Sword", "damage": 3, "injury": 16, "load": 1, "proficiency": "swords", "grip": "one-handed", "source": { "book": "core", "page": 100, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 104 } },
+    { "id": "sword", "name": "Sword", "damage": 4, "injury": 16, "load": 2, "proficiency": "swords", "grip": "one-handed", "source": { "book": "core", "page": 100, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 104 } },
+    { "id": "long-sword", "name": "Long Sword", "damage": 5, "injury": 16, "injury2h": 18, "load": 3, "proficiency": "swords", "grip": "versatile", "source": { "book": "core", "page": 100, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 104 } },
+    { "id": "short-spear", "name": "Short Spear", "damage": 3, "injury": 14, "load": 2, "proficiency": "spears", "grip": "one-handed", "thrown": true, "source": { "book": "core", "page": 100, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 104 } },
+    { "id": "spear", "name": "Spear", "damage": 4, "injury": 14, "injury2h": 16, "load": 3, "proficiency": "spears", "grip": "versatile", "thrown": true, "source": { "book": "core", "page": 100, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 104 } },
+    { "id": "great-spear", "name": "Great Spear", "damage": 5, "injury": 16, "load": 4, "proficiency": "spears", "grip": "two-handed", "source": { "book": "core", "page": 100, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 104 } },
+    { "id": "axe", "name": "Axe", "damage": 5, "injury": 18, "load": 2, "proficiency": "axes", "grip": "one-handed", "source": { "book": "core", "page": 100, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 104 } },
+    { "id": "long-hafted-axe", "name": "Long-hafted Axe", "damage": 6, "injury": 18, "injury2h": 20, "load": 3, "proficiency": "axes", "grip": "versatile", "source": { "book": "core", "page": 100, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 104 } },
+    { "id": "great-axe", "name": "Great Axe", "damage": 7, "injury": 20, "load": 4, "proficiency": "axes", "grip": "two-handed", "source": { "book": "core", "page": 100, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 104 } },
+    { "id": "mattock", "name": "Mattock", "damage": 7, "injury": 18, "load": 3, "proficiency": "axes", "grip": "two-handed", "source": { "book": "core", "page": 100, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 104 } },
+    { "id": "bow", "name": "Bow", "damage": 3, "injury": 14, "load": 2, "proficiency": "bows", "grip": "two-handed", "ranged": true, "source": { "book": "core", "page": 100, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 104, "errata": [{"book":"errata","documentId":"errata-and-faq","page":1,"pageKind":"pdf","pdfPage":1}] } },
+    { "id": "great-bow", "name": "Great Bow", "damage": 4, "injury": 16, "load": 4, "proficiency": "bows", "grip": "two-handed", "ranged": true, "source": { "book": "core", "page": 100, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 104, "errata": [{"book":"errata","documentId":"errata-and-faq","page":1,"pageKind":"pdf","pdfPage":1}] } }
   ],
   "armour": [
-    { "id": "leather-shirt", "name": "Leather Shirt", "kind": "armour", "protection": 1, "load": 3, "type": "leather", "minStandard": null, "source": { "book": "core", "page": 100 } },
-    { "id": "leather-corslet", "name": "Leather Corslet", "kind": "armour", "protection": 2, "load": 6, "type": "leather", "minStandard": null, "source": { "book": "core", "page": 100 } },
-    { "id": "mail-shirt", "name": "Mail-shirt", "kind": "armour", "protection": 3, "load": 9, "type": "mail", "minStandard": "common", "source": { "book": "core", "page": 100 } },
-    { "id": "coat-of-mail", "name": "Coat of Mail", "kind": "armour", "protection": 4, "load": 12, "type": "mail", "minStandard": "prosperous", "source": { "book": "core", "page": 100 } },
-    { "id": "helm", "name": "Helm", "kind": "helm", "protection": 1, "load": 4, "type": "headgear", "minStandard": null, "source": { "book": "core", "page": 100 } }
+    { "id": "leather-shirt", "name": "Leather Shirt", "kind": "armour", "protection": 1, "load": 3, "type": "leather", "minStandard": null, "source": { "book": "core", "page": 100, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 104 } },
+    { "id": "leather-corslet", "name": "Leather Corslet", "kind": "armour", "protection": 2, "load": 6, "type": "leather", "minStandard": null, "source": { "book": "core", "page": 100, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 104 } },
+    { "id": "mail-shirt", "name": "Mail-shirt", "kind": "armour", "protection": 3, "load": 9, "type": "mail", "minStandard": "common", "source": { "book": "core", "page": 100, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 104 } },
+    { "id": "coat-of-mail", "name": "Coat of Mail", "kind": "armour", "protection": 4, "load": 12, "type": "mail", "minStandard": "prosperous", "source": { "book": "core", "page": 100, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 104 } },
+    { "id": "helm", "name": "Helm", "kind": "helm", "protection": 1, "load": 4, "type": "headgear", "minStandard": null, "source": { "book": "core", "page": 100, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 104 } }
   ],
   "shields": [
-    { "id": "buckler", "name": "Buckler", "parry": 1, "load": 2, "minStandard": null, "source": { "book": "core", "page": 100 } },
-    { "id": "shield", "name": "Shield", "parry": 2, "load": 4, "minStandard": "common", "source": { "book": "core", "page": 100 } },
-    { "id": "great-shield", "name": "Great Shield", "parry": 3, "load": 6, "minStandard": "prosperous", "source": { "book": "core", "page": 100 } }
+    { "id": "buckler", "name": "Buckler", "parry": 1, "load": 2, "minStandard": null, "source": { "book": "core", "page": 100, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 104 } },
+    { "id": "shield", "name": "Shield", "parry": 2, "load": 4, "minStandard": "common", "source": { "book": "core", "page": 100, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 104 } },
+    { "id": "great-shield", "name": "Great Shield", "parry": 3, "load": 6, "minStandard": "prosperous", "source": { "book": "core", "page": 100, "documentId": "core-rulebook", "pageKind": "printed", "pdfPage": 104 } }
   ]
 }

@@ -3,6 +3,7 @@ import { z } from "zod";
 import maps from "../../content/maps.json";
 import { BOOK_IDS } from "./books";
 import { visibilitySchema } from "./schemas";
+import { mapSourceSchema } from "./provenance";
 
 /** Map images live in the private "maps" bucket as `<id>.webp` and `<id>-preview.webp` (scripts/build-maps.mts). */
 export const mapSchema = z.object({
@@ -14,6 +15,7 @@ export const mapSchema = z.object({
   height: z.number().int().positive(),
   book: z.enum(BOOK_IDS).optional(),
   page: z.number().int().positive().optional(),
+  source: mapSourceSchema,
 });
 export type MapInfo = z.infer<typeof mapSchema>;
 

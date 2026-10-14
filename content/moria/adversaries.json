@@ -12,7 +12,7 @@
       { "id": "craven-flee", "name": "Craven", "text": "At the start of the round, the adversary flees the battlefield if at zero Hate and unengaged." },
       { "id": "hate-sunlight", "name": "Hate Sunlight", "text": "The creature loses 1 Hate for each round it is exposed to the full light of the sun." }
     ],
-    "source": { "book": "moria", "page": 53 }
+    "source": { "book": "moria", "page": 53, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 57 }
   },
   {
     "id": "udun-orc-fanatic", "name": "Udûn-orc Fanatic", "family": "orcs", "features": ["Crazed", "Tough"],
@@ -22,7 +22,7 @@
       { "id": "denizen-of-the-dark", "name": "Denizen of the Dark", "text": "All attack rolls are Favoured while in darkness." },
       { "id": "heartless", "name": "Heartless", "text": "Not affected by the Intimidate Foe combat task, unless a Magical success is obtained." }
     ],
-    "source": { "book": "moria", "page": 55 }
+    "source": { "book": "moria", "page": 55, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 59 }
   },
   {
     "id": "udun-orc-fire-touched", "name": "Udûn-orc Fire-touched", "family": "orcs", "features": ["Frenzied", "Fearsome"],
@@ -33,7 +33,7 @@
       { "id": "heartless", "name": "Heartless", "text": "Not affected by the Intimidate Foe combat task, unless a Magical success is obtained." },
       { "id": "hideous-toughness", "name": "Hideous Toughness", "text": "When an attack would take the creature to zero Endurance, it causes a Piercing Blow instead; if the creature is still alive, its Endurance is set back to half its maximum." }
     ],
-    "source": { "book": "moria", "page": 55 }
+    "source": { "book": "moria", "page": 55, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 59 }
   },
   {
     "id": "black-uruk", "name": "Black Uruk", "family": "orcs", "features": ["Fierce", "Strong"],
@@ -46,7 +46,7 @@
       { "id": "horrible-strength", "name": "Horrible Strength", "text": "If the creature scores a Piercing Blow with a close combat attack, spend 1 Hate to make the target's Protection roll Ill-favoured." },
       { "id": "thick-hide", "name": "Thick Armour", "text": "Spend 1 Hate to gain (2d) on a Protection roll." }
     ],
-    "source": { "book": "moria", "page": 57 }
+    "source": { "book": "moria", "page": 57, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 61 }
   },
   {
     "id": "black-uruk-captain", "name": "Black Uruk Captain", "family": "orcs", "features": ["Cruel", "Hardened"],
@@ -59,7 +59,7 @@
       { "id": "horrible-strength", "name": "Horrible Strength", "text": "If the creature scores a Piercing Blow with a close combat attack, spend 1 Hate to make the target's Protection roll Ill-favoured." },
       { "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Hate to restore 1 Hate to all allies in the fight." }
     ],
-    "source": { "book": "moria", "page": 57 }
+    "source": { "book": "moria", "page": 57, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 61 }
   },
   {
     "id": "messenger-of-lugburz", "name": "Messenger of Lugbúrz", "family": "orcs", "features": ["Cruel", "Cunning"],
@@ -72,14 +72,14 @@
       { "id": "snake-like-speed", "name": "Snake-like Speed", "text": "When targeted by an attack, spend 1 Hate to make the attack roll Ill-favoured." },
       { "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Hate to restore 1 Hate to all allies in the fight." }
     ],
-    "source": { "book": "moria", "page": 57 }
+    "source": { "book": "moria", "page": 57, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 61 }
   },
   {
     "id": "dwarven-thrall", "name": "Dwarven Thrall", "family": "dwarves", "features": ["Grim", "Thrawn"],
     "attributeLevel": 5, "endurance": 20, "might": 1, "hate": 5, "hateType": "resolve", "parry": 0, "armour": 3,
     "attacks": [{ "name": "Jagged Knife", "rating": 3, "damage": 2, "injury": 14, "special": ["pierce"] }],
     "abilities": [{ "id": "fierce-folk", "name": "Fierce", "text": "Spend 1 Resolve to gain (1d) and make the attack roll Favoured." }],
-    "source": { "book": "moria", "page": 58 }
+    "source": { "book": "moria", "page": 58, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 62 }
   },
   {
     "id": "durins-bane", "name": "Durin's Bane", "family": "spirits", "features": ["Mighty", "Terrible"], "size": "large",
@@ -100,7 +100,7 @@
       { "id": "horrible-strength", "name": "Horrible Strength", "text": "If the creature scores a Piercing Blow, spend 1 Hate to make the target's Protection roll Ill-favoured." },
       { "id": "thing-of-terror", "name": "Thing of Terror", "value": 3, "text": "At the start of the first round all Player-heroes in sight gain 3 Shadow points (Dread). The VALOUR roll is Ill-favoured; those who fail or are Miserable are daunted and cannot spend Hope for the rest of the fight." }
     ],
-    "source": { "book": "moria", "page": 60 }
+    "source": { "book": "moria", "page": 60, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 64 }
   },
   {
     "id": "ash-wraith", "name": "Ash-wraith", "family": "spirits", "features": ["Fierce", "Swift"],
@@ -111,7 +111,7 @@
       { "id": "heartless", "name": "Heartless", "text": "Not affected by the Intimidate Foe combat task, unless a Magical success is obtained." },
       { "id": "snake-like-speed", "name": "Snake-like Speed", "text": "When targeted by an attack, spend 1 Hate to make the attack roll Ill-favoured." }
     ],
-    "source": { "book": "moria", "page": 63 }
+    "source": { "book": "moria", "page": 63, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 67 }
   },
   {
     "id": "great-carrion-bat", "name": "Great Carrion Bat", "family": "beasts", "features": ["Hungry", "Swift"],
@@ -123,7 +123,7 @@
       { "id": "ghastly-wings", "name": "Ghastly Wings", "text": "The creature can attack any Player-hero, in any combat stance, including Rearward." },
       { "id": "wind-like-speed", "name": "Wind-like Speed", "text": "All attack rolls against the creature are Ill-favoured." }
     ],
-    "source": { "book": "moria", "page": 64 }
+    "source": { "book": "moria", "page": 64, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 68 }
   },
   {
     "id": "marrow-eater", "name": "Marrow-eater", "family": "beasts", "features": ["Lithe", "Stealthy"],
@@ -136,7 +136,7 @@
       { "id": "denizen-of-the-dark", "name": "Denizen of the Dark", "text": "All attack rolls are Favoured while in darkness." },
       { "id": "hate-sunlight", "name": "Hate Sunlight", "text": "The creature loses 1 Hate at the start of each round it is exposed to the full light of the sun." }
     ],
-    "source": { "book": "moria", "page": 65 }
+    "source": { "book": "moria", "page": 65, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 69 }
   },
   {
     "id": "stone-toad", "name": "Stone Toad", "family": "beasts", "features": ["Slow", "Stealthy"], "size": "large",
@@ -151,7 +151,7 @@
       { "id": "orc-poison", "name": "Poison", "text": "If an attack results in a Wound, the target is also poisoned." },
       { "id": "thick-hide", "name": "Thick Hide", "text": "Spend 1 Resolve to gain (2d) on a Protection roll." }
     ],
-    "source": { "book": "moria", "page": 66 }
+    "source": { "book": "moria", "page": 66, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 70 }
   },
   {
     "id": "mocker-crawe", "name": "Mocker Crawe", "family": "beasts", "features": ["Cunning", "Greedy"],
@@ -163,7 +163,7 @@
       { "id": "mock", "name": "Mock", "value": 3, "text": "When a nearby Player-hero fails any roll, spend 1 Hate to make them gain 3 Shadow points (Sorcery)." },
       { "id": "wind-like-speed", "name": "Wind-like Speed", "text": "All attack rolls against the creature are Ill-favoured." }
     ],
-    "source": { "book": "moria", "page": 75 }
+    "source": { "book": "moria", "page": 75, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 79 }
   },
   {
     "id": "reekbat", "name": "Reekbat", "family": "orcs", "features": ["Foul", "Secretive"],
@@ -176,7 +176,7 @@
       { "id": "snake-like-speed", "name": "Snake-like Speed", "text": "When targeted by an attack, spend 1 Hate to make the attack roll Ill-favoured." },
       { "id": "yell-of-alarm", "name": "Yell of Alarm", "value": 1, "text": "Spend 1 Hate to raise the Company's Eye Awareness by 1; reaching the Hunt Threshold triggers an immediate Revelation episode." }
     ],
-    "source": { "book": "moria", "page": 91 }
+    "source": { "book": "moria", "page": 91, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 95 }
   },
   {
     "id": "blood-vine", "name": "Blood-vine", "family": "beasts", "features": ["Hungry", "Mindless"],
@@ -188,7 +188,7 @@
       { "id": "hideous-toughness", "name": "Hideous Toughness", "text": "When an attack would take it to zero Endurance, it causes a Piercing Blow instead; if still alive, its Endurance is set back to half its maximum. Does not work against fire." },
       { "id": "thick-hide", "name": "Thick Hide", "text": "Spend 1 Resolve to gain (2d) on a Protection roll." }
     ],
-    "source": { "book": "moria", "page": 97 }
+    "source": { "book": "moria", "page": 97, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 101 }
   },
   {
     "id": "hagrot-the-sneak", "name": "Hagrot the Sneak", "family": "orcs", "features": ["Ambitious", "Sneaky"],
@@ -203,7 +203,7 @@
       { "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Hate to restore 1 Hate to all other Orcs in the fight." },
       { "id": "orc-poison", "name": "Orc-poison", "text": "If an attack results in a Wound, the target is also poisoned." }
     ],
-    "source": { "book": "moria", "page": 105 }
+    "source": { "book": "moria", "page": 105, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 109 }
   },
   {
     "id": "angolath", "name": "Angolath", "family": "beasts", "features": ["Sneaky", "Swift"], "size": "large",
@@ -216,7 +216,7 @@
       { "id": "snake-like-speed", "name": "Snake-like Speed", "text": "When targeted by an attack, spend 1 Hate to make the attack roll Ill-favoured." },
       { "id": "thick-hide", "name": "Thick Hide", "text": "Spend 1 Hate to gain (2d) on a Protection roll." }
     ],
-    "source": { "book": "moria", "page": 109 }
+    "source": { "book": "moria", "page": 109, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 113 }
   },
   {
     "id": "yagul", "name": "Yagul", "family": "orcs", "features": ["Cruel", "Sneaky"],
@@ -231,7 +231,7 @@
       { "id": "snake-like-speed", "name": "Snake-like Speed", "text": "When targeted by an attack, spend 1 Hate to make the attack roll Ill-favoured." },
       { "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Hate to restore 1 Hate to all other Orcs in the fight." }
     ],
-    "source": { "book": "moria", "page": 112 }
+    "source": { "book": "moria", "page": 112, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 116 }
   },
   {
     "id": "uftak", "name": "Uftak", "family": "orcs", "features": ["Huge", "Tough"], "size": "large",
@@ -245,7 +245,7 @@
       { "id": "hideous-toughness", "name": "Hideous Toughness", "text": "When an attack would take him to zero Endurance, it causes a Piercing Blow instead; if still alive, his Endurance is set back to half its maximum." },
       { "id": "horrible-strength", "name": "Horrible Strength", "text": "If the creature scores a Piercing Blow, spend 1 Hate to make the target's Protection roll Ill-favoured." }
     ],
-    "source": { "book": "moria", "page": 112 }
+    "source": { "book": "moria", "page": 112, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 116 }
   },
   {
     "id": "malech-one-eye", "name": "Malech One-eye", "family": "orcs", "features": ["Cunning", "Fearful"],
@@ -258,7 +258,7 @@
       { "id": "snake-like-speed", "name": "Snake-like Speed", "text": "When targeted by an attack, spend 1 Hate to make the attack roll Ill-favoured." },
       { "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Hate to restore 1 Hate to all other Orcs in the fight." }
     ],
-    "source": { "book": "moria", "page": 115 }
+    "source": { "book": "moria", "page": 115, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 119 }
   },
   {
     "id": "red-nails", "name": "Red-nails", "family": "undead", "features": ["Ancient", "Ravenous"],
@@ -272,7 +272,7 @@
       { "id": "hate-sunlight", "name": "Hate Sunlight", "text": "The creature loses 1 Hate at the start of each round it is exposed to the full light of the sun." },
       { "id": "heartless", "name": "Heartless", "text": "Not affected by the Intimidate Foe combat task, unless a Magical success is obtained." }
     ],
-    "source": { "book": "moria", "page": 121 }
+    "source": { "book": "moria", "page": 121, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 125 }
   },
   {
     "id": "har", "name": "Har, Would-be Lord of Moria", "family": "dwarves", "features": ["Clever", "Corrupt"],
@@ -284,7 +284,7 @@
       { "id": "lesser-ring", "name": "Lesser Ring of Power", "text": "Spend 1 Hate to turn a success (not a Magical success) on any Skill roll by a nearby Player-hero into a failure." },
       { "id": "thick-hide", "name": "Thick Armour", "text": "Spend 1 Hate to gain (2d) on a Protection roll." }
     ],
-    "source": { "book": "moria", "page": 123 }
+    "source": { "book": "moria", "page": 123, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 127 }
   },
   {
     "id": "spirits-of-shadow", "name": "Spirits of Shadow", "family": "spirits", "features": ["Fierce", "Swift"],
@@ -294,7 +294,7 @@
       { "id": "heartless", "name": "Heartless", "text": "Not affected by the Intimidate Foe combat task, unless a Magical success is obtained." },
       { "id": "spirit", "name": "Spirit", "text": "Spend 1 Hate to cancel a Wound. Zero Endurance causes a Piercing Blow instead; if still alive, it returns to full Endurance. Ineffective against any magical weapon." }
     ],
-    "source": { "book": "moria", "page": 126 }
+    "source": { "book": "moria", "page": 126, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 130 }
   },
   {
     "id": "naglur", "name": "Naglur, Sword of Sauron", "family": "orcs", "features": ["Arrogant", "Fierce"],
@@ -305,7 +305,7 @@
       { "id": "thick-hide", "name": "Thick Armour", "text": "Spend 1 Hate to gain (2d) on a Protection roll." },
       { "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Hate to restore 1 Hate to all other Orcs in the fight." }
     ],
-    "source": { "book": "moria", "page": 127 }
+    "source": { "book": "moria", "page": 127, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 131 }
   },
   {
     "id": "stone-ghost", "name": "Stone Ghost", "family": "spirits", "features": ["Cryptic", "Mighty"], "size": "large",
@@ -320,7 +320,7 @@
       { "id": "deathless", "name": "Lifeless", "text": "Spend 1 Resolve to cancel a Wound. When an attack would take it to zero Endurance, spend 1 Resolve to bring it back to full Endurance." },
       { "id": "snap-blade", "name": "Snap Blade", "text": "When a close combat weapon scores a Piercing Blow against it, spend 1 Resolve to break that weapon, unless the weapon has any Reward." }
     ],
-    "source": { "book": "moria", "page": 136 }
+    "source": { "book": "moria", "page": 136, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 140 }
   },
   {
     "id": "ring-wight", "name": "Ring-wight", "family": "undead", "features": ["Doleful", "Dreadful"],
@@ -333,7 +333,7 @@
       { "id": "heartless", "name": "Heartless", "text": "Not affected by the Intimidate Foe combat task, unless a Magical success is obtained." },
       { "id": "thing-of-terror", "name": "Thing of Terror", "value": 3, "text": "At the start of the first round all Player-heroes in sight gain 3 Shadow points (Dread). Those who fail their Shadow test are daunted and cannot spend Hope for the rest of the fight." }
     ],
-    "source": { "book": "moria", "page": 145 }
+    "source": { "book": "moria", "page": 145, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 149 }
   },
   {
     "id": "the-mauler", "name": "The Mauler", "family": "trolls", "features": ["Brutish", "Lumbering"], "size": "large",
@@ -348,7 +348,7 @@
       { "id": "strike-fear", "name": "Strike Fear", "value": 2, "text": "Spend 1 Hate to make all Player-heroes in sight gain 2 Shadow points (Dread). Those who fail their Shadow test are daunted and cannot spend Hope for the rest of the fight." },
       { "id": "thick-hide", "name": "Thick Hide", "text": "Spend 1 Hate to gain (2d) on a Protection roll." }
     ],
-    "source": { "book": "moria", "page": 152 }
+    "source": { "book": "moria", "page": 152, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 156 }
   },
   {
     "id": "invisible-goblin", "name": "Invisible Goblin", "family": "orcs", "features": ["Malicious", "Stealthy"],
@@ -358,7 +358,7 @@
       { "id": "invisible", "name": "Invisible", "text": "AWARENESS, SCAN and attack rolls against it lose (2d); its attacks are Favoured and gain (1d), with Combat Proficiency 5, against heroes who cannot see it. A Magical success on AWARENESS or SCAN lets a hero see it for the rest of the fight." },
       { "id": "snake-like-speed", "name": "Snake-like Speed", "text": "When targeted by an attack, spend 1 Hate to make the attack roll Ill-favoured." }
     ],
-    "source": { "book": "moria", "page": 157 }
+    "source": { "book": "moria", "page": 157, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 161 }
   },
   {
     "id": "thu-the-firespeaker", "name": "Thu the Firespeaker", "family": "orcs", "features": ["Faithful", "Secretive"],
@@ -372,7 +372,7 @@
       { "id": "strike-fear", "name": "Strike Fear", "value": 2, "text": "Spend 1 Hate to make all Player-heroes in sight gain 2 Shadow points (Dread). Those who fail their Shadow test are daunted and cannot spend Hope for the rest of the fight." },
       { "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Hate to restore 1 Hate to all allies in the fight." }
     ],
-    "source": { "book": "moria", "page": 164 }
+    "source": { "book": "moria", "page": 164, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 168 }
   },
   {
     "id": "shagram", "name": "Shagram", "family": "orcs", "features": ["Merry", "Sadistic"],
@@ -387,7 +387,7 @@
       { "id": "great-leap", "name": "Great Leap", "text": "Spend 1 Hate to attack any Player-hero in any combat stance, including Rearward." },
       { "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Hate to restore 1 Hate to all other Orcs in the fight." }
     ],
-    "source": { "book": "moria", "page": 167 }
+    "source": { "book": "moria", "page": 167, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 171 }
   },
   {
     "id": "watcher-in-the-water", "name": "The Watcher in the Water", "family": "beasts", "features": ["Secretive", "Watchful"], "size": "large",
@@ -402,7 +402,7 @@
       { "id": "great-leap", "name": "Long Arms", "text": "Spend 1 Hate to attack any Player-hero, in any combat stance, including Rearward." },
       { "id": "many-arms", "name": "Many Arms", "text": "Makes one additional attack each round; each Wound it receives removes one attack for the rest of the fight." }
     ],
-    "source": { "book": "moria", "page": 175 }
+    "source": { "book": "moria", "page": 175, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 179 }
   },
   {
     "id": "wailing-horror", "name": "The Wailing Horror", "family": "beasts", "features": ["Hideous", "Slender"], "size": "large",
@@ -418,6 +418,6 @@
       { "id": "strike-fear", "name": "Keening Wail", "value": 2, "text": "Spend 1 Hate to make all Player-heroes who can hear it gain 2 Shadow points (Dread). Those who fail their Shadow test are daunted and cannot spend Hope for the rest of the fight." },
       { "id": "snake-like-speed", "name": "Snake-like Speed", "text": "When targeted by an attack, spend 1 Hate to make the attack roll Ill-favoured." }
     ],
-    "source": { "book": "moria", "page": 182 }
+    "source": { "book": "moria", "page": 182, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 186 }
   }
 ]

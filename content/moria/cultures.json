@@ -3,7 +3,7 @@
     "id": "nogrod-belegost",
     "name": "Dwarves of Nogrod and Belegost",
     "es": { "name": "Enanos de Nogrod y Belegost" },
-    "source": { "book": "moria", "page": 186 },
+    "source": { "book": "moria", "page": 186, "documentId": "moria-through-the-doors-of-durin", "pageKind": "printed", "pdfPage": 190 },
     "blessing": { "id": "redoubtable", "name": "Redoubtable", "text": "You halve the Load rating of any armour you're wearing (rounding fractions up), including helms (but not shields)." },
     "limitations": [
       { "id": "petty-dwarves", "name": "Petty-Dwarves", "text": "You cannot use great bows, great spears or great shields, and you can only choose another Dwarf as your Fellowship Focus." }

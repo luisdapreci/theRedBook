@@ -72,8 +72,8 @@ export default async function CompendiumPage({ searchParams }: PageProps<"/compe
                 <span className="text-xs text-ink/60">
                   {t(`kinds.${e.kind}`)}
                   {e.detail && ` · ${e.detail}`}
-                  {!e.citations && <> · {BOOKS[e.source.book]} p. {e.source.page}
-                    {e.relatedSources?.map((source) => <span key={`${source.book}:${source.document}:${source.page}`} className="block">{BOOKS[source.book]}: {source.document} p. {source.page}</span>)}
+                  {!e.citations && <> · {BOOKS[e.source.book]}{e.source.document && `: ${e.source.document}`}{e.source.pageKind === "pdf" && " PDF"} p. {e.source.page}
+                    {e.relatedSources?.map((source) => <span key={`${source.documentId}:${source.page}`} className="block">{BOOKS[source.book]}{source.document && `: ${source.document}`}{source.pageKind === "pdf" && " PDF"} p. {source.page}</span>)}
                   </>}
                 </span>
               </div>

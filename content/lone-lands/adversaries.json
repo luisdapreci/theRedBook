@@ -9,7 +9,7 @@
       { "id": "mother-knows-best", "name": "Mother Knows Best", "text": "Spend 1 Hate to make a nearby Troll's attack Favoured." },
       { "id": "troll-fog", "name": "Dreadful Spells: Troll-fog", "text": "Spend 1 Hate: a thick mist rises from her lake, shielding the Trolls from the sun; all attacks inside it are Ill-favoured for one round." }
     ],
-    "source": { "book": "lone-lands", "page": 21 }
+    "source": { "book": "lone-lands", "page": 21, "documentId": "tales-from-the-lone-lands", "pageKind": "printed", "pdfPage": 25 }
   },
   {
     "id": "vampire-bats", "name": "Vampire Bats", "family": "beasts", "features": ["Fierce", "Quick"],
@@ -21,7 +21,7 @@
       { "id": "ghastly-wings", "name": "Ghastly Wings", "text": "Can attack any hero in any combat stance, including Rearward." },
       { "id": "snake-like-speed", "name": "Snake-like Speed", "text": "When targeted by an attack, spend 1 Hate to make the attack roll Ill-favoured." }
     ],
-    "source": { "book": "lone-lands", "page": 32 }
+    "source": { "book": "lone-lands", "page": 32, "documentId": "tales-from-the-lone-lands", "pageKind": "printed", "pdfPage": 36 }
   },
   {
     "id": "wood-wight", "name": "Wood-wight", "family": "undead", "features": ["Dreadful", "Rotten"],
@@ -34,7 +34,7 @@
       { "id": "heartless", "name": "Heartless", "text": "Not affected by the Intimidate Foe combat task, unless a Magical success is obtained." },
       { "id": "thing-of-terror", "name": "Thing of Terror", "value": 2, "text": "At the start of the first round, every hero in sight gains 2 Shadow points (Dread); those who fail are daunted and cannot spend Hope for the rest of the fight." }
     ],
-    "source": { "book": "lone-lands", "page": 38 }
+    "source": { "book": "lone-lands", "page": 38, "documentId": "tales-from-the-lone-lands", "pageKind": "printed", "pdfPage": 42 }
   },
   {
     "id": "unhoused-wraith", "name": "Unhoused Wraith", "family": "undead", "features": ["Hungry", "Fierce"],
@@ -47,14 +47,14 @@
       { "id": "invisible", "name": "Invisible", "text": "AWARENESS, HUNTING, SCAN and attack rolls against it lose (2d) and are Ill-favoured. A Magical success on AWARENESS or SCAN lets a hero see it for the rest of the fight." },
       { "id": "strike-fear", "name": "Strike Fear", "value": 2, "text": "Spend 1 Hate: every hero in sight gains 2 Shadow points (Dread). Those who fail are daunted and cannot spend Hope for the rest of the fight." }
     ],
-    "source": { "book": "lone-lands", "page": 38 }
+    "source": { "book": "lone-lands", "page": 38, "documentId": "tales-from-the-lone-lands", "pageKind": "printed", "pdfPage": 42 }
   },
   {
     "id": "lossoth-hunter", "name": "Lossoth Hunter", "family": "men", "features": ["Tough", "Wary"],
     "attributeLevel": 4, "endurance": 16, "might": 1, "hate": 4, "hateType": "resolve", "parry": 1, "armour": 2,
     "attacks": [{ "name": "Spear", "rating": 3, "damage": 4, "injury": 14, "special": ["pierce"] }],
     "abilities": [{ "id": "thick-hide", "name": "Thick Hide", "text": "Spend 1 Resolve to gain (2d) on a Protection roll." }],
-    "source": { "book": "lone-lands", "page": 39 }
+    "source": { "book": "lone-lands", "page": 39, "documentId": "tales-from-the-lone-lands", "pageKind": "printed", "pdfPage": 43 }
   },
   {
     "id": "fastitocalon", "name": "Fastitocalon", "family": "beasts", "features": ["Fierce", "Vengeful"], "size": "large",
@@ -68,7 +68,7 @@
       { "id": "horrible-strength", "name": "Horrible Strength", "text": "If it scores a Piercing Blow, spend 1 Resolve to make the target's Protection roll Ill-favoured." },
       { "id": "thick-hide", "name": "Thick Hide", "text": "Spend 1 Resolve to gain (2d) on a Protection roll." }
     ],
-    "source": { "book": "lone-lands", "page": 40 }
+    "source": { "book": "lone-lands", "page": 40, "documentId": "tales-from-the-lone-lands", "pageKind": "printed", "pdfPage": 44 }
   },
   {
     "id": "osmer", "name": "Osmer the \"Wizard\"", "family": "evil-men", "features": ["Charlatan", "Cunning"],
@@ -81,7 +81,7 @@
       { "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Resolve to restore 1 Resolve to all Evil Men in the fight." },
       { "id": "fireworks", "name": "Fireworks!", "text": "Spend 1 Resolve: a severe Endurance loss from fire to all heroes in close combat (or Rearward). Those who lose Endurance catch fire: a moderate loss at the end of each round until they spend a main action putting it out." }
     ],
-    "source": { "book": "lone-lands", "page": 52 }
+    "source": { "book": "lone-lands", "page": 52, "documentId": "tales-from-the-lone-lands", "pageKind": "printed", "pdfPage": 56 }
   },
   {
     "id": "gwendaith", "name": "Long-dead Gwendaith", "family": "undead", "features": ["Cunning", "Vengeful"],
@@ -95,7 +95,7 @@
       { "id": "heartless", "name": "Heartless", "text": "Not affected by the Intimidate Foe combat task, unless a Magical success is obtained." },
       { "id": "thing-of-terror", "name": "Thing of Terror", "value": 2, "text": "At the start of the first round, every hero in sight gains 2 Shadow points (Dread); those who fail are daunted and cannot spend Hope for the rest of the fight." }
     ],
-    "source": { "book": "lone-lands", "page": 54 }
+    "source": { "book": "lone-lands", "page": 54, "documentId": "tales-from-the-lone-lands", "pageKind": "printed", "pdfPage": 58 }
   },
   {
     "id": "hultmar", "name": "Hultmar Manyhanded", "family": "orcs", "features": ["Bold", "Cunning"],
@@ -111,7 +111,7 @@
       { "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Hate to restore 1 Hate to all other Orcs in the fight." },
       { "id": "strike-fear", "name": "Horrible Hands", "value": 2, "text": "Spend 1 Hate: every hero in sight gains 2 Shadow points (Dread). Those who fail are daunted and cannot spend Hope for the rest of the fight." }
     ],
-    "source": { "book": "lone-lands", "page": 86 }
+    "source": { "book": "lone-lands", "page": 86, "documentId": "tales-from-the-lone-lands", "pageKind": "printed", "pdfPage": 90 }
   },
   {
     "id": "snava", "name": "Snava the Orc", "family": "orcs", "features": ["Cunning", "Wary"],
@@ -122,7 +122,7 @@
       { "id": "snake-like-speed", "name": "Snake-like Speed", "text": "When targeted by an attack, spend 1 Hate to make the attack roll Ill-favoured." },
       { "id": "yell-of-triumph", "name": "Yell of Triumph", "text": "Spend 1 Hate to restore 1 Hate to all other Orcs and Undead in the fight." }
     ],
-    "source": { "book": "lone-lands", "page": 101 }
+    "source": { "book": "lone-lands", "page": 101, "documentId": "tales-from-the-lone-lands", "pageKind": "printed", "pdfPage": 105 }
   },
   {
     "id": "hill-wight", "name": "Hill-wight", "family": "undead", "features": ["Hungry", "Vengeful"],
@@ -136,7 +136,7 @@
       { "id": "thing-of-terror", "name": "Thing of Terror", "value": 3, "text": "At the start of the first round, every hero in sight gains 3 Shadow points (Dread); those who fail are daunted and cannot spend Hope for the rest of the fight." },
       { "id": "fell-presence", "name": "Fell Presence", "text": "Spend 1 Hate when a hero attempts a combat task to give them a (−1d) penalty." }
     ],
-    "source": { "book": "lone-lands", "page": 109 }
+    "source": { "book": "lone-lands", "page": 109, "documentId": "tales-from-the-lone-lands", "pageKind": "printed", "pdfPage": 113 }
   },
   {
     "id": "worm-wight", "name": "Worm-wight", "family": "undead", "features": ["Fierce", "Vengeful"], "size": "large",
@@ -153,6 +153,6 @@
       { "id": "thing-of-terror", "name": "Thing of Terror", "value": 4, "text": "At the start of the first round, every hero in sight gains 4 Shadow points (Dread); those who fail are daunted and cannot spend Hope for the rest of the fight." },
       { "id": "weak-spot", "name": "Weak Spot", "text": "In any stance, a hero can make a LORE or SCAN roll as main action: on a success the Worm-wight loses (1d) on its next Protection roll, plus (1d) per Success icon." }
     ],
-    "source": { "book": "lone-lands", "page": 110 }
+    "source": { "book": "lone-lands", "page": 110, "documentId": "tales-from-the-lone-lands", "pageKind": "printed", "pdfPage": 114 }
   }
 ]

@@ -1,40 +1,18 @@
 // Renders the maps in source/ to WebP (full size + preview) in content/_drafts/maps/ for upload to the private "maps" bucket.
 // Usage: node scripts/build-maps.mts [id ...]   then upload content/_drafts/maps/*.webp (see content/maps.json).
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { createCanvas, loadImage, type Canvas, type Image } from "@napi-rs/canvas";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
+import maps from "../content/maps.json" with { type: "json" };
+import documents from "../content/provenance/documents.json" with { type: "json" };
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const OUT = path.join(ROOT, "content", "_drafts", "maps");
 const WASM = new URL("../node_modules/pdfjs-dist/wasm/", import.meta.url).href;
 const FULL = 6000;
 const PREVIEW = 1600;
-
-/** `pages` is one PDF page, or the left and right halves of a double-page spread. */
-const MAPS: { id: string; file: string; pages?: number[] }[] = [
-  { id: "eriador", file: "Imprimibles/The One Ring - Map of Eriador (Starter Set).pdf" },
-  { id: "the-shire", file: "Imprimibles/The One Ring - Map of The Shire (Starter Set).pdf" },
-  { id: "middle-earth", file: "Homebrew/The One Ring - Middle Earth Map.pdf" },
-  { id: "landmarks", file: "Homebrew/TOR_Landmark_Loremaster_Map.png" },
-  { id: "landmarks-merp", file: "Homebrew/TOR_Landmark_Loremaster_Map_with_MERP_additions.png" },
-  { id: "core-loremaster", file: "The One Ring - Core Rulebook .pdf", pages: [246, 247] },
-  { id: "core-sketch", file: "The One Ring - Core Rulebook .pdf", pages: [209] },
-  { id: "moria", file: "The One Ring - Moria Through The Doors of Durin.pdf", pages: [2, 3] },
-  { id: "three-rings-loremaster", file: "The One Ring - Realms of the Three Rings.pdf", pages: [138, 139] },
-  { id: "white-wizard", file: "The One Ring - Hands of the White Wizard.pdf", pages: [2, 3] },
-  { id: "white-wizard-loremaster", file: "The One Ring - Hands of the White Wizard.pdf", pages: [150, 151] },
-  { id: "ruins-endpaper", file: "The One Ring - Ruins of the Lost Realm.pdf", pages: [2, 3] },
-  { id: "ruins-loremaster", file: "The One Ring - Ruins of the Lost Realm.pdf", pages: [126, 127] },
-  { id: "lone-lands-loremaster", file: "The One Ring - Tales from the Lone-Lands.pdf", pages: [118, 119] },
-  { id: "isle-of-the-mother", file: "The One Ring - Tales from the Lone-Lands.pdf", pages: [39] },
-  { id: "ruined-tower", file: "The One Ring - Tales from the Lone-Lands.pdf", pages: [55] },
-  { id: "amon-guruthos", file: "The One Ring - Tales from the Lone-Lands.pdf", pages: [109] },
-  { id: "shire-hobbit-tales", file: "The One Ring - Hobbit Tales.pdf", pages: [2, 3] },
-  { id: "shire-line", file: "The One Ring - Hobbit Tales.pdf", pages: [21] },
-  { id: "westfarthing", file: "The One Ring - Hobbit Tales.pdf", pages: [22] },
-  { id: "eastfarthing", file: "The One Ring - Hobbit Tales.pdf", pages: [40] },
-];
 
 async function renderPages(data: Buffer, pages: number[]): Promise<Canvas> {
   const doc = await getDocument({ data: new Uint8Array(data), verbosity: 0, wasmUrl: WASM }).promise;
@@ -57,9 +35,16 @@ async function renderPages(data: Buffer, pages: number[]): Promise<Canvas> {
   return out;
 }
 
-async function source(m: (typeof MAPS)[number]): Promise<Image | Canvas> {
-  const data = await readFile(path.join(ROOT, "source", m.file));
-  return m.file.endsWith(".pdf") ? renderPages(data, m.pages ?? [1]) : loadImage(data);
+async function source(m: (typeof maps)[number]): Promise<Image | Canvas> {
+  const document = documents.find((document) => document.id === m.source.documentId);
+  if (!document) throw new Error(`Unknown source document for map ${m.id}`);
+  const pages = m.source.pdfPages;
+  if (document.format === "pdf" ? pages.length === 0 || pages.some((page) => page < 1 || page > (document.pageCount ?? 0)) : pages.length !== 0) {
+    throw new Error(`Invalid source pages for map ${m.id}`);
+  }
+  const data = await readFile(path.join(ROOT, "source", ...document.file.split("/")));
+  if (createHash("sha256").update(data).digest("hex") !== document.sha256) throw new Error(`Source hash changed for map ${m.id}; review provenance before rendering`);
+  return document.format === "pdf" ? renderPages(data, pages) : loadImage(data);
 }
 
 function scaled(img: Image | Canvas, max: number) {
@@ -70,10 +55,12 @@ function scaled(img: Image | Canvas, max: number) {
 }
 
 const only = process.argv.slice(2);
+for (const id of only) if (!maps.some((map) => map.id === id)) throw new Error(`Unknown map ${id}`);
 await mkdir(OUT, { recursive: true });
-for (const m of MAPS.filter((x) => only.length === 0 || only.includes(x.id))) {
+for (const m of maps.filter((x) => only.length === 0 || only.includes(x.id))) {
   const img = await source(m);
   const full = scaled(img, FULL);
+  if (full.width !== m.width || full.height !== m.height) throw new Error(`Source dimensions changed for map ${m.id}; review the manifest`);
   await writeFile(path.join(OUT, `${m.id}.webp`), await full.encode("webp", 82));
   await writeFile(path.join(OUT, `${m.id}-preview.webp`), await scaled(img, PREVIEW).encode("webp", 75));
   console.log(JSON.stringify({ id: m.id, width: full.width, height: full.height }));

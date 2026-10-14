@@ -51,7 +51,7 @@ const fixed = (feat: number[], success: number[] = []): Rng => {
 describe("High Elves of Rivendell", () => {
   it("loads the culture and Virtues from Realms of the Three Rings, Elrond from Rivendell", () => {
     const culture = content.cultures.find((c) => c.id === "high-elves")!;
-    expect(culture.source).toEqual({ book: "three-rings", page: 124 });
+    expect(culture.source).toMatchObject({ book: "three-rings", page: 124, documentId: "realms-of-the-three-rings", pageKind: "printed", pdfPage: 128 });
     expect(content.cultures.filter((c) => c.id === "high-elves")).toHaveLength(1);
     expect(content.patrons.find((p) => p.id === "elrond")?.source.book).toBe("rivendell");
     expect(culture.favouredSkillOptions).toEqual(["awareness", "healing"]);

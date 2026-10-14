@@ -1,7 +1,7 @@
 {
   "rolls": [
     {
-      "id": "shire-journey-events", "name": "Shire Journey Events", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 16 },
+      "id": "shire-journey-events", "name": "Shire Journey Events", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 16, "documentId": "hobbit-tales", "pageKind": "printed", "pdfPage": 20 },
       "rows": [
         { "roll": "eye", "name": "Trouble!", "text": "Chased by dogs, wading through hedgerows. Fatigue 4 (spring/summer) or 5 (autumn/winter)." },
         { "roll": "1-4", "name": "Delay", "text": "Too long at the inn, a wrong turn, bad weather. Fatigue 3 or 4." },
@@ -11,7 +11,7 @@
       ]
     },
     {
-      "id": "inn-gossip", "name": "Inn Gossip (Green Dragon, Ivy Bush)", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 20 },
+      "id": "inn-gossip", "name": "Inn Gossip (Green Dragon, Ivy Bush)", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 20, "documentId": "hobbit-tales", "pageKind": "printed", "pdfPage": 24 },
       "rows": [
         { "roll": "eye", "name": "Bree Bullies", "text": "Two tipsy Bree-hobbit merchants pick a fight unless calmed with PERSUADE or COURTESY." },
         { "roll": "1", "name": "Spell-bound Seedsman", "text": "Old Holman is retiring from Bag End's garden; Gandalf passed his gift to Hamfast Gamgee, they say." },
@@ -28,7 +28,7 @@
       ]
     },
     {
-      "id": "gandalf-gossip", "name": "Gandalf Gossip", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 25 },
+      "id": "gandalf-gossip", "name": "Gandalf Gossip", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 25, "documentId": "hobbit-tales", "pageKind": "printed", "pdfPage": 29 },
       "rows": [
         { "roll": "eye", "name": "Accused!", "text": "Bounders or a sour gossip accuse the heroes of conspiring with the Wizard: PERSUADE or RIDDLE to clear their names." },
         { "roll": "1", "name": "Tunnels under the Hill", "text": "Bilbo digs on Gandalf's orders; the Hill will collapse!" },
@@ -45,7 +45,7 @@
       ]
     },
     {
-      "id": "waymeet-journeys", "name": "A Day in Waymeet", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 29 },
+      "id": "waymeet-journeys", "name": "A Day in Waymeet", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 29, "documentId": "hobbit-tales", "pageKind": "printed", "pdfPage": 33 },
       "rows": [
         { "roll": "eye", "name": "Robbed!", "text": "Fail an AWARENESS roll and a cherished item has been pickpocketed." },
         { "roll": "1", "name": "Mistaken Identity", "text": "A local mistakes a hero for a long-absent relation." },
@@ -59,7 +59,7 @@
       ]
     },
     {
-      "id": "sparrows-rest-gossip", "name": "Sparrow's Rest Gossip", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 31 },
+      "id": "sparrows-rest-gossip", "name": "Sparrow's Rest Gossip", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 31, "documentId": "hobbit-tales", "pageKind": "printed", "pdfPage": 35 },
       "rows": [
         { "roll": "eye", "name": "Bloodthirsty Beast!", "text": "A Bounder came home wounded, raving about the Black Wolf of Woody End." },
         { "roll": "1", "name": "Mole Mischief", "text": "Mole tunnels in curious geometric patterns in the Yale." },
@@ -76,7 +76,7 @@
       ]
     },
     {
-      "id": "north-moors-encounters", "name": "North Moors Encounters", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 35 },
+      "id": "north-moors-encounters", "name": "North Moors Encounters", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 35, "documentId": "hobbit-tales", "pageKind": "printed", "pdfPage": 39 },
       "rows": [
         { "roll": "eye", "name": "Wrathful Spirit", "text": "A ghastly spirit hissing 'Angmar' passes through the heroes; dark dreams for days." },
         { "roll": "1", "name": "Moaning Trees", "text": "An eerie moan from a grove as a cold wind blows." },
@@ -90,7 +90,7 @@
       ]
     },
     {
-      "id": "east-road-dwarves", "name": "East Road Encounters (Dwarves on the Road)", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 38 },
+      "id": "east-road-dwarves", "name": "East Road Encounters (Dwarves on the Road)", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 38, "documentId": "hobbit-tales", "pageKind": "printed", "pdfPage": 42 },
       "rows": [
         { "roll": "eye", "name": "Appalling Accusations", "text": "A cantankerous Dwarf accuses a hero of theft; fast talking needed." },
         { "roll": "1-3", "name": "No Encounter", "text": "" },
@@ -105,7 +105,7 @@
       ]
     },
     {
-      "id": "woody-end-encounters", "name": "Woody End Encounters (Wandering Elves)", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 42 },
+      "id": "woody-end-encounters", "name": "Woody End Encounters (Wandering Elves)", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 42, "documentId": "hobbit-tales", "pageKind": "printed", "pdfPage": 46 },
       "rows": [
         { "roll": "eye", "name": "Wounded by Sorrow", "text": "A sad, lonely Elf smiles without mirth and vanishes: each hero loses 1 Hope." },
         { "roll": "1-7", "name": "No Encounter", "text": "" },
@@ -116,7 +116,7 @@
       ]
     },
     {
-      "id": "brandy-hall-talk", "name": "Brandy Hall Talk", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 46 },
+      "id": "brandy-hall-talk", "name": "Brandy Hall Talk", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 46, "documentId": "hobbit-tales", "pageKind": "printed", "pdfPage": 50 },
       "rows": [
         { "roll": "eye", "name": "Daisy May", "text": "An old Hobbit's betrothed vanished twenty years ago under the biggest tree of the wood." },
         { "roll": "1", "name": "A black dog", "text": "A black dog prowling a garden after leaving the High Hay." },
@@ -133,7 +133,7 @@
       ]
     },
     {
-      "id": "breredon-songs", "name": "Breredon Tales (Strange Songs)", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 47 },
+      "id": "breredon-songs", "name": "Breredon Tales (Strange Songs)", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 47, "documentId": "hobbit-tales", "pageKind": "printed", "pdfPage": 51 },
       "rows": [
         { "roll": "eye", "name": "Trees remember", "text": "A warning that the trees will burn the first." },
         { "roll": "1", "name": "Dancing lights", "text": "Spirits of Northern Kings from Rushey to Cardolan." },
@@ -150,7 +150,7 @@
       ]
     },
     {
-      "id": "newbury-tales", "name": "Newbury Tales (Hugo's Gruff)", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 49 },
+      "id": "newbury-tales", "name": "Newbury Tales (Hugo's Gruff)", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 49, "documentId": "hobbit-tales", "pageKind": "printed", "pdfPage": 53 },
       "rows": [
         { "roll": "eye", "name": "A sorcerous master", "text": "Everything in the Forest can talk, and its master turns Hobbits into critters with a song." },
         { "roll": "1", "name": "Birds were Hobbits", "text": "Go too deep and you are transformed forever." },
@@ -167,7 +167,7 @@
       ]
     },
     {
-      "id": "old-forest-encounters", "name": "Old Forest Encounters", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 51 },
+      "id": "old-forest-encounters", "name": "Old Forest Encounters", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 51, "documentId": "hobbit-tales", "pageKind": "printed", "pdfPage": 55 },
       "rows": [
         { "roll": "eye", "name": "Hunted by a Forest Predator", "text": "A pack of wolves (one per hero) — or the Burnt Beast — hunts the lost Company." },
         { "roll": "1-2", "name": "Clawing and Falling Branches", "text": "ATHLETICS or lose 3 Endurance." },
@@ -182,7 +182,7 @@
       ]
     },
     {
-      "id": "scary-mine-search", "name": "Searching the 'Treasure Mine' of Scary", "group": "hobbit-tales", "use": "", "die": "success", "source": { "book": "hobbit-tales", "page": 72 },
+      "id": "scary-mine-search", "name": "Searching the 'Treasure Mine' of Scary", "group": "hobbit-tales", "use": "", "die": "success", "source": { "book": "hobbit-tales", "page": 72, "documentId": "hobbit-tales", "pageKind": "printed", "pdfPage": 76 },
       "rows": [
         { "roll": "1", "name": "Forgotten Supplies", "text": "A crude map of the mine: +1 to the next roll." },
         { "roll": "2", "name": "A Narrow Squeeze", "text": "The guide loses 1 Endurance." },

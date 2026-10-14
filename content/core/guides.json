@@ -7,14 +7,14 @@
     "audience": ["player", "loremaster"], "mode": "core", "topic": "rolls",
     "keywords": ["dice", "TN", "Hope", "Inspired", "Favoured", "apoyo", "Esperanza", "inspirado", "favorecida"],
     "citations": [
-      { "id": "intent", "book": "core", "page": 16, "endPage": 17, "pageKind": "printed", "pdfPage": 20, "pdfEndPage": 21 },
-      { "id": "reading", "book": "core", "page": 17, "endPage": 18, "pageKind": "printed", "pdfPage": 21, "pdfEndPage": 22 },
-      { "id": "special", "book": "core", "page": 19, "pageKind": "printed", "pdfPage": 23 },
-      { "id": "modifiers", "book": "core", "page": 20, "endPage": 21, "pageKind": "printed", "pdfPage": 24, "pdfEndPage": 25 },
-      { "id": "conditions", "book": "core", "page": 22, "pageKind": "printed", "pdfPage": 26 },
-      { "id": "procedure", "book": "core", "page": 23, "pageKind": "printed", "pdfPage": 27 },
-      { "id": "focus", "book": "core", "page": 55, "pageKind": "printed", "pdfPage": 59 },
-      { "id": "screen", "book": "loremaster-screen", "page": 1, "pageKind": "pdf" }
+      { "id": "intent", "book": "core", "page": 16, "endPage": 17, "pageKind": "printed", "pdfPage": 20, "pdfEndPage": 21, "documentId": "core-rulebook" },
+      { "id": "reading", "book": "core", "page": 17, "endPage": 18, "pageKind": "printed", "pdfPage": 21, "pdfEndPage": 22, "documentId": "core-rulebook" },
+      { "id": "special", "book": "core", "page": 19, "pageKind": "printed", "pdfPage": 23, "documentId": "core-rulebook" },
+      { "id": "modifiers", "book": "core", "page": 20, "endPage": 21, "pageKind": "printed", "pdfPage": 24, "pdfEndPage": 25, "documentId": "core-rulebook" },
+      { "id": "conditions", "book": "core", "page": 22, "pageKind": "printed", "pdfPage": 26, "documentId": "core-rulebook" },
+      { "id": "procedure", "book": "core", "page": 23, "pageKind": "printed", "pdfPage": 27, "documentId": "core-rulebook" },
+      { "id": "focus", "book": "core", "page": 55, "pageKind": "printed", "pdfPage": 59, "documentId": "core-rulebook" },
+      { "id": "screen", "book": "loremaster-screen", "page": 1, "pageKind": "pdf", "documentId": "loremaster-screen", "pdfPage": 1 }
     ],
     "quickReference": [
       { "id": "dice-pool", "name": "Build the pool", "text": "Roll one Feat die plus Success dice equal to the ability rating. At rating zero, roll only the Feat die. Match or exceed the TN; ordinary Attribute TNs are 20 minus the Attribute.", "es": { "name": "Forma la reserva", "text": "Tira un dado de Proeza y tantos dados de Éxito como el rango de la capacidad. Con rango cero, tira solo el de Proeza. Iguala o supera el NO; los NO de Atributo habituales son 20 menos el Atributo." }, "citations": ["reading"] },
@@ -47,15 +47,15 @@
     "audience": ["player", "loremaster"], "mode": "core", "topic": "combat",
     "keywords": ["battle", "stances", "engagement", "Rearward", "Piercing Blow", "armour", "combat tasks", "combate", "posturas", "trabarse", "Retrasada", "golpe perforante", "armadura"],
     "citations": [
-      { "id": "onset", "book": "core", "page": 93, "endPage": 94, "pageKind": "printed", "pdfPage": 97, "pdfEndPage": 98 },
-      { "id": "stances", "book": "core", "page": 95, "endPage": 96, "pageKind": "printed", "pdfPage": 99, "pdfEndPage": 100 },
-      { "id": "round", "book": "core", "page": 97, "endPage": 98, "pageKind": "printed", "pdfPage": 101, "pdfEndPage": 102 },
-      { "id": "attacks", "book": "core", "page": 98, "endPage": 99, "pageKind": "printed", "pdfPage": 102, "pdfEndPage": 103 },
-      { "id": "gear", "book": "core", "page": 100, "pageKind": "printed", "pdfPage": 104 },
-      { "id": "wounds", "book": "core", "page": 101, "pageKind": "printed", "pdfPage": 105 },
-      { "id": "tasks-front", "book": "core", "page": 102, "pageKind": "printed", "pdfPage": 106 },
-      { "id": "tasks-back", "book": "core", "page": 103, "pageKind": "printed", "pdfPage": 107 },
-      { "id": "escape", "book": "core", "page": 104, "pageKind": "printed", "pdfPage": 108 }
+      { "id": "onset", "book": "core", "page": 93, "endPage": 94, "pageKind": "printed", "pdfPage": 97, "pdfEndPage": 98, "documentId": "core-rulebook" },
+      { "id": "stances", "book": "core", "page": 95, "endPage": 96, "pageKind": "printed", "pdfPage": 99, "pdfEndPage": 100, "documentId": "core-rulebook" },
+      { "id": "round", "book": "core", "page": 97, "endPage": 98, "pageKind": "printed", "pdfPage": 101, "pdfEndPage": 102, "documentId": "core-rulebook" },
+      { "id": "attacks", "book": "core", "page": 98, "endPage": 99, "pageKind": "printed", "pdfPage": 102, "pdfEndPage": 103, "documentId": "core-rulebook" },
+      { "id": "gear", "book": "core", "page": 100, "pageKind": "printed", "pdfPage": 104, "documentId": "core-rulebook" },
+      { "id": "wounds", "book": "core", "page": 101, "pageKind": "printed", "pdfPage": 105, "documentId": "core-rulebook" },
+      { "id": "tasks-front", "book": "core", "page": 102, "pageKind": "printed", "pdfPage": 106, "documentId": "core-rulebook" },
+      { "id": "tasks-back", "book": "core", "page": 103, "pageKind": "printed", "pdfPage": 107, "documentId": "core-rulebook" },
+      { "id": "escape", "book": "core", "page": 104, "pageKind": "printed", "pdfPage": 108, "documentId": "core-rulebook" }
     ],
     "quickReference": [
       { "id": "stance-effects", "name": "Close combat stances", "text": "Forward: +1 die to your attacks and to close combat attacks against you. Open: no stance modifier. Defensive: close combat attacks against you lose 1 die; your attacks lose 1 die per engaged opponent.", "es": { "name": "Posturas cuerpo a cuerpo", "text": "Adelantada: +1 dado a tus ataques y a los ataques cuerpo a cuerpo contra ti. Abierta: sin modificador de postura. Defensiva: los ataques cuerpo a cuerpo contra ti pierden 1 dado; tus ataques pierden 1 dado por cada enemigo trabado contigo." }, "citations": ["stances"] },
@@ -97,13 +97,13 @@
     "audience": ["player", "loremaster"], "mode": "core", "topic": "journeys",
     "keywords": ["travel", "marching", "Guide", "Fatigue", "mounts", "Perilous Areas", "viajar", "marcha", "Guía", "Fatiga", "monturas", "zonas peligrosas"],
     "citations": [
-      { "id": "route", "book": "core", "page": 108, "endPage": 109, "pageKind": "printed", "pdfPage": 112, "pdfEndPage": 113 },
-      { "id": "march", "book": "core", "page": 110, "pageKind": "printed", "pdfPage": 114 },
-      { "id": "arrival", "book": "core", "page": 111, "pageKind": "printed", "pdfPage": 115 },
-      { "id": "events", "book": "core", "page": 112, "pageKind": "printed", "pdfPage": 116 },
-      { "id": "resolve", "book": "core", "page": 113, "endPage": 114, "pageKind": "printed", "pdfPage": 117, "pdfEndPage": 118 },
-      { "id": "shadow-tests", "book": "core", "page": 137, "endPage": 138, "pageKind": "printed", "pdfPage": 141, "pdfEndPage": 142 },
-      { "id": "screen", "book": "loremaster-screen", "page": 3, "pageKind": "pdf" }
+      { "id": "route", "book": "core", "page": 108, "endPage": 109, "pageKind": "printed", "pdfPage": 112, "pdfEndPage": 113, "documentId": "core-rulebook" },
+      { "id": "march", "book": "core", "page": 110, "pageKind": "printed", "pdfPage": 114, "documentId": "core-rulebook" },
+      { "id": "arrival", "book": "core", "page": 111, "pageKind": "printed", "pdfPage": 115, "documentId": "core-rulebook" },
+      { "id": "events", "book": "core", "page": 112, "pageKind": "printed", "pdfPage": 116, "documentId": "core-rulebook" },
+      { "id": "resolve", "book": "core", "page": 113, "endPage": 114, "pageKind": "printed", "pdfPage": 117, "pdfEndPage": 118, "documentId": "core-rulebook" },
+      { "id": "shadow-tests", "book": "core", "page": 137, "endPage": 138, "pageKind": "printed", "pdfPage": 141, "pdfEndPage": 142, "documentId": "core-rulebook" },
+      { "id": "screen", "book": "loremaster-screen", "page": 3, "pageKind": "pdf", "documentId": "loremaster-screen", "pdfPage": 3 }
     ],
     "quickReference": [
       { "id": "march-distance", "name": "Next event distance", "text": "The Guide rolls TRAVEL. Success places the next event 3 hexes ahead, +1 per icon. Failure places it 2 hexes ahead in spring/summer, 1 in autumn/winter. If that distance reaches or passes the destination, arrive instead of resolving another ordinary event.", "es": { "name": "Distancia al próximo suceso", "text": "El Guía tira VIAJAR. Un éxito sitúa el próximo suceso a 3 hexágonos, +1 por icono. Un fallo lo sitúa a 2 hexágonos en primavera/verano o a 1 en otoño/invierno. Si esa distancia alcanza o supera el destino, se llega en vez de resolver otro suceso ordinario." }, "citations": ["march", "arrival"] },
@@ -138,10 +138,10 @@
     "audience": ["player", "loremaster"], "mode": "core", "topic": "councils",
     "keywords": ["audience", "Resistance", "introduction", "interaction", "time limit", "consejo", "audiencia", "Resistencia", "presentación", "interacción", "límite de tiempo"],
     "citations": [
-      { "id": "purpose", "book": "core", "page": 104, "endPage": 105, "pageKind": "printed", "pdfPage": 108, "pdfEndPage": 109 },
-      { "id": "introduction", "book": "core", "page": 106, "pageKind": "printed", "pdfPage": 110 },
-      { "id": "interaction", "book": "core", "page": 106, "endPage": 107, "pageKind": "printed", "pdfPage": 110, "pdfEndPage": 111 },
-      { "id": "outcome", "book": "core", "page": 108, "pageKind": "printed", "pdfPage": 112 }
+      { "id": "purpose", "book": "core", "page": 104, "endPage": 105, "pageKind": "printed", "pdfPage": 108, "pdfEndPage": 109, "documentId": "core-rulebook" },
+      { "id": "introduction", "book": "core", "page": 106, "pageKind": "printed", "pdfPage": 110, "documentId": "core-rulebook" },
+      { "id": "interaction", "book": "core", "page": 106, "endPage": 107, "pageKind": "printed", "pdfPage": 110, "pdfEndPage": 111, "documentId": "core-rulebook" },
+      { "id": "outcome", "book": "core", "page": 108, "pageKind": "printed", "pdfPage": 112, "documentId": "core-rulebook" }
     ],
     "quickReference": [
       { "id": "resistance-and-time", "name": "Resistance and attempt limit", "text": "Resistance is 3 for a reasonable request, 6 for a bold one, 9 for an outrageous one. A successful introduction sets the interaction limit to Resistance + icons rolled; failure sets it to Resistance and makes a later failed council a disaster. This is a shared limit of attempts, not a clock measured in minutes.", "es": { "name": "Resistencia y límite de intentos", "text": "La Resistencia es 3 para una petición razonable, 6 para una audaz y 9 para una escandalosa. Una presentación exitosa fija el límite de interacción en Resistencia + iconos obtenidos; fallar lo fija en Resistencia y convierte un posterior consejo fallido en desastre. Es un límite compartido de intentos, no un reloj medido en minutos." }, "citations": ["purpose", "introduction"] },
@@ -172,12 +172,12 @@
     "audience": ["player", "loremaster"], "mode": "core", "topic": "recovery",
     "keywords": ["Weary", "Miserable", "Wounded", "Dying", "first aid", "rest", "Agotado", "Abatido", "Herido", "Moribundo", "primeros auxilios", "descanso", "Aguante"],
     "citations": [
-      { "id": "conditions", "book": "core", "page": 22, "pageKind": "printed", "pdfPage": 26 },
-      { "id": "endurance", "book": "core", "page": 69, "pageKind": "printed", "pdfPage": 73 },
-      { "id": "rest", "book": "core", "page": 71, "pageKind": "printed", "pdfPage": 75 },
-      { "id": "wounds", "book": "core", "page": 101, "pageKind": "printed", "pdfPage": 105 },
-      { "id": "fatigue", "book": "core", "page": 111, "pageKind": "printed", "pdfPage": 115 },
-      { "id": "screen", "book": "loremaster-screen", "page": 2, "pageKind": "pdf" }
+      { "id": "conditions", "book": "core", "page": 22, "pageKind": "printed", "pdfPage": 26, "documentId": "core-rulebook" },
+      { "id": "endurance", "book": "core", "page": 69, "pageKind": "printed", "pdfPage": 73, "documentId": "core-rulebook" },
+      { "id": "rest", "book": "core", "page": 71, "pageKind": "printed", "pdfPage": 75, "documentId": "core-rulebook" },
+      { "id": "wounds", "book": "core", "page": 101, "pageKind": "printed", "pdfPage": 105, "documentId": "core-rulebook" },
+      { "id": "fatigue", "book": "core", "page": 111, "pageKind": "printed", "pdfPage": 115, "documentId": "core-rulebook" },
+      { "id": "screen", "book": "loremaster-screen", "page": 2, "pageKind": "pdf", "documentId": "loremaster-screen", "pdfPage": 2 }
     ],
     "quickReference": [
       { "id": "condition-thresholds", "name": "Check thresholds", "text": "Weary: current Endurance is at or below total Load, including recorded Fatigue; Success dice showing 1-3 count as zero. Miserable: Shadow is at or above current Hope; an Eye fails regardless of the total. Wounded is a separate condition that slows recovery and makes another Wound life-threatening.", "es": { "name": "Comprueba los umbrales", "text": "Agotado: el Aguante actual es igual o inferior a la Carga total, incluida la Fatiga registrada; los dados de Éxito de 1-3 valen cero. Abatido: la Sombra iguala o supera la Esperanza actual; el Ojo falla sin importar el total. Herido es un estado independiente que ralentiza la recuperación y hace que otra Herida ponga la vida en peligro." }, "citations": ["conditions", "endurance", "rest", "wounds"] },
@@ -204,18 +204,18 @@
   {
     "id": "fellowship", "visibility": "player",
     "name": "Fellowship",
-    "text": "Manage shared Hope, close out an adventure, and use downtime to recover and grow.",
-    "es": { "name": "Comunidad", "text": "Gestiona la Esperanza compartida, cierra una aventura y aprovecha el tiempo de descanso para recuperarte y progresar." },
+    "text": "Manage shared Fellowship and personal Hope, close out an adventure, and use downtime to recover and grow.",
+    "es": { "name": "Comunidad", "text": "Gestiona la Comunidad compartida y la Esperanza personal, cierra una aventura y aprovecha el tiempo de descanso para recuperarte y progresar." },
     "audience": ["player", "loremaster"], "mode": "core", "topic": "fellowship",
     "keywords": ["Fellowship Phase", "Fellowship Focus", "Yule", "experience", "undertakings", "awards", "Fase de Comunidad", "Foco de Comunidad", "experiencia", "empresas", "puntos de Aventura"],
     "citations": [
-      { "id": "pool", "book": "core", "page": 54, "endPage": 55, "pageKind": "printed", "pdfPage": 58, "pdfEndPage": 59 },
-      { "id": "awards", "book": "core", "page": 56, "pageKind": "printed", "pdfPage": 60 },
-      { "id": "hope", "book": "core", "page": 71, "pageKind": "printed", "pdfPage": 75 },
-      { "id": "phase", "book": "core", "page": 118, "endPage": 119, "pageKind": "printed", "pdfPage": 122, "pdfEndPage": 123 },
-      { "id": "yule", "book": "core", "page": 120, "endPage": 121, "pageKind": "printed", "pdfPage": 124, "pdfEndPage": 125 },
-      { "id": "undertakings-a", "book": "core", "page": 121, "endPage": 122, "pageKind": "printed", "pdfPage": 125, "pdfEndPage": 126 },
-      { "id": "undertakings-b", "book": "core", "page": 122, "endPage": 123, "pageKind": "printed", "pdfPage": 126, "pdfEndPage": 127 }
+      { "id": "pool", "book": "core", "page": 54, "endPage": 55, "pageKind": "printed", "pdfPage": 58, "pdfEndPage": 59, "documentId": "core-rulebook" },
+      { "id": "awards", "book": "core", "page": 56, "pageKind": "printed", "pdfPage": 60, "documentId": "core-rulebook" },
+      { "id": "hope", "book": "core", "page": 71, "pageKind": "printed", "pdfPage": 75, "documentId": "core-rulebook" },
+      { "id": "phase", "book": "core", "page": 118, "endPage": 119, "pageKind": "printed", "pdfPage": 122, "pdfEndPage": 123, "documentId": "core-rulebook" },
+      { "id": "yule", "book": "core", "page": 120, "endPage": 121, "pageKind": "printed", "pdfPage": 124, "pdfEndPage": 125, "documentId": "core-rulebook" },
+      { "id": "undertakings-a", "book": "core", "page": 121, "endPage": 122, "pageKind": "printed", "pdfPage": 125, "pdfEndPage": 126, "documentId": "core-rulebook" },
+      { "id": "undertakings-b", "book": "core", "page": 122, "endPage": 123, "pageKind": "printed", "pdfPage": 126, "pdfEndPage": 127, "documentId": "core-rulebook" }
     ],
     "quickReference": [
       { "id": "shared-pool", "name": "Fellowship is one shared pool", "text": "Start with one point per hero, plus applicable Patron, Virtue and Cultural Blessing bonuses. Everyone must agree to spending and distribution. While resting during adventures, spend Fellowship to restore the same total number of Hope points among heroes, not necessarily in equal shares; Patron effects may also spend Fellowship. Refresh the pool at the end of each gaming session, not only at a Fellowship Phase.", "es": { "name": "La Comunidad es una única reserva compartida", "text": "Parte de un punto por héroe y añade las bonificaciones aplicables de Patrón, Virtudes y Bendiciones culturales. Todos deben aceptar el gasto y el reparto. Al descansar durante aventuras, gasta Comunidad para recuperar el mismo total de puntos de Esperanza entre los héroes, no necesariamente a partes iguales; los efectos del Patrón también pueden gastar Comunidad. Rellena la reserva al final de cada sesión, no solo en una Fase de Comunidad." }, "citations": ["pool", "hope"] },
@@ -249,15 +249,15 @@
     "audience": ["player", "loremaster"], "mode": "core", "topic": "shadow",
     "keywords": ["Shadow Test", "Dread", "Greed", "Sorcery", "Misdeeds", "Harden Will", "madness", "scars", "Sombra", "Pavor", "Codicia", "Hechicería", "Fechorías", "Endurecer voluntad", "locura", "cicatrices"],
     "citations": [
-      { "id": "tests", "book": "core", "page": 137, "pageKind": "printed", "pdfPage": 141 },
-      { "id": "sources", "book": "core", "page": 137, "endPage": 138, "pageKind": "printed", "pdfPage": 141, "pdfEndPage": 142 },
-      { "id": "sorcery-and-misdeeds", "book": "core", "page": 138, "endPage": 139, "pageKind": "printed", "pdfPage": 142, "pdfEndPage": 143 },
-      { "id": "madness", "book": "core", "page": 139, "endPage": 140, "pageKind": "printed", "pdfPage": 143, "pdfEndPage": 144 },
-      { "id": "flaws", "book": "core", "page": 141, "pageKind": "printed", "pdfPage": 145 },
-      { "id": "recovery", "book": "core", "page": 119, "pageKind": "printed", "pdfPage": 123 },
-      { "id": "heal-scars", "book": "core", "page": 121, "pageKind": "printed", "pdfPage": 125 },
-      { "id": "focus", "book": "core", "page": 55, "pageKind": "printed", "pdfPage": 59 },
-      { "id": "screen", "book": "loremaster-screen", "page": 3, "pageKind": "pdf" }
+      { "id": "tests", "book": "core", "page": 137, "pageKind": "printed", "pdfPage": 141, "documentId": "core-rulebook" },
+      { "id": "sources", "book": "core", "page": 137, "endPage": 138, "pageKind": "printed", "pdfPage": 141, "pdfEndPage": 142, "documentId": "core-rulebook" },
+      { "id": "sorcery-and-misdeeds", "book": "core", "page": 138, "endPage": 139, "pageKind": "printed", "pdfPage": 142, "pdfEndPage": 143, "documentId": "core-rulebook" },
+      { "id": "madness", "book": "core", "page": 139, "endPage": 140, "pageKind": "printed", "pdfPage": 143, "pdfEndPage": 144, "documentId": "core-rulebook" },
+      { "id": "flaws", "book": "core", "page": 141, "pageKind": "printed", "pdfPage": 145, "documentId": "core-rulebook" },
+      { "id": "recovery", "book": "core", "page": 119, "pageKind": "printed", "pdfPage": 123, "documentId": "core-rulebook" },
+      { "id": "heal-scars", "book": "core", "page": 121, "pageKind": "printed", "pdfPage": 125, "documentId": "core-rulebook" },
+      { "id": "focus", "book": "core", "page": 55, "pageKind": "printed", "pdfPage": 59, "documentId": "core-rulebook" },
+      { "id": "screen", "book": "loremaster-screen", "page": 3, "pageKind": "pdf", "documentId": "loremaster-screen", "pdfPage": 3 }
     ],
     "quickReference": [
       { "id": "resist-gain", "name": "Test against the incoming gain", "text": "Dread uses VALOUR; Greed and Sorcery use WISDOM. Roll a Feat die plus the relevant rating in Success dice. Success prevents 1 incoming Shadow plus 1 per icon; failure prevents none. This is not a free test to remove old Shadow. Resolve any additional effect specified by the source too.", "es": { "name": "Resiste la nueva Sombra", "text": "Pavor usa VALOR; Codicia y Hechicería usan SABIDURÍA. Tira un dado de Proeza y tantos dados de Éxito como el rango correspondiente. Un éxito evita 1 Sombra nueva más 1 por icono; un fallo no evita ninguna. No es una prueba gratuita para eliminar Sombra anterior. Resuelve también cualquier efecto adicional indicado por la fuente." }, "citations": ["tests", "sources", "sorcery-and-misdeeds"] },
@@ -289,17 +289,17 @@
     "audience": ["loremaster"], "mode": "core", "topic": "adjudication",
     "keywords": ["Loremaster", "risk", "Skill Endeavour", "Resistance", "failure", "hazards", "Maestro del Saber", "arbitraje", "riesgo", "empresa de habilidad", "infortunio", "peligros"],
     "citations": [
-      { "id": "rolls", "book": "core", "page": 16, "endPage": 17, "pageKind": "printed", "pdfPage": 20, "pdfEndPage": 21 },
-      { "id": "icons", "book": "core", "page": 19, "pageKind": "printed", "pdfPage": 23 },
-      { "id": "scenes", "book": "core", "page": 126, "endPage": 127, "pageKind": "printed", "pdfPage": 130, "pdfEndPage": 131 },
-      { "id": "fairness", "book": "core", "page": 128, "endPage": 129, "pageKind": "printed", "pdfPage": 132, "pdfEndPage": 133 },
-      { "id": "risk", "book": "core", "page": 130, "endPage": 131, "pageKind": "printed", "pdfPage": 134, "pdfEndPage": 135 },
-      { "id": "endeavours", "book": "core", "page": 132, "endPage": 133, "pageKind": "printed", "pdfPage": 136, "pdfEndPage": 137 },
-      { "id": "injury", "book": "core", "page": 133, "endPage": 134, "pageKind": "printed", "pdfPage": 137, "pdfEndPage": 138 },
-      { "id": "wounds", "book": "core", "page": 101, "pageKind": "printed", "pdfPage": 105 },
-      { "id": "characters", "book": "core", "page": 135, "endPage": 136, "pageKind": "printed", "pdfPage": 139, "pdfEndPage": 140 },
-      { "id": "screen-risk", "book": "loremaster-screen", "page": 1, "pageKind": "pdf" },
-      { "id": "screen-injury", "book": "loremaster-screen", "page": 2, "pageKind": "pdf" }
+      { "id": "rolls", "book": "core", "page": 16, "endPage": 17, "pageKind": "printed", "pdfPage": 20, "pdfEndPage": 21, "documentId": "core-rulebook" },
+      { "id": "icons", "book": "core", "page": 19, "pageKind": "printed", "pdfPage": 23, "documentId": "core-rulebook" },
+      { "id": "scenes", "book": "core", "page": 126, "endPage": 127, "pageKind": "printed", "pdfPage": 130, "pdfEndPage": 131, "documentId": "core-rulebook" },
+      { "id": "fairness", "book": "core", "page": 128, "endPage": 129, "pageKind": "printed", "pdfPage": 132, "pdfEndPage": 133, "documentId": "core-rulebook" },
+      { "id": "risk", "book": "core", "page": 130, "endPage": 131, "pageKind": "printed", "pdfPage": 134, "pdfEndPage": 135, "documentId": "core-rulebook" },
+      { "id": "endeavours", "book": "core", "page": 132, "endPage": 133, "pageKind": "printed", "pdfPage": 136, "pdfEndPage": 137, "documentId": "core-rulebook" },
+      { "id": "injury", "book": "core", "page": 133, "endPage": 134, "pageKind": "printed", "pdfPage": 137, "pdfEndPage": 138, "documentId": "core-rulebook" },
+      { "id": "wounds", "book": "core", "page": 101, "pageKind": "printed", "pdfPage": 105, "documentId": "core-rulebook" },
+      { "id": "characters", "book": "core", "page": 135, "endPage": 136, "pageKind": "printed", "pdfPage": 139, "pdfEndPage": 140, "documentId": "core-rulebook" },
+      { "id": "screen-risk", "book": "loremaster-screen", "page": 1, "pageKind": "pdf", "documentId": "loremaster-screen", "pdfPage": 1 },
+      { "id": "screen-injury", "book": "loremaster-screen", "page": 2, "pageKind": "pdf", "documentId": "loremaster-screen", "pdfPage": 2 }
     ],
     "quickReference": [
       { "id": "risk-outcomes", "name": "Risk changes failure consequences", "text": "Standard: simple failure, or offer success with a cost. Hazardous: failure plus a serious new problem. Foolish: failure plus an unavoidable grievous consequence. Explain elevated risk before the roll; choose consequences that follow from the attempted action.", "es": { "name": "El riesgo cambia las consecuencias del fallo", "text": "Normal: fallo simple o la opción de éxito a un precio. Arriesgado: fallo más un problema nuevo serio. Temerario: fallo más una consecuencia grave inevitable. Explica el riesgo elevado antes de tirar; elige consecuencias que se desprendan de la acción intentada." }, "citations": ["risk", "screen-risk"] },
@@ -333,14 +333,14 @@
     "audience": ["loremaster"], "mode": "core", "topic": "combat",
     "keywords": ["adversaries", "Might", "Hate", "Resolve", "Fell Abilities", "complications", "Maestro del Saber", "adversarios", "Poder", "Odio", "Determinación", "Habilidades terribles", "ventajas"],
     "citations": [
-      { "id": "onset", "book": "core", "page": 93, "endPage": 94, "pageKind": "printed", "pdfPage": 97, "pdfEndPage": 98 },
-      { "id": "stances", "book": "core", "page": 95, "endPage": 96, "pageKind": "printed", "pdfPage": 99, "pdfEndPage": 100 },
-      { "id": "engagement", "book": "core", "page": 97, "endPage": 98, "pageKind": "printed", "pdfPage": 101, "pdfEndPage": 102 },
-      { "id": "hits", "book": "core", "page": 98, "endPage": 99, "pageKind": "printed", "pdfPage": 102, "pdfEndPage": 103 },
-      { "id": "terrain", "book": "core", "page": 101, "endPage": 102, "pageKind": "printed", "pdfPage": 105, "pdfEndPage": 106 },
-      { "id": "foes", "book": "core", "page": 142, "endPage": 143, "pageKind": "printed", "pdfPage": 146, "pdfEndPage": 147 },
-      { "id": "abilities", "book": "core", "page": 144, "pageKind": "printed", "pdfPage": 148 },
-      { "id": "screen", "book": "loremaster-screen", "page": 1, "pageKind": "pdf" }
+      { "id": "onset", "book": "core", "page": 93, "endPage": 94, "pageKind": "printed", "pdfPage": 97, "pdfEndPage": 98, "documentId": "core-rulebook" },
+      { "id": "stances", "book": "core", "page": 95, "endPage": 96, "pageKind": "printed", "pdfPage": 99, "pdfEndPage": 100, "documentId": "core-rulebook" },
+      { "id": "engagement", "book": "core", "page": 97, "endPage": 98, "pageKind": "printed", "pdfPage": 101, "pdfEndPage": 102, "documentId": "core-rulebook" },
+      { "id": "hits", "book": "core", "page": 98, "endPage": 99, "pageKind": "printed", "pdfPage": 102, "pdfEndPage": 103, "documentId": "core-rulebook" },
+      { "id": "terrain", "book": "core", "page": 101, "endPage": 102, "pageKind": "printed", "pdfPage": 105, "pdfEndPage": 106, "documentId": "core-rulebook" },
+      { "id": "foes", "book": "core", "page": 142, "endPage": 143, "pageKind": "printed", "pdfPage": 146, "pdfEndPage": 147, "documentId": "core-rulebook" },
+      { "id": "abilities", "book": "core", "page": 144, "pageKind": "printed", "pdfPage": 148, "documentId": "core-rulebook" },
+      { "id": "screen", "book": "loremaster-screen", "page": 1, "pageKind": "pdf", "documentId": "loremaster-screen", "pdfPage": 1 }
     ],
     "quickReference": [
       { "id": "adversary-stats", "name": "Read the stat block", "text": "Might is both the maximum attacks per round and the number of Wounds needed to slay the foe. Zero Endurance takes any foe out of combat. Attribute Level powers Heavy Blow and some abilities; Parry is added to heroes' attack TNs; Armour supplies PROTECTION dice. Do not substitute hero Attribute rules for these values.", "es": { "name": "Lee el bloque de estadísticas", "text": "Poder indica tanto el máximo de ataques por asalto como las Heridas necesarias para matar al adversario. Cero Aguante saca del combate a cualquier enemigo. El Nivel de Atributo potencia Golpe contundente y algunas capacidades; Parada se suma al NO de los ataques de héroes; Armadura proporciona dados de PROTECCIÓN. No sustituyas estos valores por reglas de Atributos de héroes." }, "citations": ["foes", "abilities"] },
