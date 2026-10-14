@@ -283,7 +283,7 @@ export function RecoveryPanel({ derived, content, busy, run, openRoll, character
         <button
           type="button"
           className={btn}
-          disabled={busy || character.state.fatigue === 0}
+          disabled={busy || character.state.fatigue === 0 || Boolean(character.state.arrival?.travelUsed)}
           onClick={() => openRoll({ request: { kind: "skill", skill: "travel" }, purpose: { kind: "arrival" }, label: t("arrival.label", { vigour: derived.mountVigour }) })}
         >
           {t("arrival.label", { vigour: derived.mountVigour })}
@@ -292,7 +292,7 @@ export function RecoveryPanel({ derived, content, busy, run, openRoll, character
           <button
             type="button"
             className={btn}
-            disabled={busy || character.state.fatigue === 0}
+            disabled={busy || character.state.fatigue === 0 || Boolean(character.state.arrival?.herbalUsed)}
             onClick={() => openRoll({ request: { kind: "skill", skill: "healing" }, purpose: { kind: "arrival", herbal: true }, label: t("arrival.herbal") })}
           >
             {t("arrival.herbal")}
@@ -433,6 +433,7 @@ export function DetailsPanel({
     notes: character.notes,
     usefulItems: character.usefulItems,
     striderMode: character.striderMode,
+    tnBase: (character.tnBase ?? (character.striderMode ? 18 : 20)) as 18 | 20,
   }));
   const sol = content.standardsOfLiving.find((s) => s.id === derived.standardOfLiving);
   const companyPatrons = company?.patrons.length ? company.patrons.join(", ") : "";
@@ -454,8 +455,9 @@ export function DetailsPanel({
             <Item label={t("details.patron")} value={companyPatrons || character.patron || "—"} />
             <Item label={t("details.mount")} value={derived.mountVigour ? t("details.vigour", { vigour: derived.mountVigour }) : "—"} />
             <Item label={t("details.journeyRole")} value={character.journeyRole ? t(`roles.${character.journeyRole}`) : "—"} />
+            <Item label={t("details.tnBase")} value={`${derived.tnBase}`} />
             {character.striderMode ? (
-              <Item label={t("details.fellowshipScore")} value={t("details.striderFellowship", { value: STRIDER_FELLOWSHIP })} />
+              <Item label={t("details.fellowshipScore")} value={company ? `${company.fellowship}` : t("details.striderFellowship", { value: STRIDER_FELLOWSHIP })} />
             ) : (
               <>
                 <Item label={t("details.fellowshipFocus")} value={character.fellowshipFocus || "—"} />
@@ -480,6 +482,13 @@ export function DetailsPanel({
         </label>
         <NumberField label={t("details.age")} value={draft.age ?? 0} onChange={(v) => setDraft({ ...draft, age: v || null })} max={999} />
         <NumberField label={t("details.treasure")} value={draft.treasure} onChange={(v) => setDraft({ ...draft, treasure: v })} max={100000} />
+        <label className="flex flex-col">
+          {t("details.tnBase")}
+          <select className={input} value={draft.tnBase} onChange={(event) => setDraft({ ...draft, tnBase: Number(event.target.value) as 18 | 20 })}>
+            <option value={20}>20</option>
+            <option value={18}>18</option>
+          </select>
+        </label>
         <label className="flex flex-col">
           {t("details.journeyRole")}
           <select className={input} value={draft.journeyRole} onChange={(e) => setDraft({ ...draft, journeyRole: e.target.value as Character["journeyRole"] })}>

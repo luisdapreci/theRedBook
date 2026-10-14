@@ -39,6 +39,15 @@ const patron = (id: string) => content.patrons.find((p) => p.id === id)!;
 const plan = (patch: Partial<PhasePlan>): PhasePlan => ({ yule: false, shadowRemoved: 0, picks: [], ...patch });
 
 describe("Fellowship rating (p. 54-55)", () => {
+  it("gives a solo Strider base 3 with the usual culture, virtue, patron and undertaking bonuses", () => {
+    const hero = make({ striderMode: true, cultureId: "men-of-bree", virtues: [{ id: "three-is-company" }] });
+    expect(fellowshipRating([hero], patron("gandalf"), 1)).toMatchObject({
+      total: 8, parts: { heroes: 3, breeBlood: 1, threeIsCompany: 1, patron: 2, bonus: 1 },
+    });
+    expect(fellowshipRating([hero, make({ retired: true })], undefined, 0).total).toBe(5);
+    expect(fellowshipRating([make({ tnBase: 18 })], undefined, 0).parts.heroes).toBe(1);
+  });
+
   it("counts heroes, Bree-blood, Three is Company, the Patron and undertakings", () => {
     const heroes = [
       make(),

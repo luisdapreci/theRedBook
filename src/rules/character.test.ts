@@ -78,6 +78,18 @@ describe("validateCreation", () => {
 });
 
 describe("createCharacter / deriveStats (p. 29-30, 38, 69-71)", () => {
+  it("selects TN independently from solo character benefits and preserves legacy defaults", () => {
+    const shortCampaign = createCharacter(content, { ...hobbit, tnBase: 18 });
+    expect(deriveStats(content, shortCampaign).tnBase).toBe(18);
+    expect(shortCampaign.striderMode).toBe(false);
+    expect(shortCampaign.distinctiveFeatures).not.toContain("strider");
+    const solo = createCharacter(content, { ...hobbit, striderMode: true, tnBase: 20 });
+    expect(deriveStats(content, solo).tnBase).toBe(20);
+    expect(solo.distinctiveFeatures).toContain("strider");
+    delete solo.tnBase;
+    expect(deriveStats(content, solo).tnBase).toBe(18);
+  });
+
   it("derives Hobbit stats", () => {
     const c = createCharacter(content, hobbit);
     const d = deriveStats(content, c);

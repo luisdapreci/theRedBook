@@ -396,10 +396,17 @@ function AttributesStep({ culture, draft, update }: StepProps & { culture: Cultu
           </div>
         </Section>
       )}
+      <label className="flex flex-col text-sm">
+        {t("sheet.details.tnBase")}
+        <select className="rounded-md border border-ink/30 bg-white/70 p-2" value={draft.tnBase ?? (draft.striderMode ? 18 : 20)} onChange={(event) => update({ tnBase: Number(event.target.value) as 18 | 20 })}>
+          <option value={20}>20</option>
+          <option value={18}>18</option>
+        </select>
+      </label>
       <p className="text-sm">
         {ATTRIBUTES.map((a) => (
           <span key={a} className="mr-3">
-            {t(`terms.attributes.${a}`)} <strong>{attrs[a]}</strong> (TN {(draft.striderMode ? 18 : 20) - attrs[a]})
+            {t(`terms.attributes.${a}`)} <strong>{attrs[a]}</strong> (TN {(draft.tnBase ?? (draft.striderMode ? 18 : 20)) - attrs[a]})
           </span>
         ))}
       </p>

@@ -72,6 +72,7 @@ export const operationSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("spendRoll"), hope: small, shadow: small }),
   /** `herbal`: the Herbal Remedies HEALING roll, made in addition to TRAVEL (Peoples of Wilderland p. 10). */
   z.object({ type: z.literal("arrival"), travelReduction: small, herbal: z.boolean().optional() }),
+  z.object({ type: z.literal("finishJourney"), fatigue: z.number().int().min(0).max(999), mountVigour: z.number().int().min(0).max(4), hobbit: z.boolean().optional() }),
   // Peoples of Wilderland p. 10: A Hunter's Resolve, Hound of Mirkwood.
   z.object({ type: z.literal("huntersResolve") }),
   z.object({ type: z.literal("houndTakesBlow"), index: z.number().int().min(0) }),
@@ -97,6 +98,7 @@ export const operationSchema = z.discriminatedUnion("type", [
         journeyRole: z.enum(["", "guide", "hunter", "look-out", "scout"]),
         usefulItems: z.array(z.object({ name: z.string().trim().min(1).max(80), skill: skillId })).max(12),
         striderMode: z.boolean(),
+        tnBase: z.union([z.literal(18), z.literal(20)]),
         retired: z.boolean(),
       })
       .partial(),
@@ -207,6 +209,7 @@ export function knockbackRecovery(character: Character): number {
 
 export function applyOperation(content: CoreContent, input: Character, op: Operation): OperationResult {
   const c: Character = structuredClone(input);
+  if (c.state.shireFatigue !== undefined) c.state.shireFatigue = Math.min(c.state.shireFatigue, c.state.fatigue);
   const d = deriveStats(content, c);
   const events: { code: string; params?: Record<string, string | number> }[] = [];
   const culture = content.cultures.find((x) => x.id === c.cultureId);
@@ -236,10 +239,12 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
     events.push({ code: "enduranceRecovered", params: { points: c.state.endurance - before } });
     if (c.state.hope === 0) gainHope(1);
     // p. 246: remaining Fatigue drops by 1 per Prolonged Rest in a safe refuge; Lembas: 2 per rest, anywhere.
-    const recovered = lembas ? 2 : safe ? 1 : 0;
+    const recovered = lembas ? 2 : safe || (c.state.shireFatigue ?? 0) > 0 ? 1 : 0;
     if (recovered && c.state.fatigue > 0) {
       const before = c.state.fatigue;
       c.state.fatigue = Math.max(0, before - recovered);
+      c.state.shireFatigue = Math.max(0, (c.state.shireFatigue ?? 0) - (before - c.state.fatigue));
+      if (c.state.arrival) c.state.arrival.remaining = Math.max(0, c.state.arrival.remaining - (before - c.state.fatigue));
       events.push({ code: "fatigueRecovered", params: { points: before - c.state.fatigue } });
     }
   };
@@ -281,6 +286,8 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
       // Weeks pass: Endurance, Fatigue and injuries mend.
       c.state.endurance = d.maxEndurance;
       c.state.fatigue = 0;
+      c.state.shireFatigue = 0;
+      delete c.state.arrival;
       c.state.wounded = false;
       c.state.injury = "";
       c.state.injuryDays = 0;
@@ -419,10 +426,27 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
       }
       break;
     }
+    case "finishJourney": {
+      const remaining = Math.max(0, op.fatigue - op.mountVigour);
+      c.state.fatigue += remaining;
+      c.state.arrival = { remaining, travelUsed: Boolean(op.hobbit), herbalUsed: false, hobbit: Boolean(op.hobbit) };
+      if (op.hobbit) c.state.shireFatigue = (c.state.shireFatigue ?? 0) + remaining;
+      events.push({ code: "fatigueGained", params: { points: remaining } });
+      break;
+    }
     case "arrival": {
-      // p. 246: mount Vigour, then a TRAVEL roll (1 + icons) reduce Fatigue.
+      if (op.herbal && !has(c, "herbal-remedies")) return { error: "invalid" };
+      const arrival = c.state.arrival;
+      if (arrival && (op.herbal ? arrival.herbalUsed : arrival.travelUsed)) return { error: "invalid" };
       const before = c.state.fatigue;
-      c.state.fatigue = Math.max(0, c.state.fatigue - (op.herbal ? 0 : d.mountVigour) - op.travelReduction);
+      const recovered = Math.min(before, arrival?.remaining ?? before, op.travelReduction);
+      c.state.fatigue -= recovered;
+      if (arrival) {
+        arrival.remaining -= recovered;
+        if (arrival.hobbit) c.state.shireFatigue = Math.max(0, (c.state.shireFatigue ?? 0) - recovered);
+        if (op.herbal) arrival.herbalUsed = true;
+        else arrival.travelUsed = true;
+      }
       events.push({ code: "fatigueRecovered", params: { points: before - c.state.fatigue } });
       break;
     }

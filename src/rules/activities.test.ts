@@ -12,6 +12,11 @@ import {
   endeavourTimeLimit,
   coversRole,
   eventConsequences,
+  finalJourneyFatigue,
+  rangerExempt,
+  prepareJourney,
+  hobbitEventCount,
+  journeySkill,
   journeyDays,
   journeyEvent,
   journeySchema,
@@ -22,6 +27,8 @@ import {
   type ActivityKind,
   type PartyHero,
 } from "./activities";
+import { applyOperation } from "./operations";
+import { famousItemSchema } from "./treasure";
 
 const content = getCoreContent();
 const base: Creation = {
@@ -64,6 +71,86 @@ const act = <K extends ActivityKind>(kind: K, data: ActivityData[K], a: Activity
 };
 
 describe("journeys (p. 108-118)", () => {
+  it("resolves two long Hobbit Walk events with seasonal Fatigue and individual TRAVEL rolls", () => {
+    const prepared = prepareJourney(journeySchema.parse({ mode: "hobbit", hexes: 3, miles: 50, season: "winter" }), [{ id: "a", character: make() }, { id: "b", character: make() }]);
+    if ("error" in prepared) throw new Error(prepared.error);
+    let journey: ActivityData["journey"] = prepared.journey;
+    expect(hobbitEventCount(journey)).toBe(2);
+    for (let step = 0; step < 2; step++) {
+      journey = act("journey", journey, { type: "setEvent", role: "scout", face: 5, terrain: "normal" }).data;
+      journey = act("journey", journey, { type: "eventRoll", by: "a", passed: true, icons: 1 }).data;
+      expect(journey.event?.result).toBeNull();
+      journey = act("journey", journey, { type: "eventRoll", by: "b", passed: false, icons: 0 }).data;
+      const consequences = eventConsequences(journey, [hero("a", make()), hero("b", make())], null);
+      expect(consequences.fatigue).toEqual({ a: 1, b: 3 });
+      journey = act("journey", journey, { type: "eventDone", fatigue: consequences.fatigue, days: 0 }).data;
+    }
+    expect(journey.phase).toBe("arrived");
+    expect(journey.fatigue).toEqual({ a: 2, b: 6 });
+    expect(hobbitEventCount(journeySchema.parse({ mode: "hobbit", hexes: 3, miles: 49 }))).toBe(1);
+  });
+
+  it("uses Strider event skills without rolling a target and applies two Shadow for Despair", () => {
+    const prepared = prepareJourney(journeySchema.parse({ mode: "strider", hexes: 6 }), [{ id: "solo", character: make() }]);
+    if ("error" in prepared) throw new Error(prepared.error);
+    const started = act("journey", prepared.journey, { type: "march", by: "solo", passed: true, icons: 0 }).data;
+    const selected = applyActivityAction("journey", started, { type: "setEvent", role: "scout", face: 1, terrain: "normal", detail: 4 }, content.strider.journeyEvents);
+    if ("error" in selected) throw new Error(selected.error);
+    expect(journeySkill(selected.data)).toBe("hunting");
+    expect(selected.data.event?.targetId).toBe("solo");
+    const failed = act("journey", selected.data, { type: "eventRoll", by: "solo", passed: false, icons: 0 }).data;
+    expect(eventConsequences(failed, [hero("solo", make())], "solo").ops[0].op).toMatchObject({ type: "queueTest", test: { points: 2 } });
+    expect(rollEvent("wild", undefined, seq(f(1)), false, false, true).targetDie).toBe(0);
+    expect(prepareJourney(journeySchema.parse({ mode: "strider", hexes: 6 }), [{ id: "a", character: make() }, { id: "b", character: make() }])).toHaveProperty("error", "invalid");
+  });
+
+  it("lets Hobbit Walk Fatigue recover at an ordinary Prolonged Rest, without a second arrival TRAVEL", () => {
+    const finished = applyOperation(content, make(), { type: "finishJourney", fatigue: 3, mountVigour: 0, hobbit: true });
+    if ("error" in finished) throw new Error(finished.error);
+    expect(applyOperation(content, finished.character, { type: "arrival", travelReduction: 2 })).toHaveProperty("error", "invalid");
+    const rested = applyOperation(content, finished.character, { type: "prolongedRest", safe: false });
+    expect(rested).toMatchObject({ character: { state: { fatigue: 2, shireFatigue: 2 } } });
+  });
+
+  it("checks famous shields for Ranger exemption and exempts forced-march Fatigue", () => {
+    const ranger = make("endurance-of-the-ranger");
+    ranger.gear.helm = false;
+    ranger.gear.shield = null;
+    const journey = journeySchema.parse({ hexes: 8, forced: true, fatigue: { ranger: 3 } });
+    expect(finalJourneyFatigue(journey, hero("ranger", ranger))).toBe(0);
+    ranger.magicalItems.push(famousItemSchema.parse({ uid: "testshield", kind: "famous", name: "Shield", slot: "shield", baseId: "shield", craftsmanship: "dwarven", qualities: [{ id: "superior-reinforced", active: true }] }));
+    expect(rangerExempt(ranger, "leather")).toBe(false);
+    expect(finalJourneyFatigue(journey, hero("ranger", ranger))).toBe(7);
+  });
+
+  it("applies explicit mount Vigour once and does not remove older Fatigue on arrival", () => {
+    const character = make();
+    character.state.fatigue = 5;
+    const finished = applyOperation(content, character, { type: "finishJourney", fatigue: 4, mountVigour: 2 });
+    if ("error" in finished) throw new Error(finished.error);
+    expect(finished.character.state.fatigue).toBe(7);
+    const arrival = applyOperation(content, finished.character, { type: "arrival", travelReduction: 3 });
+    if ("error" in arrival) throw new Error(arrival.error);
+    expect(arrival.character.state.fatigue).toBe(5);
+    expect(applyOperation(content, arrival.character, { type: "arrival", travelReduction: 3 })).toHaveProperty("error", "invalid");
+    expect(applyOperation(content, character, { type: "arrival", travelReduction: 1 })).toMatchObject({ character: { state: { fatigue: 4 } } });
+  });
+
+  it("keeps arrival and Hobbit recovery budgets in step with rests and herbal recovery", () => {
+    const character = make("herbal-remedies");
+    character.state.fatigue = 5;
+    const finished = applyOperation(content, character, { type: "finishJourney", fatigue: 1, mountVigour: 0 });
+    if ("error" in finished) throw new Error(finished.error);
+    const rested = applyOperation(content, finished.character, { type: "prolongedRest", safe: true });
+    if ("error" in rested) throw new Error(rested.error);
+    expect(applyOperation(content, rested.character, { type: "arrival", travelReduction: 3 })).toMatchObject({ character: { state: { fatigue: 5 } } });
+    const walked = applyOperation(content, character, { type: "finishJourney", fatigue: 3, mountVigour: 0, hobbit: true });
+    if ("error" in walked) throw new Error(walked.error);
+    const herbal = applyOperation(content, walked.character, { type: "arrival", herbal: true, travelReduction: 3 });
+    if ("error" in herbal) throw new Error(herbal.error);
+    expect(applyOperation(content, herbal.character, { type: "prolongedRest", safe: false })).toMatchObject({ character: { state: { fatigue: 5, shireFatigue: 0 } } });
+  });
+
   it("Marching rolls cover 3 hexes plus 1 per icon, or 2 (1 in Autumn and Winter) on a failure", () => {
     expect(marchDistance(true, 2, "summer")).toBe(5);
     expect(marchDistance(false, 0, "summer")).toBe(2);
@@ -156,6 +243,15 @@ describe("journeys (p. 108-118)", () => {
     const j = journeySchema.parse({ hexes: 8, extraDays: 1 });
     expect(journeyDays(j)).toBe(9);
     expect(journeyDays({ ...j, mounted: true })).toBe(5);
+  });
+
+  it("uses stored hard-terrain distance and rejects more hard hexes than the route contains", () => {
+    const journey = journeySchema.parse({ hexes: 8, hardHexes: 3 });
+    expect(journeyDays(journey)).toBe(11);
+    expect(journeyDays({ ...journey, mounted: true })).toBe(6);
+    expect(journeyDays({ ...journey, forced: true })).toBe(6);
+    expect(applyActivityAction("journey", journey, { type: "journeySettings", patch: { hardHexes: 9 } })).toEqual({ error: "invalid" });
+    expect(journeyDays(journeySchema.parse({ hexes: 8 }))).toBe(8);
   });
 
   it("road and hard terrain add or remove a die", () => {

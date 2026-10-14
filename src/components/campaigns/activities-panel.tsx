@@ -13,9 +13,15 @@ import {
   type EventRole,
   eventConsequences,
   journeyDays,
+  finalJourneyFatigue,
+  hobbitEvent,
+  hobbitEventCount,
+  journeyMiles,
+  journeyMode,
+  journeySkill,
+  JOURNEY_MODES,
   journeySchema,
   REGIONS,
-  roleSkill,
   rollEvent,
   type ActivityAction,
   type ActivityData,
@@ -32,6 +38,7 @@ import { rollTable } from "@/rules/tools";
 import { completeJourneyEvent, endActivity, runActivityAction, startActivity } from "@/app/campaigns/activity-actions";
 import { Chip } from "@/components/ui/choice";
 import { createActionRequest } from "@/lib/action-request";
+import { rollSuccessDie } from "@/rules/strider";
 
 const panel = "rounded-lg border border-gold/50 bg-parchment-light p-3";
 const btn = "rounded-md border border-ink/30 px-2 py-1 text-sm hover:border-blood disabled:opacity-40";
@@ -143,8 +150,10 @@ type Ctx = {
 };
 
 function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
-  const { t, pending, isLm, act, start, end, party, nameOf } = ctx;
-  const [form, setForm] = useState({ from: "", to: "", hexes: 6, region: "wild" as Region, forced: false, mounted: false, moria: "" as Journey["moria"] });
+  const { t, pending, isLm, act, start, end, nameOf } = ctx;
+  const party = ctx.party.filter((hero) => journey?.travellers.length ? journey.travellers.includes(hero.id) : !hero.character.retired && !hero.character.succumbed);
+  const [form, setForm] = useState({ from: "", to: "", hexes: 6, hardHexes: 0, miles: 30, mode: "core" as NonNullable<Journey["mode"]>, region: "wild" as Region, forced: false, mounted: false, moria: "" as Journey["moria"], mounts: {} as Record<string, number> });
+  const [manualHero, setManualHero] = useState("");
   const [terrain, setTerrain] = useState<"normal" | "road" | "hard">("normal");
   const [peril, setPeril] = useState(1);
   const [chamber, setChamber] = useState<string[]>([]);
@@ -154,6 +163,11 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
       <div className="pt-2 text-sm first:pt-0">
         <h3 className="font-display text-lg">{t("journey.title")}</h3>
         <div className="mt-1 flex flex-wrap items-end gap-2">
+          <label className="flex flex-col">{t("journey.mode")}
+            <select className={input} value={form.mode} onChange={(event) => setForm({ ...form, mode: event.target.value as typeof form.mode, mounted: false })}>
+              {JOURNEY_MODES.map((mode) => <option key={mode} value={mode}>{t(`journey.modes.${mode}`)}</option>)}
+            </select>
+          </label>
           <label className="flex flex-col">
             {t("journey.from")}
             <input className={input} value={form.from} maxLength={80} onChange={(e) => setForm({ ...form, from: e.target.value })} />
@@ -163,25 +177,34 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
             <input className={input} value={form.to} maxLength={80} onChange={(e) => setForm({ ...form, to: e.target.value })} />
           </label>
           <label className="flex flex-col">
-            {t("journey.hexes")}
+            {t(form.mode === "hobbit" ? "journey.miles" : "journey.hexes")}
             <input
               className={`${input} w-20`}
               type="number"
               min={1}
-              max={99}
-              value={form.hexes}
-              onChange={(e) => setForm({ ...form, hexes: Math.max(1, Math.min(99, Number(e.target.value) || 1)) })}
+              max={form.mode === "hobbit" ? 1980 : 99}
+              value={form.mode === "hobbit" ? form.miles : form.hexes}
+              onChange={(e) => setForm(form.mode === "hobbit" ? { ...form, miles: Math.max(1, Math.min(1980, Number(e.target.value) || 1)), hexes: Math.ceil(Math.max(1, Math.min(1980, Number(e.target.value) || 1)) / 20) }
+                : { ...form, hexes: Math.max(1, Math.min(99, Number(e.target.value) || 1)), hardHexes: Math.min(form.hardHexes, Math.max(1, Number(e.target.value) || 1)) })}
             />
           </label>
+          {form.mode !== "hobbit" && <>
+          {form.mode !== "moria" && <label className="flex flex-col">{t("journey.hardHexes")}<input type="number" className={`${input} w-20`} min={0} max={form.hexes} value={form.hardHexes} onChange={(event) => setForm({ ...form, hardHexes: Math.max(0, Math.min(form.hexes, Number(event.target.value) || 0)) })} /></label>}
           <RegionSelect t={t} value={form.region} onChange={(region) => setForm({ ...form, region })} />
-          <Chip selected={form.mounted} onClick={() => setForm({ ...form, mounted: !form.mounted })}>
+          <Chip selected={form.mounted} disabled={form.mode === "moria" || party.some((hero) => !form.mounts[hero.id])} onClick={() => setForm({ ...form, mounted: !form.mounted })}>
             {t("journey.mounted")}
           </Chip>
           <Chip selected={form.forced} onClick={() => setForm({ ...form, forced: !form.forced })}>
             {t("journey.forced")}
           </Chip>
-          <MoriaSelect t={t} value={form.moria} onChange={(moria) => setForm({ ...form, moria, region: moria ? "dark" : form.region, mounted: moria ? false : form.mounted })} />
-          <button type="button" className={primary} disabled={pending} onClick={() => start("journey", journeySchema.parse({ ...form, season: ctx.season }))}>
+          {party.map((hero) => <label key={hero.id} className="flex flex-col">{t("journey.mountFor", { name: hero.name })}
+            <select className={input} value={form.mounts[hero.id] ?? 0} onChange={(event) => setForm({ ...form, mounted: false, mounts: { ...form.mounts, [hero.id]: Number(event.target.value) } })}>
+              <option value={0}>{t("journey.noMount")}</option>{[1, 2, 3, 4].map((vigour) => <option key={vigour} value={vigour}>{t("journey.vigour", { vigour })}</option>)}
+            </select>
+          </label>)}
+          </>}
+          {form.mode === "moria" && <MoriaSelect t={t} value={form.moria || "upper"} onChange={(moria) => setForm({ ...form, moria: moria || "upper", region: "dark", mounted: false })} />}
+          <button type="button" className={primary} disabled={pending || !party.length || (form.mode === "strider" && party.length !== 1) || (form.mode === "hobbit" && party.some((hero) => hero.character.cultureId !== "hobbits"))} onClick={() => start("journey", journeySchema.parse({ ...form, mounts: Object.fromEntries(party.map((hero) => [hero.id, form.mounts[hero.id] ?? 0])), season: ctx.season }))}>
             {t("start")}
           </button>
         </div>
@@ -189,32 +212,36 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
     );
   }
 
-  const guide = party.find((h) => h.character.journeyRole === "guide");
+  const mode = journeyMode(journey);
+  const hobbit = mode === "hobbit";
+  const solo = mode === "strider";
+  const guide = solo ? party.find((hero) => hero.id === journey.travellers[0]) : party.find((h) => h.character.journeyRole === "guide");
   const event = journey.event;
   const selectedTarget = event?.targetId || event?.result?.by;
   const target = selectedTarget && party.some((hero) => hero.id === selectedTarget) ? selectedTarget : null;
   const preview = event?.result ? eventConsequences(journey, party, target) : null;
   const memory = (role: EventRole) =>
-    party.some((h) => coversRole(h.character, role) && h.character.virtues.some((v) => v.id === "memory-of-ancient-days"));
+    party.some((h) => (solo || coversRole(h.character, role)) && h.character.virtues.some((v) => v.id === "memory-of-ancient-days"));
 
-  const underground = journey.moria !== "";
+  const underground = mode === "moria";
   const roleName = (role: EventRole) => t(`journey.roles.${underground && role === "hunter" ? "delver" : role}`);
 
   const rollTheEvent = () => {
-    const r = rollEvent(journey.region, memory, undefined, ctx.pondered, underground);
-    ctx.setMessages([t("journey.eventRolled", { die: r.targetDie, role: roleName(r.role), event: t(`journey.events.${r.event}`) })]);
+    const r = rollEvent(hobbit ? "wild" : journey.region, hobbit ? undefined : memory, undefined, hobbit ? 0 : ctx.pondered, underground, solo || hobbit);
+    ctx.setMessages([solo || hobbit ? t(`journey.events.${hobbit ? hobbitEvent(r.face) : r.event}`) : t("journey.eventRolled", { die: r.targetDie, role: roleName(r.role), event: t(`journey.events.${r.event}`) })]);
     setChamber([]);
-    act("journey", { type: "setEvent", role: r.role, face: r.face, terrain });
+    act("journey", { type: "setEvent", role: r.role, face: r.face, terrain: hobbit ? "normal" : terrain, detail: solo ? rollSuccessDie() : undefined });
   };
 
   const rollChamber = () => setChamber(ctx.chambers.map((table) => `${table.name}: ${rollTable(table).row?.name ?? "?"}`));
 
   const applyConsequences = () => {
-    if (!event?.result || !target) return;
+    if (!event?.result || (!target && !hobbit)) return;
     ctx.complete(journey);
   };
 
-  const record = (type: "march" | "eventRoll", passed: boolean, icons = 0) => act("journey", { type, passed, icons, by: type === "eventRoll" ? target ?? "" : guide?.id ?? "" });
+  const reporter = hobbit ? (manualHero && !event?.rolls?.[manualHero] ? manualHero : journey.travellers.find((id) => !event?.rolls?.[id]) || "") : target;
+  const record = (type: "march" | "eventRoll", passed: boolean, icons = 0) => act("journey", { type, passed, icons, by: type === "eventRoll" ? reporter ?? "" : guide?.id ?? "" });
 
   return (
     <div className="pt-2 text-sm first:pt-0">
@@ -229,18 +256,18 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
         )}
       </div>
       <div className="mt-1 h-2 w-full overflow-hidden rounded bg-ink/10" aria-hidden>
-        <div className="h-full bg-gold" style={{ width: `${(100 * journey.position) / journey.hexes}%` }} />
+        <div className="h-full bg-gold" style={{ width: `${100 * (hobbit ? journey.log.length / hobbitEventCount(journey) : journey.position / journey.hexes)}%` }} />
       </div>
       <p className="mt-1">
-        {t("journey.progress", { position: journey.position, hexes: journey.hexes })} · {t(`journey.regions.${journey.region}`)}
+        {hobbit ? t("journey.walkProgress", { done: journey.log.length, total: hobbitEventCount(journey), miles: journeyMiles(journey) }) : t("journey.progress", { position: journey.position, hexes: journey.hexes })} · {t(`journey.modes.${mode}`)}
         {underground && ` · ${t(`journey.moria.${journey.moria || "none"}`)}`}
         {journey.mounted && ` · ${t("journey.mounted")}`}
         {journey.forced && ` · ${t("journey.forced")}`}
         {journey.peril > 0 && ` · ${t("journey.perilLeft", { n: journey.peril })}`}
       </p>
-      <p className="text-ink/70">{guide ? t("journey.guide", { name: guide.name }) : t("journey.noGuide")}</p>
+      {!hobbit && <p className="text-ink/70">{guide ? t("journey.guide", { name: guide.name }) : t("journey.noGuide")}</p>}
 
-      {isLm && journey.phase !== "arrived" && (
+      {isLm && !hobbit && journey.phase !== "arrived" && (
         <div className="mt-1 flex flex-wrap items-center gap-2">
           <RegionSelect t={t} value={journey.region} onChange={(region) => act("journey", { type: "journeySettings", patch: { region } })} />
           {underground && <MoriaSelect t={t} value={journey.moria} onChange={(moria) => act("journey", { type: "journeySettings", patch: { moria } })} />}
@@ -269,7 +296,7 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
 
       {journey.phase === "event" && !event && isLm && (
         <div className="mt-2 flex flex-wrap items-end gap-2">
-          <label className="flex flex-col">
+          {!hobbit && <label className="flex flex-col">
             {t("journey.terrain")}
             <select className={input} value={terrain} onChange={(e) => setTerrain(e.target.value as typeof terrain)}>
               {(["normal", "road", "hard"] as const).map((x) => (
@@ -278,11 +305,11 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
                 </option>
               ))}
             </select>
-          </label>
+          </label>}
           <button type="button" className={primary} disabled={pending} onClick={rollTheEvent}>
             {t("journey.rollEvent")}
           </button>
-          {journey.peril === 0 && (
+          {!hobbit && journey.peril === 0 && (
             <>
               <select className={input} aria-label={t("journey.perilEvents")} value={peril} onChange={(e) => setPeril(Number(e.target.value))}>
                 {[1, 2, 3].map((n) => (
@@ -303,11 +330,12 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
       {event && (
         <div className="mt-2 rounded-md border border-ink/15 p-2">
           <p className="font-semibold">
-            {t(`journey.events.${event.kind}`)} · {roleName(event.role)} ({t(`journey.skills.${roleSkill(event.role, underground)}`)})
+            {t(`journey.events.${event.kind}`)}{!solo && !hobbit && ` · ${roleName(event.role)}`} ({journeySkill(journey) ? t(`journey.skills.${journeySkill(journey)!}`) : t("journey.noteworthy")})
             {event.terrain !== "normal" && ` · ${t(`journey.terrains.${event.terrain}`)}`}
           </p>
-          <p>{t(`journey.eventText.${event.kind}`)}</p>
-          {isLm && (!event.result || !target) && (
+          <p>{solo && event.kind === "despair" ? t("journey.soloDespair") : t(`journey.eventText.${event.kind}`)}</p>
+          {event.prompt && <p>{event.prompt}</p>}
+          {isLm && !hobbit && !solo && (!event.result || !target) && (
             <label className="mt-1 flex flex-wrap items-center gap-2">
               {t("journey.target")}
               <select className={input} value={target ?? ""} disabled={pending} onChange={(change) => act("journey", { type: "eventTarget", targetId: change.target.value })}>
@@ -330,10 +358,10 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
               )}
             </div>
           )}
-          <p className="text-ink/70">{t("journey.eventFatigue", { n: EVENT_FATIGUE[event.kind] })}</p>
+          <p className="text-ink/70">{t("journey.eventFatigue", { n: EVENT_FATIGUE[event.kind] + (hobbit && (journey.season === "autumn" || journey.season === "winter") ? 1 : 0) })}</p>
           <p className="text-ink/70">
             {t("journey.targets", {
-              names: party.filter((h) => coversRole(h.character, event.role)).map((h) => h.name).join(", ") || "—",
+              names: party.filter((h) => hobbit || solo || coversRole(h.character, event.role)).map((h) => h.name).join(", ") || "—",
             })}
           </p>
           {event.result ? (
@@ -345,12 +373,15 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
             isLm && (
               <div className="mt-1 flex flex-wrap items-center gap-1">
                 <span className="text-ink/70">{t("journey.recordEvent")}</span>
-                <button type="button" className={btn} disabled={pending || !target} onClick={() => record("eventRoll", false)}>
+                {hobbit && <select className={input} value={reporter ?? ""} onChange={(change) => setManualHero(change.target.value)} aria-label={t("journey.target")}>
+                  {party.filter((hero) => journey.travellers.includes(hero.id)).map((hero) => <option key={hero.id} value={hero.id} disabled={Boolean(event.rolls?.[hero.id])}>{hero.name}</option>)}
+                </select>}
+                <button type="button" className={btn} disabled={pending || !reporter || Boolean(event.rolls?.[reporter])} onClick={() => record("eventRoll", false)}>
                   {t("failed")}
                 </button>
-                <button type="button" className={btn} disabled={pending || !target} onClick={() => record("eventRoll", true)}>
-                  {t("passed")}
-                </button>
+                {(hobbit ? [0, 1, 2] : [0]).map((icons) => <button key={icons} type="button" className={btn} disabled={pending || !reporter || Boolean(event.rolls?.[reporter])} onClick={() => record("eventRoll", true, icons)}>
+                  {t("passed")}{icons ? ` +${icons}` : ""}
+                </button>)}
               </div>
             )
           )}
@@ -363,7 +394,7 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
                 {preview.days !== 0 && ` · ${t("journey.daysChange", { days: preview.days })}`}
                 {preview.eye > 0 && ` · ${t("journey.eyeChange", { n: preview.eye })}`}
               </p>
-              <button type="button" className={`${primary} mt-1`} disabled={pending || !target} onClick={applyConsequences}>
+              <button type="button" className={`${primary} mt-1`} disabled={pending || (!target && !hobbit)} onClick={applyConsequences}>
                 {t("journey.applyConsequences")}
               </button>
             </div>
@@ -376,10 +407,10 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
           <p className="font-semibold">{t("journey.arrivedDays", { days: journeyDays(journey) })}</p>
           <p className="text-ink/70">
             {t("journey.fatigueSummary", {
-              list: party.map((h) => `${h.name} +${(journey.fatigue[h.id] ?? 0) + (journey.forced ? journeyDays(journey) : 0)}`).join(", ") || "—",
+              list: party.map((h) => `${h.name} +${Math.max(0, finalJourneyFatigue(journey, h) - (journey.mounts[h.id] ?? 0))}`).join(", ") || "—",
             })}
           </p>
-          <p className="text-xs text-ink/60">{t("journey.arrivalHelp")}</p>
+          <p className="text-xs text-ink/60">{t(hobbit ? "journey.walkArrived" : "journey.arrivalHelp")}</p>
           {isLm && (
             <button type="button" className={`${primary} mt-1`} disabled={pending} onClick={() => end("journey", true)}>
               {t("journey.endJourney")}

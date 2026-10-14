@@ -76,6 +76,7 @@ export const creationSchema = z.object({
   virtue: virtueChoiceSchema,
   reward: rewardChoiceSchema,
   striderMode: z.boolean().optional(),
+  tnBase: z.union([z.literal(18), z.literal(20)]).optional(),
   heir: z
     .object({
       of: z.uuid(),

@@ -73,6 +73,8 @@ export const characterSchema = z.object({
     shadow: count,
     shadowScars: count,
     fatigue: count,
+    arrival: z.object({ remaining: count, travelUsed: z.boolean(), herbalUsed: z.boolean(), hobbit: z.boolean().optional() }).optional(),
+    shireFatigue: count.optional(),
     wounded: z.boolean(),
     injury: z.string().max(80).default(""),
     /** Days left for a Severe Injury to mend (p. 101). */
@@ -115,6 +117,7 @@ export const characterSchema = z.object({
   magicalItems: z.array(magicalItemSchema).max(20).default([]),
   /** Strider Mode solo play: TN 18 - Attribute, Strider feature, no Fellowship Focus. */
   striderMode: z.boolean().default(false),
+  tnBase: z.union([z.literal(18), z.literal(20)]).optional(),
   /** Heirs start at the retiring hero's Standard of Living (p. 57). */
   baseStandard: z.enum(STANDARDS_OF_LIVING).optional(),
   heir: z.object({ name: z.string().max(60), reserve: z.number().int().min(0).max(20) }).default({ name: "", reserve: 0 }),
@@ -228,7 +231,7 @@ export function deriveStats(content: CoreContent, c: Character): Derived {
   if (!culture) throw new Error(`Unknown culture ${c.cultureId}`);
   const redoubtable = culture.blessing.id === "redoubtable";
 
-  const tnBase = c.striderMode ? 18 : 20;
+  const tnBase = c.tnBase ?? (c.striderMode ? 18 : 20);
   const cursed = curseTnPenalty(c);
   const tn = Object.fromEntries(ATTRIBUTES.map((a) => [a, tnBase - c.attributes[a] + (cursed[a] ?? 0)])) as Record<Attribute, number>;
   for (const v of c.virtues) if (v.id === "prowess" && v.attribute) tn[v.attribute] -= 1;
@@ -377,6 +380,7 @@ export function createCharacter(content: CoreContent, creation: Creation, heir?:
     succumbed: false,
     magicalItems: [],
     striderMode: Boolean(creation.striderMode),
+    tnBase: creation.tnBase ?? (creation.striderMode ? 18 : 20),
     baseStandard: standard !== culture.standardOfLiving ? standard : undefined,
     heir: { name: "", reserve: 0 },
     highDestinyUsed: false,

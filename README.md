@@ -55,6 +55,18 @@ Apply [supabase/migrations/20261019000000_flame_of_hope.sql](supabase/migrations
 
 Cleaving grants a same-round, same-weapon follow-up after a recorded kill from failed Protection, not merely a zero-Endurance knockout. Hollow Steel adds one opening volley, including when the Loremaster allows none, but not when the heroes are surprised. Luminescence prevents recorded Bane-creature ambushes; location, range, visibility, and unidentified creatures still require Loremaster judgment. Continuing fire/smoke consequences are not fully automated.
 
+## Journeys and Solo Play
+
+Journey creation offers Core, Moria, Hobbit Walks, and Strider rules. Core duration uses stored hard-terrain hexes. Select each traveller's mount explicitly; its Vigour is applied once at journey completion. Arrival recovery is limited to the latest journey's remaining Fatigue and cannot be repeated.
+
+Hobbit Walks track miles, seasonal Fatigue, and each traveller's TRAVEL roll per event. There is no second arrival TRAVEL roll. Strider journeys use one active hero without assigned party roles, with imported event details and manual resolution for Noteworthy Encounters.
+
+For persisted solo play, create a campaign, link your Strider hero as its owner, and use the campaign's journey and Fellowship controls. With one active Strider hero, Fellowship is base 3 plus bonuses; the usual pool refresh, Hope distribution, and Fellowship Phase controls apply. Base TN 18/20 is a separate character setting, so a short-campaign or pregen TN does not grant Strider benefits.
+
+This batch requires no new migration beyond the transaction migrations above. Perilous areas remain manual, map selection does not select a ruleset, and a campaign-free solo lifecycle is not implemented. See [CONTENT_AUDIT.md](CONTENT_AUDIT.md) for remaining source and workflow gaps.
+
+Run `npx vitest run src/rules/activities.test.ts src/rules/moria.test.ts src/rules/character.test.ts src/rules/fellowship.test.ts src/app/campaigns/transactions.test.ts src/components/campaigns/campaign-hub.test.tsx` for focused verification.
+
 ## Content
 
 `source/` holds the purchased PDFs and is git-ignored. Extracted game data goes to `content/` after manual review; drafts in `content/_drafts/` are git-ignored.

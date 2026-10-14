@@ -6,7 +6,7 @@ import { createCharacter } from "@/rules/character";
 import { journeySchema } from "@/rules/activities";
 import { runCompanyAction } from "./company-actions";
 import { distributeHope, runFellowshipPhase } from "./fellowship-actions";
-import { completeJourneyEvent, endActivity } from "./activity-actions";
+import { completeJourneyEvent, endActivity, runActivityAction, startActivity } from "./activity-actions";
 import { updateCampaignState } from "./actions";
 import { commitFellAbility, commitFoeAction, commitHeroAttack, commitHeroProtection, commitHeroTask, endEncounter, runEncounterAction } from "./encounter-actions";
 import { encounterSchema, foeAttackRoll, newFoe } from "@/rules/combat";
@@ -53,6 +53,13 @@ const adapter = {
       }
     };
     return {
+      async upsert(patch: { campaign_id: string; kind: string; data: unknown }) {
+        if (table !== "activities") throw new Error(`Unexpected upsert ${table}`);
+        try {
+          await db.query("insert into public.activities(campaign_id, kind, data) values ($1,$2,$3::jsonb) on conflict (campaign_id,kind) do update set data=excluded.data", [patch.campaign_id, patch.kind, JSON.stringify(patch.data)]);
+          return { error: null };
+        } catch (error) { return { error }; }
+      },
       select(fields: string) { returning = assignments.length > 0; columns = fields.split(",").map((field) => field.trim() === "updated_at" ? "updated_at::text as updated_at" : field.trim()).join(","); return this; },
       update(patch: Record<string, unknown>) { for (const [field, value] of Object.entries(patch)) { values.push(JSON.stringify(value)); assignments.push(`${field} = $${values.length}::jsonb`); } return this; },
       eq(field: string, value: unknown) { values.push(value); filters.push(`${field} = $${values.length}`); return this; },
@@ -113,6 +120,7 @@ beforeEach(async () => {
     delete from public.roll_log;
     update public.characters set data = jsonb_set(data, '{points}', '0');
     update public.campaigns set state = '{"fellowship":3,"year":2965}';
+    update public.campaign_members set character_id = case when user_id = '${loremasterId}' then '${firstHero}'::uuid else '${secondHero}'::uuid end;
     insert into public.encounters(campaign_id, data) values ('${campaignId}', '{"instanceId":"${requestId}","round":1,"foes":[]}')
       on conflict (campaign_id) do update set data = excluded.data;
     insert into public.activities(campaign_id, kind, data) values ('${campaignId}', 'journey', '{"phase":"arrived"}')
@@ -197,6 +205,62 @@ describe("PostgreSQL campaign transactions", () => {
 });
 
 describe("application actions using PostgreSQL transactions", () => {
+  it("runs a two-event winter Hobbit Walk with separate authorised rolls and replay-safe arrival", async () => {
+    const started = await startActivity(campaignId, "journey", { mode: "hobbit", hexes: 3, miles: 50, season: "winter" });
+    expect(started.ok).toBe(true);
+    const instanceId = journeySchema.parse(started.data).instanceId;
+    for (const eventNumber of [1, 2]) {
+      expect((await runActivityAction(campaignId, "journey", { type: "setEvent", role: "scout", face: 5, terrain: "normal" })).ok).toBe(true);
+      await db.exec(`set request.jwt.claim.sub = '${playerId}'`);
+      expect((await runActivityAction(campaignId, "journey", { type: "eventRoll", by: firstHero, passed: true, icons: 0 })).ok).toBe(false);
+      expect((await runActivityAction(campaignId, "journey", { type: "eventRoll", by: secondHero, passed: false, icons: 0 })).ok).toBe(true);
+      expect((await runActivityAction(campaignId, "journey", { type: "eventRoll", by: secondHero, passed: true, icons: 2 })).ok).toBe(false);
+      await db.exec(`set request.jwt.claim.sub = '${loremasterId}'`);
+      const rolled = await runActivityAction(campaignId, "journey", { type: "eventRoll", by: firstHero, passed: true, icons: 0 });
+      expect(rolled.ok).toBe(true);
+      const completionId = crypto.randomUUID();
+      expect((await completeJourneyEvent(campaignId, rolled.data, completionId)).ok).toBe(true);
+      const replay = await completeJourneyEvent(campaignId, rolled.data, completionId);
+      expect(replay.ok).toBe(true);
+      expect(journeySchema.parse(replay.activity).log).toHaveLength(eventNumber);
+    }
+    expect((await endActivity(campaignId, "journey", true, requestId, instanceId)).ok).toBe(true);
+    expect((await endActivity(campaignId, "journey", true, requestId, instanceId)).ok).toBe(true);
+    const heroes = await db.query<{ data: unknown }>("select data from public.characters order by id");
+    expect(heroes.rows.map((row) => characterSchema.parse(row.data).state)).toMatchObject([
+      { fatigue: 4, shireFatigue: 4, arrival: { travelUsed: true } },
+      { fatigue: 6, shireFatigue: 6, arrival: { travelUsed: true } },
+    ]);
+  });
+
+  it("lets the lone owner journey without a role and refresh, spend and recover solo Fellowship", async () => {
+    await db.exec(`set request.jwt.claim.sub = '${playerId}'`);
+    const detached = await db.query("update public.campaign_members set character_id=null where user_id=$1", [playerId]);
+    expect(detached.affectedRows).toBe(1);
+    await db.exec(`set request.jwt.claim.sub = '${loremasterId}'`);
+    await db.query("update public.characters set data=jsonb_set(data,'{striderMode}','true') where id=$1", [firstHero]);
+    const started = await startActivity(campaignId, "journey", { mode: "strider", hexes: 6 });
+    expect(started.ok).toBe(true);
+    expect((await runActivityAction(campaignId, "journey", { type: "march", by: firstHero, passed: true, icons: 0 })).ok).toBe(true);
+    const event = await runActivityAction(campaignId, "journey", { type: "setEvent", role: "hunter", face: 1, terrain: "normal", detail: 2 });
+    expect(journeySchema.parse(event.data).event).toMatchObject({ targetId: firstHero, skill: "explore", kind: "despair" });
+    const rolled = await runActivityAction(campaignId, "journey", { type: "eventRoll", by: firstHero, passed: false, icons: 0 });
+    expect((await completeJourneyEvent(campaignId, rolled.data, requestId)).ok).toBe(true);
+    const hero = await db.query<{ data: unknown }>("select data from public.characters where id=$1", [firstHero]);
+    expect(characterSchema.parse(hero.rows[0].data).state.pending).toMatchObject([{ points: 2 }]);
+    expect((await runActivityAction(campaignId, "journey", { type: "march", by: firstHero, passed: true, icons: 0 })).ok).toBe(true);
+    expect((await endActivity(campaignId, "journey", true, crypto.randomUUID(), journeySchema.parse(started.data).instanceId)).ok).toBe(true);
+    const phaseId = crypto.randomUUID();
+    const plan = { yule: false, shadowRemoved: 0, picks: [] };
+    expect((await runFellowshipPhase(campaignId, plan, phaseId)).state?.fellowship).toBe(3);
+    await db.query("update public.characters set data=jsonb_set(data,'{state,hope}','1') where id=$1", [firstHero]);
+    const spendId = crypto.randomUUID();
+    expect((await distributeHope(campaignId, { [firstHero]: 3 }, spendId)).state?.fellowship).toBe(0);
+    expect((await distributeHope(campaignId, { [firstHero]: 3 }, spendId)).state?.fellowship).toBe(0);
+    expect((await runFellowshipPhase(campaignId, plan, phaseId)).state?.fellowship).toBe(0);
+    expect((await runFellowshipPhase(campaignId, plan, crypto.randomUUID())).state?.fellowship).toBe(3);
+  });
+
   it("preserves a concurrently spent Fellowship pool when changing another campaign field", async () => {
     const original = adapter.from.bind(adapter);
     vi.spyOn(adapter, "from").mockImplementationOnce((table) => {

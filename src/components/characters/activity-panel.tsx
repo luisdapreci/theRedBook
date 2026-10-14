@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { ATTRIBUTES, SKILLS_BY_ATTRIBUTE, type SkillId } from "@/rules/constants";
 import type { Character } from "@/rules/character";
-import { councilDice, coversRole, roleSkill } from "@/rules/activities";
+import { councilDice, coversRole, journeyMode, journeySkill, journeyMiles, hobbitEventCount } from "@/rules/activities";
 import type { RollIntent } from "./roll-dialog";
 import type { ActiveActivities } from "./use-encounter";
 
@@ -22,6 +22,10 @@ export function ActivityPanel({ characterId, character, activities, openRoll }: 
   const journey = activities?.data.journey;
   const council = activities?.data.council;
   const endeavour = activities?.data.endeavour;
+  const mode = journey ? journeyMode(journey) : "core";
+  const eventSkill = journey ? journeySkill(journey) : null;
+  const ownResult = mode === "hobbit" ? journey?.event?.rolls?.[characterId ?? ""] : journey?.event?.result;
+  const participant = Boolean(characterId && journey?.travellers.includes(characterId));
   if (!journey && !council && !endeavour) return null;
   const role = character.journeyRole;
 
@@ -32,11 +36,11 @@ export function ActivityPanel({ characterId, character, activities, openRoll }: 
       {journey && (
         <div className="mt-2 text-sm">
           <p className="font-semibold">
-            {t("journey.route", { from: journey.from || "?", to: journey.to || "?", position: journey.position, hexes: journey.hexes })}
+            {mode === "hobbit" ? t("journey.walkProgress", { miles: journeyMiles(journey), done: journey.log.length, total: hobbitEventCount(journey) }) : t("journey.route", { from: journey.from || "?", to: journey.to || "?", position: journey.position, hexes: journey.hexes })}
           </p>
           {journey.phase === "march" && (
             <p className="mt-1 flex flex-wrap items-center gap-2">
-              {role === "guide" ? (
+              {(mode === "strider" ? participant : role === "guide") ? (
                 <button
                   type="button"
                   className={primary}
@@ -46,7 +50,7 @@ export function ActivityPanel({ characterId, character, activities, openRoll }: 
                       purpose: { kind: "activity", step: "march" },
                       label: t("journey.marching"),
                       // Moria p. 37: TRAVEL loses (1d) in the Deeps and the Mines.
-                      defaults: { journeying: true, situation: journey.moria === "deep" ? -1 : undefined },
+                      defaults: { journeying: true, situation: mode === "moria" && journey.moria === "deep" ? -1 : undefined },
                     })
                   }
                 >
@@ -61,32 +65,32 @@ export function ActivityPanel({ characterId, character, activities, openRoll }: 
           {journey.event && (
             <div className="mt-1">
               <p>
-                {t(`journey.events.${journey.event.kind}`)} · {t(`journey.roles.${journey.moria && journey.event.role === "hunter" ? "delver" : journey.event.role}`)} (
-                {tt(`skills.${roleSkill(journey.event.role, journey.moria !== "")}`)})
+                {t(`journey.events.${journey.event.kind}`)} ({eventSkill ? tt(`skills.${eventSkill}`) : t("journey.noteworthy")})
               </p>
-              {journey.event.result ? (
-                <p className={journey.event.result.passed ? "text-green-800" : "text-blood"}>{t(journey.event.result.passed ? "passed" : "failed")}</p>
-              ) : coversRole(character, journey.event.role) && (!journey.event.targetId || journey.event.targetId === characterId) ? (
+              {journey.event.prompt && <p>{journey.event.prompt}</p>}
+              {ownResult ? (
+                <p className={ownResult.passed ? "text-green-800" : "text-blood"}>{t(ownResult.passed ? "passed" : "failed")}</p>
+              ) : eventSkill && (mode === "strider" || mode === "hobbit" ? participant : coversRole(character, journey.event.role) && (!journey.event.targetId || journey.event.targetId === characterId)) ? (
                 <button
                   type="button"
                   className={`${primary} mt-1`}
                   onClick={() =>
                     openRoll({
-                      request: { kind: "skill", skill: roleSkill(journey.event!.role, journey.moria !== "") },
+                      request: { kind: "skill", skill: eventSkill },
                       purpose: { kind: "activity", step: "event" },
                       label: t(`journey.events.${journey.event!.kind}`),
-                      defaults: { journeying: true, terrain: journey.event!.terrain === "road" ? 1 : journey.event!.terrain === "hard" ? -1 : undefined },
+                      defaults: { journeying: true, terrain: mode === "hobbit" ? undefined : journey.event!.terrain === "road" ? 1 : journey.event!.terrain === "hard" ? -1 : undefined },
                     })
                   }
                 >
-                  {t("journey.faceEvent", { skill: tt(`skills.${roleSkill(journey.event.role, journey.moria !== "")}`) })}
+                  {t("journey.faceEvent", { skill: tt(`skills.${eventSkill}`) })}
                 </button>
               ) : (
-                <p className="text-ink/60">{t("journey.notYourRole")}</p>
+                <p className="text-ink/60">{t(eventSkill ? "journey.notYourRole" : "journey.noteworthy")}</p>
               )}
             </div>
           )}
-          {journey.phase === "arrived" && <p className="mt-1">{t("journey.arrived")}</p>}
+          {journey.phase === "arrived" && <p className="mt-1">{t(mode === "hobbit" ? "journey.walkArrived" : "journey.arrived")}</p>}
         </div>
       )}
 

@@ -7,6 +7,7 @@ import { EVENT_FELLOWSHIP } from "./lifepath";
 import type { Operation } from "./operations";
 import { ELF_LANDS } from "./operations";
 import { newUid } from "./treasure";
+import { STRIDER_FELLOWSHIP } from "./strider";
 
 // Fellowship rating (p. 54-55) and Fellowship Phase undertakings (p. 121-123).
 
@@ -32,9 +33,11 @@ export const UNDERTAKING_IDS = Object.keys(UNDERTAKINGS) as UndertakingId[];
 type Hero = { id: string; character: Character };
 
 export function fellowshipRating(heroes: Character[], patron: Patron | undefined, bonus: number) {
-  const active = heroes.filter((c) => !c.striderMode && !c.retired && !c.succumbed);
+  const available = heroes.filter((hero) => !hero.retired && !hero.succumbed);
+  const solo = available.length === 1 && available[0].striderMode;
+  const active = solo ? available : available.filter((hero) => !hero.striderMode);
   const parts = {
-    heroes: active.length,
+    heroes: solo ? STRIDER_FELLOWSHIP : active.length,
     // Bree-blood (Men of Bree blessing) and Three is Company (p. 86).
     breeBlood: active.filter((c) => c.cultureId === "men-of-bree").length,
     threeIsCompany: active.filter((c) => c.virtues.some((v) => v.id === "three-is-company")).length,

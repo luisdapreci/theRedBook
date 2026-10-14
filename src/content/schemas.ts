@@ -164,6 +164,11 @@ export const striderTablesSchema = z.object({
   revelation: featTable,
   milestones: z.array(z.object({ id, name: z.string(), adventure: z.number().int(), skill: z.number().int() })),
   huntThresholds: z.object({ border: z.number(), wild: z.number(), dark: z.number() }),
+  journeyEvents: z.array(z.object({
+    event: z.enum(["terribleMisfortune", "despair", "illChoices", "mishap", "shortCut", "chanceMeeting", "joyfulSight"]),
+    source: sourceRef,
+    rows: z.array(z.object({ name: z.string(), skill: z.enum(["explore", "awareness", "hunting"]).nullable() })).length(6),
+  })).length(7),
 });
 
 export const ADVERSARY_FAMILIES = ["evil-men", "men", "orcs", "trolls", "undead", "wolves", "dwarves", "elves", "beasts", "spirits"] as const;

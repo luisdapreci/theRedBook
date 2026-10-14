@@ -23,7 +23,8 @@ The first repair batch changes gameplay code and promotes all nine original expe
 | F12 | Throwable spears may now carry ranged Enchanted Rewards. Thrown attack mode, carried/equipped distinctions, mount/gear edge cases, and the stone attack remain open. |
 | F17 | Expansion tables, lifepaths, numeric adversary/gear information, and lore metadata now reach the compendium index. Solo oracles, general procedure entries, richer detail views, and PDF navigation remain open. |
 | F08 | Partially addressed by the transaction-safety batch below; other mutation paths remain open. |
-| F14-F16, F18-F22 | Not repaired in the first batch. |
+| F14-F16 | Addressed in the fifth batch below: stored terrain, explicit mounts, Hobbit Walks, role-free Strider journeys, solo campaign Fellowship, and independent base TN. Remaining boundaries are explicit. |
+| F18-F22 | Not repaired in these batches. |
 
 Validation: all 320 tests pass with no expected failures; TypeScript, ESLint, production build, and the public-bundle leak check pass. The PDF provenance check still verifies 1,412 pages from 26 sources. Focused tests cover combat spending interactions, wound timing/severity, Dwimmerlaik exceptions, journey targets, Cram, equipment validation, and compendium data. Authenticated multiplayer and live database behavior remain unverified. No migrations or deployments were performed.
 
@@ -86,7 +87,24 @@ Validation: 370 tests pass, including task and ability replay, player-authority 
 
 Rollout: [supabase/migrations/20261019000000_flame_of_hope.sql](supabase/migrations/20261019000000_flame_of_hope.sql) was applied to the linked Supabase project at the user's request. A subsequent dry run confirmed that the remote database is up to date. Reload active clients after the application rollout. Live authenticated multi-client behavior remains unverified.
 
-Remaining boundaries include ongoing burning and smoke-imposed stance consequences, spatial/visibility adjudication, off-tracker actions, supporter's resource accounting, manual kill-to-Cleaving adjudication, stored-versus-equipped item distinctions, heir succession, and retry identity after closing/reloading the relevant controls. These are not claimed solved by the passing tests. The next major feature work is Strider and Hobbit journey workflows, followed by the remaining source imports and map data integration.
+Remaining boundaries include ongoing burning and smoke-imposed stance consequences, spatial/visibility adjudication, off-tracker actions, supporter's resource accounting, manual kill-to-Cleaving adjudication, stored-versus-equipped item distinctions, heir succession, and retry identity after closing/reloading the relevant controls. These are not claimed solved by the passing tests. Journey workflows are addressed below; remaining source imports and map data integration are still open.
+
+### Journeys and Solo Play
+
+The fifth batch addresses the supported portions of F14-F16:
+
+- Core journeys store hard-terrain distance for duration and forced-march Fatigue. Per-hero mount Vigour is selected explicitly and subtracted once at completion. Arrival TRAVEL and Herbal Remedies have separate used flags and a recovery budget limited to that journey's remaining Fatigue; rests and herbal recovery keep that budget synchronized. Ranger exemptions include forced marching and check equipped famous shields/helms.
+- Hobbit Walks use miles, one event below 50 miles and two from 50 miles, seasonal Fatigue, and a separate TRAVEL result for every traveller at each event. Arrival does not grant a second TRAVEL reduction. Remaining Walk Fatigue can recover at an ordinary Prolonged Rest without treating older core-journey Fatigue as Shire Fatigue.
+- Strider journeys require one active traveller, omit the target die and party-role gates, and use all 42 imported event-detail rows to select a skill or Noteworthy Encounter. Failed Despair queues 2 Shadow. Noteworthy Encounters retain manual outcome adjudication rather than inventing a skill test.
+- A campaign with one active Strider hero uses Fellowship base 3 plus normal bonuses. The existing persisted campaign pool supports refresh, spending, Hope distribution, Fellowship Phases, and transaction receipts. The solo player owns the campaign, links their hero, and uses its owner controls; no second person is required.
+- Base TN 18/20 is independent of Strider character benefits in creation and details. Existing characters without an explicit value retain their previous default. TN 18 alone does not grant extra creation points or the Strider feature.
+- Player journey rolls are bound to their linked participating hero and applicable role. Loremaster manual entry remains available. Event consequences and arrival still commit through the existing atomic campaign RPC.
+
+Validation: the current worktree passes 392 tests, TypeScript, ESLint, and the production build. The public-bundle check scanned 1,203 phrases from 52 content files against 29 public files and found zero leaks. Focused coverage includes EN/ES rendering, individual Hobbit rolls, winter recovery, the 49/50-mile threshold, solo event details, independent TN, arrival budgets, player identity checks, and PostgreSQL-backed Hobbit/Strider/Fellowship workflows with replay. The full count includes concurrent authentication tests, which this batch did not edit.
+
+Rollout: no new database migration is required; the previously applied transaction migrations remain prerequisites. Reload active clients after the application rollout. Live authenticated multi-client behavior remains unverified.
+
+Remaining F14-F16 boundaries: perilous areas are still manually triggered, not detected from mapped locations; map selection does not automatically choose journey rules. Solo play still uses a one-hero campaign for its persisted journey and Fellowship lifecycle, not a campaign-free sheet workflow. Patron quests, dedicated Skirmish escape, complete event-driven solo Eye tracking, the Grey Wizard solo Eye modifier, and pregen import remain open. Journey skill rolls retain the existing sheet payment/logging path; only consequences and arrival are covered by the shared transaction boundary. Live authenticated multi-client behavior is not verified by the isolated PostgreSQL tests.
 
 ## Findings
 

@@ -202,4 +202,13 @@ describe.each(["en", "es"] as const)("activities (%s)", (locale) => {
     expect(wrap(<ActivityPanel character={scout} activities={pendingEvent} openRoll={() => {}} />)).toContain(locale === "en" ? "Face the event" : "Afrontar el evento");
     expect(wrap(<ActivityPanel character={guide} activities={pendingEvent} openRoll={() => {}} />)).toContain(locale === "en" ? "Interaction roll" : "Tirada de interacción");
   });
+
+  it("allows a role-free solo hero to march and each Hobbit to make their event TRAVEL roll", () => {
+    const lone = { ...hero, journeyRole: "" as const };
+    const solo = { campaignId: "c1", data: { journey: journeySchema.parse({ mode: "strider", hexes: 6, travellers: ["h1"] }) } };
+    expect(wrap(<ActivityPanel characterId="h1" character={lone} activities={solo} openRoll={() => {}} />)).toContain(locale === "en" ? "Marching roll (TRAVEL)" : "Tirada de marcha (VIAJAR)");
+    const walk = { campaignId: "c1", data: { journey: journeySchema.parse({ mode: "hobbit", hexes: 2, miles: 30, travellers: ["h1", "h2"], phase: "event",
+      event: { role: "scout", kind: "hobbitQuiet", face: 5, rolls: { h2: { passed: true, icons: 0, by: "h2" } } } }) } };
+    expect(wrap(<ActivityPanel characterId="h1" character={lone} activities={walk} openRoll={() => {}} />)).toContain(locale === "en" ? "Face the event (Travel)" : "Afrontar el evento (Viajar)");
+  });
 });

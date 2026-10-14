@@ -89,5 +89,63 @@
     { "id": "combat", "name": "Survive a dangerous combat", "adventure": 1, "skill": 0 },
     { "id": "revelation", "name": "Face a Revelation Episode", "adventure": 1, "skill": 0 }
   ],
-  "huntThresholds": { "border": 18, "wild": 16, "dark": 14 }
+  "huntThresholds": { "border": 18, "wild": 16, "dark": 14 },
+  "journeyEvents": [
+    { "event": "terribleMisfortune", "source": { "book": "strider", "page": 17 }, "rows": [
+      { "name": "Dire confrontation", "skill": null },
+      { "name": "Rival predator", "skill": "hunting" },
+      { "name": "Violent weather", "skill": "explore" },
+      { "name": "Hidden hazard", "skill": "awareness" },
+      { "name": "Dangerous terrain", "skill": "explore" },
+      { "name": "Stalking enemy", "skill": "awareness" }
+    ] },
+    { "event": "despair", "source": { "book": "strider", "page": 18 }, "rows": [
+      { "name": "Servants of the Enemy", "skill": null },
+      { "name": "Torrential weather", "skill": "explore" },
+      { "name": "Nightmarish presence", "skill": "awareness" },
+      { "name": "Fading vigour", "skill": "hunting" },
+      { "name": "Corrupted site", "skill": "explore" },
+      { "name": "Grisly scene or foreboding portent", "skill": "awareness" }
+    ] },
+    { "event": "illChoices", "source": { "book": "strider", "page": 18 }, "rows": [
+      { "name": "Mismanaged provisions", "skill": "hunting" },
+      { "name": "Wayward path", "skill": "explore" },
+      { "name": "Overlooked hazard", "skill": "awareness" },
+      { "name": "Lost quarry", "skill": "hunting" },
+      { "name": "Disorienting environs", "skill": "explore" },
+      { "name": "Haunting visions", "skill": "awareness" }
+    ] },
+    { "event": "mishap", "source": { "book": "strider", "page": 18 }, "rows": [
+      { "name": "Sparse wildlife", "skill": "hunting" },
+      { "name": "Lost direction", "skill": "explore" },
+      { "name": "Obstructed path", "skill": "awareness" },
+      { "name": "Elusive quarry", "skill": "hunting" },
+      { "name": "Rough terrain", "skill": "explore" },
+      { "name": "Wandering enemies", "skill": "awareness" }
+    ] },
+    { "event": "shortCut", "source": { "book": "strider", "page": 18 }, "rows": [
+      { "name": "Game trail", "skill": "hunting" },
+      { "name": "Secluded path", "skill": "explore" },
+      { "name": "Helpful tracks", "skill": "awareness" },
+      { "name": "Animal guide", "skill": "hunting" },
+      { "name": "Favourable weather", "skill": "explore" },
+      { "name": "Familiar waypoint", "skill": "awareness" }
+    ] },
+    { "event": "chanceMeeting", "source": { "book": "strider", "page": 19 }, "rows": [
+      { "name": "Lone hunter", "skill": "hunting" },
+      { "name": "Fellow traveller", "skill": "explore" },
+      { "name": "Discreet watcher", "skill": "awareness" },
+      { "name": "Noble beast", "skill": "hunting" },
+      { "name": "Secluded encampment", "skill": "explore" },
+      { "name": "Auspicious gathering", "skill": null }
+    ] },
+    { "event": "joyfulSight", "source": { "book": "strider", "page": 19 }, "rows": [
+      { "name": "Majestic creatures", "skill": "hunting" },
+      { "name": "Inspiring vista", "skill": "explore" },
+      { "name": "Benevolent being", "skill": "awareness" },
+      { "name": "Abundant foraging", "skill": "hunting" },
+      { "name": "Ancient monument", "skill": "awareness" },
+      { "name": "Peaceful sanctuary", "skill": null }
+    ] }
+  ]
 }
