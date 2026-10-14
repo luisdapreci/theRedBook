@@ -30,6 +30,10 @@ Approved rulings are not inferred from existing values. Obtain explicit user app
 
 Where established, pending `corrections` contain record-relative JSON pointers, proposed values and reasons. They are audit recommendations, not automatically applied patches; resolve rule-version and gameplay implications before applying them.
 
+## Adding a Source Book
+
+See the [source intake plan](docs/source-intake/SOURCE_BOOK_PIPELINE.md) for the proposed hybrid workflow, book-level coverage packet, approval gates, reusable AI prompt and implementation backlog. It reuses the existing source registry and review ledger, and permits explicitly scoped reference releases without claiming unimplemented gameplay support. Intake tooling is planned, not yet implemented.
+
 ## Setup
 
 1. `npm install`

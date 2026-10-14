@@ -1,0 +1,51 @@
+metadata:
+  generated: "2026-10-14"
+  source_plan: "../SOURCE_BOOK_PIPELINE.md"
+  target_tasks: "../SOURCE_BOOK_PIPELINE.md#7-implementation-steps-and-task-breakdown"
+summary:
+  total_plan_items: 5
+  covered_plan_items: 5
+  missing_plan_items: 0
+  coverage_percentage: 100
+  total_tasks_generated: 8
+  orphan_tasks: 0
+phases:
+  - phase_id: "1"
+    items:
+      - item_id: "1.1"
+        tasks: ["T001", "T002"]
+  - phase_id: "2"
+    items:
+      - item_id: "2.1"
+        tasks: ["T003", "T004"]
+  - phase_id: "3"
+    items:
+      - item_id: "3.1"
+        tasks: ["T005"]
+  - phase_id: "4"
+    items:
+      - item_id: "4.1"
+        tasks: ["T006"]
+  - phase_id: "5"
+    items:
+      - item_id: "5.1"
+        tasks: ["T007", "T008"]
+missing_plan_items: []
+orphan_tasks: []
+upstream_trace:
+  - plan_item: "1.1"
+    source_requirements: ["REQ-001", "REQ-002", "REQ-005", "REQ-008"]
+  - plan_item: "2.1"
+    source_requirements: ["REQ-001", "REQ-002", "REQ-006", "REQ-007"]
+  - plan_item: "3.1"
+    source_requirements: ["REQ-003", "REQ-004", "REQ-005"]
+  - plan_item: "4.1"
+    source_requirements: ["REQ-006", "REQ-007", "REQ-008"]
+  - plan_item: "5.1"
+    source_requirements: ["REQ-002", "REQ-003", "REQ-004", "REQ-006", "REQ-007", "REQ-008"]
+validation:
+  passed: true
+  scope: "Task coverage only; no implementation task has been executed."
+  errors: []
+  warnings:
+    - "T007 requires a user-selected book ID before its parameterized path can be resolved."
