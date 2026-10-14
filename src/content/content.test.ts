@@ -88,10 +88,50 @@ describe("mechanics guides", () => {
 });
 
 describe("maps", () => {
+  it("uses captions matching the rendered regional maps without changing asset identities", () => {
+    expect(getMaps().find((map) => map.id === "core-sketch")).toMatchObject({ name: "Lindon (line map)", es: { name: "Lindon (mapa de líneas)" }, width: 4645, height: 6000, source: { documentId: "core-rulebook", pdfPages: [209] } });
+    expect(getMaps().find((map) => map.id === "ruins-loremaster")).toMatchObject({ name: "Eriador: Loremaster's map (Lost Realm)", es: { name: "Eriador: mapa del Maestro del Saber (Reino Perdido)" }, width: 6000, height: 3875 });
+  });
+
   it("lists the uploaded maps with unique ids", () => {
     const ids = getMaps().map((m) => m.id);
     expect(ids).toHaveLength(21);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+describe("F20 unresolved follow-up", () => {
+  it("preserves the exact gameplay values approved by the user", () => {
+    expect(content.standardsOfLiving.find((entry) => entry.id === "poor")?.treasure).toBe(0);
+    expect(content.adversaries.find((entry) => entry.id === "wood-wight")?.attacks[0].rating).toBe(3);
+    expect(content.adversaries.find((entry) => entry.id === "worm-wight")?.attacks[0].injury).toBe(20);
+    expect(content.adversaries.find((entry) => entry.id === "wailing-horror")?.attacks[0].name).toBe("Bite");
+    expect(getTables().rolls.find((table) => table.id === "moria-orc-band-leader")?.rows.map((row) => row.roll)).toEqual(["eye", "1-3", "4-6", "7-10", "gandalf"]);
+    expect(getTables().rolls.find((table) => table.id === "old-forest-encounters")?.rows.find((row) => row.name === "Tangling Roots")?.text).toContain("−1d ATHLETICS");
+  });
+
+  it("removes unsupported assertions rather than silently deciding ambiguous lore", () => {
+    const summary = (id: string) => getLore().find((entry) => entry.id === id)!.summary;
+    expect(summary("caves-of-thrym")).not.toContain("Stone Toads");
+    expect(summary("aragorns-journey")).toContain("different dates and possible explanations");
+    expect(summary("ruins-black-numenoreans")).not.toContain("ring-lore");
+    expect(summary("ruins-black-numenoreans")).toContain("network of informants");
+    expect(summary("npc-gurnow")).not.toContain("loyalties");
+    expect(summary("saruman-the-white")).not.toMatch(/2756|2759/);
+    expect(summary("treasures-of-isildur")).toContain("Gondor-lore identifies the first two");
+    expect(summary("treasures-of-isildur")).toContain("casket has no surviving description");
+    expect(summary("blasting-powder")).not.toContain("each round");
+    expect(summary("blasting-powder")).toContain("does not specify the interval");
+    expect(getTables().rolls.find((table) => table.id === "breredon-songs")?.rows.find((row) => row.roll === "eye")?.text).not.toContain("trees will burn the first");
+  });
+
+  it("keeps incomplete source rules explicit without inventing additional powers", () => {
+    const power = getTables().rolls.find((table) => table.id === "moria-ghash")?.rows.find((row) => row.roll === "5");
+    expect(power?.text).toContain("does not specify the fire severity");
+    const staff = content.treasures.find((entry) => entry.id === "staff-of-the-roadwarden")!;
+    expect(staff.blessings).toEqual(["explore", "scan"]);
+    expect(staff.text).toContain("passage is incomplete");
+    expect(content.weapons.find((weapon) => weapon.id === "starter-thrown-rocks")).toMatchObject({ damage: 1, injury: 12, load: 0, proficiency: "brawling", grip: "one-handed", thrown: true, ranged: true });
   });
 });
 

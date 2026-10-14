@@ -135,7 +135,7 @@
     {
       "id": "breredon-songs", "name": "Breredon Tales (Strange Songs)", "group": "hobbit-tales", "use": "", "die": "feat", "source": { "book": "hobbit-tales", "page": 47, "documentId": "hobbit-tales", "pageKind": "printed", "pdfPage": 51 },
       "rows": [
-        { "roll": "eye", "name": "Trees remember", "text": "A warning that the trees will burn the first." },
+        { "roll": "eye", "name": "Trees remember", "text": "A warning against going among trees that remember, with an ominous reference to burning." },
         { "roll": "1", "name": "Dancing lights", "text": "Spirits of Northern Kings from Rushey to Cardolan." },
         { "roll": "2", "name": "Old Man Willow", "text": "Threaten him not unless your jacket is blue and your boots yellow." },
         { "roll": "3", "name": "Badger-brock", "text": "A friend; treat him kind." },

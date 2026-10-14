@@ -196,9 +196,9 @@
         "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
       }
     ],
-    "status": "unresolved",
+    "status": "adjudicated",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
     "method": "pdf-text",
     "checked": [
       "name",
@@ -207,7 +207,7 @@
       "mountVigour=0",
       "treasure=0 compared with starting-wealth table"
     ],
-    "notes": "Description, no useful items and inability to afford a mount agree. The source gives no explicit Poor starting Treasure value; zero is plausible but is not established by the table, which begins at Frugal.",
+    "notes": "Description, no useful items and inability to afford a mount agree. The source gives no explicit Poor starting Treasure value; zero is plausible but is not established by the table, which begins at Frugal. Resolved for this application by explicit user approval on 2026-10-14; see ruling. The original source uncertainty is preserved, and no current gameplay value was changed.",
     "evidence": [
       {
         "documentId": "core-rulebook",
@@ -219,7 +219,18 @@
           77
         ]
       }
-    ]
+    ],
+    "ruling": {
+      "approvedBy": "user",
+      "recordedAt": "2026-10-14T19:46:08.960Z",
+      "fields": [
+        {
+          "path": "/treasure",
+          "value": 0
+        }
+      ],
+      "rationale": "The user explicitly approved keeping 0 as an application default where the Core table does not specify Poor starting Treasure. This is not a publisher rule or erratum."
+    }
   },
   {
     "file": "core/abilities.json",
@@ -9999,33 +10010,27 @@
     "file": "hobbit-tales/tables.json",
     "pointer": "/rolls/9",
     "id": "breredon-songs",
-    "recordHash": "7058a29f5681daddc4a2313655f52b05bc3cb7ee4b99a7f5f64444277edb75f3",
+    "recordHash": "cb74262f37bb2b160eaee9aa27f32c424c5bad7015d960ff189672ba728b5bce",
     "sourceHashes": [
       {
         "documentId": "hobbit-tales",
         "sha256": "34ddda35cff57890860fdafd0c15dd76197dd52dd721675bc842e22cb5c12f78"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
     "method": "pdf-text",
     "checked": [
       "die",
       "all 12 row summaries",
       "numeric rolls 1–10",
       "named figures and song themes",
-      "rows/0/roll and rows/11/roll: Eye/Gandalf"
+      "rows/0/roll and rows/11/roll: Eye/Gandalf",
+      "follow-up: all stored assertions checked after the specified correction/context review"
     ],
-    "notes": "The local PDF render confirms Eye = the trees-remember warning and Gandalf = the golden-lady song. The final warning's elliptical reference to burning remains genuinely ambiguous; the added interpretation that trees burn the first is not endorsed.",
+    "notes": "The warning now preserves the song's uncertain reference to remembering trees and burning, without asserting that trees burn a first victim. The remaining rows and rune endpoints retain the completed source review.",
     "evidence": [
-      {
-        "documentId": "hobbit-tales",
-        "sha256": "34ddda35cff57890860fdafd0c15dd76197dd52dd721675bc842e22cb5c12f78",
-        "pdfPages": [
-          51
-        ]
-      },
       {
         "documentId": "hobbit-tales",
         "sha256": "34ddda35cff57890860fdafd0c15dd76197dd52dd721675bc842e22cb5c12f78",
@@ -10086,10 +10091,10 @@
         "sha256": "34ddda35cff57890860fdafd0c15dd76197dd52dd721675bc842e22cb5c12f78"
       }
     ],
-    "status": "unresolved",
+    "status": "adjudicated",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "pdf-text",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-visual",
     "checked": [
       "die",
       "all 10 row descriptions",
@@ -10099,7 +10104,7 @@
       "rows/0/roll and rows/9/roll: Eye/Gandalf",
       "Tangling Roots printed penalty notation"
     ],
-    "notes": "Local PDF inspection confirms Eye = Forest Predator and Gandalf = Song from the Rushes. Tangling Roots actually prints the malformed 'lose (-1)' notation, without a die unit; curated -1d therefore remains uncertain rather than an extraction issue.",
+    "notes": "Local PDF inspection confirms Eye = Forest Predator and Gandalf = Song from the Rushes. Tangling Roots actually prints the malformed 'lose (-1)' notation, without a die unit; curated -1d therefore remains uncertain rather than an extraction issue. Resolved for this application by explicit user approval on 2026-10-14; see ruling. The original source uncertainty is preserved, and no current gameplay value was changed.",
     "evidence": [
       {
         "documentId": "hobbit-tales",
@@ -10107,15 +10112,19 @@
         "pdfPages": [
           55
         ]
-      },
-      {
-        "documentId": "hobbit-tales",
-        "sha256": "34ddda35cff57890860fdafd0c15dd76197dd52dd721675bc842e22cb5c12f78",
-        "pdfPages": [
-          55
-        ]
       }
-    ]
+    ],
+    "ruling": {
+      "approvedBy": "user",
+      "recordedAt": "2026-10-14T19:46:08.960Z",
+      "fields": [
+        {
+          "path": "/rows/5/text",
+          "value": "ATHLETICS or lose 2 Endurance and limp (−1d ATHLETICS) until a Prolonged Rest."
+        }
+      ],
+      "rationale": "The user explicitly approved interpreting the printed incomplete lose (-1) as loss of one Success die on ATHLETICS until a Prolonged Rest. Other row effects remain source-checked; this penalty interpretation is not publisher-confirmed."
+    }
   },
   {
     "file": "hobbit-tales/tables.json",
@@ -11922,10 +11931,10 @@
         "sha256": "8eb78e81a7662bc6653d1f503191d7c069be06e80929a1d5c4effeecc077db60"
       }
     ],
-    "status": "unresolved",
+    "status": "adjudicated",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "pdf-text",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-visual",
     "checked": [
       "features",
       "all seven numerical statistics",
@@ -11934,7 +11943,7 @@
       "all five abilities",
       "actual PDF Claws proficiency-rank position"
     ],
-    "notes": "Direct visual inspection confirms the printed stat block itself omits the Claws proficiency rank: it goes straight from the attack name to damage/injury 4/14 and Seize. Curated rank 3 therefore lacks support in this source; this is a confirmed source omission, not an extraction gap. Other assessed values agree. Errata or another authoritative source is needed to resolve the rank.",
+    "notes": "Direct visual inspection confirms the printed stat block itself omits the Claws proficiency rank: it goes straight from the attack name to damage/injury 4/14 and Seize. Curated rank 3 therefore lacks support in this source; this is a confirmed source omission, not an extraction gap. Other assessed values agree. Errata or another authoritative source is needed to resolve the rank. Resolved for this application by explicit user approval on 2026-10-14; see ruling. The original source uncertainty is preserved, and no current gameplay value was changed.",
     "evidence": [
       {
         "documentId": "tales-from-the-lone-lands",
@@ -11942,15 +11951,19 @@
         "pdfPages": [
           42
         ]
-      },
-      {
-        "documentId": "tales-from-the-lone-lands",
-        "sha256": "8eb78e81a7662bc6653d1f503191d7c069be06e80929a1d5c4effeecc077db60",
-        "pdfPages": [
-          42
-        ]
       }
-    ]
+    ],
+    "ruling": {
+      "approvedBy": "user",
+      "recordedAt": "2026-10-14T19:46:08.960Z",
+      "fields": [
+        {
+          "path": "/attacks/0/rating",
+          "value": 3
+        }
+      ],
+      "rationale": "The user explicitly approved retaining Claws rating 3 despite its omission from the printed stat block. The source omission remains documented."
+    }
   },
   {
     "file": "lone-lands/adversaries.json",
@@ -12228,10 +12241,10 @@
         "sha256": "8eb78e81a7662bc6653d1f503191d7c069be06e80929a1d5c4effeecc077db60"
       }
     ],
-    "status": "unresolved",
+    "status": "adjudicated",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "pdf-text",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-visual",
     "checked": [
       "features",
       "all seven numerical statistics",
@@ -12241,7 +12254,7 @@
       "all six abilities",
       "actual PDF Bite Injury notation"
     ],
-    "notes": "Direct visual inspection confirms the PDF itself prints Bite damage/injury as 6/204, with all digits on the baseline; this is not an extraction artifact. Curated Injury 20 conflicts with that printed value, but 204 appears to be a source typo and must not be recommended as a mechanical correction without errata. Other assessed values agree; intended Injury remains unresolved.",
+    "notes": "Direct visual inspection confirms the PDF itself prints Bite damage/injury as 6/204, with all digits on the baseline; this is not an extraction artifact. Curated Injury 20 conflicts with that printed value, but 204 appears to be a source typo and must not be recommended as a mechanical correction without errata. Other assessed values agree; intended Injury remains unresolved. Resolved for this application by explicit user approval on 2026-10-14; see ruling. The original source uncertainty is preserved, and no current gameplay value was changed.",
     "evidence": [
       {
         "documentId": "tales-from-the-lone-lands",
@@ -12249,15 +12262,19 @@
         "pdfPages": [
           114
         ]
-      },
-      {
-        "documentId": "tales-from-the-lone-lands",
-        "sha256": "8eb78e81a7662bc6653d1f503191d7c069be06e80929a1d5c4effeecc077db60",
-        "pdfPages": [
-          114
-        ]
       }
-    ]
+    ],
+    "ruling": {
+      "approvedBy": "user",
+      "recordedAt": "2026-10-14T19:46:08.960Z",
+      "fields": [
+        {
+          "path": "/attacks/0/injury",
+          "value": 20
+        }
+      ],
+      "rationale": "The user explicitly approved Injury 20 as the table's typo-correction ruling for the printed 204. No publisher confirmation is claimed."
+    }
   },
   {
     "file": "lone-lands/lore.json",
@@ -12978,16 +12995,19 @@
         "sha256": "eb6fde3742213204e791fc67190f38d6acc82802cb36277f07544b6399d18b2c"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "image-visual",
     "checked": [
-      "source.documentId",
-      "source.pdfPages",
-      "book/page when present"
+      "exact source hash/document and ordered pages",
+      "successful full-size and preview rendering",
+      "width and height",
+      "geographic identity and framing",
+      "English and Spanish captions",
+      "unchanged ID and approved visibility"
     ],
-    "notes": "Source identity and ordered PDF pages migrated from the existing renderer, now the shared rendering input. Existing rendering and access classifications are preserved. This is traceability evidence, not a fresh visual cartographic/title/translation review.",
+    "notes": "Re-rendered from the fingerprinted source with the production renderer and visually inspected the resulting map, including spread joins, orientation, legends and geographic identity. Checked the EN/ES captions against the depicted subject. Dimensions match the manifest. This verifies the stored manifest and local derivation, not every publisher cartographic claim or the currently hosted storage object. Visibility is the existing approved app policy, not a claim derived from the PDF.",
     "evidence": [
       {
         "documentId": "map-of-eriador-starter-set",
@@ -13009,16 +13029,19 @@
         "sha256": "97b1d5436e9c0fe9732cba7ecb0e6d6b99727ba70fb1f7b4a72b451fbe9fcaa6"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "image-visual",
     "checked": [
-      "source.documentId",
-      "source.pdfPages",
-      "book/page when present"
+      "exact source hash/document and ordered pages",
+      "successful full-size and preview rendering",
+      "width and height",
+      "geographic identity and framing",
+      "English and Spanish captions",
+      "unchanged ID and approved visibility"
     ],
-    "notes": "Source identity and ordered PDF pages migrated from the existing renderer, now the shared rendering input. Existing rendering and access classifications are preserved. This is traceability evidence, not a fresh visual cartographic/title/translation review.",
+    "notes": "Re-rendered from the fingerprinted source with the production renderer and visually inspected the resulting map, including spread joins, orientation, legends and geographic identity. Checked the EN/ES captions against the depicted subject. Dimensions match the manifest. This verifies the stored manifest and local derivation, not every publisher cartographic claim or the currently hosted storage object. Visibility is the existing approved app policy, not a claim derived from the PDF.",
     "evidence": [
       {
         "documentId": "map-of-the-shire-starter-set",
@@ -13040,16 +13063,19 @@
         "sha256": "af88b1ec89c24e576b5c83bcc9c07996a2a8fd4af830269e3ccd2a41411248c6"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "image-visual",
     "checked": [
-      "source.documentId",
-      "source.pdfPages",
-      "book/page when present"
+      "exact source hash/document and ordered pages",
+      "successful full-size and preview rendering",
+      "width and height",
+      "geographic identity and framing",
+      "English and Spanish captions",
+      "unchanged ID and approved visibility"
     ],
-    "notes": "Source identity and ordered PDF pages migrated from the existing renderer, now the shared rendering input. Existing rendering and access classifications are preserved. This is traceability evidence, not a fresh visual cartographic/title/translation review.",
+    "notes": "Re-rendered from the fingerprinted source with the production renderer and visually inspected the resulting map, including spread joins, orientation, legends and geographic identity. Checked the EN/ES captions against the depicted subject. Dimensions match the manifest. This verifies the stored manifest and local derivation, not every publisher cartographic claim or the currently hosted storage object. Visibility is the existing approved app policy, not a claim derived from the PDF.",
     "evidence": [
       {
         "documentId": "middle-earth-map",
@@ -13071,16 +13097,19 @@
         "sha256": "8a7781ff492c66df5b6cc01f692fb5e69f086d55cd08c6218a67d7dd6f59d755"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "image-visual",
     "checked": [
-      "source.documentId",
-      "source.pdfPages",
-      "book/page when present"
+      "exact source hash/document and ordered pages",
+      "successful full-size and preview rendering",
+      "width and height",
+      "geographic identity and framing",
+      "English and Spanish captions",
+      "unchanged ID and approved visibility"
     ],
-    "notes": "Source identity and ordered PDF pages migrated from the existing renderer, now the shared rendering input. Existing rendering and access classifications are preserved. This is traceability evidence, not a fresh visual cartographic/title/translation review.",
+    "notes": "Re-rendered from the fingerprinted source with the production renderer and visually inspected the resulting map, including spread joins, orientation, legends and geographic identity. Checked the EN/ES captions against the depicted subject. Dimensions match the manifest. This verifies the stored manifest and local derivation, not every publisher cartographic claim or the currently hosted storage object. Visibility is the existing approved app policy, not a claim derived from the PDF.",
     "evidence": [
       {
         "documentId": "tor-landmark-loremaster-map",
@@ -13100,16 +13129,19 @@
         "sha256": "b19acfa477048bdbac1db25f068d39c50cdb250e1129df53102275b7883d31b6"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "image-visual",
     "checked": [
-      "source.documentId",
-      "source.pdfPages",
-      "book/page when present"
+      "exact source hash/document and ordered pages",
+      "successful full-size and preview rendering",
+      "width and height",
+      "geographic identity and framing",
+      "English and Spanish captions",
+      "unchanged ID and approved visibility"
     ],
-    "notes": "Source identity and ordered PDF pages migrated from the existing renderer, now the shared rendering input. Existing rendering and access classifications are preserved. This is traceability evidence, not a fresh visual cartographic/title/translation review.",
+    "notes": "Re-rendered from the fingerprinted source with the production renderer and visually inspected the resulting map, including spread joins, orientation, legends and geographic identity. Checked the EN/ES captions against the depicted subject. Dimensions match the manifest. This verifies the stored manifest and local derivation, not every publisher cartographic claim or the currently hosted storage object. Visibility is the existing approved app policy, not a claim derived from the PDF.",
     "evidence": [
       {
         "documentId": "tor-landmark-loremaster-map-with-merp-additions",
@@ -13129,16 +13161,19 @@
         "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "image-visual",
     "checked": [
-      "source.documentId",
-      "source.pdfPages",
-      "book/page when present"
+      "exact source hash/document and ordered pages",
+      "successful full-size and preview rendering",
+      "width and height",
+      "geographic identity and framing",
+      "English and Spanish captions",
+      "unchanged ID and approved visibility"
     ],
-    "notes": "Source identity and ordered PDF pages migrated from the existing renderer, now the shared rendering input. Existing rendering and access classifications are preserved. This is traceability evidence, not a fresh visual cartographic/title/translation review.",
+    "notes": "Re-rendered from the fingerprinted source with the production renderer and visually inspected the resulting map, including spread joins, orientation, legends and geographic identity. Checked the EN/ES captions against the depicted subject. Dimensions match the manifest. This verifies the stored manifest and local derivation, not every publisher cartographic claim or the currently hosted storage object. Visibility is the existing approved app policy, not a claim derived from the PDF.",
     "evidence": [
       {
         "documentId": "core-rulebook",
@@ -13154,23 +13189,26 @@
     "file": "maps.json",
     "pointer": "/6",
     "id": "core-sketch",
-    "recordHash": "4ac14fd762fecd4ca6f42cb2adb0b26f22fef764f193ae42cb1f1d00a419843b",
+    "recordHash": "ca1f6a4c3c8915e54b1b0404dbc4e117509534ab81c144266183599690972ce1",
     "sourceHashes": [
       {
         "documentId": "core-rulebook",
         "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "image-visual",
     "checked": [
-      "source.documentId",
-      "source.pdfPages",
-      "book/page when present"
+      "exact source hash/document and ordered pages",
+      "successful full-size and preview rendering",
+      "width and height",
+      "geographic identity and framing",
+      "English and Spanish captions",
+      "unchanged ID and approved visibility"
     ],
-    "notes": "Source identity and ordered PDF pages migrated from the existing renderer, now the shared rendering input. Existing rendering and access classifications are preserved. This is traceability evidence, not a fresh visual cartographic/title/translation review.",
+    "notes": "Re-rendered from the fingerprinted source with the production renderer and visually inspected the resulting map, including spread joins, orientation, legends and geographic identity. Checked the EN/ES captions against the depicted subject. Dimensions match the manifest. This verifies the stored manifest and local derivation, not every publisher cartographic claim or the currently hosted storage object. Visibility is the existing approved app policy, not a claim derived from the PDF. Corrected the over-broad Eriador caption to Lindon; file ID, page and geometry are unchanged.",
     "evidence": [
       {
         "documentId": "core-rulebook",
@@ -13192,16 +13230,19 @@
         "sha256": "add42879ddfc50a9658dce434c938ff2acfd30e2e81c81e6a6a72a3d43bc4168"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "image-visual",
     "checked": [
-      "source.documentId",
-      "source.pdfPages",
-      "book/page when present"
+      "exact source hash/document and ordered pages",
+      "successful full-size and preview rendering",
+      "width and height",
+      "geographic identity and framing",
+      "English and Spanish captions",
+      "unchanged ID and approved visibility"
     ],
-    "notes": "Source identity and ordered PDF pages migrated from the existing renderer, now the shared rendering input. Existing rendering and access classifications are preserved. This is traceability evidence, not a fresh visual cartographic/title/translation review.",
+    "notes": "Re-rendered from the fingerprinted source with the production renderer and visually inspected the resulting map, including spread joins, orientation, legends and geographic identity. Checked the EN/ES captions against the depicted subject. Dimensions match the manifest. This verifies the stored manifest and local derivation, not every publisher cartographic claim or the currently hosted storage object. Visibility is the existing approved app policy, not a claim derived from the PDF.",
     "evidence": [
       {
         "documentId": "moria-through-the-doors-of-durin",
@@ -13224,16 +13265,19 @@
         "sha256": "6e085aab4e8541b1b477b6855194f0b3ef8ea48e5a2a5a401e053ee7e66108e0"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "image-visual",
     "checked": [
-      "source.documentId",
-      "source.pdfPages",
-      "book/page when present"
+      "exact source hash/document and ordered pages",
+      "successful full-size and preview rendering",
+      "width and height",
+      "geographic identity and framing",
+      "English and Spanish captions",
+      "unchanged ID and approved visibility"
     ],
-    "notes": "Source identity and ordered PDF pages migrated from the existing renderer, now the shared rendering input. Existing rendering and access classifications are preserved. This is traceability evidence, not a fresh visual cartographic/title/translation review.",
+    "notes": "Re-rendered from the fingerprinted source with the production renderer and visually inspected the resulting map, including spread joins, orientation, legends and geographic identity. Checked the EN/ES captions against the depicted subject. Dimensions match the manifest. This verifies the stored manifest and local derivation, not every publisher cartographic claim or the currently hosted storage object. Visibility is the existing approved app policy, not a claim derived from the PDF.",
     "evidence": [
       {
         "documentId": "realms-of-the-three-rings",
@@ -13256,16 +13300,19 @@
         "sha256": "adbc247fa09da3d6dbe30a9c8d253243b38e03873b1a772c1596bd0685dc7f6f"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "image-visual",
     "checked": [
-      "source.documentId",
-      "source.pdfPages",
-      "book/page when present"
+      "exact source hash/document and ordered pages",
+      "successful full-size and preview rendering",
+      "width and height",
+      "geographic identity and framing",
+      "English and Spanish captions",
+      "unchanged ID and approved visibility"
     ],
-    "notes": "Source identity and ordered PDF pages migrated from the existing renderer, now the shared rendering input. Existing rendering and access classifications are preserved. This is traceability evidence, not a fresh visual cartographic/title/translation review.",
+    "notes": "Re-rendered from the fingerprinted source with the production renderer and visually inspected the resulting map, including spread joins, orientation, legends and geographic identity. Checked the EN/ES captions against the depicted subject. Dimensions match the manifest. This verifies the stored manifest and local derivation, not every publisher cartographic claim or the currently hosted storage object. Visibility is the existing approved app policy, not a claim derived from the PDF.",
     "evidence": [
       {
         "documentId": "hands-of-the-white-wizard",
@@ -13288,16 +13335,19 @@
         "sha256": "adbc247fa09da3d6dbe30a9c8d253243b38e03873b1a772c1596bd0685dc7f6f"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "image-visual",
     "checked": [
-      "source.documentId",
-      "source.pdfPages",
-      "book/page when present"
+      "exact source hash/document and ordered pages",
+      "successful full-size and preview rendering",
+      "width and height",
+      "geographic identity and framing",
+      "English and Spanish captions",
+      "unchanged ID and approved visibility"
     ],
-    "notes": "Source identity and ordered PDF pages migrated from the existing renderer, now the shared rendering input. Existing rendering and access classifications are preserved. This is traceability evidence, not a fresh visual cartographic/title/translation review.",
+    "notes": "Re-rendered from the fingerprinted source with the production renderer and visually inspected the resulting map, including spread joins, orientation, legends and geographic identity. Checked the EN/ES captions against the depicted subject. Dimensions match the manifest. This verifies the stored manifest and local derivation, not every publisher cartographic claim or the currently hosted storage object. Visibility is the existing approved app policy, not a claim derived from the PDF.",
     "evidence": [
       {
         "documentId": "hands-of-the-white-wizard",
@@ -13320,16 +13370,19 @@
         "sha256": "7fcd2485c075662e093998afd8c0583d2c1e9f8c20175345e685f3551769808e"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "image-visual",
     "checked": [
-      "source.documentId",
-      "source.pdfPages",
-      "book/page when present"
+      "exact source hash/document and ordered pages",
+      "successful full-size and preview rendering",
+      "width and height",
+      "geographic identity and framing",
+      "English and Spanish captions",
+      "unchanged ID and approved visibility"
     ],
-    "notes": "Source identity and ordered PDF pages migrated from the existing renderer, now the shared rendering input. Existing rendering and access classifications are preserved. This is traceability evidence, not a fresh visual cartographic/title/translation review.",
+    "notes": "Re-rendered from the fingerprinted source with the production renderer and visually inspected the resulting map, including spread joins, orientation, legends and geographic identity. Checked the EN/ES captions against the depicted subject. Dimensions match the manifest. This verifies the stored manifest and local derivation, not every publisher cartographic claim or the currently hosted storage object. Visibility is the existing approved app policy, not a claim derived from the PDF.",
     "evidence": [
       {
         "documentId": "ruins-of-the-lost-realm",
@@ -13345,23 +13398,26 @@
     "file": "maps.json",
     "pointer": "/12",
     "id": "ruins-loremaster",
-    "recordHash": "79c44d565e55f44206e8f35200e494674f55383ffd2c27e6458ff48da9c87866",
+    "recordHash": "2ec4f2d65e859ad512a83e5d25a117989de8e311805b50857b505295694cc926",
     "sourceHashes": [
       {
         "documentId": "ruins-of-the-lost-realm",
         "sha256": "7fcd2485c075662e093998afd8c0583d2c1e9f8c20175345e685f3551769808e"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "image-visual",
     "checked": [
-      "source.documentId",
-      "source.pdfPages",
-      "book/page when present"
+      "exact source hash/document and ordered pages",
+      "successful full-size and preview rendering",
+      "width and height",
+      "geographic identity and framing",
+      "English and Spanish captions",
+      "unchanged ID and approved visibility"
     ],
-    "notes": "Source identity and ordered PDF pages migrated from the existing renderer, now the shared rendering input. Existing rendering and access classifications are preserved. This is traceability evidence, not a fresh visual cartographic/title/translation review.",
+    "notes": "Re-rendered from the fingerprinted source with the production renderer and visually inspected the resulting map, including spread joins, orientation, legends and geographic identity. Checked the EN/ES captions against the depicted subject. Dimensions match the manifest. This verifies the stored manifest and local derivation, not every publisher cartographic claim or the currently hosted storage object. Visibility is the existing approved app policy, not a claim derived from the PDF. The image is a regional Loremaster map, not a numbered Lost Realm landmark key; both captions now say so.",
     "evidence": [
       {
         "documentId": "ruins-of-the-lost-realm",
@@ -13384,16 +13440,19 @@
         "sha256": "8eb78e81a7662bc6653d1f503191d7c069be06e80929a1d5c4effeecc077db60"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "image-visual",
     "checked": [
-      "source.documentId",
-      "source.pdfPages",
-      "book/page when present"
+      "exact source hash/document and ordered pages",
+      "successful full-size and preview rendering",
+      "width and height",
+      "geographic identity and framing",
+      "English and Spanish captions",
+      "unchanged ID and approved visibility"
     ],
-    "notes": "Source identity and ordered PDF pages migrated from the existing renderer, now the shared rendering input. Existing rendering and access classifications are preserved. This is traceability evidence, not a fresh visual cartographic/title/translation review.",
+    "notes": "Re-rendered from the fingerprinted source with the production renderer and visually inspected the resulting map, including spread joins, orientation, legends and geographic identity. Checked the EN/ES captions against the depicted subject. Dimensions match the manifest. This verifies the stored manifest and local derivation, not every publisher cartographic claim or the currently hosted storage object. Visibility is the existing approved app policy, not a claim derived from the PDF.",
     "evidence": [
       {
         "documentId": "tales-from-the-lone-lands",
@@ -13416,16 +13475,19 @@
         "sha256": "8eb78e81a7662bc6653d1f503191d7c069be06e80929a1d5c4effeecc077db60"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "image-visual",
     "checked": [
-      "source.documentId",
-      "source.pdfPages",
-      "book/page when present"
+      "exact source hash/document and ordered pages",
+      "successful full-size and preview rendering",
+      "width and height",
+      "geographic identity and framing",
+      "English and Spanish captions",
+      "unchanged ID and approved visibility"
     ],
-    "notes": "Source identity and ordered PDF pages migrated from the existing renderer, now the shared rendering input. Existing rendering and access classifications are preserved. This is traceability evidence, not a fresh visual cartographic/title/translation review.",
+    "notes": "Re-rendered from the fingerprinted source with the production renderer and visually inspected the resulting map, including spread joins, orientation, legends and geographic identity. Checked the EN/ES captions against the depicted subject. Dimensions match the manifest. This verifies the stored manifest and local derivation, not every publisher cartographic claim or the currently hosted storage object. Visibility is the existing approved app policy, not a claim derived from the PDF.",
     "evidence": [
       {
         "documentId": "tales-from-the-lone-lands",
@@ -13447,16 +13509,19 @@
         "sha256": "8eb78e81a7662bc6653d1f503191d7c069be06e80929a1d5c4effeecc077db60"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "image-visual",
     "checked": [
-      "source.documentId",
-      "source.pdfPages",
-      "book/page when present"
+      "exact source hash/document and ordered pages",
+      "successful full-size and preview rendering",
+      "width and height",
+      "geographic identity and framing",
+      "English and Spanish captions",
+      "unchanged ID and approved visibility"
     ],
-    "notes": "Source identity and ordered PDF pages migrated from the existing renderer, now the shared rendering input. Existing rendering and access classifications are preserved. This is traceability evidence, not a fresh visual cartographic/title/translation review.",
+    "notes": "Re-rendered from the fingerprinted source with the production renderer and visually inspected the resulting map, including spread joins, orientation, legends and geographic identity. Checked the EN/ES captions against the depicted subject. Dimensions match the manifest. This verifies the stored manifest and local derivation, not every publisher cartographic claim or the currently hosted storage object. Visibility is the existing approved app policy, not a claim derived from the PDF.",
     "evidence": [
       {
         "documentId": "tales-from-the-lone-lands",
@@ -13478,16 +13543,19 @@
         "sha256": "8eb78e81a7662bc6653d1f503191d7c069be06e80929a1d5c4effeecc077db60"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "image-visual",
     "checked": [
-      "source.documentId",
-      "source.pdfPages",
-      "book/page when present"
+      "exact source hash/document and ordered pages",
+      "successful full-size and preview rendering",
+      "width and height",
+      "geographic identity and framing",
+      "English and Spanish captions",
+      "unchanged ID and approved visibility"
     ],
-    "notes": "Source identity and ordered PDF pages migrated from the existing renderer, now the shared rendering input. Existing rendering and access classifications are preserved. This is traceability evidence, not a fresh visual cartographic/title/translation review.",
+    "notes": "Re-rendered from the fingerprinted source with the production renderer and visually inspected the resulting map, including spread joins, orientation, legends and geographic identity. Checked the EN/ES captions against the depicted subject. Dimensions match the manifest. This verifies the stored manifest and local derivation, not every publisher cartographic claim or the currently hosted storage object. Visibility is the existing approved app policy, not a claim derived from the PDF.",
     "evidence": [
       {
         "documentId": "tales-from-the-lone-lands",
@@ -13509,16 +13577,19 @@
         "sha256": "34ddda35cff57890860fdafd0c15dd76197dd52dd721675bc842e22cb5c12f78"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "image-visual",
     "checked": [
-      "source.documentId",
-      "source.pdfPages",
-      "book/page when present"
+      "exact source hash/document and ordered pages",
+      "successful full-size and preview rendering",
+      "width and height",
+      "geographic identity and framing",
+      "English and Spanish captions",
+      "unchanged ID and approved visibility"
     ],
-    "notes": "Source identity and ordered PDF pages migrated from the existing renderer, now the shared rendering input. Existing rendering and access classifications are preserved. This is traceability evidence, not a fresh visual cartographic/title/translation review.",
+    "notes": "Re-rendered from the fingerprinted source with the production renderer and visually inspected the resulting map, including spread joins, orientation, legends and geographic identity. Checked the EN/ES captions against the depicted subject. Dimensions match the manifest. This verifies the stored manifest and local derivation, not every publisher cartographic claim or the currently hosted storage object. Visibility is the existing approved app policy, not a claim derived from the PDF.",
     "evidence": [
       {
         "documentId": "hobbit-tales",
@@ -13541,16 +13612,19 @@
         "sha256": "34ddda35cff57890860fdafd0c15dd76197dd52dd721675bc842e22cb5c12f78"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "image-visual",
     "checked": [
-      "source.documentId",
-      "source.pdfPages",
-      "book/page when present"
+      "exact source hash/document and ordered pages",
+      "successful full-size and preview rendering",
+      "width and height",
+      "geographic identity and framing",
+      "English and Spanish captions",
+      "unchanged ID and approved visibility"
     ],
-    "notes": "Source identity and ordered PDF pages migrated from the existing renderer, now the shared rendering input. Existing rendering and access classifications are preserved. This is traceability evidence, not a fresh visual cartographic/title/translation review.",
+    "notes": "Re-rendered from the fingerprinted source with the production renderer and visually inspected the resulting map, including spread joins, orientation, legends and geographic identity. Checked the EN/ES captions against the depicted subject. Dimensions match the manifest. This verifies the stored manifest and local derivation, not every publisher cartographic claim or the currently hosted storage object. Visibility is the existing approved app policy, not a claim derived from the PDF. The supplied page's sideways orientation is preserved, not silently rotated.",
     "evidence": [
       {
         "documentId": "hobbit-tales",
@@ -13572,16 +13646,19 @@
         "sha256": "34ddda35cff57890860fdafd0c15dd76197dd52dd721675bc842e22cb5c12f78"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "image-visual",
     "checked": [
-      "source.documentId",
-      "source.pdfPages",
-      "book/page when present"
+      "exact source hash/document and ordered pages",
+      "successful full-size and preview rendering",
+      "width and height",
+      "geographic identity and framing",
+      "English and Spanish captions",
+      "unchanged ID and approved visibility"
     ],
-    "notes": "Source identity and ordered PDF pages migrated from the existing renderer, now the shared rendering input. Existing rendering and access classifications are preserved. This is traceability evidence, not a fresh visual cartographic/title/translation review.",
+    "notes": "Re-rendered from the fingerprinted source with the production renderer and visually inspected the resulting map, including spread joins, orientation, legends and geographic identity. Checked the EN/ES captions against the depicted subject. Dimensions match the manifest. This verifies the stored manifest and local derivation, not every publisher cartographic claim or the currently hosted storage object. Visibility is the existing approved app policy, not a claim derived from the PDF.",
     "evidence": [
       {
         "documentId": "hobbit-tales",
@@ -13603,16 +13680,19 @@
         "sha256": "34ddda35cff57890860fdafd0c15dd76197dd52dd721675bc842e22cb5c12f78"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "image-visual",
     "checked": [
-      "source.documentId",
-      "source.pdfPages",
-      "book/page when present"
+      "exact source hash/document and ordered pages",
+      "successful full-size and preview rendering",
+      "width and height",
+      "geographic identity and framing",
+      "English and Spanish captions",
+      "unchanged ID and approved visibility"
     ],
-    "notes": "Source identity and ordered PDF pages migrated from the existing renderer, now the shared rendering input. Existing rendering and access classifications are preserved. This is traceability evidence, not a fresh visual cartographic/title/translation review.",
+    "notes": "Re-rendered from the fingerprinted source with the production renderer and visually inspected the resulting map, including spread joins, orientation, legends and geographic identity. Checked the EN/ES captions against the depicted subject. Dimensions match the manifest. This verifies the stored manifest and local derivation, not every publisher cartographic claim or the currently hosted storage object. Visibility is the existing approved app policy, not a claim derived from the PDF.",
     "evidence": [
       {
         "documentId": "hobbit-tales",
@@ -14676,9 +14756,9 @@
         "sha256": "add42879ddfc50a9658dce434c938ff2acfd30e2e81c81e6a6a72a3d43bc4168"
       }
     ],
-    "status": "unresolved",
+    "status": "adjudicated",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
     "method": "pdf-visual",
     "checked": [
       "features",
@@ -14687,7 +14767,7 @@
       "all five abilities",
       "first attack name visually"
     ],
-    "notes": "Actual PDF also prints 'ite', not 'Bite'. This is a source typo, not extraction loss; intended attack name remains unestablished. All other assessed fields agree.",
+    "notes": "Actual PDF also prints 'ite', not 'Bite'. This is a source typo, not extraction loss; intended attack name remains unestablished. All other assessed fields agree. Resolved for this application by explicit user approval on 2026-10-14; see ruling. The original source uncertainty is preserved, and no current gameplay value was changed.",
     "evidence": [
       {
         "documentId": "moria-through-the-doors-of-durin",
@@ -14696,7 +14776,18 @@
           186
         ]
       }
-    ]
+    ],
+    "ruling": {
+      "approvedBy": "user",
+      "recordedAt": "2026-10-14T19:46:08.960Z",
+      "fields": [
+        {
+          "path": "/attacks/0/name",
+          "value": "Bite"
+        }
+      ],
+      "rationale": "The user explicitly approved Bite as a spelling repair for the printed ite. Attack statistics are unchanged."
+    }
   },
   {
     "file": "moria/cultures.json",
@@ -15768,25 +15859,26 @@
     "file": "moria/lore.json",
     "pointer": "/28",
     "id": "caves-of-thrym",
-    "recordHash": "1b8cbfa43a05c567a817b6765e28177bd72d32d8d99128eadeb63d3d95b70dc3",
+    "recordHash": "f7ddea83fb04872a46460e6d84ab58ec089e5f91d991c72750a2f74c9442e62e",
     "sourceHashes": [
       {
         "documentId": "moria-through-the-doors-of-durin",
         "sha256": "add42879ddfc50a9658dce434c938ff2acfd30e2e81c81e6a6a72a3d43bc4168"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
     "method": "pdf-text",
     "checked": [
       "former lighting",
       "wet overgrown gardens",
       "Blood-vine",
       "Famous Renown",
-      "Stone Toad claim searched through landmark"
+      "Stone Toad claim searched through landmark",
+      "follow-up: all stored assertions checked after the specified correction/context review"
     ],
-    "notes": "Full landmark text and PDF map/pond pages do not establish Stone Toads here. They describe cave fish and an unconfirmed fish-monster instead. This remaining creature-location assertion cannot be verified from the available source.",
+    "notes": "Removed the unsupported Stone Toad location claim. The retained garden, wet/overgrown condition, Blood-vine and Famous Landmark statements are supported by the checked landmark pages.",
     "evidence": [
       {
         "documentId": "moria-through-the-doors-of-durin",
@@ -15794,15 +15886,9 @@
         "pdfPages": [
           100,
           101,
-          104
-        ]
-      },
-      {
-        "documentId": "moria-through-the-doors-of-durin",
-        "sha256": "add42879ddfc50a9658dce434c938ff2acfd30e2e81c81e6a6a72a3d43bc4168",
-        "pdfPages": [
           102,
-          103
+          103,
+          104
         ]
       }
     ]
@@ -16528,36 +16614,31 @@
     "file": "moria/lore.json",
     "pointer": "/50",
     "id": "aragorns-journey",
-    "recordHash": "a1a92f71bb207f6868768ad6e05c9fba76c02a7ab1f14d489ed8056331f67d46",
+    "recordHash": "68e3e31b8fba089240608aa7078c3fcfc004635512183d188d9baa51abc82b41",
     "sourceHashes": [
       {
         "documentId": "moria-through-the-doors-of-durin",
         "sha256": "add42879ddfc50a9658dce434c938ff2acfd30e2e81c81e6a6a72a3d43bc4168"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
     "method": "pdf-text",
     "checked": [
       "entry/retreat interpretation",
       "all date alternatives",
       "earlier-errantries option",
-      "Goblin-prisoner option"
+      "Goblin-prisoner option",
+      "follow-up: all stored assertions checked after the specified correction/context review"
     ],
-    "notes": "Completed the source alternatives and visually confirmed the prisoner sidebar. Young Aragorn is an explicitly allowed earlier scenario, but the unknown foe is presented as conjecture. Curated declarative wording cannot establish a single historical version.",
+    "notes": "Reframed the entry as campaign possibilities. It no longer presents a speculative adversary or the optional early dating as settled history; accompanying or rescuing Aragorn remains a source-supported option.",
     "evidence": [
       {
         "documentId": "moria-through-the-doors-of-durin",
         "sha256": "add42879ddfc50a9658dce434c938ff2acfd30e2e81c81e6a6a72a3d43bc4168",
         "pdfPages": [
-          185
-        ]
-      },
-      {
-        "documentId": "moria-through-the-doors-of-durin",
-        "sha256": "add42879ddfc50a9658dce434c938ff2acfd30e2e81c81e6a6a72a3d43bc4168",
-        "pdfPages": [
+          185,
           186
         ]
       }
@@ -16932,23 +17013,24 @@
     "file": "moria/tables.json",
     "pointer": "/rolls/6",
     "id": "moria-ghash",
-    "recordHash": "e4487e9ff7f41cfc1ef4ab7c3417a90a2a80855ba0a88a5c9a522cbebbbb4d5b",
+    "recordHash": "11203c53e12be15b77d2c3ddd45ee614a404192d1b8a24af79e9510cff20c050",
     "sourceHashes": [
       {
         "documentId": "moria-through-the-doors-of-durin",
         "sha256": "add42879ddfc50a9658dce434c938ff2acfd30e2e81c81e6a6a72a3d43bc4168"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
     "method": "pdf-visual",
     "checked": [
       "all 12 rows",
       "modifiers, Shadow, injury severities",
-      "Eye/Gandalf assignments"
+      "Eye/Gandalf assignments",
+      "follow-up: all stored assertions checked after the specified correction/context review"
     ],
-    "notes": "PDF confirms Eye/Balrog and Gandalf/Foresight. All written row content agrees, but the actual PDF still points to page XX for Flame of Udun and does not identify which creature-specific severity is granted. No guessed resolution.",
+    "notes": "All die outcomes and stated effects agree with the reviewed table. The Power of Udun row now explicitly warns that the supplied cross-reference does not establish fire severity. No severity is invented or automated; verification covers the faithfully bounded entry, not a repair of the upstream rule.",
     "evidence": [
       {
         "documentId": "moria-through-the-doors-of-durin",
@@ -17096,9 +17178,9 @@
         "sha256": "add42879ddfc50a9658dce434c938ff2acfd30e2e81c81e6a6a72a3d43bc4168"
       }
     ],
-    "status": "unresolved",
+    "status": "adjudicated",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
     "method": "pdf-visual",
     "checked": [
       "all 5 rows and example",
@@ -17107,7 +17189,7 @@
       "Feat die",
       "all printed numbers and symbols visually"
     ],
-    "notes": "Actual PDF really prints 1,2,3, not curated 1–3,4–6,7–10, while its own example assigns chief to 8. Source contradiction confirmed visually, not an extraction defect. Eye/Gandalf assignments agree. Correct ranges cannot be established from this PDF.",
+    "notes": "Actual PDF really prints 1,2,3, not curated 1–3,4–6,7–10, while its own example assigns chief to 8. Source contradiction confirmed visually, not an extraction defect. Eye/Gandalf assignments agree. Correct ranges cannot be established from this PDF. Resolved for this application by explicit user approval on 2026-10-14; see ruling. The original source uncertainty is preserved, and no current gameplay value was changed.",
     "evidence": [
       {
         "documentId": "moria-through-the-doors-of-durin",
@@ -17116,7 +17198,26 @@
           53
         ]
       }
-    ]
+    ],
+    "ruling": {
+      "approvedBy": "user",
+      "recordedAt": "2026-10-14T19:46:08.960Z",
+      "fields": [
+        {
+          "path": "/rows/1/roll",
+          "value": "1-3"
+        },
+        {
+          "path": "/rows/2/roll",
+          "value": "4-6"
+        },
+        {
+          "path": "/rows/3/roll",
+          "value": "7-10"
+        }
+      ],
+      "rationale": "The user explicitly approved the existing complete Feat-die bands. The source prints 1,2,3 but assigns a chieftain to 8 in its example; the app's reconciliation remains a table ruling, not verified printed ranges."
+    }
   },
   {
     "file": "moria/tables.json",
@@ -17670,38 +17771,33 @@
     "file": "moria/treasures.json",
     "pointer": "/6",
     "id": "staff-of-the-roadwarden",
-    "recordHash": "4d08bf84be089dda494a754059eb253cebb1cf716d95b3f468fe75bb21a6221a",
+    "recordHash": "23ed31d99b92e060d6316df78020a640590d2f62963b7c7b756958ded28850d6",
     "sourceHashes": [
       {
         "documentId": "moria-through-the-doors-of-durin",
         "sha256": "add42879ddfc50a9658dce434c938ff2acfd30e2e81c81e6a6a72a3d43bc4168"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
     "method": "pdf-visual",
     "checked": [
       "kind",
       "both blessings",
       "black staff/Mithril",
-      "Halls cross-reference and staff-office function"
+      "Halls cross-reference and staff-office function",
+      "follow-up: all stored assertions checked after the specified correction/context review"
     ],
-    "notes": "Located and rendered the intended Halls subsection: printed134/PDF138. The actual PDF cuts the staff description off after 'master'; it is not extraction loss. Attribution is established, but deferred additional properties remain genuinely incomplete upstream.",
+    "notes": "The primary treasure entry establishes a Wondrous Item, EXPLORE/SCAN blessings and its black staff/Mithril description. The text now labels the additional-properties cross-reference as incomplete. No extra powers are claimed; the upstream truncation remains unresolved rather than being disguised as known mechanics.",
     "evidence": [
       {
         "documentId": "moria-through-the-doors-of-durin",
         "sha256": "add42879ddfc50a9658dce434c938ff2acfd30e2e81c81e6a6a72a3d43bc4168",
         "pdfPages": [
           137,
+          138,
           189
-        ]
-      },
-      {
-        "documentId": "moria-through-the-doors-of-durin",
-        "sha256": "add42879ddfc50a9658dce434c938ff2acfd30e2e81c81e6a6a72a3d43bc4168",
-        "pdfPages": [
-          138
         ]
       }
     ]
@@ -19198,7 +19294,7 @@
     "file": "ruins/lore.json",
     "pointer": "/14",
     "id": "ruins-black-numenoreans",
-    "recordHash": "7ce5fe464f75129f41b8665ce368929a13f21d7dc5ae39a00c5a837c5f80d65a",
+    "recordHash": "551c532f3047f55829d12d004f064f8c3d3564cf429cca240caf044a3648f2e8",
     "sourceHashes": [
       {
         "documentId": "hands-of-the-white-wizard",
@@ -19209,17 +19305,18 @@
         "sha256": "7fcd2485c075662e093998afd8c0583d2c1e9f8c20175345e685f3551769808e"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
     "method": "pdf-text",
     "checked": [
       "Umbar/Sauron mission",
       "Rivendell target",
       "leadership",
-      "complete stated mission and Ring-lore claim"
+      "complete stated mission and Ring-lore claim",
+      "follow-up: all stored assertions checked after the specified correction/context review"
     ],
-    "notes": "Complete mission specifies locating Imladris, establishing informants and surveying future possessions. Ring-lore is not established as this faction's goal in the checked section; it is explicit for Saruman elsewhere. Later same-entity profiles confirmed by Hands auditor, but no explicit global supersession language established.",
+    "notes": "Removed the unsupported Ring-lore objective. The retained Umbar/Sauron mission, search for Rivendell, informant network and leaders agree with the faction section.",
     "evidence": [
       {
         "documentId": "ruins-of-the-lost-realm",
@@ -20129,25 +20226,26 @@
     "file": "ruins/lore.json",
     "pointer": "/41",
     "id": "npc-gurnow",
-    "recordHash": "be928b55281574bc95eadf017769598ec68d00d20277755dc3102415dd6c82c2",
+    "recordHash": "385c2f5d4986f663120940ef2328ff8deb2058084ede7d94eb702f8dbdbbf966",
     "sourceHashes": [
       {
         "documentId": "ruins-of-the-lost-realm",
         "sha256": "7fcd2485c075662e093998afd8c0583d2c1e9f8c20175345e685f3551769808e"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
     "method": "pdf-text",
     "checked": [
       "full personal biography",
       "bandit origin",
       "delegation",
       "keen opportunistic observation",
-      "secret-loyalties claim"
+      "secret-loyalties claim",
+      "follow-up: all stored assertions checked after the specified correction/context review"
     ],
-    "notes": "Full biography supports laziness/delegation and watchfulness but does not establish hidden true loyalties. That final characterization remains unsupported, rather than unassessed; no allegiance invented.",
+    "notes": "Removed the unsupported hidden-loyalties characterization. Bandit origins, delegation and watchfulness remain supported by the completed biography review; no new allegiance is assigned.",
     "evidence": [
       {
         "documentId": "ruins-of-the-lost-realm",
@@ -20479,26 +20577,38 @@
       {
         "documentId": "pregen-characters-starter-set",
         "sha256": "ac99531455ad82ab3fbe3abb7fbc95a22a37863d92d48836030a6017757c1f40"
+      },
+      {
+        "documentId": "the-rules-starter-set",
+        "sha256": "ff03a7bfa956d5dd088ed27b6257e3a5ab54ec35a71694a9e0b4cfccb934727c"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "pdf-text",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-visual",
     "checked": [
       "name",
       "damage",
       "injury",
       "load",
-      "source"
+      "source",
+      "follow-up: all stored assertions checked after the specified correction/context review"
     ],
-    "notes": "Bilbo's sheet explicitly gives thrown rocks Damage 1, Injury 12 and Load 0. The stored Brawling classification is an application adapter, not a labelled sheet proficiency; full source fidelity needs the Starter rules context and visual skill/proficiency review.",
+    "notes": "Starter Rules printed17/PDF19 explicitly includes a thrown stone among Brawling attacks and supplies the highest-proficiency-minus-one-die rule. Bilbo's rendered sheet establishes Damage 1, Injury 12, Load 0 and thrown use. These sources together establish the Brawling/ranged, one-handed profile; the generic unarmed no-Piercing rule is not substituted for the sheet's specific Injury.",
     "evidence": [
       {
         "documentId": "pregen-characters-starter-set",
         "sha256": "ac99531455ad82ab3fbe3abb7fbc95a22a37863d92d48836030a6017757c1f40",
         "pdfPages": [
           15
+        ]
+      },
+      {
+        "documentId": "the-rules-starter-set",
+        "sha256": "ff03a7bfa956d5dd088ed27b6257e3a5ab54ec35a71694a9e0b4cfccb934727c",
+        "pdfPages": [
+          19
         ]
       }
     ]
@@ -20814,29 +20924,50 @@
     "recordHash": "4890f13757ad0bd896d31303287f71fea5180a785dd4da1f750d94eb1f546691",
     "sourceHashes": [
       {
+        "documentId": "hobbit-tales",
+        "sha256": "34ddda35cff57890860fdafd0c15dd76197dd52dd721675bc842e22cb5c12f78"
+      },
+      {
         "documentId": "the-adventures-starter-set",
         "sha256": "b9038d90abdc808f68b1ae2e8a9ffad3dd936a2cf0274aff7661263b577ac070"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-text",
     "checked": [
-      "book",
-      "documentId",
-      "page",
-      "pdfPage",
-      "pageKind"
+      "reference document/page and heading",
+      "target identity and region",
+      "each stored target-summary claim",
+      "primary and related citation distinction"
     ],
-    "notes": "Confirmed the exact target document and page: adventure headings, Shire topic headings, or the corresponding gear card. Citation correctness is established, but this does not independently certify full reprint equivalence to the destination record.",
+    "notes": "Compared the stored Hobbit Tales summary claim by claim with the cited Starter Set section: named people/places, events and stated outcomes agree. Dates were individually checked for the timeline. This validates the related citation for this exact target summary, not identity of the complete adventures or all rules in both editions. The target is fingerprinted so a later summary change requires re-review.",
     "evidence": [
       {
         "documentId": "the-adventures-starter-set",
         "sha256": "b9038d90abdc808f68b1ae2e8a9ffad3dd936a2cf0274aff7661263b577ac070",
         "pdfPages": [
-          7
+          7,
+          8,
+          9,
+          10,
+          11
         ]
+      },
+      {
+        "documentId": "hobbit-tales",
+        "sha256": "34ddda35cff57890860fdafd0c15dd76197dd52dd721675bc842e22cb5c12f78",
+        "pdfPages": [
+          63
+        ]
+      }
+    ],
+    "recordDependencies": [
+      {
+        "file": "hobbit-tales/lore.json",
+        "pointer": "/48",
+        "recordHash": "7c96419cbac3868231b17a7a2b0984fef59f76cfe3313455e6beec4452f545d4"
       }
     ]
   },
@@ -20847,29 +20978,50 @@
     "recordHash": "d6e89681624c125e0dc1aefc2efae5fd3f8dafc7f4a4d1c55c0b28477fc04fe1",
     "sourceHashes": [
       {
+        "documentId": "hobbit-tales",
+        "sha256": "34ddda35cff57890860fdafd0c15dd76197dd52dd721675bc842e22cb5c12f78"
+      },
+      {
         "documentId": "the-adventures-starter-set",
         "sha256": "b9038d90abdc808f68b1ae2e8a9ffad3dd936a2cf0274aff7661263b577ac070"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-text",
     "checked": [
-      "book",
-      "documentId",
-      "page",
-      "pdfPage",
-      "pageKind"
+      "reference document/page and heading",
+      "target identity and region",
+      "each stored target-summary claim",
+      "primary and related citation distinction"
     ],
-    "notes": "Confirmed the exact target document and page: adventure headings, Shire topic headings, or the corresponding gear card. Citation correctness is established, but this does not independently certify full reprint equivalence to the destination record.",
+    "notes": "Compared the stored Hobbit Tales summary claim by claim with the cited Starter Set section: named people/places, events and stated outcomes agree. Dates were individually checked for the timeline. This validates the related citation for this exact target summary, not identity of the complete adventures or all rules in both editions. The target is fingerprinted so a later summary change requires re-review.",
     "evidence": [
       {
         "documentId": "the-adventures-starter-set",
         "sha256": "b9038d90abdc808f68b1ae2e8a9ffad3dd936a2cf0274aff7661263b577ac070",
         "pdfPages": [
-          12
+          12,
+          13,
+          14,
+          15,
+          16
         ]
+      },
+      {
+        "documentId": "hobbit-tales",
+        "sha256": "34ddda35cff57890860fdafd0c15dd76197dd52dd721675bc842e22cb5c12f78",
+        "pdfPages": [
+          68
+        ]
+      }
+    ],
+    "recordDependencies": [
+      {
+        "file": "hobbit-tales/lore.json",
+        "pointer": "/49",
+        "recordHash": "823be61e80c8a6863e0344f9f8932230820fa29be3355c1ca9b70cffc1419b04"
       }
     ]
   },
@@ -20880,29 +21032,49 @@
     "recordHash": "7da6d749ab33f4d457b9cf30877afe0bcd8db1cbfea38da92f891896d7633ac1",
     "sourceHashes": [
       {
+        "documentId": "hobbit-tales",
+        "sha256": "34ddda35cff57890860fdafd0c15dd76197dd52dd721675bc842e22cb5c12f78"
+      },
+      {
         "documentId": "the-adventures-starter-set",
         "sha256": "b9038d90abdc808f68b1ae2e8a9ffad3dd936a2cf0274aff7661263b577ac070"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-text",
     "checked": [
-      "book",
-      "documentId",
-      "page",
-      "pdfPage",
-      "pageKind"
+      "reference document/page and heading",
+      "target identity and region",
+      "each stored target-summary claim",
+      "primary and related citation distinction"
     ],
-    "notes": "Confirmed the exact target document and page: adventure headings, Shire topic headings, or the corresponding gear card. Citation correctness is established, but this does not independently certify full reprint equivalence to the destination record.",
+    "notes": "Compared the stored Hobbit Tales summary claim by claim with the cited Starter Set section: named people/places, events and stated outcomes agree. Dates were individually checked for the timeline. This validates the related citation for this exact target summary, not identity of the complete adventures or all rules in both editions. The target is fingerprinted so a later summary change requires re-review.",
     "evidence": [
       {
         "documentId": "the-adventures-starter-set",
         "sha256": "b9038d90abdc808f68b1ae2e8a9ffad3dd936a2cf0274aff7661263b577ac070",
         "pdfPages": [
-          18
+          18,
+          19,
+          20,
+          21
         ]
+      },
+      {
+        "documentId": "hobbit-tales",
+        "sha256": "34ddda35cff57890860fdafd0c15dd76197dd52dd721675bc842e22cb5c12f78",
+        "pdfPages": [
+          74
+        ]
+      }
+    ],
+    "recordDependencies": [
+      {
+        "file": "hobbit-tales/lore.json",
+        "pointer": "/50",
+        "recordHash": "7da1f7732ff45e4bd88df44aee54de7db311a38078d02706bbdee731f35227cd"
       }
     ]
   },
@@ -20913,29 +21085,50 @@
     "recordHash": "4e6d3be70d81f93c4885a32f48d57f509b970c0ab40a69db3fe0d3c00acaf170",
     "sourceHashes": [
       {
+        "documentId": "hobbit-tales",
+        "sha256": "34ddda35cff57890860fdafd0c15dd76197dd52dd721675bc842e22cb5c12f78"
+      },
+      {
         "documentId": "the-adventures-starter-set",
         "sha256": "b9038d90abdc808f68b1ae2e8a9ffad3dd936a2cf0274aff7661263b577ac070"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-text",
     "checked": [
-      "book",
-      "documentId",
-      "page",
-      "pdfPage",
-      "pageKind"
+      "reference document/page and heading",
+      "target identity and region",
+      "each stored target-summary claim",
+      "primary and related citation distinction"
     ],
-    "notes": "Confirmed the exact target document and page: adventure headings, Shire topic headings, or the corresponding gear card. Citation correctness is established, but this does not independently certify full reprint equivalence to the destination record.",
+    "notes": "Compared the stored Hobbit Tales summary claim by claim with the cited Starter Set section: named people/places, events and stated outcomes agree. Dates were individually checked for the timeline. This validates the related citation for this exact target summary, not identity of the complete adventures or all rules in both editions. The target is fingerprinted so a later summary change requires re-review.",
     "evidence": [
       {
         "documentId": "the-adventures-starter-set",
         "sha256": "b9038d90abdc808f68b1ae2e8a9ffad3dd936a2cf0274aff7661263b577ac070",
         "pdfPages": [
-          22
+          22,
+          23,
+          24,
+          25,
+          26
         ]
+      },
+      {
+        "documentId": "hobbit-tales",
+        "sha256": "34ddda35cff57890860fdafd0c15dd76197dd52dd721675bc842e22cb5c12f78",
+        "pdfPages": [
+          78
+        ]
+      }
+    ],
+    "recordDependencies": [
+      {
+        "file": "hobbit-tales/lore.json",
+        "pointer": "/51",
+        "recordHash": "206633447e79f29404e07efcbcc8c80d5d48bf3805d7d3c4c9b24b0c54bd59e4"
       }
     ]
   },
@@ -20946,29 +21139,52 @@
     "recordHash": "96df35955ebbc31d9b5db04cd8c107bbea9e82f510beda0f885d3ae32122d2a6",
     "sourceHashes": [
       {
+        "documentId": "hobbit-tales",
+        "sha256": "34ddda35cff57890860fdafd0c15dd76197dd52dd721675bc842e22cb5c12f78"
+      },
+      {
         "documentId": "the-adventures-starter-set",
         "sha256": "b9038d90abdc808f68b1ae2e8a9ffad3dd936a2cf0274aff7661263b577ac070"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-text",
     "checked": [
-      "book",
-      "documentId",
-      "page",
-      "pdfPage",
-      "pageKind"
+      "reference document/page and heading",
+      "target identity and region",
+      "each stored target-summary claim",
+      "primary and related citation distinction"
     ],
-    "notes": "Confirmed the exact target document and page: adventure headings, Shire topic headings, or the corresponding gear card. Citation correctness is established, but this does not independently certify full reprint equivalence to the destination record.",
+    "notes": "Compared the stored Hobbit Tales summary claim by claim with the cited Starter Set section: named people/places, events and stated outcomes agree. Dates were individually checked for the timeline. This validates the related citation for this exact target summary, not identity of the complete adventures or all rules in both editions. The target is fingerprinted so a later summary change requires re-review.",
     "evidence": [
       {
         "documentId": "the-adventures-starter-set",
         "sha256": "b9038d90abdc808f68b1ae2e8a9ffad3dd936a2cf0274aff7661263b577ac070",
         "pdfPages": [
-          27
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33
         ]
+      },
+      {
+        "documentId": "hobbit-tales",
+        "sha256": "34ddda35cff57890860fdafd0c15dd76197dd52dd721675bc842e22cb5c12f78",
+        "pdfPages": [
+          83
+        ]
+      }
+    ],
+    "recordDependencies": [
+      {
+        "file": "hobbit-tales/lore.json",
+        "pointer": "/52",
+        "recordHash": "21dbd83e6bdc64788320aa36bac4d5c8b2c5ddd72dc98c8d3ff2b7fad7171e04"
       }
     ]
   },
@@ -20979,22 +21195,25 @@
     "recordHash": "aaabbee277264a7a864fe93d1ce07bb5bb00edf0aba466562949c8ff3bc45af6",
     "sourceHashes": [
       {
+        "documentId": "hobbit-tales",
+        "sha256": "34ddda35cff57890860fdafd0c15dd76197dd52dd721675bc842e22cb5c12f78"
+      },
+      {
         "documentId": "the-shire-starter-set",
         "sha256": "b2bbdd6ef245216ceda5fe2358fa8fc3e100050a0ede3d88e0a32cd42472ba19"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-text",
     "checked": [
-      "book",
-      "documentId",
-      "page",
-      "pdfPage",
-      "pageKind"
+      "reference document/page and heading",
+      "target identity and region",
+      "each stored target-summary claim",
+      "primary and related citation distinction"
     ],
-    "notes": "Confirmed the exact target document and page: adventure headings, Shire topic headings, or the corresponding gear card. Citation correctness is established, but this does not independently certify full reprint equivalence to the destination record.",
+    "notes": "Compared the stored Hobbit Tales summary claim by claim with the cited Starter Set section: named people/places, events and stated outcomes agree. Dates were individually checked for the timeline. This validates the related citation for this exact target summary, not identity of the complete adventures or all rules in both editions. The target is fingerprinted so a later summary change requires re-review.",
     "evidence": [
       {
         "documentId": "the-shire-starter-set",
@@ -21002,6 +21221,20 @@
         "pdfPages": [
           7
         ]
+      },
+      {
+        "documentId": "hobbit-tales",
+        "sha256": "34ddda35cff57890860fdafd0c15dd76197dd52dd721675bc842e22cb5c12f78",
+        "pdfPages": [
+          15
+        ]
+      }
+    ],
+    "recordDependencies": [
+      {
+        "file": "hobbit-tales/lore.json",
+        "pointer": "/0",
+        "recordHash": "ae5b9876bb4728325dd9cd084017e44aa7fbcf7d658b13dd55b8c37b534b8cee"
       }
     ]
   },
@@ -21012,29 +21245,47 @@
     "recordHash": "d42a5648869a81c86e35fbda1f68c1a15d516a4d966c2382045c237075903502",
     "sourceHashes": [
       {
+        "documentId": "hobbit-tales",
+        "sha256": "34ddda35cff57890860fdafd0c15dd76197dd52dd721675bc842e22cb5c12f78"
+      },
+      {
         "documentId": "the-shire-starter-set",
         "sha256": "b2bbdd6ef245216ceda5fe2358fa8fc3e100050a0ede3d88e0a32cd42472ba19"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-text",
     "checked": [
-      "book",
-      "documentId",
-      "page",
-      "pdfPage",
-      "pageKind"
+      "reference document/page and heading",
+      "target identity and region",
+      "each stored target-summary claim",
+      "primary and related citation distinction"
     ],
-    "notes": "Confirmed the exact target document and page: adventure headings, Shire topic headings, or the corresponding gear card. Citation correctness is established, but this does not independently certify full reprint equivalence to the destination record.",
+    "notes": "Compared the stored Hobbit Tales summary claim by claim with the cited Starter Set section: named people/places, events and stated outcomes agree. Dates were individually checked for the timeline. This validates the related citation for this exact target summary, not identity of the complete adventures or all rules in both editions. The target is fingerprinted so a later summary change requires re-review.",
     "evidence": [
       {
         "documentId": "the-shire-starter-set",
         "sha256": "b2bbdd6ef245216ceda5fe2358fa8fc3e100050a0ede3d88e0a32cd42472ba19",
         "pdfPages": [
-          15
+          15,
+          16
         ]
+      },
+      {
+        "documentId": "hobbit-tales",
+        "sha256": "34ddda35cff57890860fdafd0c15dd76197dd52dd721675bc842e22cb5c12f78",
+        "pdfPages": [
+          23
+        ]
+      }
+    ],
+    "recordDependencies": [
+      {
+        "file": "hobbit-tales/lore.json",
+        "pointer": "/10",
+        "recordHash": "845cf8f2cebdd82e27f13f7e18f4fc60a76b45110aa2841f5057e7077cb44e71"
       }
     ]
   },
@@ -21045,22 +21296,30 @@
     "recordHash": "1a8b83a4a5044437da398bdbf4600c9608573ffae19184b47b78a98b64bf1a75",
     "sourceHashes": [
       {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
+      },
+      {
+        "documentId": "errata-and-faq",
+        "sha256": "efa2ad136af8d0945d501ac9233438980d54fb2effe1fa84f523fdc9bd71df47"
+      },
+      {
         "documentId": "war-gear-cards-starter-set",
         "sha256": "cc35efdb0ff2b2ff356397a0160549c838b1e2057b2c44a99290a597bc4c38ae"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-text",
     "checked": [
-      "book",
-      "documentId",
-      "page",
-      "pdfPage",
-      "pageKind"
+      "reference document/page and item identity",
+      "all represented numerical fields",
+      "proficiency/type/grip and ranged/thrown flags",
+      "minimum living standard where specified",
+      "target-record fingerprint"
     ],
-    "notes": "Confirmed the exact target document and page: adventure headings, Shire topic headings, or the corresponding gear card. Citation correctness is established, but this does not independently certify full reprint equivalence to the destination record.",
+    "notes": "Compared the corresponding War Gear Card with every stored equipment field: damage/injury (including versatile values), protection/parry, Load, type/proficiency, handling and any stated living-standard requirement agree. This is a related-source validation for the represented fields, not proof that every card rule or later erratum is implemented. The missing errata-based Pierce exception remains the separate open discrepancy on the primary dagger record; this alias does not certify that exception.",
     "evidence": [
       {
         "documentId": "war-gear-cards-starter-set",
@@ -21068,6 +21327,20 @@
         "pdfPages": [
           2
         ]
+      },
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae",
+        "pdfPages": [
+          104
+        ]
+      }
+    ],
+    "recordDependencies": [
+      {
+        "file": "core/gear.json",
+        "pointer": "/weapons/1",
+        "recordHash": "0e7fb1bc34ac20ae2e8723f60b641d92bb5cb63be09a0f018a61c01f92c2e46b"
       }
     ]
   },
@@ -21078,22 +21351,26 @@
     "recordHash": "df8bab32f1dd86d1bffedebe0439d28f23d8f7b75cb6e4ff7ec45f752d193f3b",
     "sourceHashes": [
       {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
+      },
+      {
         "documentId": "war-gear-cards-starter-set",
         "sha256": "cc35efdb0ff2b2ff356397a0160549c838b1e2057b2c44a99290a597bc4c38ae"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-text",
     "checked": [
-      "book",
-      "documentId",
-      "page",
-      "pdfPage",
-      "pageKind"
+      "reference document/page and item identity",
+      "all represented numerical fields",
+      "proficiency/type/grip and ranged/thrown flags",
+      "minimum living standard where specified",
+      "target-record fingerprint"
     ],
-    "notes": "Confirmed the exact target document and page: adventure headings, Shire topic headings, or the corresponding gear card. Citation correctness is established, but this does not independently certify full reprint equivalence to the destination record.",
+    "notes": "Compared the corresponding War Gear Card with every stored equipment field: damage/injury (including versatile values), protection/parry, Load, type/proficiency, handling and any stated living-standard requirement agree. This is a related-source validation for the represented fields, not proof that every card rule or later erratum is implemented.",
     "evidence": [
       {
         "documentId": "war-gear-cards-starter-set",
@@ -21101,6 +21378,20 @@
         "pdfPages": [
           4
         ]
+      },
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae",
+        "pdfPages": [
+          104
+        ]
+      }
+    ],
+    "recordDependencies": [
+      {
+        "file": "core/gear.json",
+        "pointer": "/weapons/2",
+        "recordHash": "05a34f5b8289bc217ed5010eeafba976d93809cad215bde29b7083a42e9569c2"
       }
     ]
   },
@@ -21111,22 +21402,26 @@
     "recordHash": "ccccc25318df529d7bf59fb25ff03a1c18a9127df13716a82538b6e87487e0ea",
     "sourceHashes": [
       {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
+      },
+      {
         "documentId": "war-gear-cards-starter-set",
         "sha256": "cc35efdb0ff2b2ff356397a0160549c838b1e2057b2c44a99290a597bc4c38ae"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-text",
     "checked": [
-      "book",
-      "documentId",
-      "page",
-      "pdfPage",
-      "pageKind"
+      "reference document/page and item identity",
+      "all represented numerical fields",
+      "proficiency/type/grip and ranged/thrown flags",
+      "minimum living standard where specified",
+      "target-record fingerprint"
     ],
-    "notes": "Confirmed the exact target document and page: adventure headings, Shire topic headings, or the corresponding gear card. Citation correctness is established, but this does not independently certify full reprint equivalence to the destination record.",
+    "notes": "Compared the corresponding War Gear Card with every stored equipment field: damage/injury (including versatile values), protection/parry, Load, type/proficiency, handling and any stated living-standard requirement agree. This is a related-source validation for the represented fields, not proof that every card rule or later erratum is implemented.",
     "evidence": [
       {
         "documentId": "war-gear-cards-starter-set",
@@ -21134,6 +21429,20 @@
         "pdfPages": [
           6
         ]
+      },
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae",
+        "pdfPages": [
+          104
+        ]
+      }
+    ],
+    "recordDependencies": [
+      {
+        "file": "core/gear.json",
+        "pointer": "/weapons/4",
+        "recordHash": "8aae10973700f3d5b11450cf566471169f69270df57988a020c5c435db868602"
       }
     ]
   },
@@ -21144,22 +21453,26 @@
     "recordHash": "26a0b29f57a7c4f87ba9ae2b0213d7cb5e7e012997a449e5e5bff8a11f67af5a",
     "sourceHashes": [
       {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
+      },
+      {
         "documentId": "war-gear-cards-starter-set",
         "sha256": "cc35efdb0ff2b2ff356397a0160549c838b1e2057b2c44a99290a597bc4c38ae"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-text",
     "checked": [
-      "book",
-      "documentId",
-      "page",
-      "pdfPage",
-      "pageKind"
+      "reference document/page and item identity",
+      "all represented numerical fields",
+      "proficiency/type/grip and ranged/thrown flags",
+      "minimum living standard where specified",
+      "target-record fingerprint"
     ],
-    "notes": "Confirmed the exact target document and page: adventure headings, Shire topic headings, or the corresponding gear card. Citation correctness is established, but this does not independently certify full reprint equivalence to the destination record.",
+    "notes": "Compared the corresponding War Gear Card with every stored equipment field: damage/injury (including versatile values), protection/parry, Load, type/proficiency, handling and any stated living-standard requirement agree. This is a related-source validation for the represented fields, not proof that every card rule or later erratum is implemented.",
     "evidence": [
       {
         "documentId": "war-gear-cards-starter-set",
@@ -21167,6 +21480,20 @@
         "pdfPages": [
           8
         ]
+      },
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae",
+        "pdfPages": [
+          104
+        ]
+      }
+    ],
+    "recordDependencies": [
+      {
+        "file": "core/gear.json",
+        "pointer": "/weapons/5",
+        "recordHash": "d99867cbaf970dd7639ef3360e55be044cd42345ddc009cfdeed69bc3dbd2c5e"
       }
     ]
   },
@@ -21177,22 +21504,26 @@
     "recordHash": "80b91a206a3c235e0a6f741b5995254907e10fc0f6175546d0cdc2826cdabd1c",
     "sourceHashes": [
       {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
+      },
+      {
         "documentId": "war-gear-cards-starter-set",
         "sha256": "cc35efdb0ff2b2ff356397a0160549c838b1e2057b2c44a99290a597bc4c38ae"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-text",
     "checked": [
-      "book",
-      "documentId",
-      "page",
-      "pdfPage",
-      "pageKind"
+      "reference document/page and item identity",
+      "all represented numerical fields",
+      "proficiency/type/grip and ranged/thrown flags",
+      "minimum living standard where specified",
+      "target-record fingerprint"
     ],
-    "notes": "Confirmed the exact target document and page: adventure headings, Shire topic headings, or the corresponding gear card. Citation correctness is established, but this does not independently certify full reprint equivalence to the destination record.",
+    "notes": "Compared the corresponding War Gear Card with every stored equipment field: damage/injury (including versatile values), protection/parry, Load, type/proficiency, handling and any stated living-standard requirement agree. This is a related-source validation for the represented fields, not proof that every card rule or later erratum is implemented.",
     "evidence": [
       {
         "documentId": "war-gear-cards-starter-set",
@@ -21200,6 +21531,20 @@
         "pdfPages": [
           10
         ]
+      },
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae",
+        "pdfPages": [
+          104
+        ]
+      }
+    ],
+    "recordDependencies": [
+      {
+        "file": "core/gear.json",
+        "pointer": "/weapons/6",
+        "recordHash": "d36700ba5d40ad634c19914069c8eec11e4cfae776fd2ce1bd2395da82a30ed4"
       }
     ]
   },
@@ -21210,22 +21555,26 @@
     "recordHash": "2a177c47ae21160fc9b1fe77c350995b77980c3e998ca31affc398522d80f837",
     "sourceHashes": [
       {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
+      },
+      {
         "documentId": "war-gear-cards-starter-set",
         "sha256": "cc35efdb0ff2b2ff356397a0160549c838b1e2057b2c44a99290a597bc4c38ae"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-text",
     "checked": [
-      "book",
-      "documentId",
-      "page",
-      "pdfPage",
-      "pageKind"
+      "reference document/page and item identity",
+      "all represented numerical fields",
+      "proficiency/type/grip and ranged/thrown flags",
+      "minimum living standard where specified",
+      "target-record fingerprint"
     ],
-    "notes": "Confirmed the exact target document and page: adventure headings, Shire topic headings, or the corresponding gear card. Citation correctness is established, but this does not independently certify full reprint equivalence to the destination record.",
+    "notes": "Compared the corresponding War Gear Card with every stored equipment field: damage/injury (including versatile values), protection/parry, Load, type/proficiency, handling and any stated living-standard requirement agree. This is a related-source validation for the represented fields, not proof that every card rule or later erratum is implemented.",
     "evidence": [
       {
         "documentId": "war-gear-cards-starter-set",
@@ -21233,6 +21582,20 @@
         "pdfPages": [
           12
         ]
+      },
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae",
+        "pdfPages": [
+          104
+        ]
+      }
+    ],
+    "recordDependencies": [
+      {
+        "file": "core/gear.json",
+        "pointer": "/weapons/7",
+        "recordHash": "3729914dc45d39c2c246a3ad19d899fcdc43b7229e77e87011f9641b2a4cdc8d"
       }
     ]
   },
@@ -21243,22 +21606,26 @@
     "recordHash": "ad4ae87a0e838a0ad09697898164896f22e0f06ddf932e98a51806cc5fa6e3f2",
     "sourceHashes": [
       {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
+      },
+      {
         "documentId": "war-gear-cards-starter-set",
         "sha256": "cc35efdb0ff2b2ff356397a0160549c838b1e2057b2c44a99290a597bc4c38ae"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-text",
     "checked": [
-      "book",
-      "documentId",
-      "page",
-      "pdfPage",
-      "pageKind"
+      "reference document/page and item identity",
+      "all represented numerical fields",
+      "proficiency/type/grip and ranged/thrown flags",
+      "minimum living standard where specified",
+      "target-record fingerprint"
     ],
-    "notes": "Confirmed the exact target document and page: adventure headings, Shire topic headings, or the corresponding gear card. Citation correctness is established, but this does not independently certify full reprint equivalence to the destination record.",
+    "notes": "Compared the corresponding War Gear Card with every stored equipment field: damage/injury (including versatile values), protection/parry, Load, type/proficiency, handling and any stated living-standard requirement agree. This is a related-source validation for the represented fields, not proof that every card rule or later erratum is implemented.",
     "evidence": [
       {
         "documentId": "war-gear-cards-starter-set",
@@ -21266,6 +21633,20 @@
         "pdfPages": [
           14
         ]
+      },
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae",
+        "pdfPages": [
+          104
+        ]
+      }
+    ],
+    "recordDependencies": [
+      {
+        "file": "core/gear.json",
+        "pointer": "/weapons/8",
+        "recordHash": "090dcb0bf78ef745c89f338ff24f3d237fd8aed911bbe9827e54fbfc09f546e4"
       }
     ]
   },
@@ -21276,22 +21657,26 @@
     "recordHash": "03bf364bca45537e02127b0dcf6214c650d2506b7636f8d3e0a02c43915017e9",
     "sourceHashes": [
       {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
+      },
+      {
         "documentId": "war-gear-cards-starter-set",
         "sha256": "cc35efdb0ff2b2ff356397a0160549c838b1e2057b2c44a99290a597bc4c38ae"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-text",
     "checked": [
-      "book",
-      "documentId",
-      "page",
-      "pdfPage",
-      "pageKind"
+      "reference document/page and item identity",
+      "all represented numerical fields",
+      "proficiency/type/grip and ranged/thrown flags",
+      "minimum living standard where specified",
+      "target-record fingerprint"
     ],
-    "notes": "Confirmed the exact target document and page: adventure headings, Shire topic headings, or the corresponding gear card. Citation correctness is established, but this does not independently certify full reprint equivalence to the destination record.",
+    "notes": "Compared the corresponding War Gear Card with every stored equipment field: damage/injury (including versatile values), protection/parry, Load, type/proficiency, handling and any stated living-standard requirement agree. This is a related-source validation for the represented fields, not proof that every card rule or later erratum is implemented.",
     "evidence": [
       {
         "documentId": "war-gear-cards-starter-set",
@@ -21299,6 +21684,20 @@
         "pdfPages": [
           16
         ]
+      },
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae",
+        "pdfPages": [
+          104
+        ]
+      }
+    ],
+    "recordDependencies": [
+      {
+        "file": "core/gear.json",
+        "pointer": "/weapons/9",
+        "recordHash": "d4467e71c2444b1236252f0f08098e61e6f1c5fbe495e1ecaf9d6fb71d6dfa38"
       }
     ]
   },
@@ -21309,22 +21708,26 @@
     "recordHash": "c13683d202097554eb1116f02b64a41d47e790387db82d95477e4c7ff3d4968b",
     "sourceHashes": [
       {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
+      },
+      {
         "documentId": "war-gear-cards-starter-set",
         "sha256": "cc35efdb0ff2b2ff356397a0160549c838b1e2057b2c44a99290a597bc4c38ae"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-text",
     "checked": [
-      "book",
-      "documentId",
-      "page",
-      "pdfPage",
-      "pageKind"
+      "reference document/page and item identity",
+      "all represented numerical fields",
+      "proficiency/type/grip and ranged/thrown flags",
+      "minimum living standard where specified",
+      "target-record fingerprint"
     ],
-    "notes": "Confirmed the exact target document and page: adventure headings, Shire topic headings, or the corresponding gear card. Citation correctness is established, but this does not independently certify full reprint equivalence to the destination record.",
+    "notes": "Compared the corresponding War Gear Card with every stored equipment field: damage/injury (including versatile values), protection/parry, Load, type/proficiency, handling and any stated living-standard requirement agree. This is a related-source validation for the represented fields, not proof that every card rule or later erratum is implemented.",
     "evidence": [
       {
         "documentId": "war-gear-cards-starter-set",
@@ -21332,6 +21735,20 @@
         "pdfPages": [
           18
         ]
+      },
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae",
+        "pdfPages": [
+          104
+        ]
+      }
+    ],
+    "recordDependencies": [
+      {
+        "file": "core/gear.json",
+        "pointer": "/weapons/10",
+        "recordHash": "076ba472a5fd3842dd52222d2a60cf5b6c12ee9d945d124d6de0134f69600cb7"
       }
     ]
   },
@@ -21342,22 +21759,26 @@
     "recordHash": "e61a34fafba79037303bc1bb28e1c6012e3925e27c5ff4397ca0ccf0f2d02fb5",
     "sourceHashes": [
       {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
+      },
+      {
         "documentId": "war-gear-cards-starter-set",
         "sha256": "cc35efdb0ff2b2ff356397a0160549c838b1e2057b2c44a99290a597bc4c38ae"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-text",
     "checked": [
-      "book",
-      "documentId",
-      "page",
-      "pdfPage",
-      "pageKind"
+      "reference document/page and item identity",
+      "all represented numerical fields",
+      "proficiency/type/grip and ranged/thrown flags",
+      "minimum living standard where specified",
+      "target-record fingerprint"
     ],
-    "notes": "Confirmed the exact target document and page: adventure headings, Shire topic headings, or the corresponding gear card. Citation correctness is established, but this does not independently certify full reprint equivalence to the destination record.",
+    "notes": "Compared the corresponding War Gear Card with every stored equipment field: damage/injury (including versatile values), protection/parry, Load, type/proficiency, handling and any stated living-standard requirement agree. This is a related-source validation for the represented fields, not proof that every card rule or later erratum is implemented.",
     "evidence": [
       {
         "documentId": "war-gear-cards-starter-set",
@@ -21365,6 +21786,20 @@
         "pdfPages": [
           20
         ]
+      },
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae",
+        "pdfPages": [
+          104
+        ]
+      }
+    ],
+    "recordDependencies": [
+      {
+        "file": "core/gear.json",
+        "pointer": "/weapons/3",
+        "recordHash": "c73088fcd9aab9fab9709ea47a16f0a8ff44828bff9e333f57a46e6e99d08913"
       }
     ]
   },
@@ -21375,22 +21810,26 @@
     "recordHash": "80000122a28680a1aac30b45a2ed57d900f096c781bac35684e53e1c8191fc8a",
     "sourceHashes": [
       {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
+      },
+      {
         "documentId": "war-gear-cards-starter-set",
         "sha256": "cc35efdb0ff2b2ff356397a0160549c838b1e2057b2c44a99290a597bc4c38ae"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-text",
     "checked": [
-      "book",
-      "documentId",
-      "page",
-      "pdfPage",
-      "pageKind"
+      "reference document/page and item identity",
+      "all represented numerical fields",
+      "proficiency/type/grip and ranged/thrown flags",
+      "minimum living standard where specified",
+      "target-record fingerprint"
     ],
-    "notes": "Confirmed the exact target document and page: adventure headings, Shire topic headings, or the corresponding gear card. Citation correctness is established, but this does not independently certify full reprint equivalence to the destination record.",
+    "notes": "Compared the corresponding War Gear Card with every stored equipment field: damage/injury (including versatile values), protection/parry, Load, type/proficiency, handling and any stated living-standard requirement agree. This is a related-source validation for the represented fields, not proof that every card rule or later erratum is implemented.",
     "evidence": [
       {
         "documentId": "war-gear-cards-starter-set",
@@ -21398,6 +21837,20 @@
         "pdfPages": [
           22
         ]
+      },
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae",
+        "pdfPages": [
+          104
+        ]
+      }
+    ],
+    "recordDependencies": [
+      {
+        "file": "core/gear.json",
+        "pointer": "/weapons/11",
+        "recordHash": "2af1bbb49a70641df30f7d6ecb6d38834c1895fa91c8bce9dd12613ec5e3c50d"
       }
     ]
   },
@@ -21408,22 +21861,26 @@
     "recordHash": "77c1dd2c39ebf0340bc08bc6429fa517f892c3583683ae7baef2b59770ad1d31",
     "sourceHashes": [
       {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
+      },
+      {
         "documentId": "war-gear-cards-starter-set",
         "sha256": "cc35efdb0ff2b2ff356397a0160549c838b1e2057b2c44a99290a597bc4c38ae"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-text",
     "checked": [
-      "book",
-      "documentId",
-      "page",
-      "pdfPage",
-      "pageKind"
+      "reference document/page and item identity",
+      "all represented numerical fields",
+      "proficiency/type/grip and ranged/thrown flags",
+      "minimum living standard where specified",
+      "target-record fingerprint"
     ],
-    "notes": "Confirmed the exact target document and page: adventure headings, Shire topic headings, or the corresponding gear card. Citation correctness is established, but this does not independently certify full reprint equivalence to the destination record.",
+    "notes": "Compared the corresponding War Gear Card with every stored equipment field: damage/injury (including versatile values), protection/parry, Load, type/proficiency, handling and any stated living-standard requirement agree. This is a related-source validation for the represented fields, not proof that every card rule or later erratum is implemented.",
     "evidence": [
       {
         "documentId": "war-gear-cards-starter-set",
@@ -21431,6 +21888,20 @@
         "pdfPages": [
           24
         ]
+      },
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae",
+        "pdfPages": [
+          104
+        ]
+      }
+    ],
+    "recordDependencies": [
+      {
+        "file": "core/gear.json",
+        "pointer": "/weapons/12",
+        "recordHash": "198f77771a80279e0edde128568df367a71fe229b5f7dec61a14d054697cf2a9"
       }
     ]
   },
@@ -21441,22 +21912,26 @@
     "recordHash": "bac45eb48709637f71bbbc3f9401f0845688054ad03bd54b2b411a7a29d9b6a3",
     "sourceHashes": [
       {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
+      },
+      {
         "documentId": "war-gear-cards-starter-set",
         "sha256": "cc35efdb0ff2b2ff356397a0160549c838b1e2057b2c44a99290a597bc4c38ae"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-text",
     "checked": [
-      "book",
-      "documentId",
-      "page",
-      "pdfPage",
-      "pageKind"
+      "reference document/page and item identity",
+      "all represented numerical fields",
+      "proficiency/type/grip and ranged/thrown flags",
+      "minimum living standard where specified",
+      "target-record fingerprint"
     ],
-    "notes": "Confirmed the exact target document and page: adventure headings, Shire topic headings, or the corresponding gear card. Citation correctness is established, but this does not independently certify full reprint equivalence to the destination record.",
+    "notes": "Compared the corresponding War Gear Card with every stored equipment field: damage/injury (including versatile values), protection/parry, Load, type/proficiency, handling and any stated living-standard requirement agree. This is a related-source validation for the represented fields, not proof that every card rule or later erratum is implemented.",
     "evidence": [
       {
         "documentId": "war-gear-cards-starter-set",
@@ -21464,6 +21939,20 @@
         "pdfPages": [
           26
         ]
+      },
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae",
+        "pdfPages": [
+          104
+        ]
+      }
+    ],
+    "recordDependencies": [
+      {
+        "file": "core/gear.json",
+        "pointer": "/weapons/13",
+        "recordHash": "92d4fc2434ec558cf34e74cc8c3b9b02348f9d29833c57bcaf41a22ccdef5a09"
       }
     ]
   },
@@ -21474,22 +21963,30 @@
     "recordHash": "60d5aac51fc95db87778f531cfa8b40e31b0007a5d3d4c3991adfae8f99fbe66",
     "sourceHashes": [
       {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
+      },
+      {
+        "documentId": "errata-and-faq",
+        "sha256": "efa2ad136af8d0945d501ac9233438980d54fb2effe1fa84f523fdc9bd71df47"
+      },
+      {
         "documentId": "war-gear-cards-starter-set",
         "sha256": "cc35efdb0ff2b2ff356397a0160549c838b1e2057b2c44a99290a597bc4c38ae"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-text",
     "checked": [
-      "book",
-      "documentId",
-      "page",
-      "pdfPage",
-      "pageKind"
+      "reference document/page and item identity",
+      "all represented numerical fields",
+      "proficiency/type/grip and ranged/thrown flags",
+      "minimum living standard where specified",
+      "target-record fingerprint"
     ],
-    "notes": "Confirmed the exact target document and page: adventure headings, Shire topic headings, or the corresponding gear card. Citation correctness is established, but this does not independently certify full reprint equivalence to the destination record.",
+    "notes": "Compared the corresponding War Gear Card with every stored equipment field: damage/injury (including versatile values), protection/parry, Load, type/proficiency, handling and any stated living-standard requirement agree. This is a related-source validation for the represented fields, not proof that every card rule or later erratum is implemented.",
     "evidence": [
       {
         "documentId": "war-gear-cards-starter-set",
@@ -21497,6 +21994,20 @@
         "pdfPages": [
           28
         ]
+      },
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae",
+        "pdfPages": [
+          104
+        ]
+      }
+    ],
+    "recordDependencies": [
+      {
+        "file": "core/gear.json",
+        "pointer": "/weapons/14",
+        "recordHash": "a7e591a2727e8c0c49fec688823ed44bfcf0e680676b5d5c34caa6dde08968c9"
       }
     ]
   },
@@ -21507,22 +22018,30 @@
     "recordHash": "e3a3cd58b2d274acd85053dcb2905fcdeaa3a3c15c3a0a17635a12e9bd1cde60",
     "sourceHashes": [
       {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
+      },
+      {
+        "documentId": "errata-and-faq",
+        "sha256": "efa2ad136af8d0945d501ac9233438980d54fb2effe1fa84f523fdc9bd71df47"
+      },
+      {
         "documentId": "war-gear-cards-starter-set",
         "sha256": "cc35efdb0ff2b2ff356397a0160549c838b1e2057b2c44a99290a597bc4c38ae"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-text",
     "checked": [
-      "book",
-      "documentId",
-      "page",
-      "pdfPage",
-      "pageKind"
+      "reference document/page and item identity",
+      "all represented numerical fields",
+      "proficiency/type/grip and ranged/thrown flags",
+      "minimum living standard where specified",
+      "target-record fingerprint"
     ],
-    "notes": "Confirmed the exact target document and page: adventure headings, Shire topic headings, or the corresponding gear card. Citation correctness is established, but this does not independently certify full reprint equivalence to the destination record.",
+    "notes": "Compared the corresponding War Gear Card with every stored equipment field: damage/injury (including versatile values), protection/parry, Load, type/proficiency, handling and any stated living-standard requirement agree. This is a related-source validation for the represented fields, not proof that every card rule or later erratum is implemented.",
     "evidence": [
       {
         "documentId": "war-gear-cards-starter-set",
@@ -21530,6 +22049,20 @@
         "pdfPages": [
           30
         ]
+      },
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae",
+        "pdfPages": [
+          104
+        ]
+      }
+    ],
+    "recordDependencies": [
+      {
+        "file": "core/gear.json",
+        "pointer": "/weapons/15",
+        "recordHash": "b42eab681f895fe40b8c528ce9f733c5ff43ef28f743b6f80665baf5f2104361"
       }
     ]
   },
@@ -21540,22 +22073,26 @@
     "recordHash": "75bb4d06aac05bddfc8d02a3563210ccd9a7b818f5d735674af2eda9f6d507b6",
     "sourceHashes": [
       {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
+      },
+      {
         "documentId": "war-gear-cards-starter-set",
         "sha256": "cc35efdb0ff2b2ff356397a0160549c838b1e2057b2c44a99290a597bc4c38ae"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-text",
     "checked": [
-      "book",
-      "documentId",
-      "page",
-      "pdfPage",
-      "pageKind"
+      "reference document/page and item identity",
+      "all represented numerical fields",
+      "proficiency/type/grip and ranged/thrown flags",
+      "minimum living standard where specified",
+      "target-record fingerprint"
     ],
-    "notes": "Confirmed the exact target document and page: adventure headings, Shire topic headings, or the corresponding gear card. Citation correctness is established, but this does not independently certify full reprint equivalence to the destination record.",
+    "notes": "Compared the corresponding War Gear Card with every stored equipment field: damage/injury (including versatile values), protection/parry, Load, type/proficiency, handling and any stated living-standard requirement agree. This is a related-source validation for the represented fields, not proof that every card rule or later erratum is implemented.",
     "evidence": [
       {
         "documentId": "war-gear-cards-starter-set",
@@ -21563,6 +22100,20 @@
         "pdfPages": [
           32
         ]
+      },
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae",
+        "pdfPages": [
+          104
+        ]
+      }
+    ],
+    "recordDependencies": [
+      {
+        "file": "core/gear.json",
+        "pointer": "/armour/0",
+        "recordHash": "fa11c8145893264d2272ca8002cb5c76fa363bcd2851e5c2bf931da245392935"
       }
     ]
   },
@@ -21573,22 +22124,26 @@
     "recordHash": "ade6213e493292601027484b554bcd26458fa72125ec36af8c6ce27f87838f7b",
     "sourceHashes": [
       {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
+      },
+      {
         "documentId": "war-gear-cards-starter-set",
         "sha256": "cc35efdb0ff2b2ff356397a0160549c838b1e2057b2c44a99290a597bc4c38ae"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-text",
     "checked": [
-      "book",
-      "documentId",
-      "page",
-      "pdfPage",
-      "pageKind"
+      "reference document/page and item identity",
+      "all represented numerical fields",
+      "proficiency/type/grip and ranged/thrown flags",
+      "minimum living standard where specified",
+      "target-record fingerprint"
     ],
-    "notes": "Confirmed the exact target document and page: adventure headings, Shire topic headings, or the corresponding gear card. Citation correctness is established, but this does not independently certify full reprint equivalence to the destination record.",
+    "notes": "Compared the corresponding War Gear Card with every stored equipment field: damage/injury (including versatile values), protection/parry, Load, type/proficiency, handling and any stated living-standard requirement agree. This is a related-source validation for the represented fields, not proof that every card rule or later erratum is implemented.",
     "evidence": [
       {
         "documentId": "war-gear-cards-starter-set",
@@ -21596,6 +22151,20 @@
         "pdfPages": [
           34
         ]
+      },
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae",
+        "pdfPages": [
+          104
+        ]
+      }
+    ],
+    "recordDependencies": [
+      {
+        "file": "core/gear.json",
+        "pointer": "/armour/1",
+        "recordHash": "e0943ce34ed5df78d323ad3f85625ce91b08d3c63916b5da69ba2cf8c964fffb"
       }
     ]
   },
@@ -21606,22 +22175,26 @@
     "recordHash": "dd0042862d2dcf281c5ad481eb68432ae013e1b935ee5a8adb74d48770ede48a",
     "sourceHashes": [
       {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
+      },
+      {
         "documentId": "war-gear-cards-starter-set",
         "sha256": "cc35efdb0ff2b2ff356397a0160549c838b1e2057b2c44a99290a597bc4c38ae"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-text",
     "checked": [
-      "book",
-      "documentId",
-      "page",
-      "pdfPage",
-      "pageKind"
+      "reference document/page and item identity",
+      "all represented numerical fields",
+      "proficiency/type/grip and ranged/thrown flags",
+      "minimum living standard where specified",
+      "target-record fingerprint"
     ],
-    "notes": "Confirmed the exact target document and page: adventure headings, Shire topic headings, or the corresponding gear card. Citation correctness is established, but this does not independently certify full reprint equivalence to the destination record.",
+    "notes": "Compared the corresponding War Gear Card with every stored equipment field: damage/injury (including versatile values), protection/parry, Load, type/proficiency, handling and any stated living-standard requirement agree. This is a related-source validation for the represented fields, not proof that every card rule or later erratum is implemented.",
     "evidence": [
       {
         "documentId": "war-gear-cards-starter-set",
@@ -21629,6 +22202,20 @@
         "pdfPages": [
           36
         ]
+      },
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae",
+        "pdfPages": [
+          104
+        ]
+      }
+    ],
+    "recordDependencies": [
+      {
+        "file": "core/gear.json",
+        "pointer": "/armour/2",
+        "recordHash": "03568289e6ca48f4931bedbe6ffeccf15efa773c0eea6976bb5e3c25a6a7f3db"
       }
     ]
   },
@@ -21639,22 +22226,26 @@
     "recordHash": "030003d9f85660e0ffc209efd9f873bad39d8a9b22e3c079a6e21c1c127d1b91",
     "sourceHashes": [
       {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
+      },
+      {
         "documentId": "war-gear-cards-starter-set",
         "sha256": "cc35efdb0ff2b2ff356397a0160549c838b1e2057b2c44a99290a597bc4c38ae"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-text",
     "checked": [
-      "book",
-      "documentId",
-      "page",
-      "pdfPage",
-      "pageKind"
+      "reference document/page and item identity",
+      "all represented numerical fields",
+      "proficiency/type/grip and ranged/thrown flags",
+      "minimum living standard where specified",
+      "target-record fingerprint"
     ],
-    "notes": "Confirmed the exact target document and page: adventure headings, Shire topic headings, or the corresponding gear card. Citation correctness is established, but this does not independently certify full reprint equivalence to the destination record.",
+    "notes": "Compared the corresponding War Gear Card with every stored equipment field: damage/injury (including versatile values), protection/parry, Load, type/proficiency, handling and any stated living-standard requirement agree. This is a related-source validation for the represented fields, not proof that every card rule or later erratum is implemented.",
     "evidence": [
       {
         "documentId": "war-gear-cards-starter-set",
@@ -21662,6 +22253,20 @@
         "pdfPages": [
           38
         ]
+      },
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae",
+        "pdfPages": [
+          104
+        ]
+      }
+    ],
+    "recordDependencies": [
+      {
+        "file": "core/gear.json",
+        "pointer": "/armour/3",
+        "recordHash": "8a7f6aadbf691461e7f35291638a39d238c3c1d95a0e524f4996847d885096bb"
       }
     ]
   },
@@ -21672,22 +22277,26 @@
     "recordHash": "5aefbc2f35a4e7ef94efd66a21d39a3d08862abd5491dfd17d6a03cfe42f613f",
     "sourceHashes": [
       {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
+      },
+      {
         "documentId": "war-gear-cards-starter-set",
         "sha256": "cc35efdb0ff2b2ff356397a0160549c838b1e2057b2c44a99290a597bc4c38ae"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-text",
     "checked": [
-      "book",
-      "documentId",
-      "page",
-      "pdfPage",
-      "pageKind"
+      "reference document/page and item identity",
+      "all represented numerical fields",
+      "proficiency/type/grip and ranged/thrown flags",
+      "minimum living standard where specified",
+      "target-record fingerprint"
     ],
-    "notes": "Confirmed the exact target document and page: adventure headings, Shire topic headings, or the corresponding gear card. Citation correctness is established, but this does not independently certify full reprint equivalence to the destination record.",
+    "notes": "Compared the corresponding War Gear Card with every stored equipment field: damage/injury (including versatile values), protection/parry, Load, type/proficiency, handling and any stated living-standard requirement agree. This is a related-source validation for the represented fields, not proof that every card rule or later erratum is implemented.",
     "evidence": [
       {
         "documentId": "war-gear-cards-starter-set",
@@ -21695,6 +22304,20 @@
         "pdfPages": [
           40
         ]
+      },
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae",
+        "pdfPages": [
+          104
+        ]
+      }
+    ],
+    "recordDependencies": [
+      {
+        "file": "core/gear.json",
+        "pointer": "/armour/4",
+        "recordHash": "2e11694439ebb669d37f0896a56d989bc67a1c2ba038945a978d5f51eb52924b"
       }
     ]
   },
@@ -21705,22 +22328,26 @@
     "recordHash": "c8b54d7f1af0b16a090e9cbabcdb139868657ccc703c971186343ec964249f8e",
     "sourceHashes": [
       {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
+      },
+      {
         "documentId": "war-gear-cards-starter-set",
         "sha256": "cc35efdb0ff2b2ff356397a0160549c838b1e2057b2c44a99290a597bc4c38ae"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-text",
     "checked": [
-      "book",
-      "documentId",
-      "page",
-      "pdfPage",
-      "pageKind"
+      "reference document/page and item identity",
+      "all represented numerical fields",
+      "proficiency/type/grip and ranged/thrown flags",
+      "minimum living standard where specified",
+      "target-record fingerprint"
     ],
-    "notes": "Confirmed the exact target document and page: adventure headings, Shire topic headings, or the corresponding gear card. Citation correctness is established, but this does not independently certify full reprint equivalence to the destination record.",
+    "notes": "Compared the corresponding War Gear Card with every stored equipment field: damage/injury (including versatile values), protection/parry, Load, type/proficiency, handling and any stated living-standard requirement agree. This is a related-source validation for the represented fields, not proof that every card rule or later erratum is implemented.",
     "evidence": [
       {
         "documentId": "war-gear-cards-starter-set",
@@ -21728,6 +22355,20 @@
         "pdfPages": [
           42
         ]
+      },
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae",
+        "pdfPages": [
+          104
+        ]
+      }
+    ],
+    "recordDependencies": [
+      {
+        "file": "core/gear.json",
+        "pointer": "/shields/0",
+        "recordHash": "8bd005cedd51d1a118683aceeb093e82fd7befb02e28f483ec90056db92f3517"
       }
     ]
   },
@@ -21738,22 +22379,26 @@
     "recordHash": "8f20c8af4b11fd13688f86abe60e2980e7a50c12194f1692e2e520346b4ae8bd",
     "sourceHashes": [
       {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
+      },
+      {
         "documentId": "war-gear-cards-starter-set",
         "sha256": "cc35efdb0ff2b2ff356397a0160549c838b1e2057b2c44a99290a597bc4c38ae"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-text",
     "checked": [
-      "book",
-      "documentId",
-      "page",
-      "pdfPage",
-      "pageKind"
+      "reference document/page and item identity",
+      "all represented numerical fields",
+      "proficiency/type/grip and ranged/thrown flags",
+      "minimum living standard where specified",
+      "target-record fingerprint"
     ],
-    "notes": "Confirmed the exact target document and page: adventure headings, Shire topic headings, or the corresponding gear card. Citation correctness is established, but this does not independently certify full reprint equivalence to the destination record.",
+    "notes": "Compared the corresponding War Gear Card with every stored equipment field: damage/injury (including versatile values), protection/parry, Load, type/proficiency, handling and any stated living-standard requirement agree. This is a related-source validation for the represented fields, not proof that every card rule or later erratum is implemented.",
     "evidence": [
       {
         "documentId": "war-gear-cards-starter-set",
@@ -21761,6 +22406,20 @@
         "pdfPages": [
           44
         ]
+      },
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae",
+        "pdfPages": [
+          104
+        ]
+      }
+    ],
+    "recordDependencies": [
+      {
+        "file": "core/gear.json",
+        "pointer": "/shields/1",
+        "recordHash": "aa3fda69a2cff8c173887432b5edb7368582d10f155d37eef51943f052769b52"
       }
     ]
   },
@@ -21771,22 +22430,26 @@
     "recordHash": "fa77fe5bf8f052f6013ffd5e0e8d03cbd266a35b1c2e5654ab612df87c1a58b4",
     "sourceHashes": [
       {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae"
+      },
+      {
         "documentId": "war-gear-cards-starter-set",
         "sha256": "cc35efdb0ff2b2ff356397a0160549c838b1e2057b2c44a99290a597bc4c38ae"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
-    "method": "source-location",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
+    "method": "pdf-text",
     "checked": [
-      "book",
-      "documentId",
-      "page",
-      "pdfPage",
-      "pageKind"
+      "reference document/page and item identity",
+      "all represented numerical fields",
+      "proficiency/type/grip and ranged/thrown flags",
+      "minimum living standard where specified",
+      "target-record fingerprint"
     ],
-    "notes": "Confirmed the exact target document and page: adventure headings, Shire topic headings, or the corresponding gear card. Citation correctness is established, but this does not independently certify full reprint equivalence to the destination record.",
+    "notes": "Compared the corresponding War Gear Card with every stored equipment field: damage/injury (including versatile values), protection/parry, Load, type/proficiency, handling and any stated living-standard requirement agree. This is a related-source validation for the represented fields, not proof that every card rule or later erratum is implemented.",
     "evidence": [
       {
         "documentId": "war-gear-cards-starter-set",
@@ -21794,6 +22457,20 @@
         "pdfPages": [
           46
         ]
+      },
+      {
+        "documentId": "core-rulebook",
+        "sha256": "3dc8518f75cc3ec271c1b13be05d9f0c7d717a341de9d530e862da5b78979cae",
+        "pdfPages": [
+          104
+        ]
+      }
+    ],
+    "recordDependencies": [
+      {
+        "file": "core/gear.json",
+        "pointer": "/shields/2",
+        "recordHash": "a8feadcd479037a0a5a2fae278bf634330539519bd2c9cbb9456ea2d56bfc767"
       }
     ]
   },
@@ -27145,23 +27822,24 @@
     "file": "white-wizard/lore.json",
     "pointer": "/0",
     "id": "saruman-the-white",
-    "recordHash": "41e948a0f5ff7a7ad70b3a3c0d5cb18e662c375d4592d4e19a33c1ea117c7627",
+    "recordHash": "16dc84629221d1523c5f887a5d2d613221e4bfeddd666ec58961dd03d8b236d1",
     "sourceHashes": [
       {
         "documentId": "hands-of-the-white-wizard",
         "sha256": "adbc247fa09da3d6dbe30a9c8d253243b38e03873b1a772c1596bd0685dc7f6f"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
     "method": "pdf-text",
     "checked": [
       "summary: offices, distrust, agents, date and corruption premise",
       "region",
-      "kind"
+      "kind",
+      "follow-up: all stored assertions checked after the specified correction/context review"
     ],
-    "notes": "Biography and campaign premise agree. Curated 2759 matches the history on PDF17, but PDF20 instead dates the keys to 2756; contradictory source dates require editorial resolution.",
+    "notes": "Omitted the disputed Isengard-keys year instead of choosing between 2756 and 2759. All remaining biographical and campaign statements retain their completed review. The conflicting dates remain recorded in the source registry, not silently resolved.",
     "evidence": [
       {
         "documentId": "hands-of-the-white-wizard",
@@ -27504,23 +28182,24 @@
     "file": "white-wizard/lore.json",
     "pointer": "/11",
     "id": "treasures-of-isildur",
-    "recordHash": "6fbaebf8b55a32dea5e41a07925e3941e9d1b615e0590b78d9bb78df7304b616",
+    "recordHash": "054910db5cfe12e04615c650d786dfa2146a714b2c83bdf17570842d4a79a854",
     "sourceHashes": [
       {
         "documentId": "hands-of-the-white-wizard",
         "sha256": "adbc247fa09da3d6dbe30a9c8d253243b38e03873b1a772c1596bd0685dc7f6f"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
     "method": "pdf-text",
     "checked": [
       "all three treasure descriptions",
       "materials, constellation and gems",
-      "identification rule"
+      "identification rule",
+      "follow-up: all stored assertions checked after the specified correction/context review"
     ],
-    "notes": "Physical descriptions agree. Summary's collective 'LORE identifies them' is ambiguous: source allows Lore or Gondor-lore familiarity to identify the first two, but explicitly says the third is unrecorded.",
+    "notes": "The summary now limits LORE/Gondor-lore recognition to the Elendilmir and sword-belt and identifies the casket as unrecorded in Minas Tirith. Physical descriptions and the casket's former use remain source-supported.",
     "evidence": [
       {
         "documentId": "hands-of-the-white-wizard",
@@ -27606,33 +28285,27 @@
     "file": "white-wizard/lore.json",
     "pointer": "/14",
     "id": "blasting-powder",
-    "recordHash": "93665092fb40d961758258743f49700f1eace9a90b76b1e698c2e152b02171ef",
+    "recordHash": "c2912adc21f440c56d35de86fe3ab9eae1be324b123acceabeb0c26806ba36b5",
     "sourceHashes": [
       {
         "documentId": "hands-of-the-white-wizard",
         "sha256": "adbc247fa09da3d6dbe30a9c8d253243b38e03873b1a772c1596bd0685dc7f6f"
       }
     ],
-    "status": "unresolved",
+    "status": "verified",
     "reviewer": "Copilot (AI-assisted audit; not human sign-off)",
-    "reviewedAt": "2026-10-14T19:16:31.736Z",
+    "reviewedAt": "2026-10-14T19:46:08.960Z",
     "method": "pdf-text",
     "checked": [
       "Load 4",
       "ignition",
       "initial and ongoing fire severity",
       "post-phase decay/volatility",
-      "volatile-powder trigger: Eye glyph"
+      "volatile-powder trigger: Eye glyph",
+      "follow-up: all stored assertions checked after the specified correction/context review"
     ],
-    "notes": "Local-PDF visual inspection confirms the volatile-powder trigger is an Eye. Remaining uncertainty is textual rather than glyph-related: this source describes continuing moderate damage without explicitly specifying the curated per-round interval.",
+    "notes": "Removed the unsupported per-round interval. Load, ignition, initial severities, continued moderate fire loss, extinction condition and post-phase instability agree; the absent interval is explicitly disclosed rather than adjudicated.",
     "evidence": [
-      {
-        "documentId": "hands-of-the-white-wizard",
-        "sha256": "adbc247fa09da3d6dbe30a9c8d253243b38e03873b1a772c1596bd0685dc7f6f",
-        "pdfPages": [
-          86
-        ]
-      },
       {
         "documentId": "hands-of-the-white-wizard",
         "sha256": "adbc247fa09da3d6dbe30a9c8d253243b38e03873b1a772c1596bd0685dc7f6f",

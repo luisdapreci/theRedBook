@@ -5,6 +5,7 @@ const id = z.string().regex(/^[a-z0-9-]+$/);
 const page = z.number().int().positive();
 const hash = z.string().regex(/^[a-f0-9]{64}$/);
 const text = z.string().trim().min(1);
+const pointer = z.string().regex(/^(\/([^~]|~[01])*)*$/);
 
 export const sourceLocationSchema = z.object({
   book: z.enum(BOOK_IDS),
@@ -77,18 +78,25 @@ export type SourceDocument = z.infer<typeof sourceDocumentSchema>;
 
 export const recordReviewSchema = z.object({
   file: text,
-  pointer: z.string().regex(/^(\/([^~]|~[01])*)*$/),
+  pointer,
   id: text,
   recordHash: hash,
   sourceHashes: z.array(z.object({ documentId: id, sha256: hash })).min(1),
-  status: z.enum(["verified", "discrepancy", "unresolved", "unreviewed"]),
+  status: z.enum(["verified", "adjudicated", "discrepancy", "unresolved", "unreviewed"]),
   reviewer: text,
   reviewedAt: z.iso.datetime(),
-  method: z.enum(["pdf-text", "pdf-form", "pdf-visual", "source-location", "none"]),
+  method: z.enum(["pdf-text", "pdf-form", "pdf-visual", "image-visual", "source-location", "none"]),
   checked: z.array(text),
   notes: text,
+  recordDependencies: z.array(z.object({ file: text, pointer, recordHash: hash })).min(1).optional(),
+  ruling: z.object({
+    approvedBy: z.literal("user"),
+    recordedAt: z.iso.datetime(),
+    rationale: text,
+    fields: z.array(z.object({ path: pointer, value: z.json() })).min(1),
+  }).optional(),
   corrections: z.array(z.object({
-    path: z.string().regex(/^(\/([^~]|~[01])*)*$/),
+    path: pointer,
     value: z.json(),
     reason: text,
   })).min(1).optional(),
@@ -100,6 +108,12 @@ export const recordReviewSchema = z.object({
 }).superRefine((review, context) => {
   if (review.status === "verified" && (review.checked.length === 0 || review.evidence.length === 0 || review.method === "source-location" || review.method === "none")) {
     context.addIssue({ code: "custom", message: "Verified accuracy requires field-level review and source evidence, not just a location match" });
+  }
+  if ((review.status === "adjudicated") !== (review.ruling !== undefined)) {
+    context.addIssue({ code: "custom", message: "User rulings must be recorded as adjudicated, never source-verified" });
+  }
+  if (review.status === "adjudicated" && (review.checked.length === 0 || review.evidence.length === 0)) {
+    context.addIssue({ code: "custom", message: "Adjudication requires the reviewed source evidence and scope" });
   }
 });
 

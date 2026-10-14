@@ -90,7 +90,7 @@
         { "roll": "2", "name": "Distant Flames", "text": "The Balrog is seen far off; a successful AWARENESS roll lets the Company flee without a fight." },
         { "roll": "3", "name": "A Spell of Closing", "text": "A door is sorcerously sealed behind the Company; only counter-magic opens it." },
         { "roll": "4", "name": "Distant Roar", "text": "Everyone gains 3 Shadow (Dread)." },
-        { "roll": "5", "name": "Power of Udûn!", "text": "All foes in the next combat gain a Moderate advantage and the Flame of Udûn ability." },
+        { "roll": "5", "name": "Power of Udûn!", "text": "All foes in the next combat gain a Moderate advantage and the Flame of Udûn ability. The supplied cross-reference is unresolved and does not specify the fire severity." },
         { "roll": "6", "name": "The Shadow Deepens", "text": "Heroes lose (1d) on any roll hampered by poor sight." },
         { "roll": "7", "name": "Choking Fumes", "text": "Unless they climb to cleaner air quickly, heroes suffer a severe Endurance loss from suffocation." },
         { "roll": "8", "name": "Unreasoning Terror", "text": "Everyone gains 2 Shadow (Dread); those who fail want to flee; those who pass may ENHEARTEN the others." },

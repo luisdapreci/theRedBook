@@ -16,6 +16,14 @@ const isObject = (value: unknown): value is Record<string, unknown> => !!value &
 const pointerPart = (part: string) => part.replace(/~/g, "~0").replace(/\//g, "~1");
 const canonical = (value: unknown): unknown => Array.isArray(value) ? value.map(canonical) : isObject(value) ? Object.fromEntries(Object.keys(value).sort().map((key) => [key, canonical(value[key])])) : value;
 const fingerprint = (value: unknown) => createHash("sha256").update(JSON.stringify(canonical(value))).digest("hex");
+function atPointer(value: unknown, pointer: string): unknown {
+  return pointer.split("/").slice(1).reduce<unknown>((parent, key) => {
+    const token = key.replace(/~1/g, "/").replace(/~0/g, "~");
+    if (Array.isArray(parent)) return parent[Number(token)];
+    if (isObject(parent)) return parent[token];
+    throw new Error(`Invalid pointer ${pointer}`);
+  }, value);
+}
 
 function contentFiles(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -137,6 +145,16 @@ describe("F20 provenance integrity", () => {
       expect(review.recordHash, key(record)).toBe(fingerprint(record.value));
       if (typeof record.value.id === "string") expect(review.id, key(record)).toBe(record.value.id);
       const dependencies = new Set(record.sources.flatMap((source) => [source, ...(source.errata ?? []), ...(source.supersedes ?? []).map((previous) => previous.source)]).map((source) => source.documentId));
+      const relatedKeys = new Set<string>();
+      for (const dependency of review.recordDependencies ?? []) {
+        expect(key(dependency), key(review)).not.toBe(key(review));
+        expect(relatedKeys.has(key(dependency)), key(review)).toBe(false);
+        relatedKeys.add(key(dependency));
+        const target = records.find((candidate) => key(candidate) === key(dependency));
+        expect(target, key(dependency)).toBeDefined();
+        expect(dependency.recordHash, key(dependency)).toBe(fingerprint(target!.value));
+        for (const source of target!.sources.flatMap((source) => [source, ...(source.errata ?? []), ...(source.supersedes ?? []).map((previous) => previous.source)])) dependencies.add(source.documentId);
+      }
       if (record.file === "maps.json") dependencies.add(mapSourceSchema.parse(record.value.source).documentId);
       for (const evidence of review.evidence) dependencies.add(evidence.documentId);
       expect(review.sourceHashes.map((source) => source.documentId).sort(), key(record)).toEqual([...dependencies].sort());
@@ -149,8 +167,30 @@ describe("F20 provenance integrity", () => {
         expect(new Set(evidence.pdfPages).size, key(record)).toBe(evidence.pdfPages.length);
         for (const page of evidence.pdfPages) expect(page, key(record)).toBeLessThanOrEqual(document!.pageCount!);
       }
+      for (const field of review.ruling?.fields ?? []) expect(atPointer(record.value, field.path), `${key(record)}${field.path}`).toEqual(field.value);
     }
-    console.info("F20 record review outcomes", Object.fromEntries(["verified", "discrepancy", "unresolved", "unreviewed"].map((status) => [status, reviews.filter((review) => review.status === status).length])));
+    console.info("F20 record review outcomes", Object.fromEntries(["verified", "adjudicated", "discrepancy", "unresolved", "unreviewed"].map((status) => [status, reviews.filter((review) => review.status === status).length])));
+  });
+
+  it("keeps approved rulings separate from source verification", () => {
+    const review = reviews.find((review) => review.status === "adjudicated")!;
+    expect(review).toBeDefined();
+    expect(recordReviewSchema.safeParse(review).success).toBe(true);
+    expect(recordReviewSchema.safeParse({ ...review, ruling: undefined }).success).toBe(false);
+    expect(recordReviewSchema.safeParse({ ...review, status: "verified" }).success).toBe(false);
+    expect(recordReviewSchema.safeParse({ ...review, ruling: { ...review.ruling, approvedBy: "assistant" } }).success).toBe(false);
+  });
+
+  it("binds every verified reference alias to its independently reviewed target", () => {
+    const aliases = reviews.filter((review) => review.file === "starter-set/references.json");
+    expect(aliases).toHaveLength(30);
+    for (const review of aliases) {
+      expect(review.status, review.pointer).toBe("verified");
+      expect(review.recordDependencies, review.pointer).toHaveLength(1);
+      const dependency = review.recordDependencies![0];
+      const target = records.find((record) => record.file === dependency.file && record.pointer === dependency.pointer)!;
+      expect(dependency.recordHash).not.toBe(fingerprint({ ...target.value, name: "Changed target" }));
+    }
   });
 
   it("does not equate source-location checks with verified rules accuracy", () => {

@@ -413,13 +413,29 @@ The [review ledger](content/provenance/reviews.json) records an explicit outcome
 
 | Outcome | Records | Meaning |
 | --- | ---: | --- |
-| Verified | 730 | The recorded fields were assessed against the supplied source evidence, with visual checks where extraction lost relevant information. |
+| Verified | 792 | The stored claims and recorded scope were checked, including explicit warnings where the supplied source remains incomplete. |
+| Adjudicated | 6 | Exact local values were explicitly approved by the user; these are not publisher-verified rules or errata. |
 | Discrepancy | 36 | At least one mismatch, material omission or misleading summary was identified. |
-| Unresolved | 68 | Evidence is insufficient, the source conflicts with itself, or only location-level review was completed. |
+| Unresolved | 0 | Every initially unresolved record now has a bounded evidence-based resolution or an explicit user ruling. Upstream source defects are still documented. |
 | Unreviewed | 0 | No inventoried record was silently left without an assessment outcome. |
 | Total | 834 | Source-bearing records, composite tables/guides, reference aliases and map entries; not a count of individual rules or PDF pages. |
 
-Of the 68 unresolved entries, 51 are the 30 reference aliases and 21 map records: their exact origins are traced, but full cross-edition equivalence or fresh visual cartographic/translation accuracy was not certified. The remaining 17 identify specific source ambiguities, unsupported assertions or application-adapter assumptions. The ledger's `checked`, `notes`, `evidence` and optional proposed `corrections` provide the record-by-record boundary. **The provenance gap is addressed; overall curated accuracy is not certified.**
+The initial pass left 68 records unresolved. The follow-up checked all 30 reference aliases against the exact stored target fields and source passages, and regenerated and visually inspected all 21 maps, including their bilingual captions. Alias reviews now fingerprint their target records as dependencies. Map verification covers manifest identity, dimensions, framing, orientation and local derivation, not every publisher cartographic claim or the current hosted storage object. The Lindon line map and Ruins regional map received more precise EN/ES captions without changing asset IDs, source pages, dimensions or access classifications.
+
+Eleven content records were resolved by additional evidence or narrower, source-supported wording. Starter Rules printed p. 17 / PDF p. 19 explicitly classifies a thrown stone under Brawling. Other changes remove unsupported Stone Toad, Ring-lore and hidden-loyalty assertions; preserve ambiguity in the Breredon song and Aragorn scenario; distinguish identification of Isildur's first two treasures from his unrecorded casket; omit the disputed Isengard year; and explicitly disclose the missing fire interval, Ghash severity and Roadwarden passage. No new interval, severity or extra staff power was invented. A `verified` warning about missing source information does not resolve the missing rule itself.
+
+The user separately approved six rulings, all preserving existing values:
+
+| Record | Approved local ruling |
+| --- | --- |
+| Poor standard of living | Treasure 0 as an application default, not an explicit printed starting-wealth entry |
+| Wood-wight | Claws attack rating 3 despite the omitted printed rank |
+| Worm-wight | Bite Injury 20 instead of the printed 204 |
+| Wailing Horror | Attack spelling "Bite" instead of the printed "ite"; statistics unchanged |
+| Moria Orc-band leader | Complete numbered bands 1-3, 4-6 and 7-10, retaining Eye/Gandalf outcomes |
+| Tangling Roots | Loss of one Success die on ATHLETICS until a Prolonged Rest |
+
+These are stored as `adjudicated`, with exact approved fields and rationale; schema validation rejects presenting a ruling as source-verified. Publisher pages returned HTTP 403 during the supplementary errata check, so no unverified web-search assertion was promoted to authoritative errata. The ledger's `checked`, `notes`, `evidence`, `recordDependencies`, `ruling` and optional proposed `corrections` provide the record-by-record boundary. **The 68 review gaps are closed at the stated scope; the 36 separate discrepancies and upstream defects have not been erased, and overall curated accuracy is not certified.**
 
 Representative outstanding discrepancies:
 
@@ -436,11 +452,13 @@ These pre-existing rule/content discrepancies are recorded, not silently changed
 
 Review distinguishes semantic comparison from text extraction and source-location validation. The 30 Treasure Index items were compared against populated PDF widget annotations: ordinary extracted page text contains only the blank form labels. Strider's numbered table rows were compared with the PDFs, and Eye/Gandalf assignments were checked on rendered pages 8, 11 and 14. All fourteen pregen front sheets were rendered to inspect numerical values, skill/proficiency dots and favoured marks rather than relying on flattened text.
 
-Confirmed source limitations remain explicit. Moria's unresolved `page XX` references are attached to the affected source pages as upstream limitations, not labelled as import errors. Rendered Lone-lands pages confirm that the Wood-wight's attack rank is actually omitted and the Worm-wight's Injury actually prints as `204`; the curated rank `3` and Injury `20` are not certified by silently treating those defects as extraction failures. Hobbit Tales' Tangling Roots notation and Hands' conflicting Isengard dates are also recorded upstream. Source-location checks alone do not certify map accuracy or cross-edition reprint equivalence.
+Confirmed source limitations remain explicit. Moria's unresolved `page XX` references are attached to the affected source pages as upstream limitations, not labelled as import errors. Rendered Lone-lands pages confirm that the Wood-wight's attack rank is actually omitted and the Worm-wight's Injury actually prints as `204`; the curated rank `3` and Injury `20` are user rulings, not alleged extraction repairs or publisher errata. Hobbit Tales' Tangling Roots notation and Hands' conflicting Isengard dates are also recorded upstream. Source-location checks alone do not certify map accuracy or cross-edition reprint equivalence.
 
 Verification is reproducible with `npm run test:provenance`. The ordinary suite validates registry integrity, every citation's document/page/offset, complete ledger coverage and fingerprints, and rejects approval based only on location checks. With local purchased files present, it also verifies file hashes and PDF page counts. The separate extracted-text audit was run against all 26 existing PDF drafts (1,412 pages). Local-source tests skip explicitly when the purchased files are absent; a CI pass without them is not fresh source verification.
 
-Final validation: **516 tests passed across 43 files**; TypeScript, ESLint, the production build and patch whitespace checks passed. The public-bundle check found **0 leaks** across 1,586 sampled prose fields. Rendering from the shared manifest was exercised for a PNG map and a two-page PDF spread, preserving their existing dimensions. No database changes, source-PDF publication or deployment were performed.
+Initial F20 validation: **516 tests passed across 43 files**; TypeScript, ESLint, the production build and patch whitespace checks passed. That public-bundle check found **0 leaks** across 1,586 sampled prose fields.
+
+Unresolved follow-up validation: **45 focused provenance/content/search tests passed**, plus the separate local PDF extraction comparison. TypeScript, lint on changed TypeScript files, the production build and patch whitespace checks passed; the new public-bundle check found **0 leaks** across 1,587 sampled prose fields. All 21 maps were regenerated from fingerprinted sources and visually reviewed, preserving dimensions and approved access classifications. The six approved ruling values are pinned by regression tests, and all 30 aliases have checked target-record dependencies. The full suite was not rerun for this follow-up. No database changes, source-PDF publication, hosted map replacement or deployment were performed.
 
 ## Overall Verdict
 

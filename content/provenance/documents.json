@@ -49,7 +49,7 @@
       {
         "id": "isengard-keys-date",
         "kind": "upstream-rule",
-        "note": "The source gives 2759 and 2756 for Saruman receiving the keys of Isengard. The curated date needs an explicit editorial resolution.",
+        "note": "The source gives 2759 and 2756 for Saruman receiving the keys of Isengard. The curated summary omits the disputed year rather than asserting either date as settled.",
         "pdfPages": [17, 20]
       }
     ]
