@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AppHeader } from "@/components/app-header";
 import { MapViewer } from "@/components/maps/map-viewer";
 import { BOOKS } from "@/content/books";
 import { getMaps } from "@/content/maps";
-import { getCurrentUser } from "@/lib/auth";
+import { getContentRole, visibleContent } from "@/lib/content-access";
 import { localName } from "@/lib/localize";
 import { createClient } from "@/lib/supabase/server";
 
@@ -13,12 +14,15 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("maps"))("title") };
 }
 
-const SIGNED_FOR = 60 * 60;
+const SIGNED_FOR = 5 * 60;
 
 export default async function MapsPage({ searchParams }: PageProps<"/maps">) {
-  const [t, locale, params] = await Promise.all([getTranslations("maps"), getLocale(), searchParams, getCurrentUser()]);
-  const maps = getMaps();
-  const selected = maps.find((m) => m.id === params.map) ?? maps[0];
+  const role = await getContentRole();
+  const [t, locale, params] = await Promise.all([getTranslations("maps"), getLocale(), searchParams]);
+  const maps = visibleContent(getMaps(), role);
+  const requested = Array.isArray(params.map) ? params.map[0] : params.map;
+  const selected = requested ? maps.find((map) => map.id === requested) : maps[0];
+  if (!selected) notFound();
   const supabase = await createClient();
   const paths = [...maps.map((m) => `${m.id}-preview.webp`), `${selected.id}.webp`];
   const { data } = await supabase.storage.from("maps").createSignedUrls(paths, SIGNED_FOR);

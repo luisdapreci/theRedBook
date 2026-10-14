@@ -1,6 +1,6 @@
 [
   {
-    "id": "tests-and-success",
+    "id": "tests-and-success", "visibility": "player",
     "name": "Rolls and Successes",
     "text": "Prepare a test, apply modifiers, read the dice, and turn a success into a useful outcome.",
     "es": { "name": "Tiradas y éxitos", "text": "Prepara una prueba, aplica modificadores, interpreta los dados y concreta el resultado." },
@@ -40,7 +40,7 @@
     "related": ["combat", "journeys", "councils", "conditions-and-recovery", "fellowship", "shadow", "loremaster-adjudication"]
   },
   {
-    "id": "combat",
+    "id": "combat", "visibility": "player",
     "name": "Combat",
     "text": "From the first volley to the last round: positioning, attacks, armour, and useful alternatives to striking.",
     "es": { "name": "Combate", "text": "De la primera descarga al último asalto: posiciones, ataques, armadura y alternativas útiles a golpear." },
@@ -90,7 +90,7 @@
     "related": ["tests-and-success", "conditions-and-recovery", "loremaster-combat"]
   },
   {
-    "id": "journeys",
+    "id": "journeys", "visibility": "player",
     "name": "Journeys",
     "text": "Plan a route, locate and resolve events, then account for time and the strain of arrival.",
     "es": { "name": "Viajes", "text": "Planifica una ruta, sitúa y resuelve sucesos y calcula el tiempo y el desgaste al llegar." },
@@ -131,7 +131,7 @@
     "related": ["tests-and-success", "conditions-and-recovery", "fellowship", "shadow", "loremaster-adjudication"]
   },
   {
-    "id": "councils",
+    "id": "councils", "visibility": "player",
     "name": "Councils",
     "text": "Turn an important request into a focused exchange with a clear goal, limited attempts, and meaningful consequences.",
     "es": { "name": "Consejos", "text": "Convierte una petición importante en un intercambio con un objetivo claro, intentos limitados y consecuencias relevantes." },
@@ -165,7 +165,7 @@
     "related": ["tests-and-success", "fellowship", "loremaster-adjudication"]
   },
   {
-    "id": "conditions-and-recovery",
+    "id": "conditions-and-recovery", "visibility": "player",
     "name": "Conditions and Recovery",
     "text": "Check what is limiting a hero, treat urgent injuries, and apply the right kind of rest.",
     "es": { "name": "Estados y recuperación", "text": "Comprueba qué limita a un héroe, trata las lesiones urgentes y aplica el descanso apropiado." },
@@ -202,7 +202,7 @@
     "related": ["tests-and-success", "combat", "journeys", "fellowship", "shadow"]
   },
   {
-    "id": "fellowship",
+    "id": "fellowship", "visibility": "player",
     "name": "Fellowship",
     "text": "Manage shared Hope, close out an adventure, and use downtime to recover and grow.",
     "es": { "name": "Comunidad", "text": "Gestiona la Esperanza compartida, cierra una aventura y aprovecha el tiempo de descanso para recuperarte y progresar." },
@@ -242,7 +242,7 @@
     "related": ["tests-and-success", "conditions-and-recovery", "journeys", "shadow"]
   },
   {
-    "id": "shadow",
+    "id": "shadow", "visibility": "player",
     "name": "Shadow",
     "text": "Resist incoming corruption, distinguish the two Hope thresholds, and handle scars and loss of control.",
     "es": { "name": "Sombra", "text": "Resiste la corrupción, distingue los dos umbrales de Esperanza y gestiona las cicatrices y la pérdida de control." },
@@ -282,7 +282,7 @@
     "related": ["tests-and-success", "conditions-and-recovery", "fellowship"]
   },
   {
-    "id": "loremaster-adjudication",
+    "id": "loremaster-adjudication", "visibility": "loremaster",
     "name": "Loremaster: Adjudication",
     "text": "Frame choices, set clear stakes, and resolve complex tasks and hazards without losing the scene's purpose.",
     "es": { "name": "Maestro del Saber: arbitraje", "text": "Presenta decisiones, fija consecuencias claras y resuelve tareas complejas y peligros sin perder el propósito de la escena." },
@@ -326,7 +326,7 @@
     "related": ["tests-and-success", "councils", "journeys", "conditions-and-recovery", "loremaster-combat"]
   },
   {
-    "id": "loremaster-combat",
+    "id": "loremaster-combat", "visibility": "loremaster",
     "name": "Loremaster: Combat",
     "text": "Run adversaries consistently, give the battlefield consequences, and keep enemy motives in view.",
     "es": { "name": "Maestro del Saber: combate", "text": "Dirige a los adversarios con coherencia, da consecuencias al campo de batalla y ten presentes los motivos enemigos." },

@@ -1,6 +1,6 @@
 [
 	{
-		"id": "strider-setup",
+		"id": "strider-setup", "visibility": "player",
 		"name": "Prepare a Solo Hero",
 		"text": "Build a lone adventurer, establish a home and Patron, and keep the separate solo adjustments clear.",
 		"es": { "name": "Preparar un héroe solitario", "text": "Crea un aventurero solitario, establece un hogar y un Patrón, y distingue los ajustes para jugar en solitario." },
@@ -35,7 +35,7 @@
 		"related": ["tests-and-success", "fellowship", "journeys", "strider-oracles"]
 	},
 	{
-		"id": "strider-oracles",
+		"id": "strider-oracles", "visibility": "player",
 		"name": "Ask the Solo Oracles",
 		"text": "Resolve uncertainty about the world without replacing action rolls or surrendering the story to random prompts.",
 		"es": { "name": "Consultar los oráculos en solitario", "text": "Resuelve las dudas sobre el mundo sin sustituir las pruebas de acción ni dejar toda la historia en manos del azar." },
@@ -72,7 +72,7 @@
 		"related": ["tests-and-success", "loremaster-adjudication", "strider-setup", "strider-eye"]
 	},
 	{
-		"id": "strider-eye",
+		"id": "strider-eye", "visibility": "player",
 		"name": "The Optional Eye of Mordor",
 		"text": "Track the Enemy's attention, distinguish Awareness from the Hunt threshold, and bring a Revelation Episode into the story.",
 		"es": { "name": "El Ojo de Mordor opcional", "text": "Sigue la atención del Enemigo, distingue su puntuación del umbral de caza e incorpora un episodio de revelación a la historia." },
@@ -109,7 +109,7 @@
 		"related": ["shadow", "fellowship", "strider-oracles", "strider-setup", "strider-adventuring"]
 	},
 	{
-		"id": "strider-adventuring",
+		"id": "strider-adventuring", "visibility": "player",
 		"name": "Adventure Without a Company",
 		"text": "Run a solo journey, give encounters room to develop, and handle combat and councils from both sides of the scene.",
 		"es": { "name": "Aventuras sin compañía", "text": "Resuelve un viaje solitario, desarrolla los encuentros y dirige tanto al héroe como a sus interlocutores y adversarios en combates y consejos." },
@@ -160,7 +160,7 @@
 		"related": ["journeys", "combat", "councils", "loremaster-combat", "conditions-and-recovery", "shadow", "strider-setup", "strider-oracles", "strider-eye", "strider-fellowship", "tests-and-success"]
 	},
 	{
-		"id": "strider-fellowship",
+		"id": "strider-fellowship", "visibility": "player",
 		"name": "Milestones and Solo Fellowship",
 		"text": "Award experience for meaningful events, then return to safety for recovery, growth and the next chapter of the hero's life.",
 		"es": { "name": "Hitos y comunidad en solitario", "text": "Concede experiencia por sucesos significativos y regresa a un lugar seguro para recuperarte, progresar y preparar el siguiente capítulo de la vida del héroe." },

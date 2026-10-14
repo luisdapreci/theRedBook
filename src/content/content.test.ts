@@ -2,16 +2,47 @@ import { describe, expect, it } from "vitest";
 import { getCoreContent, getGuides, getLore, getTables, mergeParts } from "./index";
 import { SKILLS } from "@/rules/constants";
 import { tableFaces, tableRow } from "@/rules/tools";
-import { getMaps } from "./maps";
+import { getMaps, mapSchema } from "./maps";
 import { getPregens, instantiatePregen } from "./pregens";
 import { deriveStats } from "@/rules/character";
 import { analyzeAttack } from "@/rules/rolls";
 import { rollTest } from "@/rules/dice";
 import { EVENT_FATIGUE, eventRole, journeyEvent, marchDistance, roleSkill } from "@/rules/activities";
-import { guideCitationSchema, guideSchema, guidesSchema } from "./schemas";
+import { guideCitationSchema, guideSchema, guidesSchema, loreEntrySchema } from "./schemas";
 
 const content = getCoreContent();
 const fromCore = <T extends { source: { book: string } }>(list: T[]) => list.filter((x) => x.source.book === "core");
+
+describe("content visibility", () => {
+  it("requires an explicit classification on every map, guide and lore entry", () => {
+    for (const entries of [getMaps(), getGuides(), getLore()]) {
+      for (const entry of entries) expect(entry, entry.id).toMatchObject({ visibility: expect.stringMatching(/^(player|loremaster)$/) });
+    }
+    for (const [schema, entry] of [[mapSchema, getMaps()[0]], [guideSchema, getGuides()[0]], [loreEntrySchema, getLore()[0]]] as const) {
+      for (const visibility of [undefined, null, "public", ""]) expect(schema.safeParse({ ...entry, visibility }).success).toBe(false);
+      for (const visibility of ["player", "loremaster"]) expect(schema.safeParse({ ...entry, visibility }).success).toBe(true);
+    }
+  });
+
+  it("keeps regional maps available to players and adventure maps Loremaster-only", () => {
+    expect(getMaps().filter((entry) => entry.visibility === "player").map((entry) => entry.id).sort()).toEqual([
+      "eastfarthing", "eriador", "middle-earth", "shire-hobbit-tales", "shire-line", "the-shire", "westfarthing", "white-wizard",
+    ]);
+    expect(getMaps().filter((entry) => entry.visibility === "loremaster")).toHaveLength(13);
+  });
+
+  it("keeps shared and solo guides player-visible without exposing Loremaster guides", () => {
+    expect(getGuides().filter((entry) => entry.visibility === "loremaster").map((entry) => entry.id).sort()).toEqual(["loremaster-adjudication", "loremaster-combat"]);
+    for (const guide of getGuides()) expect(guide.visibility, guide.id).toBe(guide.audience.includes("player") ? "player" : "loremaster");
+    expect(getGuides().filter((entry) => entry.mode === "strider").every((entry) => entry.visibility === "player")).toBe(true);
+  });
+
+  it("exposes only reviewed general lore and keeps adventure summaries restricted", () => {
+    expect(getLore().filter((entry) => entry.visibility === "player").map((entry) => entry.id).sort()).toEqual(["beornings-folk", "radagast", "wood-elves", "woodmen-folk"]);
+    expect(getLore().filter((entry) => entry.visibility === "loremaster")).toHaveLength(251);
+    for (const entry of getLore().filter((entry) => entry.kind === "adventure")) expect(entry.visibility, entry.id).toBe("loremaster");
+  });
+});
 
 describe("mechanics guides", () => {
   it("contains the complete bilingual inventory with valid related guides and section types", () => {

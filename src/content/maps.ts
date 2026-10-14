@@ -2,10 +2,12 @@ import "server-only";
 import { z } from "zod";
 import maps from "../../content/maps.json";
 import { BOOK_IDS } from "./books";
+import { visibilitySchema } from "./schemas";
 
 /** Map images live in the private "maps" bucket as `<id>.webp` and `<id>-preview.webp` (scripts/build-maps.mts). */
 export const mapSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
+  visibility: visibilitySchema,
   name: z.string(),
   es: z.object({ name: z.string().optional() }).optional(),
   width: z.number().int().positive(),

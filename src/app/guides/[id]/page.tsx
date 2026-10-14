@@ -5,7 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { AppHeader } from "@/components/app-header";
 import { GuideContent } from "@/components/guides/guide-content";
 import { getGuides } from "@/content";
-import { getCurrentUser } from "@/lib/auth";
+import { getContentRole, visibleContent } from "@/lib/content-access";
 import { localName, localText } from "@/lib/localize";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,11 +13,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function GuidePage({ params }: PageProps<"/guides/[id]">) {
-  await getCurrentUser();
+  const role = await getContentRole();
   const [{ id }, locale, t] = await Promise.all([params, getLocale(), getTranslations("guides")]);
-  const guides = getGuides();
+  const guides = visibleContent(getGuides(), role);
   const guide = guides.find((guide) => guide.id === id);
   if (!guide) notFound();
+  const related = guides.filter((entry) => guide.related.includes(entry.id));
   return <>
     <AppHeader />
     <main className="mx-auto w-full max-w-4xl flex-1 p-4 [overflow-wrap:anywhere]">
@@ -27,10 +28,10 @@ export default async function GuidePage({ params }: PageProps<"/guides/[id]">) {
         <h1 className="mt-1 font-display text-2xl text-blood">{localName(guide, locale)}</h1>
         <p className="mt-2 text-sm leading-relaxed text-ink/80">{localText(guide, locale)}</p>
         <GuideContent guide={guide} locale={locale} labels={{ quickReference: t("quickReference"), sources: t("sources"), sourceEdition: t("sourceEdition") }} />
-        {guide.related.length > 0 && <nav aria-label={t("related")} className="mt-5">
+        {related.length > 0 && <nav aria-label={t("related")} className="mt-5">
           <h2 className="font-display text-lg">{t("related")}</h2>
           <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-sm text-blood">
-            {guide.related.map((id) => <li key={id}><Link href={`/guides/${id}`} className="underline underline-offset-2">{localName(guides.find((related) => related.id === id)!, locale)}</Link></li>)}
+            {related.map((entry) => <li key={entry.id}><Link href={`/guides/${entry.id}`} className="underline underline-offset-2">{localName(entry, locale)}</Link></li>)}
           </ul>
         </nav>}
       </article>

@@ -10,6 +10,8 @@ const rating = z.number().int().min(0).max(7);
 
 export const sourceRef = z.object({ book: z.enum(BOOK_IDS), page: z.number().int().positive(), document: z.string().optional() });
 
+export const visibilitySchema = z.enum(["player", "loremaster"]);
+
 export const GUIDE_AUDIENCES = ["player", "loremaster"] as const;
 export const GUIDE_MODES = ["core", "strider"] as const;
 export const GUIDE_TOPICS = ["rolls", "combat", "journeys", "councils", "recovery", "fellowship", "shadow", "adjudication", "solo"] as const;
@@ -33,6 +35,7 @@ export const guideCitationSchema = sourceRef.extend({
 const guideBlockSchema = guideText.extend({ id, es: guideText, citations: z.array(id).min(1) });
 export const guideSchema = guideText.extend({
   id,
+  visibility: visibilitySchema,
   es: guideText,
   audience: z.array(z.enum(GUIDE_AUDIENCES)).min(1),
   mode: z.enum(GUIDE_MODES),
@@ -439,6 +442,7 @@ export const LORE_KINDS = ["location", "npc", "adventure", "timeline", "faction"
 /** A short summary of setting material, pointing to the book page for the full text. */
 export const loreEntrySchema = z.object({
   id,
+  visibility: visibilitySchema,
   kind: z.enum(LORE_KINDS),
   title: z.string(),
   region: z.string().default(""),

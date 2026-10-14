@@ -7,17 +7,17 @@ import { GuideFilterForm, GuideFilterReset } from "@/components/guides/guide-fil
 import { getGuides } from "@/content";
 import { GUIDE_AUDIENCES, GUIDE_MODES, GUIDE_TOPICS } from "@/content/schemas";
 import { parseGuideFilters, searchGuides } from "@/content/search";
-import { getCurrentUser } from "@/lib/auth";
+import { getContentRole, visibleContent } from "@/lib/content-access";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("guides"))("title") };
 }
 
 export default async function GuidesPage({ searchParams }: PageProps<"/guides">) {
-  await getCurrentUser();
+  const role = await getContentRole();
   const [t, locale, params] = await Promise.all([getTranslations("guides"), getLocale(), searchParams]);
   const filters = parseGuideFilters(params);
-  const guides = getGuides();
+  const guides = visibleContent(getGuides(), role);
   const { total, results } = searchGuides(guides, locale, filters);
   const input = "h-10 min-w-0 rounded-md border border-ink/30 bg-white/70 px-3";
   return <>

@@ -4,29 +4,74 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createTranslator } from "next-intl";
 import en from "../../../messages/en.json";
 import es from "../../../messages/es.json";
-import { getGuides } from "@/content";
+import { getGuides, getLore } from "@/content";
 import GuidesPage from "./page";
 import GuidePage from "./[id]/page";
 import CompendiumPage from "../compendium/page";
 
-const state = vi.hoisted(() => ({ locale: "en" as "en" | "es", authenticated: true }));
+const state = vi.hoisted(() => ({ locale: "en" as "en" | "es", authenticated: true, role: "loremaster" as "player" | "loremaster" }));
 vi.mock("@/components/app-header", () => ({ AppHeader: () => <header>Red Book</header> }));
 vi.mock("@/lib/auth", () => ({ getCurrentUser: vi.fn(async () => {
   if (!state.authenticated) throw new Error("LOGIN");
   return { id: "reader", displayName: "Reader" };
 }) }));
+vi.mock("@/lib/content-access", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/lib/content-access")>(),
+  getContentRole: async () => {
+    if (!state.authenticated) throw new Error("LOGIN");
+    return state.role;
+  },
+}));
 vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("NOT_FOUND"); } }));
 vi.mock("next-intl/server", () => ({
   getLocale: async () => state.locale,
   getTranslations: async (namespace: "guides" | "compendium") => createTranslator({ locale: state.locale, messages: state.locale === "es" ? es : en, namespace }),
 }));
 
-beforeEach(() => { state.locale = "en"; state.authenticated = true; });
+beforeEach(() => { state.locale = "en"; state.authenticated = true; state.role = "loremaster"; });
 afterEach(cleanup);
 const detailProps = (id: string) => ({ params: Promise.resolve({ id }), searchParams: Promise.resolve({}) });
 const indexProps = (params: Record<string, string> = {}) => ({ params: Promise.resolve({}), searchParams: Promise.resolve(params) });
 
 describe("guide pages", () => {
+  it.each(["en", "es"] as const)("hides restricted listings, direct pages, related links and searches from players (%s)", async (locale) => {
+    state.locale = locale;
+    state.role = "player";
+    const restricted = getGuides().filter((guide) => guide.visibility === "loremaster");
+    const { container } = render(await GuidesPage(indexProps()));
+    expect(container.querySelectorAll('h2 a[href^="/guides/"]')).toHaveLength(12);
+    for (const guide of restricted) {
+      expect(container.textContent).not.toContain(locale === "es" ? guide.es.name : guide.name);
+      await expect(GuidePage(detailProps(guide.id))).rejects.toThrow("NOT_FOUND");
+    }
+    cleanup();
+    for (const guide of getGuides().filter((entry) => entry.visibility === "player")) {
+      const detail = render(await GuidePage(detailProps(guide.id)));
+      for (const secret of restricted) expect(detail.container.querySelector(`a[href="/guides/${secret.id}"]`)).toBeNull();
+      cleanup();
+    }
+    const filtered = render(await GuidesPage(indexProps({ audience: "loremaster", q: restricted[0].name })));
+    expect(filtered.container.querySelectorAll("h2")).toHaveLength(0);
+    cleanup();
+    const compendium = render(await CompendiumPage(indexProps({ kind: "guide", q: restricted[0].name })));
+    expect(compendium.container.querySelectorAll("h2")).toHaveLength(0);
+  });
+
+  it("filters restricted lore before compendium results and counts", async () => {
+    const secret = getLore().find((entry) => entry.visibility === "loremaster")!;
+    state.role = "player";
+    const player = render(await CompendiumPage(indexProps({ kind: "lore", q: secret.title })));
+    expect(player.container.querySelectorAll("h2")).toHaveLength(0);
+    expect(player.container.textContent).not.toContain(secret.summary);
+    cleanup();
+    const shared = render(await CompendiumPage(indexProps({ kind: "lore", q: "Radagast" })));
+    expect(shared.container.textContent).toContain(getLore().find((entry) => entry.id === "radagast")!.summary);
+    cleanup();
+    state.role = "loremaster";
+    const loremaster = render(await CompendiumPage(indexProps({ kind: "lore", q: secret.title })));
+    expect(loremaster.container.textContent).toContain(secret.summary);
+  });
+
   it.each(["en", "es"] as const)("renders localized summaries without full guide bodies (%s)", async (locale) => {
     state.locale = locale;
     const messages = locale === "es" ? es.guides : en.guides;
@@ -123,6 +168,7 @@ describe("guide pages", () => {
     await expect(GuidesPage(indexProps())).rejects.toThrow("LOGIN");
     await expect(GuidePage(detailProps("tests-and-success"))).rejects.toThrow("LOGIN");
     await expect(GuidePage(detailProps("missing"))).rejects.toThrow("LOGIN");
+    await expect(CompendiumPage(indexProps())).rejects.toThrow("LOGIN");
     state.authenticated = true;
     await expect(GuidePage(detailProps("missing"))).rejects.toThrow("NOT_FOUND");
   });

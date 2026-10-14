@@ -58,6 +58,20 @@ Character operations and campaign settings retry conflicting writes against fres
 
 Run `npx vitest run src/app/campaigns/transactions.test.ts src/app/characters/actions.test.ts src/lib/action-request.test.ts src/components/campaigns/company-panel.test.tsx` for focused verification. Tests use development-only PGlite with the actual schema migrations, PostgreSQL constraints, and authenticated roles. They do not connect to Supabase or require Docker. Concurrent-writer tests use deterministic interleavings; they do not replace live multi-connection/load testing.
 
+## Content Visibility
+
+Maps, guides and lore entries require an explicit `visibility` of `player` (available to players and Loremasters) or `loremaster` (Loremaster-only). Missing or invalid values fail schema validation. Guide `audience` remains a separate intended-reader label, not an access-control decision.
+
+The approved classification includes 8 player-visible and 13 Loremaster-only maps, 12 player-visible and 2 Loremaster-only guides, and 4 player-visible and 251 Loremaster-only lore entries. Shared core and all Strider guides are player-visible; the two dedicated Loremaster guides are restricted. The general Wilderland lore is player-visible. The remaining lore and maps retain their approved conservative Loremaster-only classification; this does not claim every restricted entry contains spoilers.
+
+Guide and map routes, related-guide links, and compendium guide/lore results enforce these labels before searching, counting, rendering, or signing map URLs. Restricted direct URLs return not found. Content access uses the fresh Supabase user's admin-controlled `app_metadata.account_role`: only the exact value `loremaster` grants access to restricted content; missing and unknown values default to player. Editable `user_metadata` and campaign membership cannot grant account-wide access. Campaign ownership and permissions are unchanged.
+
+Apply [supabase/migrations/20261022000000_content_visibility.sql](supabase/migrations/20261022000000_content_visibility.sql) before rollout in other environments, after reviewing `npx supabase db push --dry-run`. It has been applied to the linked project; a subsequent dry run confirmed no pending migrations, and a database query verified the 8 player-visible / 13 Loremaster-only map entries and replacement policy. It replaces the broad signed-in map storage read policy with a private allowlist and a fresh database account-role check, covering both full images and previews. Unknown map objects are denied even to Loremasters. Map classification changes require a corresponding allowlist migration; the PostgreSQL regression checks parity with the JSON manifest.
+
+New map URLs expire after five minutes. Signed URLs are bearer links and can be shared until expiry; previously issued one-hour URLs are not revoked by this migration. Role changes affect new requests, not copies or previously delivered content. The scope is classified maps, guides and lore entries: other compendium collections, including adversaries, tables and treasures, are not newly classified or restricted by this batch.
+
+Run `npx vitest run src/content/content.test.ts src/lib/content-access.test.ts src/lib/map-storage.test.ts src/app/guides/guides.test.tsx src/app/maps/maps.test.tsx` for classification, spoofed-role, route, search and PostgreSQL storage-policy checks. Live signed-in browser and hosted storage-service verification remain outstanding.
+
 ## Combat Transactions
 
 Apply [supabase/migrations/20261018000000_combat_transactions.sql](supabase/migrations/20261018000000_combat_transactions.sql) before deploying the combat transaction changes. It assigns instance IDs to existing encounters and adds the combat commit RPC. Review the pending migration set before pushing it, and reload active clients after rollout.

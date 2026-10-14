@@ -6,7 +6,7 @@ import { GuideCitations } from "@/components/guides/guide-content";
 import { getCoreContent, getGuides, getLore, getTables } from "@/content";
 import { BOOK_IDS, BOOKS, type BookId } from "@/content/books";
 import { compendiumEntries, guideEntries, ENTRY_KINDS, searchCompendium, type EntryKind } from "@/content/search";
-import { getCurrentUser } from "@/lib/auth";
+import { getContentRole, visibleContent } from "@/lib/content-access";
 import { MechanicSupportLabel } from "@/components/ui/mechanic-support";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,11 +16,12 @@ export async function generateMetadata(): Promise<Metadata> {
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 
 export default async function CompendiumPage({ searchParams }: PageProps<"/compendium">) {
-  const [t, params] = await Promise.all([getTranslations("compendium"), searchParams, getCurrentUser()]);
+  const role = await getContentRole();
+  const [t, params] = await Promise.all([getTranslations("compendium"), searchParams]);
   const q = one(params.q).slice(0, 80);
   const kind = (ENTRY_KINDS as readonly string[]).includes(one(params.kind)) ? (one(params.kind) as EntryKind) : undefined;
   const book = (BOOK_IDS as readonly string[]).includes(one(params.book)) ? (one(params.book) as BookId) : undefined;
-  const entries = [...compendiumEntries(getCoreContent(), getTables(), getLore()), ...guideEntries(getGuides(), await getLocale())];
+  const entries = [...compendiumEntries(getCoreContent(), getTables(), visibleContent(getLore(), role)), ...guideEntries(visibleContent(getGuides(), role), await getLocale())];
   const books = BOOK_IDS.filter((b) => entries.some((e) => e.source.book === b || e.relatedSources?.some((source) => source.book === b)));
   const { total, results } = searchCompendium(entries, q, { kind, book });
   const input = "h-10 rounded-md border border-ink/30 bg-white/70 px-2";
