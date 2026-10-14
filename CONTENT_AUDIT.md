@@ -62,7 +62,8 @@ The first repair batch changes gameplay code and promotes all nine original expe
 | F08 | Atomic commits cover shared company actions, tracked combat, consented supported Skill rolls, and heir succession. The tenth batch adds persisted Fellowship progression limits. Other mutation paths and live multiplayer verification remain open. |
 | F14-F16 | Addressed in the fifth batch below: stored terrain, explicit mounts, Hobbit Walks, role-free Strider journeys, solo campaign Fellowship, and independent base TN. Remaining boundaries are explicit. |
 | F18 | Partially addressed by the seventh batch: four named core stat blocks, core lore, fourteen playable pregen templates, and verified Starter Set reprint/card references. Remaining source and automation gaps are listed below. |
-| F19-F20, F22 | Not repaired in these batches. |
+| F19 | All expansions always enabled is the approved product policy; selectable book lists are not planned. Independent base TN is already implemented. Revision precedence and preservation of historical calculations remain separate considerations. |
+| F20, F22 | Not repaired in these batches. |
 | F21 | Approved map, guide and lore visibility is enforced by server routes and search. The storage-policy migration is applied and its allowlist and policy verified in the linked database; live authenticated browser and storage-service verification remain outstanding. Other content collections are outside this batch. |
 
 Validation: all 320 tests pass with no expected failures; TypeScript, ESLint, production build, and the public-bundle leak check pass. The PDF provenance check still verifies 1,412 pages from 26 sources. Focused tests cover combat spending interactions, wound timing/severity, Dwimmerlaik exceptions, journey targets, Cram, equipment validation, and compendium data. Authenticated multiplayer and live database behavior remain unverified. No migrations or deployments were performed.
@@ -379,6 +380,8 @@ The three Starter Set books, both pregen collections, screen, reference cards, a
 
 **F19. Expansion selection and revision precedence are global. Static.**
 
+Product decision: all expansions must always be enabled for every character and campaign. Global book availability is intentional, not a missing feature; core-only modes and per-campaign or per-character enabled-book lists are not planned. Independent base TN 18/20 is already implemented. This decision does not select a different revision policy or resolve whether future rule updates should change existing characters' calculations; current replacement behavior remains unchanged. The paragraph below preserves the original audit finding.
+
 All books are merged for every character and campaign. There is no persisted enabled-book list, independent short-campaign TN setting, or versioned rules profile. Realms replaces the Rivendell culture/virtues; Hands replaces selected Ruins material. These are documented code choices, not accidental duplicates, but a table cannot select the original versions or a core-only campaign. Derived character values are recalculated under the current global content. Evidence: [sources.ts](src/content/sources.ts#L72), [sources.ts](src/content/sources.ts#L107), [index.ts](src/content/index.ts#L7), [campaign.ts](src/lib/campaign.ts#L29).
 
 **F20. Provenance cannot yet demonstrate curated accuracy record by record. Static.**
@@ -551,7 +554,7 @@ These are additional code-level observations, not separate reproduced counterexa
 1. **Repair calculated outcomes first.** Prioritize F01-F08 and convert the expected-failure probes to passing regression tests. Add interaction tests for icon allocation and manual journey targeting.
 2. **Introduce one game-action boundary.** A committed roll/action should validate context, spend resources, apply effects, and record its result once, with conflict handling. Keep explicit manual overrides for the Loremaster.
 3. **Classify every mechanic.** Add an audited status such as automated, assisted/manual, reference-only, or unsupported to virtues, qualities, Fell Abilities, undertakings, and rules variants. This is more useful than a blanket "expansion supported" label.
-4. **Persist a rules profile.** Separate enabled books, errata/revision policy, base TN, and journey mode. Preserve the profile used by saved characters and campaigns.
+4. **Keep all expansions enabled.** Do not add selectable book lists or core-only profiles. Document errata/revision precedence and decide separately whether future rule updates should migrate existing characters or preserve historical calculations. Base TN and journey mode remain independent settings.
 5. **Make source identity unambiguous.** Record the document and revision, printed/PDF pages, and replacement lineage. Build a golden ledger for every numerical stat block, culture array, table face, and erratum; give underlining and icon-dependent facts explicit visual checks.
 6. **Complete alternate workflows.** Implement Strider journeys and solo Fellowship, Hobbit Walks, and pregen templates before advertising those sources as fully represented. Do not use Strider Mode merely to obtain TN 18.
 7. **Connect the reference layers.** Add full stat/detail views and indexing for existing tables/lifepaths/oracles, then connect maps, landmarks, foes, treasures, and adventure summaries using stable IDs and visibility rules.
