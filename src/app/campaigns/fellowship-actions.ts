@@ -6,85 +6,61 @@ import { createClient } from "@/lib/supabase/server";
 import type { CampaignState } from "@/lib/campaign";
 import { fellowshipRating, phaseEffects, phasePlanSchema, validatePlan } from "@/rules/fellowship";
 import { startingEye } from "@/rules/eye";
-import { applyToHeroes, loremasterCampaign } from "./hero-updates";
+import { prepareHeroUpdates, runCampaignTransaction } from "./hero-updates";
 
 const uuid = z.uuid();
 
 export type FellowshipResult = { ok: boolean; error?: string; state?: CampaignState; errors?: Record<string, string> };
 
 /** Runs a Fellowship Phase for the whole Company (p. 118-123). */
-export async function runFellowshipPhase(campaignId: string, input: unknown): Promise<FellowshipResult> {
+export async function runFellowshipPhase(campaignId: string, input: unknown, requestId: string = crypto.randomUUID()): Promise<FellowshipResult> {
   const plan = phasePlanSchema.safeParse(input);
   if (!plan.success) return { ok: false, error: "invalid" };
-  const ctx = await loremasterCampaign(campaignId);
-  if (!ctx) return { ok: false, error: "notAllowed" };
-  const { supabase, state, heroes } = ctx;
-  const invalid = validatePlan(plan.data, heroes);
-  if (invalid) return { ok: false, error: invalid };
-
-  const content = getCoreContent();
-  const effects = phaseEffects(plan.data, content.patrons);
-  const errors = await applyToHeroes(
-    supabase,
-    heroes.map((h) => h.id),
-    (id) => [
+  return runCampaignTransaction(campaignId, requestId, { type: "fellowship", plan: plan.data }, ({ state, heroes }) => {
+    const invalid = validatePlan(plan.data, heroes);
+    if (invalid) return { error: invalid };
+    const content = getCoreContent();
+    const effects = phaseEffects(plan.data, content.patrons);
+    const prepared = prepareHeroUpdates(heroes, (id) => [
       { type: "fellowshipPhase", shadowRemoved: plan.data.shadowRemoved, yule: plan.data.yule, elfLand: plan.data.elfLand },
-      ...effects.heroOps.filter((o) => o.characterId === id).map((o) => o.op),
+      ...effects.heroOps.filter((operation) => operation.characterId === id).map((operation) => operation.op),
       ...effects.everyHero,
-    ],
-  );
-  const patron = content.patrons.find((p) => p.id === state.patrons[0]);
-  const rating = fellowshipRating(
-    heroes.map((h) => h.character),
-    patron,
-    effects.bonus,
-  ).total;
-  const next: CampaignState = {
-    ...state,
-    fellowship: rating,
-    fellowshipMax: rating,
-    fellowshipBonus: effects.bonus,
-    pondered: effects.pondered,
-    counselled: effects.counselled,
-    // The Voice of Wisdom Skills are chosen again for each Adventuring Phase.
-    voiceSkills: [],
-    // Songs can be sung again in the next Adventuring Phase (p. 123).
-    songs: [...state.songs.map((s) => ({ ...s, used: false })), ...effects.songs].slice(-40),
-    year: plan.data.yule ? state.year + 1 : state.year,
-    // p. 172: Eye Awareness starts again from the starting score in the next Adventuring Phase.
-    eyeAwareness: startingEye(heroes.map((h) => h.character)).total,
-    phases: [
-      ...state.phases,
-      { year: state.year, season: state.season, yule: plan.data.yule, undertakings: plan.data.picks.map((p) => ({ id: p.id, by: p.by, free: p.free })) },
-    ].slice(-20),
-  };
-  const { error } = await supabase.from("campaigns").update({ state: next }).eq("id", campaignId);
-  if (error) return { ok: false, error: "failed" };
-  return { ok: true, state: next, errors };
+    ]);
+    if ("error" in prepared) return prepared;
+    const updatedHeroes = prepared.heroes.map((hero) => hero.data);
+    const patron = content.patrons.find((entry) => entry.id === state.patrons[0]);
+    const rating = fellowshipRating(updatedHeroes, patron, effects.bonus).total;
+    const next: CampaignState = {
+      ...state, fellowship: rating, fellowshipMax: rating, fellowshipBonus: effects.bonus,
+      pondered: effects.pondered, counselled: effects.counselled, voiceSkills: [],
+      songs: [...state.songs.map((song) => ({ ...song, used: false })), ...effects.songs].slice(-40),
+      year: plan.data.yule ? state.year + 1 : state.year,
+      eyeAwareness: startingEye(updatedHeroes).total,
+      phases: [...state.phases, {
+        year: state.year, season: state.season, yule: plan.data.yule,
+        undertakings: plan.data.picks.map((pick) => ({ id: pick.id, by: pick.by, free: pick.free })),
+      }].slice(-20),
+    };
+    return { ...prepared, state: next };
+  });
 }
 
 const allocationSchema = z.record(z.uuid(), z.number().int().min(1).max(20));
 
 /** Resting Company spends Fellowship to distribute Hope (p. 71). */
-export async function distributeHope(campaignId: string, input: unknown): Promise<FellowshipResult> {
+export async function distributeHope(campaignId: string, input: unknown, requestId: string = crypto.randomUUID()): Promise<FellowshipResult> {
   const allocations = allocationSchema.safeParse(input);
   if (!allocations.success) return { ok: false, error: "invalid" };
-  const ctx = await loremasterCampaign(campaignId);
-  if (!ctx) return { ok: false, error: "notAllowed" };
-  const { supabase, state, heroes } = ctx;
-  const entries = Object.entries(allocations.data).filter(([id]) => heroes.some((h) => h.id === id));
-  const total = entries.reduce((n, [, v]) => n + v, 0);
-  if (!total) return { ok: false, error: "invalid" };
-  if (total > state.fellowship) return { ok: false, error: "notEnoughFellowship" };
-  const errors = await applyToHeroes(
-    supabase,
-    entries.map(([id]) => id),
-    (id) => [{ type: "gainHope", points: allocations.data[id] }],
-  );
-  const next = { ...state, fellowship: state.fellowship - total };
-  const { error } = await supabase.from("campaigns").update({ state: next }).eq("id", campaignId);
-  if (error) return { ok: false, error: "failed" };
-  return { ok: true, state: next, errors };
+  return runCampaignTransaction(campaignId, requestId, { type: "distributeHope", allocations: allocations.data }, ({ state, heroes }) => {
+    const entries = Object.entries(allocations.data);
+    if (entries.some(([id]) => !heroes.some((hero) => hero.id === id))) return { error: "invalid" };
+    const total = entries.reduce((sum, [, points]) => sum + points, 0);
+    if (!total) return { error: "invalid" };
+    if (total > state.fellowship) return { error: "notEnoughFellowship" };
+    const prepared = prepareHeroUpdates(heroes, (id) => allocations.data[id] ? [{ type: "gainHope", points: allocations.data[id] }] : []);
+    if ("error" in prepared) return prepared;
+    return { ...prepared, state: { ...state, fellowship: state.fellowship - total } };
+  });
 }
 
 /** Any member may spend Fellowship on a Patron's advantage (p. 52); the pool is shared. */

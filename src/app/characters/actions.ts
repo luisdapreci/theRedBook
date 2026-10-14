@@ -57,13 +57,17 @@ const idSchema = z.uuid();
 async function mutateCharacter(id: string, change: (c: Character) => Character | { error: string }) {
   if (!idSchema.safeParse(id).success) return { ok: false as const };
   const supabase = await createClient();
-  const { data: row } = await supabase.from("characters").select("data").eq("id", id).single();
-  const current = characterSchema.safeParse(row?.data);
-  if (!current.success) return { ok: false as const };
-  const next = change(current.data);
-  if ("error" in next) return { ok: false as const, error: next.error };
-  const { error, count } = await supabase.from("characters").update({ data: next }, { count: "exact" }).eq("id", id);
-  return { ok: !error && count === 1, character: next };
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const { data: row, error: readError } = await supabase.from("characters").select("data, updated_at").eq("id", id).single();
+    const current = characterSchema.safeParse(row?.data);
+    if (readError || !current.success || !row?.updated_at) return { ok: false as const };
+    const next = change(current.data);
+    if ("error" in next) return { ok: false as const, error: next.error };
+    const { error, count } = await supabase.from("characters").update({ data: next }, { count: "exact" }).eq("id", id).eq("updated_at", row.updated_at);
+    if (error) return { ok: false as const };
+    if (count === 1) return { ok: true as const, character: next };
+  }
+  return { ok: false as const };
 }
 
 export async function updateCharacterState(id: string, patch: unknown) {
@@ -103,7 +107,7 @@ export async function runCharacterOperation(id: string, input: unknown) {
     events = out.events;
     return out.character;
   });
-  return { ok: res.ok, error, events, character: res.ok ? res.character : undefined };
+  return { ok: res.ok, error, events: res.ok ? events : [], character: res.ok ? res.character : undefined };
 }
 
 export async function advanceCharacter(id: string, input: unknown) {

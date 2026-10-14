@@ -53,11 +53,15 @@ export async function updateCampaignState(campaignId: string, patch: unknown) {
   const parsed = statePatch.safeParse(patch);
   if (!uuid.safeParse(campaignId).success || !parsed.success) return { ok: false };
   const supabase = await createClient();
-  const { data: row } = await supabase.from("campaigns").select("state").eq("id", campaignId).single();
-  const next = { ...campaignStateSchema.parse(row?.state ?? {}), ...parsed.data };
-  // RLS limits updates to the Loremaster.
-  const { error, count } = await supabase.from("campaigns").update({ state: next }, { count: "exact" }).eq("id", campaignId);
-  return { ok: !error && count === 1 };
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const { data: row, error: readError } = await supabase.from("campaigns").select("state, updated_at").eq("id", campaignId).single();
+    if (readError || !row?.updated_at) return { ok: false };
+    const next = { ...campaignStateSchema.parse(row.state), ...parsed.data };
+    const { error, count } = await supabase.from("campaigns").update({ state: next }, { count: "exact" }).eq("id", campaignId).eq("updated_at", row.updated_at);
+    if (error) return { ok: false };
+    if (count === 1) return { ok: true };
+  }
+  return { ok: false };
 }
 
 export async function leaveCampaign(campaignId: string) {

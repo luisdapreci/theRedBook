@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { rollWoundSeverity } from "@/rules/combat";
 import {
   councilSchema,
   EVENT_FATIGUE,
@@ -30,9 +29,9 @@ import {
 import type { CampaignState } from "@/lib/campaign";
 import type { RollTable } from "@/content/schemas";
 import { rollTable } from "@/rules/tools";
-import { endActivity, runActivityAction, startActivity } from "@/app/campaigns/activity-actions";
-import { runCharacterOperation } from "@/app/characters/actions";
+import { completeJourneyEvent, endActivity, runActivityAction, startActivity } from "@/app/campaigns/activity-actions";
 import { Chip } from "@/components/ui/choice";
+import { createActionRequest } from "@/lib/action-request";
 
 const panel = "rounded-lg border border-gold/50 bg-parchment-light p-3";
 const btn = "rounded-md border border-ink/30 px-2 py-1 text-sm hover:border-blood disabled:opacity-40";
@@ -60,8 +59,11 @@ type Props = {
 /** Journeys (p. 108-118), councils (p. 104-108) and skill endeavours (p. 131-133), run by the Loremaster. */
 export function ActivitiesPanel({ campaignId, isLm, activities, onChange, party, season, pondered = 0, onEye, chambers = [], voice }: Props) {
   const t = useTranslations("activities");
+  const tr = useTranslations("characters");
   const [pending, startTransition] = useTransition();
   const [messages, setMessages] = useState<string[]>([]);
+  const request = useRef(createActionRequest());
+  const [retry, setRetry] = useState<(() => void) | null>(null);
   const { journey, council, endeavour } = activities;
   if (!isLm && !journey && !council && !endeavour) return null;
 
@@ -82,15 +84,25 @@ export function ActivitiesPanel({ campaignId, isLm, activities, onChange, party,
       else say([], "failed");
     });
 
-  const end = (kind: ActivityKind, applyFatigue = false) =>
+  const end = (kind: ActivityKind, applyFatigue = false): void =>
     startTransition(async () => {
-      const res = await endActivity(campaignId, kind, applyFatigue);
-      if (res.ok) onChange(kind, null);
-      else say([], "failed");
+      const instanceId = activities[kind]?.instanceId;
+      const res = await request.current.run({ campaignId, kind, applyFatigue, instanceId }, (requestId) => endActivity(campaignId, kind, applyFatigue, requestId, instanceId));
+      if (res.ok) { setRetry(null); onChange(kind, null); }
+      else { say([], res.error ?? "failed"); setRetry(() => () => end(kind, applyFatigue)); }
     });
 
+  const complete = (snapshot: Journey): void => startTransition(async () => {
+    const expected = { instanceId: snapshot.instanceId, position: snapshot.position, event: snapshot.event };
+    const res = await request.current.run({ campaignId, type: "completeJourneyEvent", expected }, (requestId) => completeJourneyEvent(campaignId, expected, requestId));
+    if (res.ok) {
+      setRetry(null);
+      const next = journeySchema.safeParse(res.activity);
+      if (next.success) onChange("journey", next.data);
+    } else { say([], res.error ?? "failed"); setRetry(() => () => complete(snapshot)); }
+  });
   const nameOf = (id: string) => party.find((h) => h.id === id)?.name ?? "";
-  const ctx = { t, pending, isLm, act, start, end, party, nameOf, season, pondered, setMessages, onEye, chambers, voice };
+  const ctx = { t, pending, isLm, act, start, end, complete, party, nameOf, season, pondered, setMessages, onEye, chambers, voice };
 
   return (
     <section className={panel} aria-label={t("title")}>
@@ -100,6 +112,7 @@ export function ActivitiesPanel({ campaignId, isLm, activities, onChange, party,
           {messages.map((m, i) => (
             <p key={i}>{m}</p>
           ))}
+          {retry && <button type="button" className={btn} disabled={pending} onClick={retry}>{tr("retrySave")}</button>}
         </div>
       )}
       <div className="mt-2 flex flex-col gap-3 divide-y divide-ink/10">
@@ -118,6 +131,7 @@ type Ctx = {
   act: <K extends ActivityKind>(kind: K, action: ActivityAction) => void;
   start: <K extends ActivityKind>(kind: K, data: unknown) => void;
   end: (kind: ActivityKind, applyFatigue?: boolean) => void;
+  complete: (journey: Journey) => void;
   party: PartyHero[];
   nameOf: (id: string) => string;
   season: CampaignState["season"];
@@ -133,8 +147,6 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
   const [form, setForm] = useState({ from: "", to: "", hexes: 6, region: "wild" as Region, forced: false, mounted: false, moria: "" as Journey["moria"] });
   const [terrain, setTerrain] = useState<"normal" | "road" | "hard">("normal");
   const [peril, setPeril] = useState(1);
-  const [, startApply] = useTransition();
-  const [applying, setApplying] = useState(false);
   const [chamber, setChamber] = useState<string[]>([]);
 
   if (!journey) {
@@ -199,19 +211,7 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
 
   const applyConsequences = () => {
     if (!event?.result || !target) return;
-    const tough = target ? party.find((h) => h.id === target)?.character.virtues.some((v) => v.id === "tough-as-old-tree-roots") : false;
-    const severity =
-      (event.kind === "terribleMisfortune" || event.kind === "deadlyDark") && !event.result.passed && target
-        ? ({ type: "wound", severity: rollWoundSeverity(tough) } as const)
-        : undefined;
-    const out = eventConsequences(journey, party, target, severity);
-    if (out.eye) ctx.onEye?.(out.eye);
-    setApplying(true);
-    startApply(async () => {
-      for (const { characterId, op } of out.ops) await runCharacterOperation(characterId, op);
-      setApplying(false);
-      act("journey", { type: "eventDone", fatigue: out.fatigue, days: out.days });
-    });
+    ctx.complete(journey);
   };
 
   const record = (type: "march" | "eventRoll", passed: boolean, icons = 0) => act("journey", { type, passed, icons, by: type === "eventRoll" ? target ?? "" : guide?.id ?? "" });
@@ -363,7 +363,7 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
                 {preview.days !== 0 && ` · ${t("journey.daysChange", { days: preview.days })}`}
                 {preview.eye > 0 && ` · ${t("journey.eyeChange", { n: preview.eye })}`}
               </p>
-              <button type="button" className={`${primary} mt-1`} disabled={pending || applying || !target} onClick={applyConsequences}>
+              <button type="button" className={`${primary} mt-1`} disabled={pending || !target} onClick={applyConsequences}>
                 {t("journey.applyConsequences")}
               </button>
             </div>

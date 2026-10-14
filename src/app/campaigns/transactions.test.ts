@@ -1,0 +1,285 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { PGlite } from "@electric-sql/pglite";
+import { readFile } from "node:fs/promises";
+import { getCoreContent } from "@/content";
+import { createCharacter } from "@/rules/character";
+import { journeySchema } from "@/rules/activities";
+import { runCompanyAction } from "./company-actions";
+import { distributeHope, runFellowshipPhase } from "./fellowship-actions";
+import { completeJourneyEvent, endActivity } from "./activity-actions";
+import { updateCampaignState } from "./actions";
+
+const provider = vi.hoisted(() => ({ client: vi.fn() }));
+vi.mock("@/lib/supabase/server", () => ({ createClient: () => provider.client() }));
+
+const db = new PGlite();
+const campaignId = "00000000-0000-4000-8000-000000000001";
+const loremasterId = "00000000-0000-4000-8000-000000000002";
+const playerId = "00000000-0000-4000-8000-000000000003";
+const firstHero = "00000000-0000-4000-8000-000000000004";
+const secondHero = "00000000-0000-4000-8000-000000000005";
+const requestId = "00000000-0000-4000-8000-000000000006";
+const initialHero = createCharacter(getCoreContent(), {
+  name: "Test", cultureId: "hobbits", attributeSet: 0, cultureFavouredSkill: "stealth", cultureProficiency: "bows", extraProficiency: "swords",
+  distinctiveFeatures: ["merry", "rustic"], callingId: "warden", callingFavouredSkills: ["healing", "insight"], skillRaises: {}, proficiencyRaises: {},
+  weapons: ["bow"], armour: null, helm: false, shield: null, usefulItems: [], virtue: { id: "confidence" }, reward: { id: "keen", target: "bow" },
+});
+
+const adapter = {
+  auth: { getClaims: async () => {
+    const result = await db.query<{ actor: string }>("select auth.uid() as actor");
+    return { data: { claims: { sub: result.rows[0].actor } }, error: null };
+  } },
+  from(table: string) {
+    if (!["campaigns", "campaign_members", "characters", "activities", "campaign_action_receipts"].includes(table)) throw new Error(`Unexpected table ${table}`);
+    let columns = "*";
+    const filters: string[] = [];
+    const values: unknown[] = [];
+    const assignments: string[] = [];
+    const execute = async (single = false) => {
+      try {
+        const operation = assignments.length ? `update public.${table} set ${assignments.join(",")}` : `select ${columns} from public.${table}`;
+        const result = await db.query(`${operation}${filters.length ? ` where ${filters.join(" and ")}` : ""}`, values);
+        return { data: single ? result.rows[0] ?? null : result.rows, error: null, count: result.affectedRows };
+      } catch (error) {
+        return { data: null, error };
+      }
+    };
+    return {
+      select(fields: string) { columns = fields.split(",").map((field) => field.trim() === "updated_at" ? "updated_at::text as updated_at" : field.trim()).join(","); return this; },
+      update(patch: Record<string, unknown>) { for (const [field, value] of Object.entries(patch)) { values.push(JSON.stringify(value)); assignments.push(`${field} = $${values.length}::jsonb`); } return this; },
+      eq(field: string, value: unknown) { values.push(value); filters.push(`${field} = $${values.length}`); return this; },
+      in(field: string, value: string[]) { values.push(value); filters.push(`${field} = any($${values.length}::uuid[])`); return this; },
+      single: () => execute(true),
+      maybeSingle: () => execute(true),
+      then: (resolve: (result: Awaited<ReturnType<typeof execute>>) => unknown) => execute().then(resolve),
+    };
+  },
+  async rpc(name: string, parameters: { cid: string; request_key: string; payload: unknown }) {
+    if (name !== "commit_campaign_action") throw new Error(`Unexpected RPC ${name}`);
+    try {
+      const result = await db.query<{ response: unknown }>("select public.commit_campaign_action($1,$2,$3::jsonb) as response", [parameters.cid, parameters.request_key, JSON.stringify(parameters.payload)]);
+      return { data: result.rows[0].response, error: null };
+    } catch (error) {
+      return { data: null, error: error as { code: string } };
+    }
+  },
+};
+
+beforeAll(async () => {
+  await db.exec(`
+    create role anon; create role authenticated;
+    create schema auth;
+    create table auth.users(id uuid primary key, email text, raw_user_meta_data jsonb default '{}');
+    create function auth.uid() returns uuid language sql stable as
+      'select nullif(current_setting(''request.jwt.claim.sub'', true), '''')::uuid';
+    grant usage on schema auth to authenticated;
+    alter default privileges in schema public grant select, insert, update, delete on tables to authenticated;
+    create publication supabase_realtime;
+  `);
+  for (const migration of [
+    "20261013000000_profiles.sql", "20261013010000_characters.sql", "20261013020000_campaigns.sql",
+    "20261013020100_campaigns_owner_select.sql", "20261013020200_private_helpers.sql", "20261014010000_activities.sql",
+    "20261017000000_campaign_transactions.sql",
+  ]) {
+    await db.exec(await readFile(new URL(`../../../supabase/migrations/${migration}`, import.meta.url), "utf8"));
+  }
+  await db.exec(`
+    insert into auth.users(id, email) values ('${loremasterId}', 'lm@example.test'), ('${playerId}', 'player@example.test');
+    insert into public.campaigns(id, owner_id, name) values ('${campaignId}', '${loremasterId}', 'Test');
+    insert into public.characters(id, owner_id, data) values
+      ('${firstHero}', '${loremasterId}', '{"name":"First","points":0}'),
+      ('${secondHero}', '${playerId}', '{"name":"Second","points":0}');
+    update public.campaign_members set character_id = '${firstHero}' where campaign_id = '${campaignId}';
+    insert into public.campaign_members(campaign_id, user_id, role, character_id)
+      values ('${campaignId}', '${playerId}', 'player', '${secondHero}');
+    alter table public.characters add constraint test_points check ((data->>'points')::int < 10);
+  `);
+}, 30000);
+
+afterAll(() => db.close());
+beforeEach(async () => {
+  vi.restoreAllMocks();
+  provider.client.mockReturnValue(adapter);
+  await db.exec(`reset role;
+    delete from public.campaign_action_receipts;
+    update public.characters set data = jsonb_set(data, '{points}', '0');
+    update public.campaigns set state = '{"fellowship":3,"year":2965}';
+    insert into public.activities(campaign_id, kind, data) values ('${campaignId}', 'journey', '{"phase":"arrived"}')
+      on conflict (campaign_id, kind) do update set data = excluded.data;
+    set role authenticated;
+    set request.jwt.claim.sub = '${loremasterId}';
+  `);
+  for (const [id, name] of [[firstHero, "First"], [secondHero, "Second"]]) {
+    await db.query("update public.characters set data = $1::jsonb where id = $2", [JSON.stringify({ ...initialHero, name, points: 0, state: { ...initialHero.state, hope: 1 } }), id]);
+  }
+});
+
+async function payload() {
+  const campaign = await db.query<{ updated_at: string }>("select updated_at::text from public.campaigns where id = $1", [campaignId]);
+  const heroes = await db.query<{ id: string; updatedAt: string; data: { name: string; points: number } }>(
+    'select id, updated_at::text as "updatedAt", data from public.characters order by id');
+  const activity = await db.query<{ updated_at: string }>("select updated_at::text from public.activities where campaign_id = $1", [campaignId]);
+  return {
+    intent: { type: "finishJourney" }, campaignUpdatedAt: campaign.rows[0].updated_at,
+    heroes: heroes.rows.map((hero) => ({ ...hero, data: { ...hero.data, points: 1 } })),
+    state: { fellowship: 2, year: 2965 },
+    activity: { kind: "journey", updatedAt: activity.rows[0].updated_at, delete: true },
+  };
+}
+
+const commit = (input: Awaited<ReturnType<typeof payload>>) => db.query<{ result: { ok: boolean } }>(
+  "select public.commit_campaign_action($1, $2, $3::jsonb) as result", [campaignId, requestId, JSON.stringify(input)]);
+
+async function state() {
+  const heroes = await db.query<{ points: number }>("select (data->>'points')::int as points from public.characters order by id");
+  const campaign = await db.query<{ pool: number }>("select (state->>'fellowship')::int as pool from public.campaigns where id = $1", [campaignId]);
+  const journeys = await db.query<{ total: number }>("select count(*)::int as total from public.activities");
+  const receipts = await db.query<{ total: number }>("select count(*)::int as total from public.campaign_action_receipts");
+  return { points: heroes.rows.map((hero) => hero.points), pool: campaign.rows[0].pool, journeys: journeys.rows[0].total, receipts: receipts.rows[0].total };
+}
+
+describe("PostgreSQL campaign transactions", () => {
+  it("commits heroes, pool, activity deletion and receipt together; replay changes nothing", async () => {
+    const input = await payload();
+    expect((await commit(input)).rows[0].result.ok).toBe(true);
+    expect(await state()).toEqual({ points: [1, 1], pool: 2, journeys: 0, receipts: 1 });
+    expect((await commit(input)).rows[0].result.ok).toBe(true);
+    expect(await state()).toEqual({ points: [1, 1], pool: 2, journeys: 0, receipts: 1 });
+  });
+
+  it("rolls back every write and deletion if a later hero violates a constraint", async () => {
+    const input = await payload();
+    input.heroes[1].data.points = 10;
+    await expect(commit(input)).rejects.toMatchObject({ code: "23514" });
+    expect(await state()).toEqual({ points: [0, 0], pool: 3, journeys: 1, receipts: 0 });
+  });
+
+  it("rejects a stale character snapshot without overwriting the winning writer", async () => {
+    const input = await payload();
+    await db.query("update public.characters set data = jsonb_set(data, '{points}', '4') where id = $1", [firstHero]);
+    await expect(commit(input)).rejects.toMatchObject({ code: "40001" });
+    expect(await state()).toEqual({ points: [4, 0], pool: 3, journeys: 1, receipts: 0 });
+  });
+
+  it("rejects stale campaign state and mismatched company membership", async () => {
+    const input = await payload();
+    await db.query("update public.campaigns set state = jsonb_set(state, '{fellowship}', '1') where id = $1", [campaignId]);
+    await expect(commit(input)).rejects.toMatchObject({ code: "40001" });
+    const latest = await payload();
+    latest.heroes.pop();
+    await expect(commit(latest)).rejects.toMatchObject({ code: "40001" });
+    expect(await state()).toEqual({ points: [0, 0], pool: 1, journeys: 1, receipts: 0 });
+  });
+
+  it("denies player commits and direct receipt fabrication", async () => {
+    const input = await payload();
+    await db.exec(`set request.jwt.claim.sub = '${playerId}'`);
+    await expect(commit(input)).rejects.toMatchObject({ code: "42501" });
+    await expect(db.query("insert into public.campaign_action_receipts(campaign_id, request_id, actor_id, intent, response) values ($1,$2,$3,'{}','{}')", [campaignId, requestId, playerId])).rejects.toMatchObject({ code: "42501" });
+  });
+
+  it("rejects reusing a completed request key for a different action", async () => {
+    const input = await payload();
+    await commit(input);
+    await expect(commit({ ...input, intent: { type: "different" } })).rejects.toMatchObject({ code: "22023" });
+  });
+});
+
+describe("application actions using PostgreSQL transactions", () => {
+  it("preserves a concurrently spent Fellowship pool when changing another campaign field", async () => {
+    const original = adapter.from.bind(adapter);
+    vi.spyOn(adapter, "from").mockImplementationOnce((table) => {
+      const query = original(table);
+      const read = query.single;
+      query.single = async () => {
+        const result = await read();
+        await db.query("update public.campaigns set state = jsonb_set(state, '{fellowship}', '1') where id = $1", [campaignId]);
+        return result;
+      };
+      return query;
+    });
+    expect((await updateCampaignState(campaignId, { year: 2966 })).ok).toBe(true);
+    expect((await state()).pool).toBe(1);
+    const campaign = await db.query<{ year: number }>("select (state->>'year')::int as year from public.campaigns where id = $1", [campaignId]);
+    expect(campaign.rows[0].year).toBe(2966);
+  });
+
+  it("does not award twice after a committed response is lost", async () => {
+    const original = adapter.rpc.bind(adapter);
+    vi.spyOn(adapter, "rpc").mockImplementationOnce(async (name, parameters) => {
+      await original(name, parameters);
+      return { data: null, error: { code: "08006" } };
+    });
+    expect((await runCompanyAction(campaignId, { type: "award", skill: 3, adventure: 2 }, requestId)).ok).toBe(false);
+    expect((await runCompanyAction(campaignId, { type: "award", skill: 3, adventure: 2 }, requestId)).ok).toBe(true);
+    const heroes = await db.query<{ skill: number; adventure: number }>("select (data->>'skillPoints')::int as skill, (data->>'adventurePoints')::int as adventure from public.characters");
+    expect(heroes.rows).toEqual([{ skill: 3, adventure: 2 }, { skill: 3, adventure: 2 }]);
+  });
+
+  it("recomputes a company action after a concurrent character change", async () => {
+    const original = adapter.rpc.bind(adapter);
+    vi.spyOn(adapter, "rpc").mockImplementationOnce(async (name, parameters) => {
+      await db.query("update public.characters set data = jsonb_set(data, '{skillPoints}', '5') where id = $1", [firstHero]);
+      return original(name, parameters);
+    });
+    expect((await runCompanyAction(campaignId, { type: "award", skill: 3, adventure: 0 }, requestId)).ok).toBe(true);
+    const heroes = await db.query<{ skill: number }>("select (data->>'skillPoints')::int as skill from public.characters order by id");
+    expect(heroes.rows.map((hero) => hero.skill)).toEqual([8, 3]);
+  });
+
+  it("spends Fellowship and restores Hope once, including retries after the pool is empty", async () => {
+    const allocations = { [firstHero]: 2, [secondHero]: 1 };
+    expect((await distributeHope(campaignId, allocations, requestId)).ok).toBe(true);
+    expect((await distributeHope(campaignId, allocations, requestId)).ok).toBe(true);
+    const heroes = await db.query<{ hope: number }>("select (data->'state'->>'hope')::int as hope from public.characters order by id");
+    expect(heroes.rows.map((hero) => hero.hope)).toEqual([3, 2]);
+    expect((await state()).pool).toBe(0);
+    await db.query("update public.campaigns set state = jsonb_set(state, '{fellowship}', '2') where id = $1", [campaignId]);
+    expect((await distributeHope(campaignId, allocations, requestId)).state?.fellowship).toBe(2);
+  });
+
+  it("leaves every hero and the campaign unchanged when one undertaking cannot be afforded", async () => {
+    await db.query("update public.characters set data = jsonb_set(data, '{state,shadowScars}', '1') where id = $1", [secondHero]);
+    const result = await runFellowshipPhase(campaignId, { yule: true, shadowRemoved: 0, picks: [{ id: "heal-scars", by: secondHero, free: false }] }, requestId);
+    expect(result.ok).toBe(false);
+    expect(result.errors?.[secondHero]).toBe("notEnoughAdventurePoints");
+    const heroes = await db.query<{ hope: number; skill: number }>("select (data->'state'->>'hope')::int as hope, (data->>'skillPoints')::int as skill from public.characters");
+    expect(heroes.rows).toEqual([{ hope: 1, skill: 0 }, { hope: 1, skill: 0 }]);
+    expect((await state()).receipts).toBe(0);
+  });
+
+  it("applies journey Fatigue and deletes the journey atomically and only once", async () => {
+    const journey = journeySchema.parse({ hexes: 6, phase: "arrived", position: 6, fatigue: { [firstHero]: 2, [secondHero]: 3 } });
+    await db.query("update public.activities set data = $1::jsonb where campaign_id = $2", [JSON.stringify(journey), campaignId]);
+    expect((await endActivity(campaignId, "journey", true, requestId)).ok).toBe(true);
+    expect((await endActivity(campaignId, "journey", true, requestId)).ok).toBe(true);
+    const heroes = await db.query<{ fatigue: number }>("select (data->'state'->>'fatigue')::int as fatigue from public.characters order by id");
+    expect(heroes.rows.map((hero) => hero.fatigue)).toEqual([2, 3]);
+    expect((await state()).journeys).toBe(0);
+  });
+
+  it("does not complete a replacement journey using an old instance", async () => {
+    const journey = journeySchema.parse({ instanceId: secondHero, hexes: 6, phase: "arrived", position: 6, fatigue: { [firstHero]: 2 } });
+    await db.query("update public.activities set data = $1::jsonb where campaign_id = $2", [JSON.stringify(journey), campaignId]);
+    expect((await endActivity(campaignId, "journey", true, requestId, firstHero)).ok).toBe(false);
+    expect((await state()).journeys).toBe(1);
+    expect((await endActivity(campaignId, "journey", true, requestId, secondHero)).ok).toBe(true);
+  });
+
+  it("applies a journey event and its hero consequences once in the same commit", async () => {
+    const journey = journeySchema.parse({ instanceId: secondHero, hexes: 9, position: 3, phase: "event",
+      event: { kind: "despair", face: 1, role: "scout", targetId: firstHero, result: { passed: false, icons: 0, by: firstHero } } });
+    await db.query("update public.activities set data = $1::jsonb where campaign_id = $2", [JSON.stringify(journey), campaignId]);
+    expect((await completeJourneyEvent(campaignId, journey, requestId)).ok).toBe(true);
+    expect((await completeJourneyEvent(campaignId, journey, requestId)).ok).toBe(true);
+    const heroes = await db.query<{ pending: unknown[] }>("select data->'state'->'pending' as pending from public.characters");
+    expect(heroes.rows.map((hero) => hero.pending.length)).toEqual([1, 1]);
+    const activity = await db.query<{ data: { phase: string; log: unknown[] } }>("select data from public.activities");
+    expect(activity.rows[0].data).toMatchObject({ phase: "march" });
+    expect(activity.rows[0].data.log).toHaveLength(1);
+    await db.query("update public.activities set data = jsonb_set(data, '{position}', '6') where campaign_id = $1", [campaignId]);
+    const replay = await completeJourneyEvent(campaignId, journey, requestId);
+    expect(journeySchema.parse(replay.activity).position).toBe(6);
+  });
+});

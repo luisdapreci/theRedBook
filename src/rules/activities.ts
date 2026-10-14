@@ -92,6 +92,7 @@ const name = z.string().trim().max(80).default("");
 const rollRecord = z.object({ passed: z.boolean(), icons: z.number().int().min(0).max(20), by: z.string().max(60).default("") });
 
 export const journeySchema = z.object({
+  instanceId: z.uuid().optional(),
   from: name,
   to: name,
   hexes: z.number().int().min(1).max(99),
@@ -128,6 +129,7 @@ export const journeySchema = z.object({
 export type Journey = z.infer<typeof journeySchema>;
 
 export const councilSchema = z.object({
+  instanceId: z.uuid().optional(),
   goal: name,
   resistance: z.union([z.literal(3), z.literal(6), z.literal(9)]),
   attitude: z.enum(["reluctant", "open", "friendly"]).default("open"),
@@ -144,6 +146,7 @@ export const councilSchema = z.object({
 export type Council = z.infer<typeof councilSchema>;
 
 export const endeavourSchema = z.object({
+  instanceId: z.uuid().optional(),
   goal: name,
   resistance: z.union([z.literal(3), z.literal(6), z.literal(9)]),
   /** null = no time limit. */

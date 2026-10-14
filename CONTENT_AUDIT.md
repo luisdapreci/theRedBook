@@ -22,11 +22,31 @@ The first repair batch changes gameplay code and promotes all nine original expe
 | F11 | Rune-scored Helm now ignores Weary/Miserable for combat tasks, not unrelated skill or Protection rolls. Other listed qualities remain open. |
 | F12 | Throwable spears may now carry ranged Enchanted Rewards. Thrown attack mode, carried/equipped distinctions, mount/gear edge cases, and the stone attack remain open. |
 | F17 | Expansion tables, lifepaths, numeric adversary/gear information, and lore metadata now reach the compendium index. Solo oracles, general procedure entries, richer detail views, and PDF navigation remain open. |
-| F08, F14-F16, F18-F22 | Not repaired in this batch. |
+| F08 | Partially addressed by the transaction-safety batch below; other mutation paths remain open. |
+| F14-F16, F18-F22 | Not repaired in the first batch. |
 
 Validation: all 320 tests pass with no expected failures; TypeScript, ESLint, production build, and the public-bundle leak check pass. The PDF provenance check still verifies 1,412 pages from 26 sources. Focused tests cover combat spending interactions, wound timing/severity, Dwimmerlaik exceptions, journey targets, Cram, equipment validation, and compendium data. Authenticated multiplayer and live database behavior remain unverified. No migrations or deployments were performed.
 
-Next priority: F08 transaction/concurrency safety, followed by the remaining round-scoped combat effects. The alternate expansion workflows and source-import gaps require subsequent batches; they are not implicitly fixed by the passing regression suite.
+### Transaction Safety
+
+The second batch addresses F08 for these paths:
+
+- Character operations, advancement, and campaign settings use bounded compare-and-retry writes, preserving unrelated changes made by a winning writer. Failed character writes no longer report unapplied operation events.
+- Company rests/awards, Fellowship Phases, Hope distribution, journey-event consequences, and activity completion prepare all effects before making one transactional RPC. A failed hero operation aborts the whole action.
+- The database locks and rechecks the campaign, complete party roster, hero versions, and optional activity version. Hero changes, campaign state, activity deletion/update, and the request receipt commit together or all roll back.
+- Receipts are scoped to the campaign, request, actor, and intent; players cannot invoke the commit RPC or fabricate receipts. Same-page retries reuse their request ID and return committed results without repeating effects. Replay responses refresh current campaign/activity data rather than replacing the UI with historical state.
+- Activity instance IDs bind completion requests to the intended journey/council/endeavour. Existing activities receive IDs in the migration.
+- Company and Fellowship forms keep failed submissions, expose retry controls, and reset only after success.
+
+Validation: 341 tests passed, including 14 PostgreSQL-backed transaction/action tests, character stale-write tests, request-ID tests, and a visible UI retry test. PGlite executes the repository's actual schema migrations and RLS helpers in an isolated database. Tests cover rollback after a late constraint failure, stale character/campaign versions, roster mismatches, permission denial, lost responses, replay, failed undertakings, and journey completion/event consequences. These are deterministic interleaving tests, not a live multi-connection stress test.
+
+Rollout: [supabase/migrations/20261017000000_campaign_transactions.sql](supabase/migrations/20261017000000_campaign_transactions.sql) was applied to the linked Supabase project at the user's request. A subsequent dry run confirmed that the remote database is up to date. See [README.md](README.md) for rollout and focused test commands. Live authenticated multi-client behavior remains unverified.
+
+Remaining F08 boundaries: combat actions combining rolls/resource payments/effects, encounter teardown, heir creation/retirement, and cross-page retry identity are not yet covered by the shared transaction API. Absolute manual tracker edits remain explicit set operations. Reloading discards pending client request IDs; verify state before resubmitting after a reload. These limitations are not hidden by the passing tests.
+
+Dependency check: PGlite 0.5.9 is development-only, and the targeted GitHub advisory scan reported no known vulnerabilities. `npm audit` reports five high-severity findings in the existing ESLint/fast-glob/micromatch/braces chain (GHSA-vfj7-8cjw-p6xm), not in PGlite. npm proposes a breaking downgrade of eslint-config-next; no unrelated downgrade or forced audit fix was applied.
+
+Next priority: the remaining combat transaction boundaries and round-scoped effects. The alternate expansion workflows and source-import gaps still require subsequent batches; they are not implicitly fixed by the passing regression suite.
 
 ## Findings
 

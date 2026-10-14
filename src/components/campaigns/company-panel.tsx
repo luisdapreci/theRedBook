@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import type { CoreContent } from "@/content/schemas";
 import { deriveStats, type Character } from "@/rules/character";
 import { runCompanyAction } from "@/app/campaigns/company-actions";
+import { createActionRequest } from "@/lib/action-request";
 
 const panel = "rounded-lg border border-gold/50 bg-parchment-light p-3";
 const btn = "rounded-md border border-ink/30 px-2 py-1 text-sm hover:border-blood disabled:opacity-40";
@@ -20,12 +21,16 @@ export function CompanyPanel({ campaignId, party, content }: { campaignId: strin
   const [safe, setSafe] = useState(false);
   const [points, setPoints] = useState({ skill: 0, adventure: 0 });
   const [message, setMessage] = useState<string | null>(null);
+  const request = useRef(createActionRequest());
+  const [retry, setRetry] = useState<(() => void) | null>(null);
 
-  const run = (input: Parameters<typeof runCompanyAction>[1], done: string) =>
+  const run = (input: Parameters<typeof runCompanyAction>[1], done: string, onSuccess?: () => void): void =>
     startTransition(async () => {
-      const res = await runCompanyAction(campaignId, input);
+      const res = await request.current.run({ campaignId, input }, (requestId) => runCompanyAction(campaignId, input, requestId));
       const failed = Object.entries(res.errors ?? {}).map(([id, e]) => `${party.find((h) => h.id === id)?.name ?? "?"}: ${t(`errors.${e}` as never)}`);
-      setMessage(res.ok ? [done, ...failed].join(" ") : t(`errors.${res.error ?? "failed"}` as never));
+      setMessage([res.ok ? done : t(`errors.${res.error ?? "failed"}` as never), ...failed].join(" "));
+      if (res.ok) { setRetry(null); onSuccess?.(); }
+      else setRetry(() => () => run(input, done, onSuccess));
     });
 
   if (!party.length) return null;
@@ -35,6 +40,7 @@ export function CompanyPanel({ campaignId, party, content }: { campaignId: strin
       {message && (
         <p role="status" className="mt-1 text-sm text-blood">
           {message}
+          {retry && <button type="button" className={`${btn} ml-2`} disabled={pending} onClick={retry}>{tc("retrySave")}</button>}
         </p>
       )}
       <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
@@ -67,8 +73,7 @@ export function CompanyPanel({ campaignId, party, content }: { campaignId: strin
           className={btn}
           disabled={pending || (!points.skill && !points.adventure)}
           onClick={() => {
-            run({ type: "award", ...points }, t("awarded", points));
-            setPoints({ skill: 0, adventure: 0 });
+            run({ type: "award", ...points }, t("awarded", points), () => setPoints({ skill: 0, adventure: 0 }));
           }}
         >
           {t("awardButton")}

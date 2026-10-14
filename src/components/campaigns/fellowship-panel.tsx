@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent } from "@/content/schemas";
 import { SONG_KINDS, type CampaignState, type Song } from "@/lib/campaign";
@@ -10,6 +10,7 @@ import { freeUndertakings, fellowshipRating, UNDERTAKING_IDS, UNDERTAKINGS, vali
 import { newUid } from "@/rules/treasure";
 import { distributeHope, runFellowshipPhase } from "@/app/campaigns/fellowship-actions";
 import { Chip } from "@/components/ui/choice";
+import { createActionRequest } from "@/lib/action-request";
 
 const panel = "rounded-lg border border-gold/50 bg-parchment-light p-3";
 const btn = "rounded-md border border-ink/30 px-2 py-1 text-sm hover:border-blood disabled:opacity-40";
@@ -33,8 +34,11 @@ type Props = {
 export function FellowshipPanel({ campaignId, isLm, state, patchState, onState, party, content }: Props) {
   const t = useTranslations("fellowship");
   const tc = useTranslations("campaigns");
+  const tr = useTranslations("characters");
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
+  const request = useRef(createActionRequest());
+  const [retry, setRetry] = useState<(() => void) | null>(null);
   const patrons = state.patrons.flatMap((id) => content.patrons.filter((p) => p.id === id));
   const rating = fellowshipRating(
     party.map((h) => h.character),
@@ -42,12 +46,14 @@ export function FellowshipPanel({ campaignId, isLm, state, patchState, onState, 
     state.fellowshipBonus,
   );
 
-  const call = (fn: () => Promise<{ ok: boolean; error?: string; state?: CampaignState; errors?: Record<string, string> }>) =>
+  const call = (intent: unknown, fn: (requestId: string) => Promise<{ ok: boolean; error?: string; state?: CampaignState; errors?: Record<string, string> }>, onSuccess: () => void): void =>
     startTransition(async () => {
-      const res = await fn();
+      const res = await request.current.run({ campaignId, intent }, fn);
       if (res.state) onState(res.state);
       const failed = Object.entries(res.errors ?? {}).map(([id, e]) => `${party.find((h) => h.id === id)?.name ?? "?"}: ${t(`errors.${e}` as never)}`);
-      setMessage(res.ok ? [t("done"), ...failed].join(" ") : t(`errors.${res.error ?? "failed"}` as never));
+      setMessage([res.ok ? t("done") : t(`errors.${res.error ?? "failed"}` as never), ...failed].join(" "));
+      if (res.ok) { setRetry(null); onSuccess(); }
+      else setRetry(() => () => call(intent, fn, onSuccess));
     });
 
   return (
@@ -56,6 +62,7 @@ export function FellowshipPanel({ campaignId, isLm, state, patchState, onState, 
       {message && (
         <p role="status" className="mt-1 text-sm text-blood">
           {message}
+          {retry && <button type="button" className={`${btn} ml-2`} disabled={pending} onClick={retry}>{tr("retrySave")}</button>}
         </p>
       )}
 
@@ -74,9 +81,9 @@ export function FellowshipPanel({ campaignId, isLm, state, patchState, onState, 
       )}
 
       <Patrons isLm={isLm} state={state} patchState={patchState} content={content} />
-      {isLm && <HopeDistribution pending={pending} party={party} pool={state.fellowship} onSpend={(alloc) => call(() => distributeHope(campaignId, alloc))} />}
+      {isLm && <HopeDistribution pending={pending} party={party} pool={state.fellowship} onSpend={(alloc, done) => call({ type: "hope", alloc }, (requestId) => distributeHope(campaignId, alloc, requestId), done)} />}
       <Songs isLm={isLm} songs={state.songs} onSongs={(songs) => patchState({ songs })} />
-      {isLm && <PhaseWizard pending={pending} party={party} content={content} onRun={(plan) => call(() => runFellowshipPhase(campaignId, plan))} />}
+      {isLm && <PhaseWizard pending={pending} party={party} content={content} onRun={(plan, done) => call({ type: "phase", plan }, (requestId) => runFellowshipPhase(campaignId, plan, requestId), done)} />}
       {state.pondered && <p className="mt-2 text-sm text-ink/70">{t("ponderedNote")}</p>}
       {state.counselled && <p className="mt-2 text-sm text-ink/70">{t("counselledNote")}</p>}
 
@@ -163,7 +170,7 @@ function Patrons({ isLm, state, patchState, content }: { isLm: boolean; state: C
   );
 }
 
-function HopeDistribution({ pending, party, pool, onSpend }: { pending: boolean; party: Hero[]; pool: number; onSpend: (alloc: Record<string, number>) => void }) {
+function HopeDistribution({ pending, party, pool, onSpend }: { pending: boolean; party: Hero[]; pool: number; onSpend: (alloc: Record<string, number>, done: () => void) => void }) {
   const t = useTranslations("fellowship");
   const [alloc, setAlloc] = useState<Record<string, number>>({});
   const total = Object.values(alloc).reduce((a, b) => a + b, 0);
@@ -191,8 +198,7 @@ function HopeDistribution({ pending, party, pool, onSpend }: { pending: boolean;
         className={`${primary} mt-2`}
         disabled={pending || total === 0 || total > pool}
         onClick={() => {
-          onSpend(Object.fromEntries(Object.entries(alloc).filter(([, v]) => v > 0)));
-          setAlloc({});
+          onSpend(Object.fromEntries(Object.entries(alloc).filter(([, v]) => v > 0)), () => setAlloc({}));
         }}
       >
         {t("spendHope", { points: total })}
@@ -305,7 +311,7 @@ function PickEditor({ pick, options, content, onChange, label }: { pick: UPick |
   );
 }
 
-function PhaseWizard({ pending, party, content, onRun }: { pending: boolean; party: Hero[]; content: CoreContent; onRun: (plan: PhasePlan) => void }) {
+function PhaseWizard({ pending, party, content, onRun }: { pending: boolean; party: Hero[]; content: CoreContent; onRun: (plan: PhasePlan, done: () => void) => void }) {
   const t = useTranslations("fellowship");
   const [yule, setYule] = useState(false);
   const [shadowRemoved, setShadowRemoved] = useState(0);
@@ -381,10 +387,11 @@ function PhaseWizard({ pending, party, content, onRun }: { pending: boolean; par
         disabled={pending || Boolean(invalid) || party.length === 0}
         onClick={() => {
           if (!confirm(t("confirmPhase"))) return;
-          onRun(plan);
-          setCompany(null);
-          setPerHero({});
-          setFree(null);
+          onRun(plan, () => {
+            setCompany(null);
+            setPerHero({});
+            setFree(null);
+          });
         }}
       >
         {t("runPhase")}
