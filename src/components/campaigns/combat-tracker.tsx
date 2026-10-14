@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import type { Adversary, CoreContent } from "@/content/schemas";
 import { ADVERSARY_FAMILIES } from "@/content/schemas";
@@ -22,9 +22,9 @@ import {
 } from "@/rules/combat";
 import type { Operation } from "@/rules/operations";
 import { newUid } from "@/rules/treasure";
-import { createClient } from "@/lib/supabase/client";
-import { postRoll } from "@/lib/roll-log";
-import { endEncounter, runEncounterAction, startEncounter } from "@/app/campaigns/encounter-actions";
+import { commitFoeAction, endEncounter, runEncounterAction, startEncounter } from "@/app/campaigns/encounter-actions";
+import { createActionRequest } from "@/lib/action-request";
+import { foeActionSchema, type FoeAction } from "@/rules/combat-actions";
 import { runCharacterOperation } from "@/app/characters/actions";
 import { ResultCard, type DiceT } from "@/components/dice/dice-roller";
 import { Chip } from "@/components/ui/choice";
@@ -56,6 +56,7 @@ export function CombatTracker({ campaignId, isLm, encounter, onEncounter, party,
   const [adversaryId, setAdversaryId] = useState(content.adversaries[0]?.id ?? "");
   const [count, setCount] = useState(1);
   const [messages, setMessages] = useState<string[]>([]);
+  const request = useRef(createActionRequest());
 
   const say = (events: EncounterEvent[] = [], error?: string) =>
     setMessages(error ? [t(`errors.${error}` as never)] : events.map((e) => t(`events.${e.code}` as never, (e.params ?? {}) as never)));
@@ -79,8 +80,16 @@ export function CombatTracker({ campaignId, isLm, encounter, onEncounter, party,
       }
     });
 
-  const logRoll = (label: string, options: RollOptions, result: RollResult) => {
-    void postRoll(createClient(), { campaignId, label, options, result });
+  const commit = async (action: FoeAction) => {
+    let updated: Encounter | null | undefined;
+    const result = await request.current.run({ campaignId, action }, async (requestId) => {
+      const response = await commitFoeAction(campaignId, action, requestId);
+      updated = response.encounter;
+      return response;
+    });
+    if (updated !== undefined) onEncounter(updated);
+    if (!result.ok) say([], result.error ?? "failed");
+    return result.ok;
   };
 
   if (!encounter) {
@@ -161,8 +170,9 @@ export function CombatTracker({ campaignId, isLm, encounter, onEncounter, party,
             onClick={() =>
               confirm(t("confirmEnd")) &&
               startTransition(async () => {
-                const res = await endEncounter(campaignId);
+                const res = await request.current.run({ campaignId, type: "end", instanceId: encounter.instanceId }, (requestId) => endEncounter(campaignId, encounter.instanceId, requestId));
                 if (res.ok) onEncounter(null);
+                else say([], res.error ?? "failed");
               })
             }
           >
@@ -227,7 +237,7 @@ export function CombatTracker({ campaignId, isLm, encounter, onEncounter, party,
             const adv = content.adversaries.find((a) => a.id === foe.adversaryId);
             if (!adv) return null;
             return isLm ? (
-              <FoeCard key={foe.uid} foe={foe} adv={adv} encounter={encounter} party={party} content={content} busy={pending} act={act} heroOps={heroOps} logRoll={logRoll} oaths={oaths} />
+              <FoeCard key={foe.uid} foe={foe} adv={adv} encounter={encounter} party={party} content={content} busy={pending} act={act} heroOps={heroOps} commit={commit} oaths={oaths} />
             ) : (
               <li key={foe.uid} className={`rounded-md border p-2 text-sm ${foe.out ? "border-ink/10 text-ink/40 line-through" : "border-ink/20"}`}>
                 <strong>{foe.name}</strong>
@@ -254,13 +264,14 @@ type FoeCardProps = {
   busy: boolean;
   act: (a: EncounterAction) => void;
   heroOps: (characterId: string, ops: Operation[]) => void;
-  logRoll: (label: string, options: RollOptions, result: RollResult) => void;
+  commit: (action: FoeAction) => Promise<boolean>;
   oaths?: Props["oaths"];
 };
 
-function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, logRoll, oaths }: FoeCardProps) {
+function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, commit, oaths }: FoeCardProps) {
   const t = useTranslations("combat");
   const td = useTranslations("dice");
+  const tr = useTranslations("characters");
   const heroOp = (characterId: string, op: Operation) => heroOps(characterId, [op]);
   const [attackIndex, setAttackIndex] = useState(0);
   const [targetId, setTargetId] = useState("");
@@ -268,7 +279,18 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, logR
   const [fierce, setFierce] = useState(false);
   const [thickHide, setThickHide] = useState(false);
   const [spellTarget, setSpellTarget] = useState("");
-  const [rolled, setRolled] = useState<{ id: number; options: RollOptions; result: RollResult; kind: "attack" | "protection"; targetId?: string } | null>(null);
+  const [rolled, setRolled] = useState<{ id: number; options: RollOptions; result: RollResult; kind: "attack" | "protection"; targetId?: string; input: FoeAction } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [submission, setSubmission] = useState<FoeAction | null>(null);
+  const save = async (input: FoeAction) => {
+    if (saving) return;
+    const action = submission ?? input;
+    setSubmission(action);
+    setSaving(true);
+    const ok = await commit(action);
+    setSaving(false);
+    if (ok) { setRolled(null); setSubmission(null); }
+  };
   const [counter, setCounter] = useState(0);
   const [heavy, setHeavy] = useState(0);
   const [pierce, setPierce] = useState(false);
@@ -304,58 +326,39 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, logR
     const derived = deriveStats(content, target.character);
     const built = foeAttackRoll(adv, foe, attack, { characterId: target.id, character: target.character, derived, runeShield: heroHasRuneShield(content, target.character) }, encounter, { spendHate, fierce });
     const result = rollTest(built.options);
-    setRolled({ id: nextId(), options: built.options, result, kind: "attack", targetId: target.id });
+    if (!encounter.instanceId) return;
+    const input = foeActionSchema.parse({ kind: "attack", instanceId: encounter.instanceId, round: encounter.round, foeUid: foe.uid, expectedFoe: foe,
+      targetId: target.id, attackIndex, spendHate, fierce, label: `${foe.name} -> ${target.name} (${attack.name})`.slice(0, 120),
+      dice: { options: built.options, featDice: result.featDice, successDice: result.successDice } });
+    setRolled({ id: nextId(), options: built.options, result, kind: "attack", targetId: target.id, input });
     setHeavy(0);
     setPierce(false);
     setBreakShield(false);
     setSeize(false);
     setHorrible(false);
-    if (built.hateCost) act({ type: "spendHate", uid: foe.uid, points: built.hateCost });
-    if (built.hound) act({ type: "hound", characterId: target.id });
-    if (encounter.protect.some((p) => p.characterId === target.id)) act({ type: "consumeProtect", characterId: target.id });
-    if (!attack.ranged && !foe.engaged.includes(target.id)) set({ engaged: [...foe.engaged, target.id] });
-    logRoll(`${foe.name} → ${target.name} (${attack.name})`, built.options, result);
   };
 
   const rollProtection = (index: number, injury: number, illFavoured: boolean) => {
     const sworn = oath && Boolean(oaths && oaths.pool > 0);
-    const options = foeProtectionRoll(adv, foe, injury, { thickHide, illFavoured: illFavoured || sworn, surprised: encounter.surprised && encounter.round === 1 });
+    const options = foeProtectionRoll(adv, foe, injury, { thickHide, illFavoured: illFavoured || sworn, surprised: encounter.surprised && encounter.round === 1, dark: encounter.light === "darkness" });
     const result = rollTest(options);
-    setRolled({ id: nextId(), options, result, kind: "protection" });
-    if (thickHide) act({ type: "spendHate", uid: foe.uid, points: 1 });
-    if (sworn) oaths?.spend();
+    if (!encounter.instanceId) return;
+    const input = foeActionSchema.parse({ kind: "protection", instanceId: encounter.instanceId, round: encounter.round, foeUid: foe.uid, expectedFoe: foe,
+      protectionIndex: index, thickHide, oath: sworn, label: `${foe.name}: ${t("protection", { injury })}`.slice(0, 120),
+      dice: { options, featDice: result.featDice, successDice: result.successDice } });
+    setRolled({ id: nextId(), options, result, kind: "protection", input });
     setOath(false);
-    act({ type: "foeProtection", uid: foe.uid, index, passed: Boolean(result.passed) });
-    logRoll(`${foe.name}: ${t("protection", { injury })}`, options, result);
+    void save(input);
   };
 
-  const outcome = rolled?.kind === "attack" ? analyzeFoeAttack(adv, attack, rolled.result) : null;
+  const outcome = rolled?.kind === "attack" ? analyzeFoeAttack(adv, adv.attacks[rolled.input.attackIndex], rolled.result) : null;
   const hitHero = rolled?.targetId ? party.find((p) => p.id === rolled.targetId) : undefined;
   const iconsLeft = outcome ? outcome.icons - heavy - (pierce ? (outcome.pierceIcons ?? 0) : 0) - (breakShield ? 1 : 0) - (seize ? 1 : 0) : 0;
   const piercing = Boolean(outcome && (outcome.piercing || pierce));
 
   const applyHit = () => {
-    if (!outcome || !hitHero) return;
-    const damage = outcome.damage + heavy * outcome.heavyBlow;
-    // Drain (Moria p. 97) seizes like the Seize Special Damage, without spending an icon.
-    const drained = attack.special.includes("drain");
-    const hit: Operation = {
-      type: "takeHit",
-      damage,
-      test: piercing && outcome.injury > 0
-        ? { kind: "protection", injury: outcome.injury, illFavoured: horrible, deadly: hasAbility(adv, "deadly-wound"), poison: hasAbility(adv, "orc-poison"), from: foe.name }
-        : undefined,
-      conditions: [...(breakShield ? (["shield-smashed"] as const) : []), ...(seize || drained ? (["seized"] as const) : [])],
-    };
-    // Fiery Blow (Moria p. 55): the hit also burns the target; Knockback (Realms p. 113) halves the loss.
-    const s = hitHero.character.state;
-    const burnt = { ...hitHero.character, state: { ...s, endurance: Math.max(0, s.endurance - damage) } };
-    const ops: Operation[] = [hit];
-    if (attack.special.includes("knockback")) ops.push({ type: "knockback" });
-    if (attack.fire) ops.push(injuryOperation(burnt, "fire", attack.fire));
-    heroOps(hitHero.id, ops);
-    if (horrible) act({ type: "spendHate", uid: foe.uid, points: 1 });
-    setRolled(null);
+    if (!outcome || !hitHero || !rolled || iconsLeft < 0) return;
+    void save({ ...rolled.input, heavy, pierce, breakShield, seize, horrible });
   };
 
   const queueOnHeroes = (
@@ -364,7 +367,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, logR
     source: "dread" | "sorcery",
     onFail: "daunted" | "unconscious" | "",
     spendHate = true,
-    extra: { illFavoured?: boolean; blackBreath?: boolean } = {},
+    extra: { illFavoured?: boolean; blackBreath?: boolean; deadlyVoice?: boolean } = {},
   ) => {
     for (const h of heroes) heroOp(h.id, { type: "queueTest", test: { kind: "shadow", source, points, onFail, from: foe.name, ...extra } });
     if (spendHate) act({ type: "spendHate", uid: foe.uid, points: 1 });
@@ -374,7 +377,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, logR
   const shadowAbility = (a: Adversary["abilities"][number], hero: PartyHero) => {
     const s = a.shadow!;
     const illFavoured = s.illFavoured === "always" || (s.illFavoured === "dark" && encounter.light === "darkness");
-    const run = () => queueOnHeroes(s.targets === "all" ? party : [hero], s.points, s.source, s.onFail, !s.free, { illFavoured, blackBreath: s.blackBreath });
+    const run = () => queueOnHeroes(s.targets === "all" ? party : [hero], s.points, s.source, s.onFail, !s.free, { illFavoured, blackBreath: s.blackBreath, deadlyVoice: a.id === "deadly-voice" });
     return s.free ? run() : fell(run)();
   };
 
@@ -425,7 +428,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, logR
       </div>
       <div className="mt-1 flex flex-wrap gap-1 text-xs">
         {foe.weary && <span className="rounded-full bg-gold/30 px-2">{t("intimidated")}</span>}
-        {foe.hate === 0 && <span className="rounded-full bg-gold/30 px-2">{t("noHate", { kind: hateLabel })}</span>}
+        {(foe.roundHate ?? foe.hate) === 0 && <span className="rounded-full bg-gold/30 px-2">{t("noHate", { kind: hateLabel })}</span>}
         {foe.spent > 0 && <span className="rounded-full bg-gold/30 px-2">{t("spent", { kind: hateLabel, spent: foe.spent, might: adv.might })}</span>}
         {foe.snakeLike && <span className="rounded-full bg-gold/30 px-2">{t("snakeReady")}</span>}
       </div>
@@ -451,7 +454,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, logR
               {t("thickHide")}
             </label>
           )}
-          <button type="button" className={btn} disabled={busy} onClick={() => rollProtection(i, p.injury, p.illFavoured)}>
+          <button type="button" className={btn} disabled={busy || saving || Boolean(rolled)} onClick={() => rollProtection(i, p.injury, p.illFavoured)}>
             {t("rollProtection", { dice: adv.armour + (thickHide ? thickHideDice(adv) : 0) })}
           </button>
           {oaths && oaths.pool > 0 && !p.illFavoured && <Check label={t("oaths", { pool: oaths.pool })} checked={oath} onChange={setOath} />}
@@ -501,7 +504,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, logR
               {abilityValue(adv, "fierce-folk") === "favoured" ? t("fierceFavoured") : t("fierce")}
             </label>
           )}
-          <button type="button" className={primary} disabled={busy} onClick={rollAttack}>
+          <button type="button" className={primary} disabled={busy || saving || Boolean(rolled)} onClick={rollAttack}>
             {t("attack")}
           </button>
         </div>
@@ -510,6 +513,8 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, logR
       {rolled && (
         <div className="mt-2 flex flex-col gap-1">
           <ResultCard entry={rolled} t={td as DiceT} />
+          {submission && !saving && <button type="button" className={btn} onClick={() => save(submission)}>{tr("retrySave")}</button>}
+          {outcome && !outcome.hit && !submission && <button type="button" className={primary} disabled={saving} onClick={() => save(rolled.input)}>{t("applyHit", { name: hitHero?.name ?? "" })}</button>}
           {outcome && hitHero && (
             <div className="rounded border border-gold/50 p-2 text-xs">
               {outcome.hit ? (
@@ -519,7 +524,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, logR
                     {piercing && <strong className="ml-1 text-blood">{t("piercing", { injury: outcome.injury })}</strong>}
                   </p>
                   {outcome.icons > 0 && (
-                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                    <fieldset disabled={saving || Boolean(submission)} className="mt-1 flex flex-wrap items-center gap-2">
                       <span>{t("iconsLeft", { icons: iconsLeft })}</span>
                       <label className="flex items-center gap-1">
                         {t("heavyBlow", { value: outcome.heavyBlow })}
@@ -536,12 +541,12 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, heroOps, logR
                       )}
                       {outcome.breakShield && <Check label={t("special.break-shield")} checked={breakShield} onChange={setBreakShield} />}
                       {outcome.seize && <Check label={t("special.seize")} checked={seize} onChange={setSeize} />}
-                    </div>
+                    </fieldset>
                   )}
                   {piercing && hasAbility(adv, "horrible-strength") && canSpend && (
-                    <Check label={t("horribleStrength")} checked={horrible} onChange={setHorrible} />
+                    <Check label={t("horribleStrength")} checked={horrible} onChange={setHorrible} disabled={saving || Boolean(submission)} />
                   )}
-                  <button type="button" className={`${primary} mt-1`} disabled={busy || iconsLeft < 0} onClick={applyHit}>
+                  <button type="button" className={`${primary} mt-1`} disabled={busy || saving || Boolean(submission) || iconsLeft < 0} onClick={applyHit}>
                     {t("applyHit", { name: hitHero.name })}
                   </button>
                 </>
@@ -720,10 +725,10 @@ function Tracker({ label, value, max, onChange }: { label: string; value: number
   );
 }
 
-function Check({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+function Check({ label, checked, onChange, disabled }: { label: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
   return (
     <label className="flex items-center gap-1">
-      <input type="checkbox" className="h-4 w-4" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <input type="checkbox" className="h-4 w-4" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
       {label}
     </label>
   );

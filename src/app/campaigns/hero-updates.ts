@@ -32,14 +32,14 @@ async function committedResponse(supabase: Awaited<ReturnType<typeof createClien
 }
 
 /** The campaign, its state and its heroes, if the caller is its Loremaster. */
-export async function loremasterCampaign(campaignId: string) {
+export async function loremasterCampaign(campaignId: string, allowPlayer = false) {
   if (!z.uuid().safeParse(campaignId).success) return null;
   const supabase = await createClient();
   const { data: claims, error: authError } = await supabase.auth.getClaims();
   const { data: members, error: membersError } = await supabase.from("campaign_members").select("user_id, role, character_id").eq("campaign_id", campaignId);
   if (authError || membersError) return null;
   const me = (members ?? []).find((m) => m.user_id === claims?.claims?.sub);
-  if (me?.role !== "loremaster") return null;
+  if (!me || (!allowPlayer && me.role !== "loremaster")) return null;
   const { data: row, error: campaignError } = await supabase.from("campaigns").select("state, updated_at").eq("id", campaignId).single();
   if (campaignError || !row?.updated_at) return null;
   const ids = [...new Set((members ?? []).flatMap((member) => member.character_id ? [member.character_id as string] : []))];
@@ -47,10 +47,10 @@ export async function loremasterCampaign(campaignId: string) {
   if (heroesError || rows?.length !== ids.length) return null;
   const heroes = (rows ?? []).flatMap((r) => {
     const parsed = characterSchema.safeParse(r.data);
-    return parsed.success && r.updated_at ? [{ id: r.id as string, character: parsed.data, updatedAt: r.updated_at as string }] : [];
+    return parsed.success && r.updated_at ? [{ id: r.id as string, character: parsed.data, rawData: r.data, updatedAt: r.updated_at as string }] : [];
   });
   if (heroes.length !== ids.length) return null;
-  return { supabase, state: campaignStateSchema.parse(row.state), updatedAt: row.updated_at as string, heroes };
+  return { supabase, state: campaignStateSchema.parse(row.state), rawState: row.state, updatedAt: row.updated_at as string, heroes, role: me.role as "player" | "loremaster", characterId: me.character_id as string | null };
 }
 
 export type CampaignSnapshot = NonNullable<Awaited<ReturnType<typeof loremasterCampaign>>>;

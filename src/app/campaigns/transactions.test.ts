@@ -8,6 +8,11 @@ import { runCompanyAction } from "./company-actions";
 import { distributeHope, runFellowshipPhase } from "./fellowship-actions";
 import { completeJourneyEvent, endActivity } from "./activity-actions";
 import { updateCampaignState } from "./actions";
+import { commitFoeAction, commitHeroAttack, commitHeroProtection, endEncounter, runEncounterAction } from "./encounter-actions";
+import { encounterSchema, foeAttackRoll, newFoe } from "@/rules/combat";
+import { characterSchema, deriveStats } from "@/rules/character";
+import { buildRoll } from "@/rules/rolls";
+import { rollTest } from "@/rules/dice";
 
 const provider = vi.hoisted(() => ({ client: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: () => provider.client() }));
@@ -31,22 +36,23 @@ const adapter = {
     return { data: { claims: { sub: result.rows[0].actor } }, error: null };
   } },
   from(table: string) {
-    if (!["campaigns", "campaign_members", "characters", "activities", "campaign_action_receipts"].includes(table)) throw new Error(`Unexpected table ${table}`);
+    if (!["campaigns", "campaign_members", "characters", "activities", "encounters", "campaign_action_receipts"].includes(table)) throw new Error(`Unexpected table ${table}`);
     let columns = "*";
+    let returning = false;
     const filters: string[] = [];
     const values: unknown[] = [];
     const assignments: string[] = [];
     const execute = async (single = false) => {
       try {
         const operation = assignments.length ? `update public.${table} set ${assignments.join(",")}` : `select ${columns} from public.${table}`;
-        const result = await db.query(`${operation}${filters.length ? ` where ${filters.join(" and ")}` : ""}`, values);
+        const result = await db.query(`${operation}${filters.length ? ` where ${filters.join(" and ")}` : ""}${assignments.length && returning ? ` returning ${columns}` : ""}`, values);
         return { data: single ? result.rows[0] ?? null : result.rows, error: null, count: result.affectedRows };
       } catch (error) {
         return { data: null, error };
       }
     };
     return {
-      select(fields: string) { columns = fields.split(",").map((field) => field.trim() === "updated_at" ? "updated_at::text as updated_at" : field.trim()).join(","); return this; },
+      select(fields: string) { returning = assignments.length > 0; columns = fields.split(",").map((field) => field.trim() === "updated_at" ? "updated_at::text as updated_at" : field.trim()).join(","); return this; },
       update(patch: Record<string, unknown>) { for (const [field, value] of Object.entries(patch)) { values.push(JSON.stringify(value)); assignments.push(`${field} = $${values.length}::jsonb`); } return this; },
       eq(field: string, value: unknown) { values.push(value); filters.push(`${field} = $${values.length}`); return this; },
       in(field: string, value: string[]) { values.push(value); filters.push(`${field} = any($${values.length}::uuid[])`); return this; },
@@ -56,9 +62,9 @@ const adapter = {
     };
   },
   async rpc(name: string, parameters: { cid: string; request_key: string; payload: unknown }) {
-    if (name !== "commit_campaign_action") throw new Error(`Unexpected RPC ${name}`);
+    if (!["commit_campaign_action", "commit_combat_action"].includes(name)) throw new Error(`Unexpected RPC ${name}`);
     try {
-      const result = await db.query<{ response: unknown }>("select public.commit_campaign_action($1,$2,$3::jsonb) as response", [parameters.cid, parameters.request_key, JSON.stringify(parameters.payload)]);
+      const result = await db.query<{ response: unknown }>(`select public.${name}($1,$2,$3::jsonb) as response`, [parameters.cid, parameters.request_key, JSON.stringify(parameters.payload)]);
       return { data: result.rows[0].response, error: null };
     } catch (error) {
       return { data: null, error: error as { code: string } };
@@ -80,7 +86,7 @@ beforeAll(async () => {
   for (const migration of [
     "20261013000000_profiles.sql", "20261013010000_characters.sql", "20261013020000_campaigns.sql",
     "20261013020100_campaigns_owner_select.sql", "20261013020200_private_helpers.sql", "20261014010000_activities.sql",
-    "20261017000000_campaign_transactions.sql",
+    "20261014000000_encounters.sql", "20261017000000_campaign_transactions.sql", "20261018000000_combat_transactions.sql",
   ]) {
     await db.exec(await readFile(new URL(`../../../supabase/migrations/${migration}`, import.meta.url), "utf8"));
   }
@@ -103,8 +109,11 @@ beforeEach(async () => {
   provider.client.mockReturnValue(adapter);
   await db.exec(`reset role;
     delete from public.campaign_action_receipts;
+    delete from public.roll_log;
     update public.characters set data = jsonb_set(data, '{points}', '0');
     update public.campaigns set state = '{"fellowship":3,"year":2965}';
+    insert into public.encounters(campaign_id, data) values ('${campaignId}', '{"instanceId":"${requestId}","round":1,"foes":[]}')
+      on conflict (campaign_id) do update set data = excluded.data;
     insert into public.activities(campaign_id, kind, data) values ('${campaignId}', 'journey', '{"phase":"arrived"}')
       on conflict (campaign_id, kind) do update set data = excluded.data;
     set role authenticated;
@@ -281,5 +290,128 @@ describe("application actions using PostgreSQL transactions", () => {
     await db.query("update public.activities set data = jsonb_set(data, '{position}', '6') where campaign_id = $1", [campaignId]);
     const replay = await completeJourneyEvent(campaignId, journey, requestId);
     expect(journeySchema.parse(replay.activity).position).toBe(6);
+  });
+});
+
+describe("combat commit permissions and rollback", () => {
+  it("runs a player attack, foe response, Protection, next round and cleanup with retries", async () => {
+    const content = getCoreContent();
+    const adversary = content.adversaries.find((entry) => entry.id === "orc-soldier")!;
+    let encounter = encounterSchema.parse({ instanceId: requestId, round: 1, foes: [newFoe(adversary, "soldier")] });
+    await db.query("update public.encounters set data=$1::jsonb where campaign_id=$2", [JSON.stringify(encounter), campaignId]);
+    let hero = characterSchema.parse({ ...initialHero, state: { ...initialHero.state, hope: 1 } });
+    const choices = { spendHope: true, tn: 1 };
+    const options = buildRoll(content, hero, { kind: "attack", weaponId: "bow", parry: adversary.parry, targetMight: adversary.might, engagedBy: 0, rallied: false, snakeLike: false, round: 1 }, choices).options;
+    const dice = rollTest(options, () => 0.6);
+    const attack = { characterId: secondHero, instanceId: requestId, round: 1, targetUid: "soldier", weaponId: "bow", label: "Hero attack", choices,
+      dice: { options, featDice: dice.featDice, successDice: dice.successDice }, special: {} };
+    await db.exec(`set request.jwt.claim.sub = '${playerId}'`);
+    const first = await commitHeroAttack(campaignId, attack, firstHero);
+    expect(first.ok).toBe(true);
+    expect((await commitHeroAttack(campaignId, attack, firstHero)).ok).toBe(true);
+    hero = first.heroes![secondHero];
+    encounter = first.encounter!;
+    expect(hero.state.hope).toBe(0);
+    const foe = encounter.foes[0];
+    const foeOptions = foeAttackRoll(adversary, foe, adversary.attacks[0], { characterId: secondHero, character: hero, derived: deriveStats(content, hero), runeShield: false }, encounter, { spendHate: true }).options;
+    const foeDice = rollTest(foeOptions, () => 0.86);
+    const response = { kind: "attack", instanceId: requestId, round: 1, foeUid: "soldier", expectedFoe: foe, targetId: secondHero, spendHate: true, label: "Foe attack",
+      dice: { options: foeOptions, featDice: foeDice.featDice, successDice: foeDice.successDice } };
+    expect((await commitFoeAction(campaignId, response, secondHero)).ok).toBe(false);
+    await db.exec(`set request.jwt.claim.sub = '${loremasterId}'`);
+    const attacked = await commitFoeAction(campaignId, response, secondHero);
+    expect(attacked.ok).toBe(true);
+    expect((await commitFoeAction(campaignId, response, secondHero)).ok).toBe(true);
+    hero = attacked.heroes![secondHero];
+    expect(hero.state.pending).toHaveLength(1);
+    const pending = hero.state.pending[0];
+    if (pending.kind !== "protection") throw new Error("Protection expected");
+    const protectionOptions = buildRoll(content, hero, { kind: "protection", injury: pending.injury, weary: pending.weary, illFavoured: pending.illFavoured }).options;
+    const protectionDice = rollTest(protectionOptions, () => 0.99);
+    const protection = { characterId: secondHero, instanceId: requestId, round: 1, index: 0, pending: hero.state.pending, choices: {}, label: "Protection",
+      dice: { options: protectionOptions, featDice: protectionDice.featDice, successDice: protectionDice.successDice } };
+    await db.exec(`set request.jwt.claim.sub = '${playerId}'`);
+    expect((await commitHeroProtection(campaignId, protection, campaignId)).ok).toBe(true);
+    expect((await commitHeroProtection(campaignId, protection, campaignId)).ok).toBe(true);
+    await db.exec(`set request.jwt.claim.sub = '${loremasterId}'`);
+    const next = await runEncounterAction(campaignId, { type: "nextRound" });
+    expect(next.encounter?.round).toBe(2);
+    expect(next.encounter?.fendOff).toEqual({});
+    const logs = await db.query<{ count: number }>("select count(*)::int as count from public.roll_log");
+    expect(logs.rows[0].count).toBe(3);
+    expect((await endEncounter(campaignId, requestId, loremasterId)).ok).toBe(true);
+  });
+
+  it("commits a player's attack once while preserving a concurrent character change", async () => {
+    const content = getCoreContent();
+    const foe = content.adversaries.find((entry) => entry.id === "orc-soldier")!;
+    const encounter = encounterSchema.parse({ instanceId: requestId, round: 1, foes: [newFoe(foe, "soldier")] });
+    await db.query("update public.encounters set data = $1::jsonb where campaign_id = $2", [JSON.stringify(encounter), campaignId]);
+    const hero = { ...initialHero, state: { ...initialHero.state, hope: 1 } };
+    const choices = { spendHope: true, tn: 1 };
+    const options = buildRoll(content, hero, { kind: "attack", weaponId: "bow", parry: foe.parry, targetMight: foe.might, round: 1, engagedBy: 0, rallied: false, snakeLike: false }, choices).options;
+    const result = rollTest(options, () => 0.6);
+    const attack = { characterId: secondHero, instanceId: requestId, round: 1, targetUid: "soldier", weaponId: "bow", label: "Attack", choices,
+      dice: { options, featDice: result.featDice, successDice: result.successDice }, special: {} };
+    await db.exec(`set request.jwt.claim.sub = '${playerId}'`);
+    const original = adapter.rpc.bind(adapter);
+    vi.spyOn(adapter, "rpc").mockImplementationOnce(async (name, parameters) => {
+      await db.query("update public.characters set data = jsonb_set(data, '{state,endurance}', '15') where id=$1", [secondHero]);
+      return original(name, parameters);
+    });
+    expect((await commitHeroAttack(campaignId, attack, firstHero)).ok).toBe(true);
+    expect((await commitHeroAttack(campaignId, attack, firstHero)).ok).toBe(true);
+    const stored = await db.query<{ hope: number; endurance: number }>("select (data->'state'->>'hope')::int as hope, (data->'state'->>'endurance')::int as endurance from public.characters where id=$1", [secondHero]);
+    expect(stored.rows[0].hope).toBe(0);
+    expect(stored.rows[0].endurance).toBe(15);
+    const logs = await db.query<{ count: number }>("select count(*)::int as count from public.roll_log");
+    expect(logs.rows[0].count).toBe(1);
+  });
+
+  it("ends an encounter and clears all heroes atomically, including replay", async () => {
+    await db.query("update public.characters set data = jsonb_set(data, '{state,stance}', '\"forward\"')");
+    expect((await endEncounter(campaignId, requestId, firstHero)).ok).toBe(true);
+    expect((await endEncounter(campaignId, requestId, firstHero)).ok).toBe(true);
+    const heroes = await db.query<{ stance: string }>("select data->'state'->>'stance' as stance from public.characters");
+    expect(heroes.rows.every((hero) => hero.stance === "")).toBe(true);
+  });
+
+  async function combatPayload() {
+    const input = await payload();
+    const { activity: _activity, ...base } = input;
+    void _activity;
+    const current = await db.query<{ version: string; data: unknown }>("select updated_at::text as version, data from public.encounters where campaign_id = $1", [campaignId]);
+    return { ...base, heroes: base.heroes.map((hero) => ({ ...hero, data: { ...hero.data, points: 0 } })),
+      encounter: { updatedAt: current.rows[0].version, instanceId: requestId, data: current.rows[0].data },
+      log: { characterId: secondHero, label: "Attack", roll: { result: { total: 16 } } } };
+  }
+  const execute = (input: Awaited<ReturnType<typeof combatPayload>>) => db.query("select public.commit_combat_action($1,$2,$3::jsonb)", [campaignId, requestId, JSON.stringify(input)]);
+
+  it("allows a player to update their own hero and logs the action exactly once", async () => {
+    const input = await combatPayload();
+    delete (input as { state?: unknown }).state;
+    input.heroes[1].data.points = 1;
+    await db.exec(`set request.jwt.claim.sub = '${playerId}'`);
+    await execute(input);
+    await execute(input);
+    const logs = await db.query<{ count: number }>("select count(*)::int as count from public.roll_log");
+    expect(logs.rows[0].count).toBe(1);
+    expect((await state()).points).toEqual([0, 1]);
+  });
+
+  it("rejects changing another hero and rolls back the entire request", async () => {
+    const input = await combatPayload();
+    input.heroes[0].data.points = 1;
+    await db.exec(`set request.jwt.claim.sub = '${playerId}'`);
+    await expect(execute(input)).rejects.toMatchObject({ code: "42501" });
+    expect((await state()).points).toEqual([0, 0]);
+  });
+
+  it("rolls back payment and damage when the log insert fails", async () => {
+    const input = await combatPayload();
+    input.heroes[1].data.points = 1;
+    input.log.label = "x".repeat(121);
+    await expect(execute(input)).rejects.toMatchObject({ code: "23514" });
+    expect(await state()).toEqual({ points: [0, 0], pool: 3, journeys: 1, receipts: 0 });
   });
 });

@@ -162,7 +162,7 @@
     ],
     "abilities": [
       { "id": "aquatic", "name": "Aquatic", "text": "All its rolls are Ill-favoured while on land." },
-      { "id": "denizen-of-the-dark", "name": "Denizen of the Dark", "text": "All its rolls are Favoured while in darkness." },
+      { "id": "denizen-of-the-dark", "name": "Denizen of the Dark", "value": "all-rolls", "text": "All its rolls are Favoured while in darkness." },
       { "id": "fear-of-fire", "name": "Fear of Fire", "text": "Loses 1 Hate at the start of each round it is engaged in close combat with someone wielding a torch or other burning item." },
       { "id": "hate-sunlight", "name": "Hate Sunlight", "text": "Loses 1 Hate at the start of each round it is exposed to the full light of the sun." },
       { "id": "hideous-toughness", "name": "Hideous Toughness", "text": "Damage that would take it to zero Endurance causes a Piercing Blow instead; if it survives, it returns to full Endurance." },

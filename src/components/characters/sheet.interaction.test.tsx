@@ -8,6 +8,7 @@ import { createCharacter, type Character } from "@/rules/character";
 import { applyOperation } from "@/rules/operations";
 import { CharacterSheet } from "./character-sheet";
 import { RollDialog } from "./roll-dialog";
+import { encounterSchema, newFoe } from "@/rules/combat";
 
 const content = getCoreContent();
 let stored: Character;
@@ -60,6 +61,45 @@ function setup(patch: (c: Character) => void = () => {}) {
 }
 
 describe("character sheet interactions", () => {
+  it.each([true, false])("previews without legacy writes and retries locked choices (identified encounter: %s)", async (identified) => {
+    setup((hero) => { hero.proficiencies.swords = 1; hero.gear.shield = "buckler"; });
+    cleanup();
+    const randomValues = [7.5 / 12, 5.5 / 6, 5.5 / 6];
+    let cursor = 0;
+    const random = vi.spyOn(globalThis.crypto, "getRandomValues").mockImplementation(((buffer: Uint32Array) => {
+      buffer[0] = Math.floor((randomValues[cursor++] ?? 0.5) * 2 ** 32);
+      return buffer;
+    }) as typeof crypto.getRandomValues);
+    const onRolled = vi.fn();
+    const onOperation = vi.fn();
+    const commit = vi.fn().mockResolvedValueOnce({ ok: false }).mockResolvedValueOnce({ ok: true });
+    const adversary = content.adversaries.find((entry) => entry.id === "goblin-archer")!;
+    const encounter = encounterSchema.parse({ instanceId: identified ? "00000000-0000-4000-8000-000000000003" : undefined, round: 1, foes: [newFoe(adversary, "goblin", "Goblin")] });
+    try {
+      render(<NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
+        <RollDialog character={stored} content={content} onClose={() => {}} onRolled={onRolled} onOperation={onOperation} onWound={() => {}}
+          intent={{ request: { kind: "attack", weaponId: "short-sword", parry: adversary.parry }, purpose: { kind: "plain" }, label: "Attack", defaults: { spendHope: true, tn: 1 }, target: { uid: "goblin", name: "Goblin" } }}
+          combat={{ campaignId: "00000000-0000-4000-8000-000000000001", characterId: "00000000-0000-4000-8000-000000000002", encounter }} onCommitAttack={commit} />
+      </NextIntlClientProvider>);
+      fireEvent.click(screen.getByRole("button", { name: "Roll" }));
+      expect(onRolled).not.toHaveBeenCalled();
+      expect(onOperation).not.toHaveBeenCalled();
+      if (!identified) return;
+      fireEvent.click(screen.getByRole("checkbox", { name: "Piercing Blow (Injury 16)" }));
+      fireEvent.change(screen.getByRole("combobox", { name: "Fend Off" }), { target: { value: "1" } });
+      fireEvent.click(screen.getByRole("checkbox", { name: "Shield Thrust: Goblin" }));
+      expect(screen.getByText("Icons left: 0")).toBeTruthy();
+      fireEvent.click(screen.getByRole("button", { name: "Apply 3 damage" }));
+      await screen.findByRole("alert");
+      expect((screen.getByRole("combobox", { name: "Fend Off" }) as HTMLSelectElement).disabled).toBe(true);
+      fireEvent.click(screen.getByRole("button", { name: "Apply 3 damage" }));
+      await waitFor(() => expect(commit).toHaveBeenCalledTimes(2));
+      expect(commit.mock.calls[0][1].special).toEqual({ heavy: 0, pierce: false, fend: 1, thrust: ["goblin"] });
+      expect(commit.mock.calls[0][2]).toBe(commit.mock.calls[1][2]);
+      expect(onOperation).not.toHaveBeenCalled();
+    } finally { random.mockRestore(); }
+  });
+
   it("cannot spend one combat icon on both Pierce and Heavy Blow", () => {
     setup((hero) => { hero.proficiencies.swords = 1; });
     cleanup();

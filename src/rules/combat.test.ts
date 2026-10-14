@@ -4,6 +4,9 @@ import { createCharacter, deriveStats, type Character } from "./character";
 import type { Creation } from "./creation";
 import { EYE, GANDALF, rollTest, type Rng } from "./dice";
 import { buildRoll, analyzeAttack } from "./rolls";
+import { foeActionSchema, heroAttackSchema, heroProtectionSchema, resolveFoeAction, resolveHeroAttack, resolveHeroProtection } from "./combat-actions";
+import { campaignStateSchema } from "@/lib/campaign";
+import { famousItemSchema } from "./treasure";
 import { applyOperation, type Operation } from "./operations";
 import {
   analyzeFoeAttack,
@@ -65,6 +68,26 @@ const act = (e: Encounter, a: EncounterAction) => {
 };
 
 describe("hero attacks in combat (p. 96, 102-103)", () => {
+  it("resolves shared Special Damage costs and resource spending together", () => {
+    const character = make({ weapons: ["short-sword"], shield: "buckler" });
+    const characterId = "00000000-0000-4000-8000-000000000001";
+    const instanceId = "00000000-0000-4000-8000-000000000002";
+    const enemy = adv("goblin-archer");
+    const combat = enc({ instanceId, round: 1, foes: [{ ...newFoe(enemy, "goblin"), engaged: [characterId] }] });
+    const choices = { spendHope: true, tn: 1 };
+    const options = buildRoll(content, character, { kind: "attack", weaponId: "short-sword", parry: enemy.parry, targetMight: enemy.might, engagedBy: 1, rallied: false, snakeLike: false, round: 1 }, choices).options;
+    const rolled = rollTest(options, fixed([8], [6, 6]));
+    const action = heroAttackSchema.parse({ characterId, instanceId, round: 1, targetUid: "goblin", weaponId: "short-sword", label: "Attack", choices,
+      dice: { options, featDice: rolled.featDice, successDice: rolled.successDice }, special: { fend: 1, thrust: ["goblin"] } });
+    const result = resolveHeroAttack(content, character, combat, campaignStateSchema.parse({}), action);
+    if ("error" in result) throw new Error(result.error);
+    expect(result.character.state.hope).toBe(character.state.hope - 1);
+    expect(result.encounter.fendOff[characterId]).toBe(2);
+    expect(result.encounter.foes[0].pushed).toBe(true);
+    expect(resolveHeroAttack(content, character, combat, campaignStateSchema.parse({}), { ...action, special: { ...action.special, heavy: 1 } })).toHaveProperty("error", "invalid");
+    expect(character.state.hope).toBe(deriveStats(content, character).maxHope);
+  });
+
   it("Forward gains (1d) in close combat only; Defensive loses (1d) per foe engaging", () => {
     const c = make();
     c.state.stance = "forward";
@@ -99,6 +122,53 @@ describe("hero attacks in combat (p. 96, 102-103)", () => {
 
 describe("adversaries attacking (p. 98, 143-144)", () => {
   const target = (c: Character) => ({ characterId: "hero", character: c, derived: deriveStats(content, c), runeShield: false });
+
+  it("waits until the next round for zero-Hate Weariness and honors all-roll darkness variants", () => {
+    const chief = adv("great-orc-chief");
+    let encounter = enc({ round: 1, foes: [{ ...newFoe(chief, "chieftain"), hate: 1 }] });
+    encounter = act(encounter, { type: "spendHate", uid: "chieftain", points: 1 }).encounter;
+    expect(foeProtectionRoll(chief, encounter.foes[0], 16).weary).toBe(false);
+    expect(foeAttackRoll(chief, encounter.foes[0], chief.attacks[0], target(make()), encounter).options.weary).not.toBe(true);
+    encounter = act(encounter, { type: "nextRound" }).encounter;
+    expect(foeProtectionRoll(chief, encounter.foes[0], 16).weary).toBe(true);
+    const allRolls = content.adversaries.find((enemy) => enemy.abilities.some((ability) => ability.id === "denizen-of-the-dark" && ability.value === "all-rolls"))!;
+    expect(foeProtectionRoll(allRolls, newFoe(allRolls, "darkfoe"), 16, { dark: true }).favoured).toBe(true);
+    expect(foeProtectionRoll(adv("orc-veteran"), newFoe(adv("orc-veteran"), "veteran"), 16, { dark: true }).favoured).not.toBe(true);
+  });
+
+  it("resolves foe Hate spending, damage and pending Protection in one plan", () => {
+    const characterId = "00000000-0000-4000-8000-000000000001";
+    const instanceId = "00000000-0000-4000-8000-000000000002";
+    const hero = make();
+    const soldier = adv("orc-soldier");
+    const foe = newFoe(soldier, "soldier");
+    const encounter = enc({ instanceId, round: 1, foes: [foe] });
+    const options = foeAttackRoll(soldier, foe, soldier.attacks[0], { ...target(hero), characterId }, encounter, { spendHate: true }).options;
+    const rolled = rollTest(options, () => 0.99);
+    const action = foeActionSchema.parse({ kind: "attack", instanceId, round: 1, foeUid: foe.uid, expectedFoe: foe, targetId: characterId, spendHate: true,
+      label: "Attack", dice: { options, featDice: rolled.featDice, successDice: rolled.successDice } });
+    const result = resolveFoeAction(content, { [characterId]: hero }, encounter, campaignStateSchema.parse({}), action);
+    if ("error" in result) throw new Error(result.error);
+    expect(result.encounter.foes[0].hate).toBe(foe.hate - 1);
+    expect(result.heroes[characterId].state.endurance).toBe(hero.state.endurance - soldier.attacks[0].damage);
+    expect(foe.hate).toBe(soldier.hate);
+    expect(resolveFoeAction(content, { [characterId]: hero }, { ...encounter, round: 2 }, campaignStateSchema.parse({}), action)).toHaveProperty("error", "conflict");
+  });
+
+  it("applies Fend Off Parry and Shield Thrust's die penalty only for the current round", () => {
+    const soldier = adv("orc-soldier");
+    const hero = make();
+    let encounter = enc({ round: 1, foes: [newFoe(soldier, "testfoe")] });
+    encounter = act(encounter, { type: "specialDamage", characterId: "hero", parry: 2, pushed: ["testfoe"] }).encounter;
+    const attack = foeAttackRoll(soldier, encounter.foes[0], soldier.attacks[0], target(hero), encounter);
+    expect(attack.options.tn).toBe(deriveStats(content, hero).parry + 3);
+    expect(attack.options.penaltyDice).toBe(1);
+    expect(attack.options.weary).not.toBe(true);
+    expect(foeProtectionRoll(soldier, encounter.foes[0], 16).penaltyDice).toBe(1);
+    encounter = act(encounter, { type: "nextRound" }).encounter;
+    expect(encounter.fendOff).toEqual({});
+    expect(foeAttackRoll(soldier, encounter.foes[0], soldier.attacks[0], target(hero), encounter).options.penaltyDice).toBe(0);
+  });
 
   it("TN is the hero's Parry plus shield, doubled against opening volleys", () => {
     const c = make();
@@ -148,6 +218,51 @@ describe("adversaries attacking (p. 98, 143-144)", () => {
     const eight = rollTest({ rating: 2, tn: 5, side: "shadow" }, fixed([8], [6, 2]));
     expect(analyzeFoeAttack(soldier, spear, eight)).toMatchObject({ piercing: false, pierceIcons: 1, heavyBlow: 3 });
     expect(rollTest({ rating: 0, tn: 30, side: "shadow" }, fixed([GANDALF])).passed).toBe(false);
+  });
+});
+
+describe("enchanted combat effects", () => {
+  const characterId = "00000000-0000-4000-8000-000000000001";
+  const instanceId = "00000000-0000-4000-8000-000000000002";
+  const enemy = adv("great-orc-chief");
+  const enchantedHero = (qualities: string[], baseId = "bow") => {
+    const hero = make();
+    hero.magicalItems.push(famousItemSchema.parse({ uid: "auditweapon", kind: "famous", name: "Test weapon", slot: "weapon", baseId,
+      craftsmanship: baseId === "bow" ? "elven" : "dwarven", banes: baseId === "bow" ? ["orcs"] : [], qualities: qualities.map((id) => ({ id, active: true })) }));
+    return hero;
+  };
+  const attack = (hero: Character, bane: boolean, face = 8) => {
+    const encounter = enc({ instanceId, round: 1, foes: [newFoe(enemy, "chief")] });
+    const choices = { tn: 1 };
+    const options = buildRoll(content, hero, { kind: "attack", weaponId: "famous:auditweapon", bane, parry: enemy.parry, targetMight: enemy.might,
+      engagedBy: 0, rallied: false, snakeLike: false, round: 1 }, choices).options;
+    const dice = rollTest(options, fixed([face], Array(options.rating).fill(4)));
+    const action = heroAttackSchema.parse({ characterId, instanceId, round: 1, targetUid: "chief", weaponId: "famous:auditweapon", bane, choices,
+      label: "Attack", dice: { options, featDice: dice.featDice, successDice: dice.successDice }, special: {} });
+    const result = resolveHeroAttack(content, hero, encounter, campaignStateSchema.parse({}), action);
+    if ("error" in result) throw new Error(result.error);
+    return result.encounter.foes[0];
+  };
+
+  it("applies Biting Dart and Gleam of Terror Hate loss", () => {
+    expect(attack(enchantedHero(["biting-dart"]), false).hate).toBe(enemy.hate - 1);
+    expect(attack(enchantedHero(["biting-dart"]), true).hate).toBe(enemy.hate - 3);
+    expect(attack(enchantedHero(["gleam-of-terror"], "short-sword"), false).hate).toBe(enemy.hate - 2);
+  });
+
+  it("Foe-slaying makes Bane Protection Ill-favoured or wounds an already Ill-favoured target", () => {
+    const hero = enchantedHero(["foe-slaying"]);
+    expect(attack(hero, true, GANDALF).protection[0].illFavoured).toBe(true);
+    expect(attack(hero, false, GANDALF).protection[0].illFavoured).toBe(false);
+    hero.virtues.push({ id: "fierce-shot" });
+    expect(attack(hero, true, GANDALF)).toMatchObject({ wounds: 1, protection: [] });
+  });
+
+  it("Straight Flight ignores complications without cancelling other penalties or advantages", () => {
+    const hero = enchantedHero(["straight-flight"]);
+    const request = { kind: "attack" as const, weaponId: "famous:auditweapon", parry: 0 };
+    expect(buildRoll(content, hero, request, { situation: -2, penaltyDice: 1 }).options.penaltyDice).toBe(1);
+    expect(buildRoll(content, hero, request, { situation: 2 }).options.bonusDice).toBe(2);
   });
 });
 
@@ -230,6 +345,23 @@ describe("damaging adversaries (p. 143, 151, 154)", () => {
 });
 
 describe("hero side of a fight", () => {
+  it("resolves a failed Protection roll into a Wound without replaying a consumed pending test", () => {
+    const characterId = "00000000-0000-4000-8000-000000000001";
+    const instanceId = "00000000-0000-4000-8000-000000000002";
+    const hero = op(make(), { type: "takeHit", damage: 1, conditions: [], test: { kind: "protection", injury: 16, illFavoured: false, deadly: false, poison: true, from: "Orc" } }).character;
+    const pending = hero.state.pending[0];
+    if (pending.kind !== "protection") throw new Error("Protection expected");
+    const options = buildRoll(content, hero, { kind: "protection", injury: 16, illFavoured: false, weary: pending.weary }).options;
+    const rolled = rollTest(options, () => 0.01);
+    const action = heroProtectionSchema.parse({ characterId, instanceId, round: 1, index: 0, pending: hero.state.pending, choices: {}, label: "Protection",
+      dice: { options, featDice: rolled.featDice, successDice: rolled.successDice } });
+    const encounter = enc({ instanceId, round: 1 });
+    const result = resolveHeroProtection(content, hero, encounter, campaignStateSchema.parse({}), action);
+    if ("error" in result) throw new Error(result.error);
+    expect(result.character.state).toMatchObject({ pending: [], wounded: true, poison: "severe" });
+    expect(resolveHeroProtection(content, result.character, encounter, campaignStateSchema.parse({}), action)).toHaveProperty("error", "conflict");
+  });
+
   it("takes a hit, rolls the queued Protection test, and Orc-poison poisons on a Wound", () => {
     let c = make();
     const max = deriveStats(content, c).maxEndurance;

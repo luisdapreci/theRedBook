@@ -373,7 +373,7 @@
       "battle": "Ganas una ventaja o eliminas una complicación en tu próximo ataque, o impones una complicación al próximo ataque contra ti{heroes, plural, =0 {} one {; también beneficia a # héroe más} other {; también beneficia a # héroes más}}.",
       "protectWho": "Compañero a proteger"
     },
-    "foeHit": { "title": "Impacto a {name}:", "heavy": "Golpes contundentes", "piercing": "Golpe perforante (Herida {injury})", "iconsLeft": "Iconos libres: {icons}", "apply": "Aplicar {damage} de daño" },
+    "foeHit": { "title": "Impacto a {name}:", "heavy": "Golpes contundentes", "piercing": "Golpe perforante (Herida {injury})", "iconsLeft": "Iconos libres: {icons}", "apply": "Aplicar {damage} de daño", "fend": "Parar", "thrust": "Empujón con escudo: {name}", "resolve": "Resolver ataque", "failed": "No se pudo confirmar el guardado. Reintenta este resultado o comprueba el combate antes de volver a abrir la tirada." },
     "poison": { "status": "Envenenado ({level})", "daily": "Tirada diaria de veneno", "treat": "Tratar el veneno (CURAR)", "cured": "El veneno se elimina." },
     "injury": {
       "title": "Fuentes de daño",
@@ -446,6 +446,7 @@
         "blessing": "Bendición: éxito mágico",
         "runeScoredArmour": "Armadura rúnica: ignora Agotado y Abatido",
         "runeScoredHelm": "Yelmo rúnico: ignora Agotado y Abatido en tareas de combate",
+        "straightFlight": "Vuelo certero: ignora complicaciones",
         "runeScoredWeapon": "Arma rúnica: ignora Agotado y Abatido"
       },
       "tnOverride": "NO fijado en {tn}",

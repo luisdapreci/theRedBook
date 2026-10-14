@@ -16,7 +16,7 @@ import { RollDialog, type RollIntent } from "./roll-dialog";
 import { DetailsPanel, RecoveryPanel, ShadowPanel, WoundsPanel } from "./sheet-panels";
 import { CombatPanel } from "./combat-panel";
 import { useCampaignEncounter } from "./use-encounter";
-import { runEncounterAction } from "@/app/campaigns/encounter-actions";
+import { commitHeroAttack, commitHeroProtection, runEncounterAction } from "@/app/campaigns/encounter-actions";
 import { runActivityAction } from "@/app/campaigns/activity-actions";
 import { raiseEyeAwareness, spendFellowship } from "@/app/campaigns/fellowship-actions";
 import { rollWoundSeverity, type EncounterAction } from "@/rules/combat";
@@ -497,6 +497,27 @@ export function CharacterSheet({
             }
           }}
           onOperation={run}
+          combat={active ? { campaignId: active.campaignId, characterId: id, encounter: active.encounter } : undefined}
+          onCommitAttack={async (campaignId, attack, requestId) => {
+            await flushPending();
+            const result = await commitHeroAttack(campaignId, attack, requestId);
+            if (result.ok) {
+              if (result.heroes?.[id]) setCharacter(result.heroes[id]);
+              if (result.encounter) setActive({ campaignId, encounter: result.encounter });
+              if (result.state) setCampaign({ id: campaignId, state: result.state });
+            }
+            return result;
+          }}
+          onCommitProtection={async (campaignId, protection, requestId) => {
+            await flushPending();
+            const result = await commitHeroProtection(campaignId, protection, requestId);
+            if (result.ok) {
+              if (result.heroes?.[id]) setCharacter(result.heroes[id]);
+              if (result.encounter) setActive({ campaignId, encounter: result.encounter });
+              if (result.state) setCampaign({ id: campaignId, state: result.state });
+            }
+            return result;
+          }}
           onWound={takeWound}
           onEye={(delta) => patchState({ eyeAwareness: Math.max(0, character.state.eyeAwareness + delta) })}
           onEncounter={active ? onEncounter : undefined}

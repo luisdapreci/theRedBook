@@ -37,6 +37,16 @@ Character operations and campaign settings retry conflicting writes against fres
 
 Run `npx vitest run src/app/campaigns/transactions.test.ts src/app/characters/actions.test.ts src/lib/action-request.test.ts src/components/campaigns/company-panel.test.tsx` for focused verification. Tests use development-only PGlite with the actual schema migrations, PostgreSQL constraints, and authenticated roles. They do not connect to Supabase or require Docker. Concurrent-writer tests use deterministic interleavings; they do not replace live multi-connection/load testing.
 
+## Combat Transactions
+
+Apply [supabase/migrations/20261018000000_combat_transactions.sql](supabase/migrations/20261018000000_combat_transactions.sql) before deploying the combat transaction changes. It assigns instance IDs to existing encounters and adds the combat commit RPC. Review the pending migration set before pushing it, and reload active clients after rollout.
+
+Player attacks, Loremaster attacks, hero/foe Protection rolls, and encounter cleanup use atomic commits. Attack rolls are previews until resolved: payment, effects, and logging then commit together. Misses must be resolved too. Failed confirmations retain the same submission for retry while its dialog/card remains open; verify current state before closing and recreating an action after an uncertain save.
+
+The combat RPC checks campaign membership, player ownership of hero changes, record versions, encounter identity, and role-restricted operations. Dice remain client-generated; the server checks their counts, faces, modifiers, and derived results. This is transaction reliability, not an anti-cheat system. Standalone combat-task and Fell Ability activation paths are not yet all transactional.
+
+Run `npx vitest run src/rules/combat.test.ts src/app/campaigns/transactions.test.ts src/components/characters/sheet.interaction.test.tsx` for the focused combat checks, including a complete round, role enforcement, failed log writes, concurrent character changes, and idempotent retries.
+
 ## Content
 
 `source/` holds the purchased PDFs and is git-ignored. Extracted game data goes to `content/` after manual review; drafts in `content/_drafts/` are git-ignored.

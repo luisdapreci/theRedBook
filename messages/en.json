@@ -373,7 +373,7 @@
       "battle": "Gain an advantage or remove a complication on your next attack, or impose a complication on the next attack against you{heroes, plural, =0 {} one {; it also benefits # more hero} other {; it also benefits # more heroes}}.",
       "protectWho": "Companion to protect"
     },
-    "foeHit": { "title": "Hit {name}:", "heavy": "Heavy Blows", "piercing": "Piercing Blow (Injury {injury})", "iconsLeft": "Icons left: {icons}", "apply": "Apply {damage} damage" },
+    "foeHit": { "title": "Hit {name}:", "heavy": "Heavy Blows", "piercing": "Piercing Blow (Injury {injury})", "iconsLeft": "Icons left: {icons}", "apply": "Apply {damage} damage", "fend": "Fend Off", "thrust": "Shield Thrust: {name}", "resolve": "Resolve attack", "failed": "The save could not be confirmed. Retry this result, or check combat state before reopening the roll." },
     "poison": { "status": "Poisoned ({level})", "daily": "Daily poison roll", "treat": "Treat poison (HEALING)", "cured": "The poison is purged." },
     "injury": {
       "title": "Sources of injury",
@@ -446,6 +446,7 @@
         "blessing": "Blessing: Magical success",
         "runeScoredArmour": "Rune-scored Armour: ignore Weary and Miserable",
         "runeScoredHelm": "Rune-scored Helm: ignore Weary and Miserable on combat tasks",
+        "straightFlight": "Straight Flight: ignore complications",
         "runeScoredWeapon": "Rune-scored Weapon: ignore Weary and Miserable"
       },
       "tnOverride": "TN set to {tn}",

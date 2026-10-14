@@ -3,17 +3,19 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent, Patron } from "@/content/schemas";
-import { resolveWeapon, type Character } from "@/rules/character";
+import { deriveStats, resolveWeapon, type Character } from "@/rules/character";
 import { EYE, rollTest, successDiceCount, type RollResult } from "@/rules/dice";
 import { analyzeAttack, buildRoll, firstAidDays, pierceIconCost, shadowReduction, type RollChoices, type RollRequest } from "@/rules/rolls";
 import { featTableEntry, fortuneFor, rollFeatDie } from "@/rules/strider";
-import { injuryOperation, intimidateReach, rallyStances, rollWoundSeverity, taskDice, type CombatTask, type EncounterAction, type InjuryLevel, type PendingTest } from "@/rules/combat";
+import { injuryOperation, intimidateReach, rallyStances, rollWoundSeverity, taskDice, type CombatTask, type Encounter, type EncounterAction, type InjuryLevel, type PendingTest } from "@/rules/combat";
 import { localName, localText } from "@/lib/localize";
 import { ResultCard, type DiceT } from "@/components/dice/dice-roller";
 import { Chip } from "@/components/ui/choice";
 import { FavouredMark } from "@/components/ui/favoured-mark";
 import type { Operation } from "@/rules/operations";
 import { virtueUsesLeft } from "@/rules/virtues";
+import { createActionRequest } from "@/lib/action-request";
+import type { HeroAttack, HeroProtection, SpecialDamage } from "@/rules/combat-actions";
 
 export type RollPurpose =
   | { kind: "plain" }
@@ -58,20 +60,29 @@ type Props = {
   patrons?: { list: Patron[]; pool: number; spend: (points: number) => void; voiceSkills?: string[] };
   /** Share a short note about this roll (e.g. Special Successes) with the Company. */
   onAnnounce?: (label: string, note: string) => void;
+  combat?: { campaignId: string; characterId: string; encounter: Encounter };
+  onCommitAttack?: (campaignId: string, attack: HeroAttack, requestId: string) => Promise<{ ok: boolean; error?: string }>;
+  onCommitProtection?: (campaignId: string, protection: HeroProtection, requestId: string) => Promise<{ ok: boolean; error?: string }>;
 };
 
-export function RollDialog({ intent, character, content, onClose, onRolled, onOperation, onWound, onEye, onEncounter, onActivity, patrons, onAnnounce }: Props) {
+export function RollDialog({ intent, character, content, onClose, onRolled, onOperation, onWound, onEye, onEncounter, onActivity, patrons, onAnnounce, combat: combatContext, onCommitAttack, onCommitProtection }: Props) {
   const t = useTranslations("sheet");
   const td = useTranslations("dice");
   const locale = useLocale();
   const [choices, setChoices] = useState<RollChoices>(intent.defaults ?? {});
-  const [rolled, setRolled] = useState<{ id: number; options: ReturnType<typeof buildRoll>["options"]; result: RollResult } | null>(null);
+  const [rolled, setRolled] = useState<{ id: number; options: ReturnType<typeof buildRoll>["options"]; result: RollResult; choices: RollChoices; context?: Props["combat"]; rerolls: HeroAttack["rerolls"]; pending: Character["state"]["pending"] } | null>(null);
   const result = rolled?.result ?? null;
   const [applied, setApplied] = useState(false);
   const [fortune, setFortune] = useState<string | null>(null);
   const [eyeNoted, setEyeNoted] = useState(false);
   const counter = useRef(0);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const request = useRef(createActionRequest());
+  const submitted = useRef<HeroAttack | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState(false);
+  const protectionTransaction = Boolean(combatContext && onCommitProtection && intent.request.kind === "protection" && intent.purpose.kind === "pending");
+  const transactional = protectionTransaction || Boolean(combatContext && intent.target && intent.request.kind === "attack" && onCommitAttack);
 
   const built = useMemo(() => buildRoll(content, character, intent.request, choices), [content, character, intent.request, choices]);
   const set = (patch: Partial<RollChoices>) => setChoices((c) => ({ ...c, ...patch }));
@@ -86,13 +97,16 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
   }, [onClose]);
 
   const roll = () => {
-    if (built.hopeCost > hopeLeft) return;
+    if (built.hopeCost > hopeLeft || saving || (transactional && rolled && !applied)) return;
+    submitted.current = null;
     const r = rollTest(built.options);
     counter.current += 1;
-    setRolled({ id: counter.current, options: built.options, result: r });
+    setRolled({ id: counter.current, options: built.options, result: r, choices: { ...choices }, context: transactional ? combatContext : undefined, rerolls: [], pending: structuredClone(character.state.pending) });
     setApplied(false);
     setFortune(null);
     setEyeNoted(false);
+    setSaveError(false);
+    if (transactional) return;
     const spend: Operation | null = built.hopeCost || built.shadowCost ? { type: "spendRoll", hope: built.hopeCost, shadow: built.shadowCost } : null;
     onRolled({ result: r, options: built.options, label: intent.label, spend });
     if (choices.patron) patrons?.spend(1);
@@ -104,7 +118,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
     if (intent.purpose.kind === "activity" && counter.current === 1) onActivity?.(intent.purpose.step, { passed: Boolean(r.passed), icons: r.passed ? r.icons : 0 });
   };
 
-  const pool = patrons?.pool ?? 0;
+  const pool = (patrons?.pool ?? 0) - (rolled?.context ? rolled.rerolls.filter((reroll) => reroll === "patron").length + (rolled.choices.patron ? 1 : 0) : 0);
   const kind = intent.request.kind;
   const favouredPatron = patrons?.list.find(
     (p) => (p.advantage === "favouredCombat" && (kind === "attack" || kind === "protection")) || (p.advantage === "favouredShadow" && kind === "shadow"),
@@ -116,14 +130,15 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
   const blessingId = content.cultures.find((x) => x.id === character.cultureId)?.blessing.id;
   const treePeople = blessingId === "tree-people" && intent.request.kind === "skill";
   const dusk = blessingId === "folk-of-the-dusk" && intent.request.kind === "skill";
-  const foresightLeft = virtueUsesLeft(character, "foresight-of-their-kindred");
+  const foresightLeft = virtueUsesLeft(character, "foresight-of-their-kindred") - (rolled?.context ? rolled.rerolls.filter((reroll) => reroll === "foresight").length : 0);
   // Círdan (p. 52), Foresight of their Kindred (p. 88) or a Mirror vision (Realms p. 51): roll all dice again.
   const reroll = (by: "patron" | "foresight" | "mirror") => {
-    if (!rolled) return;
+    if (!rolled || saving || saveError || applied) return;
     const r = rollTest(rolled.options);
     counter.current += 1;
-    setRolled({ id: counter.current, options: rolled.options, result: r });
+    setRolled({ ...rolled, id: counter.current, result: r, rerolls: [...rolled.rerolls, by] });
     setApplied(false);
+    if (rolled.context) return;
     onRolled({ result: r, options: rolled.options, label: intent.label, spend: null });
     if (by === "patron") patrons?.spend(1);
     else if (by === "mirror") onOperation({ type: "useMirror" });
@@ -134,6 +149,39 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
   const outcome = attack && result ? analyzeAttack(content, character, attack.weaponId, Boolean(attack.twoHanded), result, Boolean(attack.bane)) : null;
   const usefulItems = built.usefulItems;
   const combat = intent.request.kind === "attack" || intent.request.kind === "protection";
+  const commitProtection = async () => {
+    if (!rolled?.context || intent.purpose.kind !== "pending" || !onCommitProtection || saving) return;
+    const context = rolled.context;
+    const input: HeroProtection = { characterId: context.characterId, instanceId: context.encounter.instanceId!, round: context.encounter.round,
+      index: intent.purpose.index, pending: rolled.pending, choices: rolled.choices, rerolls: rolled.rerolls, label: intent.label.slice(0, 120),
+      dice: { options: rolled.options, featDice: rolled.result.featDice, successDice: rolled.result.successDice } };
+    setSaving(true);
+    const response = await request.current.run({ campaignId: context.campaignId, protection: input }, (requestId) => onCommitProtection(context.campaignId, input, requestId));
+    setSaving(false);
+    setSaveError(!response.ok);
+    if (response.ok) setApplied(true);
+  };
+  const commitAttack = async (special: SpecialDamage) => {
+    if (!rolled?.context || !attack || !intent.target || !onCommitAttack || saving) return;
+    const context = rolled.context;
+    const input: HeroAttack = {
+      characterId: context.characterId, instanceId: context.encounter.instanceId!, round: context.encounter.round,
+      targetUid: intent.target.uid, weaponId: attack.weaponId, twoHanded: attack.twoHanded, bane: attack.bane,
+      choices: rolled.choices, dice: { options: rolled.options, featDice: rolled.result.featDice, successDice: rolled.result.successDice },
+      label: intent.label.slice(0, 120), special, rerolls: rolled.rerolls,
+    };
+    setSaving(true);
+    const submission = submitted.current ?? input;
+    submitted.current = submission;
+    const response = await request.current.run({ campaignId: context.campaignId, attack: submission }, (requestId) => onCommitAttack(context.campaignId, submission, requestId));
+    setSaving(false);
+    setSaveError(!response.ok);
+    if (response.ok) setApplied(true);
+  };
+  const thrustTargets = transactional && attack && outcome && !resolveWeapon(content, character, attack.weaponId)?.def.ranged &&
+    !attack.twoHanded && resolveWeapon(content, character, attack.weaponId)?.def.grip !== "two-handed" && deriveStats(content, character).shieldParry > 0
+    ? (rolled?.context?.encounter.foes ?? []).filter((foe) => !foe.out && (foe.uid === intent.target?.uid || foe.engaged.includes(rolled!.context!.characterId)) &&
+      character.attributes.strength > (content.adversaries.find((entry) => entry.id === foe.adversaryId)?.attributeLevel ?? Infinity)).map((foe) => ({ uid: foe.uid, name: foe.name })) : [];
   const fortuneKind = character.striderMode && result ? fortuneFor(result) : null;
   const rollFortune = () => {
     if (!fortuneKind) return;
@@ -330,7 +378,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
         <button
           type="button"
           onClick={roll}
-          disabled={built.hopeCost > hopeLeft}
+          disabled={saving || built.hopeCost > hopeLeft || (transactional && Boolean(rolled) && !applied)}
           className="mt-4 h-12 w-full rounded-md bg-blood font-display text-lg text-parchment disabled:opacity-50"
         >
           {td("roll")}
@@ -340,17 +388,17 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
           <div className="mt-4 flex flex-col gap-2">
             <ResultCard entry={rolled} t={td as DiceT} large />
 
-            {rerollPatron && pool >= 1 && intent.purpose.kind !== "activity" && (
+            {rerollPatron && pool >= 1 && intent.purpose.kind !== "activity" && !saving && !applied && (
               <button type="button" onClick={() => reroll("patron")} className="self-start rounded-md border border-ink/30 px-2 py-1 text-sm hover:border-blood">
                 {t("patronReroll", { name: localName(rerollPatron, locale), pool })}
               </button>
             )}
-            {foresightLeft > 0 && intent.purpose.kind !== "activity" && (
+            {foresightLeft > 0 && intent.purpose.kind !== "activity" && !saving && !applied && (
               <button type="button" onClick={() => reroll("foresight")} className="self-start rounded-md border border-ink/30 px-2 py-1 text-sm hover:border-blood">
                 {t("virtues.foresight", { left: foresightLeft })}
               </button>
             )}
-            {character.state.mirror === "reroll" && intent.purpose.kind !== "activity" && (
+            {character.state.mirror === "reroll" && !rolled.rerolls.includes("mirror") && intent.purpose.kind !== "activity" && !saving && !applied && (
               <button type="button" onClick={() => reroll("mirror")} className="self-start rounded-md border border-ink/30 px-2 py-1 text-sm hover:border-blood">
                 {t("mirror.reroll")}
               </button>
@@ -362,7 +410,10 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
               <p className="text-sm text-blood">{t("virtues.artOfDisappearing")}</p>
             )}
 
-            {outcome?.hit && intent.target && onEncounter && !applied && (
+            {saveError && <p role="alert" className="text-sm text-blood">{t("foeHit.failed")}</p>}
+            {transactional && outcome && !outcome.hit && !applied && <button type="button" className="rounded-md bg-blood px-3 py-2 text-parchment disabled:opacity-40" disabled={saving}
+              onClick={() => commitAttack({ heavy: 0, pierce: false, fend: 0, thrust: [] })}>{t("foeHit.resolve")}</button>}
+            {outcome?.hit && intent.target && (onEncounter || transactional) && !applied && (
               <FoeHit
                 key={rolled.id}
                 name={intent.target.name}
@@ -372,14 +423,19 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
                 injury={outcome.injury}
                 piercing={outcome.piercingBlow}
                 pierceCost={pierceIconCost(outcome, result)}
-                onApply={(damage, injury) => {
+                fendOff={transactional ? outcome.fendOff : 0}
+                thrustTargets={thrustTargets}
+                busy={saving}
+                locked={saveError}
+                onApply={(damage, injury, special) => {
+                  if (transactional) { void commitAttack(special); return; }
                   // Fierce Shot (p. 81), Splitting Blow (Peoples of Wilderland p. 4) and Gleam of Wrath (p. 85).
                   const weapon = attack ? resolveWeapon(content, character, attack.weaponId) : undefined;
                   const ranged = Boolean(weapon?.def.ranged);
                   const illFavoured = ranged ? virtue("fierce-shot") : virtue("splitting-blow");
                   const hate = virtue("gleam-of-wrath") ? 1 + result.icons : 0;
                   const undeadBane = Boolean(attack?.bane && weapon?.famous?.banes.some((target) => target === "undead" || target === "servants-of-the-enemy"));
-                  onEncounter({ type: "hitFoe", uid: intent.target!.uid, damage, injury, weaponInjury: outcome.injury, source: weapon?.famous ? "magical" : "ordinary", undeadBane, illFavoured, hate, unarmed: attack?.weaponId === "unarmed" });
+                  onEncounter?.({ type: "hitFoe", uid: intent.target!.uid, damage, injury, weaponInjury: outcome.injury, source: weapon?.famous ? "magical" : "ordinary", undeadBane, illFavoured, hate, unarmed: attack?.weaponId === "unarmed" });
                   if (intent.target?.flame && !ranged) onOperation(injuryOperation(character, "fire", intent.target.flame));
                   setApplied(true);
                 }}
@@ -401,6 +457,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
 
             {intent.purpose.kind === "pending" && !applied && (
               <ApplyBox
+                disabled={saving}
                 text={
                   intent.purpose.test.kind === "protection"
                     ? t(result.passed ? "pending.protectionPassed" : "pending.protectionFailed")
@@ -414,6 +471,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
                   if (intent.purpose.kind !== "pending") return;
                   const { index, test } = intent.purpose;
                   if (test.kind === "protection") {
+                    if (protectionTransaction) { void commitProtection(); return; }
                     // Tough as Old Tree-roots favours the severity roll; Deadly Wound makes it Ill-favoured.
                     const tough = character.virtues.some((v) => v.id === "tough-as-old-tree-roots");
                     const severity = rollWoundSeverity(tough, test.deadly);
@@ -584,6 +642,10 @@ function FoeHit({
   injury,
   piercing,
   pierceCost,
+  fendOff,
+  thrustTargets,
+  busy,
+  locked,
   onApply,
 }: {
   name: string;
@@ -593,14 +655,20 @@ function FoeHit({
   injury: number | null;
   piercing: boolean;
   pierceCost: number | null;
-  onApply: (damage: number, injury: number | null) => void;
+  fendOff: number;
+  thrustTargets: { uid: string; name: string }[];
+  busy: boolean;
+  locked: boolean;
+  onApply: (damage: number, injury: number | null, special: SpecialDamage) => void;
 }) {
   const t = useTranslations("sheet");
   const [heavy, setHeavy] = useState(0);
   const [pierce, setPierce] = useState((piercing || pierceCost !== null) && injury !== null);
+  const [fend, setFend] = useState(0);
+  const [thrust, setThrust] = useState<string[]>([]);
   const total = damage + heavy * heavyBlow;
   const spentOnPierce = piercing ? 0 : pierce ? pierceCost ?? icons + 1 : 0;
-  const iconsLeft = icons - heavy - spentOnPierce;
+  const iconsLeft = icons - heavy - spentOnPierce - fend - thrust.length;
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-md border border-blood/40 bg-blood/5 p-2 text-sm">
       <span>{t("foeHit.title", { name })}</span>
@@ -608,9 +676,9 @@ function FoeHit({
       {icons > 0 && (
         <label className="flex items-center gap-1">
           {t("foeHit.heavy")}
-          <select className="h-8 rounded border border-ink/30 bg-white/70 px-1" value={heavy} onChange={(e) => setHeavy(Number(e.target.value))}>
+          <select className="h-8 rounded border border-ink/30 bg-white/70 px-1" value={heavy} disabled={busy || locked} onChange={(e) => setHeavy(Number(e.target.value))}>
             {Array.from({ length: icons + 1 }, (_, i) => (
-              <option key={i} value={i} disabled={i + spentOnPierce > icons}>
+              <option key={i} value={i} disabled={i + spentOnPierce + fend + thrust.length > icons}>
                 {i}
               </option>
             ))}
@@ -619,11 +687,21 @@ function FoeHit({
       )}
       {injury !== null && (
         <label className="flex items-center gap-1">
-          <input type="checkbox" className="h-4 w-4" checked={pierce} disabled={piercing || pierceCost === null} onChange={(e) => setPierce(e.target.checked)} />
+          <input type="checkbox" className="h-4 w-4" checked={pierce} disabled={busy || locked || piercing || pierceCost === null} onChange={(e) => setPierce(e.target.checked)} />
           {t("foeHit.piercing", { injury })}
         </label>
       )}
-      <button type="button" className="rounded-md bg-blood px-3 py-1 text-parchment disabled:opacity-40" disabled={iconsLeft < 0} onClick={() => { if (iconsLeft >= 0) onApply(total, pierce ? injury : null); }}>
+      {fendOff > 0 && icons > 0 && <label className="flex items-center gap-1">{t("foeHit.fend")}
+        <select className="h-8 rounded border border-ink/30 bg-white/70 px-1" value={fend} disabled={busy || locked} onChange={(event) => setFend(Number(event.target.value))}>
+          {Array.from({ length: icons + 1 }, (_, count) => <option key={count} value={count} disabled={count + heavy + spentOnPierce + thrust.length > icons}>{count} (+{count * fendOff})</option>)}
+        </select>
+      </label>}
+      {icons > 0 && thrustTargets.map((target) => <label key={target.uid} className="flex items-center gap-1">
+        <input type="checkbox" checked={thrust.includes(target.uid)} disabled={busy || locked || (!thrust.includes(target.uid) && iconsLeft <= 0)}
+          onChange={(event) => setThrust(event.target.checked ? [...thrust, target.uid] : thrust.filter((uid) => uid !== target.uid))} />
+        {t("foeHit.thrust", { name: target.name })}
+      </label>)}
+      <button type="button" className="rounded-md bg-blood px-3 py-1 text-parchment disabled:opacity-40" disabled={iconsLeft < 0 || busy} onClick={() => { if (iconsLeft >= 0 && !busy) onApply(total, pierce ? injury : null, { heavy, pierce, fend, thrust }); }}>
         {t("foeHit.apply", { damage: total })}
       </button>
     </div>
@@ -733,11 +811,11 @@ function SpecialSuccesses({ icons, onAnnounce }: { icons: number; onAnnounce?: (
   );
 }
 
-function ApplyBox({ text, action, onApply }: { text: string; action: string; onApply: () => void }) {
+function ApplyBox({ text, action, onApply, disabled }: { text: string; action: string; onApply: () => void; disabled?: boolean }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-blood/40 bg-blood/5 p-3 text-sm">
       <span>{text}</span>
-      <button type="button" onClick={onApply} className="rounded-md bg-blood px-3 py-1.5 font-display text-parchment">
+      <button type="button" onClick={onApply} disabled={disabled} className="rounded-md bg-blood px-3 py-1.5 font-display text-parchment disabled:opacity-40">
         {action}
       </button>
     </div>

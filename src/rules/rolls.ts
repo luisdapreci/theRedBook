@@ -432,7 +432,9 @@ export function buildRoll(content: CoreContent, c: Character, req: RollRequest, 
     notes.push({ code: "penalty.illOmen" });
   }
 
-  if (choices.situation) {
+  const straightFlight = req.kind === "attack" && resolveWeapon(content, c, req.weaponId)?.enchanted.includes("straight-flight");
+  if (straightFlight && (choices.situation ?? 0) < 0) notes.push({ code: "magical.straightFlight" });
+  if (choices.situation && !(straightFlight && choices.situation < 0)) {
     if (choices.situation > 0) bonus += choices.situation;
     else penalty -= choices.situation;
     notes.push({ code: choices.situation > 0 ? "bonus.advantage" : "penalty.complication", params: { dice: Math.abs(choices.situation) } });

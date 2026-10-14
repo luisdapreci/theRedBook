@@ -77,6 +77,20 @@ describe("Saruman as Patron", () => {
 });
 
 describe("The Black Breath and the Black Shadow", () => {
+  it("Deadly Voice daunts Miserable successes and gives failed Miserable tests the Black Breath consequences", () => {
+    const test = { ...blackBreath, points: 2, onFail: "daunted" as const, blackBreath: false, deadlyVoice: true };
+    const hero = make();
+    const miserable = { ...hero, state: { ...hero.state, hope: 1, shadow: 1, pending: [test] } };
+    const passed = op(miserable, { type: "resolveTest", index: 0, passed: true, shadow: 0 }).character;
+    expect(passed.state.conditions).toContain("daunted");
+    const failed = op(miserable, { type: "resolveTest", index: 0, passed: false, shadow: 2, eye: true }).character;
+    expect(failed.state.conditions).toContain("unconscious");
+    expect(failed.state.blackShadow).toBe(7);
+    const normal = op({ ...hero, state: { ...hero.state, pending: [test] } }, { type: "resolveTest", index: 0, passed: false, shadow: 2, eye: true }).character;
+    expect(normal.state.conditions).toContain("daunted");
+    expect(normal.state.blackShadow).toBe(0);
+  });
+
   it("a failed Shadow test on an Eye brings the Black Shadow; Ill-favoured tests are passed to the roll", () => {
     const c = { ...make(), state: { ...make().state, pending: [blackBreath, blackBreath] } };
     const eye = op(c, { type: "resolveTest", index: 0, passed: false, shadow: 4, eye: true }).character;

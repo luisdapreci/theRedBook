@@ -55,13 +55,15 @@ export const foeSchema = z.object({
   name: z.string().trim().min(1).max(60),
   endurance: z.number().int().min(0).max(999),
   hate: z.number().int().min(0).max(99),
+  roundHate: z.number().int().min(0).max(99).optional(),
   wounds: z.number().int().min(0).max(9),
   uncancellableWounds: z.number().int().min(0).max(9).optional(),
   out: z.boolean().default(false),
   /** Character ids engaged in close combat with this foe. */
   engaged: z.array(z.string()).max(6).default([]),
-  /** Intimidated or pushed back: Weary on all combat rolls this round (errata p. 102). */
+  /** Intimidated: Weary on all combat rolls this round (errata p. 102). */
   weary: z.boolean().default(false),
+  pushed: z.boolean().optional(),
   /** Hate or Resolve spent this round; at most its Might (errata p. 143). */
   spent: z.number().int().min(0).max(99).default(0),
   /** Snake-like Speed readied: the next attack against it is Ill-favoured. */
@@ -76,6 +78,7 @@ export const foeSchema = z.object({
 export type Foe = z.infer<typeof foeSchema>;
 
 export const encounterSchema = z.object({
+  instanceId: z.uuid().optional(),
   name: z.string().trim().max(80).default(""),
   /** 0 = Opening Volleys, then Close Quarters rounds. */
   round: z.number().int().min(0).max(999).default(0),
@@ -94,6 +97,7 @@ export const encounterSchema = z.object({
   modifier: z.number().int().min(-2).max(2).default(0),
   rally: z.object({ round: z.number().int(), stances: z.array(z.enum(STANCES)) }).nullable().default(null),
   protect: z.array(z.object({ characterId: z.string(), dice: z.number().int().min(1).max(6) })).max(12).default([]),
+  fendOff: z.record(z.string(), z.number().int().min(0).max(60)).default({}),
   foes: z.array(foeSchema).max(30).default([]),
 });
 export type Encounter = z.infer<typeof encounterSchema>;
@@ -134,7 +138,7 @@ export function foeAttackRoll(
   foe: Foe,
   attack: AdversaryAttack,
   target: { characterId: string; character: Character; derived: Derived; runeShield: boolean },
-  encounter: Pick<Encounter, "round" | "light" | "protect"> & { cramped?: boolean; surprised?: boolean; forest?: boolean; hounds?: string[] },
+  encounter: Pick<Encounter, "round" | "light" | "protect"> & { cramped?: boolean; surprised?: boolean; forest?: boolean; hounds?: string[]; fendOff?: Record<string, number> },
   opt: FoeAttackOptions = {},
 ): FoeAttackRoll {
   const notes: FoeAttackRoll["notes"] = [];
@@ -142,7 +146,7 @@ export function foeAttackRoll(
   const stance = hero.state.stance;
   // p. 94: a shield's Parry bonus doubles against opening volleys.
   const shield = encounter.round === 0 && attack.ranged ? d.shieldParry * 2 : d.shieldParry;
-  const o: RollOptions = { rating: attack.rating, tn: d.parry + shield, side: "shadow" };
+  const o: RollOptions = { rating: attack.rating, tn: d.parry + shield + (encounter.fendOff?.[target.characterId] ?? 0), side: "shadow" };
   notes.push({ code: "foe.tn", params: { parry: d.parry, shield } });
   const virtue = (id: string) => hero.virtues.some((v) => v.id === id);
   // Small Folk (p. 85): +2 Parry in close combat against a bigger creature.
@@ -161,7 +165,7 @@ export function foeAttackRoll(
     notes.push({ code: "foe.woodGoer" });
   }
   let bonus = opt.bonusDice ?? 0;
-  let penalty = opt.penaltyDice ?? 0;
+  let penalty = (opt.penaltyDice ?? 0) + (foe.pushed ? 1 : 0);
   let hateCost = 0;
 
   // p. 96: Forward heroes are easier to hit in close combat, Defensive ones harder; Rearward only by ranged attacks.
@@ -228,9 +232,9 @@ export function foeAttackRoll(
     notes.push({ code: "foe.denizen" });
   }
   // p. 143: no Hate left at the start of the round, or intimidated; Rune-scored Shield (p. 166).
-  if (foe.hate === 0 || foe.weary || target.runeShield) {
+  if ((foe.roundHate ?? foe.hate) === 0 || foe.weary || target.runeShield) {
     o.weary = true;
-    notes.push({ code: foe.weary ? "foe.intimidated" : foe.hate === 0 ? "foe.noHate" : "foe.runeShield" });
+    notes.push({ code: foe.weary ? "foe.intimidated" : (foe.roundHate ?? foe.hate) === 0 ? "foe.noHate" : "foe.runeShield" });
   }
   o.bonusDice = bonus;
   o.penaltyDice = penalty;
@@ -312,16 +316,17 @@ export function foeProtectionRoll(
   adv: Adversary,
   foe: Foe,
   injury: number,
-  opt: { thickHide?: boolean; illFavoured?: boolean; surprised?: boolean } = {},
+  opt: { thickHide?: boolean; illFavoured?: boolean; surprised?: boolean; dark?: boolean } = {},
 ): RollOptions {
   return {
     rating: adv.armour,
     tn: injury,
     side: "shadow",
     bonusDice: opt.thickHide ? thickHideDice(adv) : 0,
-    penaltyDice: opt.surprised ? 1 : 0,
+    penaltyDice: (opt.surprised ? 1 : 0) + (foe.pushed ? 1 : 0),
     illFavoured: opt.illFavoured,
-    weary: foe.hate === 0 || foe.weary,
+    ...(opt.dark && abilityValue(adv, "denizen-of-the-dark") === "all-rolls" ? { favoured: true } : {}),
+    weary: (foe.roundHate ?? foe.hate) === 0 || foe.weary,
   };
 }
 
@@ -389,10 +394,11 @@ export const encounterActionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("riddle"), uid: z.string(), points: z.number().int().min(1).max(12) }),
   z.object({ type: z.literal("consumeProtect"), characterId: z.string() }),
   z.object({ type: z.literal("consumeSnakeLike"), uid: z.string() }),
+  z.object({ type: z.literal("specialDamage"), characterId: z.string(), parry: z.number().int().min(0).max(60), pushed: z.array(z.string()).max(20) }),
 ]);
 /** What callers build; optional fields get their schema defaults inside the reducer. */
 export type EncounterAction = z.input<typeof encounterActionSchema>;
-export const LM_ACTIONS = new Set(["addFoes", "removeFoe", "setFoe", "settings", "nextRound", "hound", "foeProtection", "deathless", "yell", "spendHate"]);
+export const LM_ACTIONS = new Set(["addFoes", "removeFoe", "setFoe", "settings", "nextRound", "hound", "foeProtection", "deathless", "yell", "spendHate", "specialDamage"]);
 
 export type EncounterEvent = { code: string; params?: Record<string, string | number> };
 export type EncounterResult = { encounter: Encounter; events: EncounterEvent[] } | { error: string };
@@ -400,6 +406,7 @@ export type EncounterResult = { encounter: Encounter; events: EncounterEvent[] }
 export function applyEncounterAction(content: CoreContent, input: Encounter, raw: EncounterAction): EncounterResult {
   const action = encounterActionSchema.parse(raw);
   const enc = structuredClone(input);
+  for (const foe of enc.foes) foe.roundHate ??= foe.hate;
   const events: EncounterEvent[] = [];
   const adversaryOf = (foe: Foe) => content.adversaries.find((a) => a.id === foe.adversaryId);
   const find = (uid: string) => enc.foes.find((f) => f.uid === uid);
@@ -442,8 +449,11 @@ export function applyEncounterAction(content: CoreContent, input: Encounter, raw
       enc.round += 1;
       enc.protect = [];
       enc.hounds = [];
+      enc.fendOff = {};
       for (const foe of enc.foes) {
         foe.weary = false;
+        foe.pushed = false;
+        foe.roundHate = foe.hate;
         foe.snakeLike = false;
         foe.spent = 0;
         const adv = adversaryOf(foe);
@@ -560,6 +570,14 @@ export function applyEncounterAction(content: CoreContent, input: Encounter, raw
       if (r) return r;
       break;
     }
+    case "specialDamage":
+      enc.fendOff[action.characterId] = (enc.fendOff[action.characterId] ?? 0) + action.parry;
+      for (const uid of action.pushed) {
+        const foe = find(uid);
+        if (!foe || foe.out) return { error: "unknownFoe" };
+        foe.pushed = true;
+      }
+      break;
     case "consumeProtect":
       enc.protect = enc.protect.filter((p) => p.characterId !== action.characterId);
       break;

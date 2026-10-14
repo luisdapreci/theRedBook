@@ -17,9 +17,9 @@ The first repair batch changes gameplay code and promotes all nine original expe
 | F09 | Fixed for modeled sizes: Small Folk applies to human-sized and larger close-combat opponents; the schema now supports explicitly small creatures and ranged attacks remain excluded. Small-creature catalogue classification still needs source-by-source review. |
 | F10 | Company short-rest action fixed: it shares the Cram provider's Wisdom without double-counting the owner's benefit. It uses the highest present provider, not stacked copies. Individual sheet rests still lack cross-company context; use the Company rest action for the shared benefit. |
 | F13 | Fixed: required and craftsmanship-dependent Banes are checked, including duplicate Bane rejection. |
-| F01 | Dwimmerlaik damage immunity, magical/fire exceptions, toughness, and Wound cancellation now execute. Bane-of-Undead Wounds cannot be cancelled. Deadly Voice and Black Shadow terminal-state concerns remain open. |
-| F02 | Pierce and Heavy Blow share an enforced icon budget; unearned Piercing Blows cannot be selected. Fend Off and Shield Thrust are still manual reminders. |
-| F11 | Rune-scored Helm now ignores Weary/Miserable for combat tasks, not unrelated skill or Protection rolls. Other listed qualities remain open. |
+| F01 | Dwimmerlaik damage immunity, magical/fire exceptions, toughness, and Wound cancellation execute. Bane-of-Undead Wounds cannot be cancelled. The combat batch adds Deadly Voice's conditional Miserable consequences. Activation limits and Black Shadow terminal-state concerns remain open. |
+| F02 | Pierce, Heavy Blow, Fend Off, and Shield Thrust now share an enforced icon budget in live attacks. Fend Off and Shield Thrust have round-scoped effects. Unearned Piercing Blows cannot be selected. |
+| F11 | Rune-scored Helm ignores Weary/Miserable for combat tasks. The combat batch adds Biting Dart, Gleam of Terror, Foe-slaying, and Straight Flight handling; other listed qualities and remaining interactions stay open. |
 | F12 | Throwable spears may now carry ranged Enchanted Rewards. Thrown attack mode, carried/equipped distinctions, mount/gear edge cases, and the stone attack remain open. |
 | F17 | Expansion tables, lifepaths, numeric adversary/gear information, and lore metadata now reach the compendium index. Solo oracles, general procedure entries, richer detail views, and PDF navigation remain open. |
 | F08 | Partially addressed by the transaction-safety batch below; other mutation paths remain open. |
@@ -46,7 +46,25 @@ Remaining F08 boundaries: combat actions combining rolls/resource payments/effec
 
 Dependency check: PGlite 0.5.9 is development-only, and the targeted GitHub advisory scan reported no known vulnerabilities. `npm audit` reports five high-severity findings in the existing ESLint/fast-glob/micromatch/braces chain (GHSA-vfj7-8cjw-p6xm), not in PGlite. npm proposes a breaking downgrade of eslint-config-next; no unrelated downgrade or forced audit fix was applied.
 
-Next priority: the remaining combat transaction boundaries and round-scoped effects. The alternate expansion workflows and source-import gaps still require subsequent batches; they are not implicitly fixed by the passing regression suite.
+### Combat Batch
+
+The third batch extends the transaction boundary to player attacks, Loremaster attacks, hero/foe Protection rolls, and encounter teardown. Resource payments (Hope, limited Virtue/Mirror uses, Fellowship, and Hate where applicable), resulting damage/conditions/Wounds, and the roll-log entry commit together. Failed log inserts roll back the action, and replayed request IDs do not repeat its effects.
+
+Player attacks remain previews until resolved, including misses. Special Damage and reroll choices are captured with the roll, and failed submissions are locked for retry. The server derives results from the submitted dice and current rules rather than trusting client damage totals. It validates shared icon costs and rejects stale round, encounter, pending-test, or applicable roll context. The player commit cannot modify another hero, increase Fellowship, or advance/end the encounter; Loremaster actions remain role-restricted. Dice are still client-generated, so this is not a proof of fair randomness or a full anti-cheat mechanism.
+
+Implemented rule effects:
+
+- Fend Off increases the acting hero's Parry for the round; Shield Thrust checks shield use, Strength, eligible distinct targets, and icon costs, then imposes a die penalty rather than Weariness. Both expire on the next round.
+- Biting Dart and Gleam of Terror reduce Hate/Resolve on hits. Foe-slaying makes Bane Protection Ill-favoured and produces an automatic Wound when the attack already imposes Ill-favoured Protection. Straight Flight ignores complication dice without cancelling unrelated penalties or positive advantages.
+- Enemies retain their start-of-round Hate/Resolve for Weariness timing. Spending the last point does not immediately make subsequent rolls Weary that round.
+- The Ruins Denizen of the Dark variant that explicitly favors all rolls now also affects Protection in darkness. Attack-only variants remain attack-only.
+- Deadly Voice daunts Miserable heroes even on successful tests; failed Miserable tests apply the Black Breath consequences, including the Black Shadow on an Eye. Miserable status is evaluated when the test's consequences are resolved.
+
+Validation: 358 tests pass, with clean TypeScript, ESLint, and production build. Tests include a database-backed player attack, Loremaster response, hero Protection, round advance, and cleanup; duplicate requests; a concurrent character change; rejected player authority; rollback on log failure; and UI tests proving previews do not spend resources and locked retries reuse the same request ID. Pre-migration encounters also stay off the legacy write path. These remain isolated PostgreSQL/deterministic-interleaving tests rather than a live multiplayer stress test.
+
+Rollout: [supabase/migrations/20261018000000_combat_transactions.sql](supabase/migrations/20261018000000_combat_transactions.sql) was applied to the linked Supabase project at the user's request. A subsequent dry run confirmed that the remote database is up to date. Reload active clients after the application rollout. Live authenticated multi-client behavior remains unverified. Failed-request identity currently lasts while the relevant dialog/card remains mounted; inspect state before recreating a request after closing/reloading following an uncertain save.
+
+Still open: standalone combat tasks and Fell Ability activation/payment paths, supporter's resource accounting, per-round activation/action-economy enforcement, heir succession, and cross-page retry identity. Cleaving, Flame of Hope's company recovery, Hammering, Hollow Steel, Luminescence's ambush integration, and further enchanted-quality interactions are not claimed complete. The Black Shadow death-state distinction is also still open. The alternate expansion workflows and source-import gaps require subsequent batches.
 
 ## Findings
 

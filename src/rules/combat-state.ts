@@ -33,6 +33,7 @@ export const pendingTestSchema = z.discriminatedUnion("kind", [
     illFavoured: z.boolean().optional(),
     /** The Black Breath: failing on an Eye brings the Black Shadow (Hands of the White Wizard p. 136). */
     blackBreath: z.boolean().optional(),
+    deadlyVoice: z.boolean().optional(),
     from: z.string().max(80).default(""),
   }),
 ]);

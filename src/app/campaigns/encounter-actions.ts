@@ -1,11 +1,15 @@
 "use server";
 
 import { z } from "zod";
+import { isDeepStrictEqual } from "node:util";
 import { getCoreContent } from "@/content";
 import { createClient } from "@/lib/supabase/server";
 import { applyEncounterAction, encounterActionSchema, encounterSchema, LM_ACTIONS, type Encounter, type EncounterEvent } from "@/rules/combat";
 import { applyOperation } from "@/rules/operations";
-import { characterSchema } from "@/rules/character";
+import { characterSchema, type Character } from "@/rules/character";
+import { foeActionSchema, heroAttackSchema, heroProtectionSchema, resolveFoeAction, resolveHeroAttack, resolveHeroProtection } from "@/rules/combat-actions";
+import type { CampaignState } from "@/lib/campaign";
+import { loremasterCampaign, type CampaignSnapshot } from "./hero-updates";
 
 const uuid = z.uuid();
 
@@ -26,30 +30,106 @@ export async function startEncounter(campaignId: string, name: string) {
   if (!uuid.safeParse(campaignId).success || !parsedName.success) return { ok: false };
   const { supabase, role } = await myRole(campaignId);
   if (role !== "loremaster") return { ok: false };
-  const encounter = encounterSchema.parse({ name: parsedName.data });
+  const encounter = encounterSchema.parse({ name: parsedName.data, instanceId: crypto.randomUUID() });
   const { error } = await supabase.from("encounters").upsert({ campaign_id: campaignId, data: encounter });
   return { ok: !error, encounter };
 }
 
 /** Ends the fight: removes the encounter and clears every party member's stance and combat conditions. */
-export async function endEncounter(campaignId: string) {
+export async function endEncounter(campaignId: string, instanceId?: string, requestId: string = crypto.randomUUID()) {
   if (!uuid.safeParse(campaignId).success) return { ok: false };
-  const { supabase, role } = await myRole(campaignId);
-  if (role !== "loremaster") return { ok: false };
-  const { error } = await supabase.from("encounters").delete().eq("campaign_id", campaignId);
-  const { data: members } = await supabase.from("campaign_members").select("character_id").eq("campaign_id", campaignId);
-  const ids = (members ?? []).flatMap((m) => (m.character_id ? [m.character_id as string] : []));
-  if (ids.length) {
+  return runCombatTransaction(campaignId, requestId, { type: "endEncounter", instanceId }, (snapshot, encounter) => {
+    if (snapshot.role !== "loremaster") return { error: "notAllowed" };
+    if (encounter.instanceId !== instanceId) return { error: "conflict" };
     const content = getCoreContent();
-    const { data: rows } = await supabase.from("characters").select("id, data").in("id", ids);
-    for (const row of rows ?? []) {
-      const parsed = characterSchema.safeParse(row.data);
-      if (!parsed.success) continue;
-      const out = applyOperation(content, parsed.data, { type: "endCombat" });
-      if (!("error" in out)) await supabase.from("characters").update({ data: out.character }).eq("id", row.id);
+    const heroes: Record<string, Character> = {};
+    for (const hero of snapshot.heroes) {
+      const result = applyOperation(content, hero.character, { type: "endCombat" });
+      if ("error" in result) return result;
+      heroes[hero.id] = result.character;
     }
+    return { encounter: null, heroes };
+  });
+}
+
+export type CombatCommitResult = { ok: boolean; error?: string; encounter?: Encounter | null; heroes?: Record<string, Character>; state?: CampaignState };
+type CombatPlan = { encounter: Encounter | null; heroes?: Record<string, Character>; fellowship?: number; log?: { characterId: string | null; label: string; roll: unknown } };
+
+async function currentCombat(campaignId: string): Promise<CombatCommitResult> {
+  const snapshot = await loremasterCampaign(campaignId, true);
+  if (!snapshot) return { ok: true };
+  const { data: row, error } = await snapshot.supabase.from("encounters").select("data").eq("campaign_id", campaignId).maybeSingle();
+  const parsed = encounterSchema.safeParse(row?.data);
+  return { ok: true, state: snapshot.state, heroes: Object.fromEntries(snapshot.heroes.map((hero) => [hero.id, hero.character])),
+    ...(!error ? { encounter: row ? parsed.success ? parsed.data : undefined : null } : {}) };
+}
+
+async function runCombatTransaction(campaignId: string, requestId: string, input: Record<string, unknown>, prepare: (snapshot: CampaignSnapshot, encounter: Encounter) => CombatPlan | { error: string }): Promise<CombatCommitResult> {
+  if (!uuid.safeParse(campaignId).success || !uuid.safeParse(requestId).success) return { ok: false, error: "invalid" };
+  const intent = JSON.parse(JSON.stringify(input)) as Record<string, unknown>;
+  const supabase = await createClient();
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const { data: receipt, error: receiptError } = await supabase.from("campaign_action_receipts").select("intent").eq("campaign_id", campaignId).eq("request_id", requestId).maybeSingle();
+    if (receiptError) return { ok: false, error: "failed" };
+    if (receipt) return isDeepStrictEqual(receipt.intent, intent) ? currentCombat(campaignId) : { ok: false, error: "invalid" };
+    const snapshot = await loremasterCampaign(campaignId, true);
+    if (!snapshot) return { ok: false, error: "notAllowed" };
+    const { data: row, error: readError } = await supabase.from("encounters").select("data, updated_at").eq("campaign_id", campaignId).maybeSingle();
+    const current = encounterSchema.safeParse(row?.data);
+    if (readError || !row?.updated_at || !current.success) return { ok: false, error: "noEncounter" };
+    const plan = prepare(snapshot, current.data);
+    if ("error" in plan) return { ok: false, error: plan.error };
+    const heroes = snapshot.heroes.map((hero) => ({ id: hero.id, updatedAt: hero.updatedAt, data: plan.heroes?.[hero.id] ?? hero.rawData }));
+    if (Object.values(plan.heroes ?? {}).some((hero) => !characterSchema.safeParse(hero).success)) return { ok: false, error: "invalid" };
+    if (plan.encounter && !encounterSchema.safeParse(plan.encounter).success) return { ok: false, error: "invalid" };
+    const { data, error } = await supabase.rpc("commit_combat_action", { cid: campaignId, request_key: requestId, payload: {
+      intent, campaignUpdatedAt: snapshot.updatedAt, heroes,
+      encounter: { instanceId: current.data.instanceId, updatedAt: row.updated_at, ...(plan.encounter ? { data: plan.encounter } : { delete: true }) },
+      ...(plan.fellowship ? { state: { ...snapshot.rawState, fellowship: snapshot.state.fellowship - plan.fellowship } } : {}),
+      ...(plan.log ? { log: plan.log } : {}),
+    } });
+    if (error?.code === "40001") continue;
+    if (error || !data?.ok) return { ok: false, error: error?.code === "42501" ? "notAllowed" : "failed" };
+    return currentCombat(campaignId);
   }
-  return { ok: !error };
+  return { ok: false, error: "conflict" };
+}
+
+export async function commitHeroAttack(campaignId: string, input: unknown, requestId: string): Promise<CombatCommitResult> {
+  const parsed = heroAttackSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+  return runCombatTransaction(campaignId, requestId, { type: "heroAttack", attack: parsed.data }, (snapshot, encounter) => {
+    const hero = snapshot.heroes.find((entry) => entry.id === parsed.data.characterId);
+    if (!hero || (snapshot.role !== "loremaster" && snapshot.characterId !== hero.id)) return { error: "notAllowed" };
+    const result = resolveHeroAttack(getCoreContent(), hero.character, encounter, snapshot.state, parsed.data);
+    if ("error" in result) return result;
+    return { encounter: result.encounter, heroes: { [hero.id]: result.character }, fellowship: result.fellowship,
+      log: { characterId: hero.id, label: parsed.data.label, roll: { options: result.options, result: result.result, special: parsed.data.special } } };
+  });
+}
+
+export async function commitFoeAction(campaignId: string, input: unknown, requestId: string): Promise<CombatCommitResult> {
+  const parsed = foeActionSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+  return runCombatTransaction(campaignId, requestId, { type: "foeAction", action: parsed.data }, (snapshot, encounter) => {
+    if (snapshot.role !== "loremaster") return { error: "notAllowed" };
+    const result = resolveFoeAction(getCoreContent(), Object.fromEntries(snapshot.heroes.map((hero) => [hero.id, hero.character])), encounter, snapshot.state, parsed.data);
+    if ("error" in result) return result;
+    return { ...result, log: { characterId: null, label: parsed.data.label, roll: { options: result.options, result: result.result } } };
+  });
+}
+
+export async function commitHeroProtection(campaignId: string, input: unknown, requestId: string): Promise<CombatCommitResult> {
+  const parsed = heroProtectionSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+  return runCombatTransaction(campaignId, requestId, { type: "heroProtection", action: parsed.data }, (snapshot, encounter) => {
+    const hero = snapshot.heroes.find((entry) => entry.id === parsed.data.characterId);
+    if (!hero || (snapshot.role !== "loremaster" && snapshot.characterId !== hero.id)) return { error: "notAllowed" };
+    const result = resolveHeroProtection(getCoreContent(), hero.character, encounter, snapshot.state, parsed.data);
+    if ("error" in result) return result;
+    return { encounter: result.encounter, heroes: { [hero.id]: result.character }, fellowship: result.fellowship,
+      log: { characterId: hero.id, label: parsed.data.label, roll: { options: result.options, result: result.result } } };
+  });
 }
 
 export type EncounterActionResult = { ok: boolean; error?: string; encounter?: Encounter; events?: EncounterEvent[] };

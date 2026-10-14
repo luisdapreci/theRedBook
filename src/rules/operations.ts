@@ -673,11 +673,13 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
         const room = Math.max(0, d.maxHope - d.totalShadow);
         c.state.shadow += Math.min(points, room);
         if (points) events.push({ code: "shadowGained", params: { points: Math.min(points, room) } });
-        if (!op.passed && test.onFail) {
-          addConditions(c, [test.onFail]);
-          events.push({ code: test.onFail === "daunted" ? "becameDaunted" : "fellUnconscious" });
+        const miserable = deriveStats(content, c).miserable;
+        const consequence = test.deadlyVoice && miserable ? op.passed ? "daunted" : "unconscious" : !op.passed ? test.onFail : "";
+        if (consequence) {
+          addConditions(c, [consequence]);
+          events.push({ code: consequence === "daunted" ? "becameDaunted" : "fellUnconscious" });
         }
-        if (!op.passed && op.eye && test.blackBreath) {
+        if (!op.passed && op.eye && (test.blackBreath || (test.deadlyVoice && miserable))) {
           c.state.blackShadow = 7;
           addConditions(c, ["unconscious"]);
           events.push({ code: "blackShadow" });
