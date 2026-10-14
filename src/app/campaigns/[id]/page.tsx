@@ -94,7 +94,7 @@ export default async function CampaignPage({ params }: PageProps<"/campaigns/[id
   return (
     <>
       <AppHeader />
-      <main className="mx-auto w-full max-w-5xl flex-1 p-4">
+      <main className="mx-auto w-full max-w-5xl flex-1 p-4 lg:max-w-[100rem] lg:px-8 lg:py-6">
         <CampaignHub
           key={membershipKey}
           campaign={data.campaign}

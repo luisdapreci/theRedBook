@@ -41,7 +41,7 @@ export default async function CharacterPage({ params }: PageProps<"/characters/[
   return (
     <>
       <AppHeader band={false} />
-      <main className="mx-auto w-full max-w-4xl flex-1 p-4">
+      <main className="mx-auto w-full max-w-4xl flex-1 p-4 lg:max-w-[100rem] lg:px-8 lg:py-6">
         <CharacterSheet id={row.id} initial={row.character} content={getCoreContent()} campaignIds={row.campaignIds} />
       </main>
     </>

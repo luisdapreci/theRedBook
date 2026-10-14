@@ -26,15 +26,15 @@ export default async function CampaignsPage() {
   return (
     <>
       <AppHeader />
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-4">
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-4 lg:max-w-[100rem] lg:px-8 lg:py-6">
         <h1 className="font-display text-2xl">{t("title")}</h1>
         {campaigns.length === 0 ? (
           <p className="italic text-ink/70">{t("empty")}</p>
         ) : (
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5 2xl:grid-cols-4">
             {campaigns.map((c) => (
               <li key={c.id}>
-                <Link href={`/campaigns/${c.id}`} className="block rounded-lg border border-gold/50 bg-parchment-light p-4 shadow-sm hover:border-blood">
+                <Link href={`/campaigns/${c.id}`} className="block h-full rounded-lg border border-gold/50 bg-parchment-light p-4 shadow-sm hover:border-blood">
                   <div className="font-display text-lg text-blood">{c.name}</div>
                   <div className="text-sm text-ink/70">{t(`roles.${c.role === "loremaster" ? "loremaster" : "player"}`)}</div>
                 </Link>
@@ -42,7 +42,9 @@ export default async function CampaignsPage() {
             ))}
           </ul>
         )}
-        <CampaignForms />
+        <div className="w-full max-w-3xl">
+          <CampaignForms />
+        </div>
       </main>
     </>
   );

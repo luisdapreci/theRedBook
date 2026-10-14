@@ -19,7 +19,7 @@ export default async function DicePage() {
   return (
     <>
       <AppHeader />
-      <main className="mx-auto w-full max-w-xl flex-1 p-4">
+      <main className="mx-auto w-full max-w-xl flex-1 p-4 lg:max-w-[100rem] lg:px-8 lg:py-6">
         <h1 className="mb-4 font-display text-2xl">{t("title")}</h1>
         <DiceRoller campaigns={campaigns} />
       </main>

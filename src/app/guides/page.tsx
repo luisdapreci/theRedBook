@@ -22,7 +22,7 @@ export default async function GuidesPage({ searchParams }: PageProps<"/guides">)
   const input = "h-10 min-w-0 rounded-md border border-ink/30 bg-white/70 px-3";
   return <>
     <AppHeader />
-    <main className="mx-auto w-full max-w-4xl flex-1 p-4 [overflow-wrap:anywhere]">
+    <main className="mx-auto w-full max-w-4xl flex-1 p-4 [overflow-wrap:anywhere] lg:max-w-[100rem] lg:px-8 lg:py-6">
       <h1 className="mb-5 font-display text-2xl text-blood">{t("title")}</h1>
       <GuideFilterForm key={JSON.stringify(filters)}>
         <div className="flex flex-wrap items-end gap-2">
@@ -52,10 +52,10 @@ export default async function GuidesPage({ searchParams }: PageProps<"/guides">)
         </div>
       </GuideFilterForm>
       <p className="my-3 text-sm text-ink/70" role="status">{t("results", { count: total })}</p>
-      <ul>
+      <ul className="grid grid-cols-1 lg:grid-cols-2 lg:gap-x-8 xl:grid-cols-3">
         {results.map((entry) => {
           const guide = guides.find((guide) => `guide:${guide.id}` === entry.key)!;
-          return <li key={entry.key} className="border-b border-gold/40 py-4 first:pt-1">
+          return <li key={entry.key} className="min-w-0 border-b border-gold/40 py-4 first:pt-1 lg:first:pt-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="min-w-0 font-display text-lg text-blood"><Link href={entry.href!} className="underline decoration-transparent underline-offset-4 hover:decoration-blood">{entry.title}</Link></h2>
               <span className="text-xs text-ink/70">{t(`modes.${guide.mode}`)} · {guide.audience.map((audience) => t(`audiences.${audience}`)).join(" / ")}</span>

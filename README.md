@@ -4,6 +4,12 @@ Private companion app for *The One Ring* 2nd Edition (Free League): character bu
 
 Stack: Next.js 16 (App Router) · TypeScript · Tailwind 4 · next-intl (EN/ES) · Supabase (auth, Postgres, Realtime) · Vitest · Vercel.
 
+## Responsive Layout
+
+The app stays mobile-first. From 1024px, the main workspaces expand up to 1600px with wider gutters. Home, character and campaign libraries add desktop card columns; Compendium and Guides use multi-column results. The dice roller places results beside its controls, guide details place procedures beside the quick reference, and wide character/campaign views use additional panel columns. Maps use a desktop thumbnail rail beside the viewer.
+
+Character creation, campaign forms and sign-in remain constrained for comfortable input, and guide prose keeps a readable line length. Below the desktop breakpoints, content retains its stacked layout and reading order. No desktop-only navigation or gameplay behavior is introduced.
+
 ## Mechanics Guides
 
 The authenticated `/guides` library contains fourteen English/Spanish guides: seven shared Core references, two Loremaster references and five Strider guides. Each has an always-visible quick reference, expandable procedures, common mistakes, worked examples and related guides. Filter by audience, ruleset or mechanic, or find guides through Compendium search. Audience labels do not restrict access.

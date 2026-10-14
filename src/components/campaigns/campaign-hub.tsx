@@ -198,33 +198,35 @@ export function CampaignHub({ campaign, me, members, initialRolls, myCharacters,
         </div>
       </section>
 
-      <FellowshipPanel
-        campaignId={campaign.id}
-        isLm={isLm}
-        state={state}
-        patchState={patchState}
-        onState={setState}
-        party={members.flatMap((m) => {
-          const character = m.characterId ? characters.get(m.characterId) : undefined;
-          return character && m.characterId ? [{ id: m.characterId, name: character.name, character }] : [];
-        })}
-        content={content}
-      />
-
-      {isLm && (
-        <EyePanel
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
+        <FellowshipPanel
+          campaignId={campaign.id}
+          isLm={isLm}
           state={state}
           patchState={patchState}
+          onState={setState}
           party={members.flatMap((m) => {
             const character = m.characterId ? characters.get(m.characterId) : undefined;
             return character && m.characterId ? [{ id: m.characterId, name: character.name, character }] : [];
           })}
           content={content}
-          revelationTables={rollTables.filter((r) => r.use === "revelation")}
         />
-      )}
 
-      {isLm && saruman && <SarumanPanel state={state} patchState={patchState} saruman={saruman} />}
+        {isLm && (
+          <EyePanel
+            state={state}
+            patchState={patchState}
+            party={members.flatMap((m) => {
+              const character = m.characterId ? characters.get(m.characterId) : undefined;
+              return character && m.characterId ? [{ id: m.characterId, name: character.name, character }] : [];
+            })}
+            content={content}
+            revelationTables={rollTables.filter((r) => r.use === "revelation")}
+          />
+        )}
+
+        {isLm && saruman && <SarumanPanel state={state} patchState={patchState} saruman={saruman} />}
+      </div>
 
       <ActivitiesPanel
         campaignId={campaign.id}
@@ -286,7 +288,7 @@ export function CampaignHub({ campaign, me, members, initialRolls, myCharacters,
             />
           </div>
         )}
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {members.map((m) => {
             const character = m.characterId ? characters.get(m.characterId) : undefined;
             const d = character ? deriveStats(content, character) : null;

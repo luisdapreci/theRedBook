@@ -21,12 +21,12 @@ export default async function GuidePage({ params }: PageProps<"/guides/[id]">) {
   const related = guides.filter((entry) => guide.related.includes(entry.id));
   return <>
     <AppHeader />
-    <main className="mx-auto w-full max-w-4xl flex-1 p-4 [overflow-wrap:anywhere]">
+    <main className="mx-auto w-full max-w-4xl flex-1 p-4 [overflow-wrap:anywhere] lg:max-w-[100rem] lg:px-8 lg:py-6">
       <nav aria-label={t("navigation")} className="mb-5"><Link href="/guides" className="text-sm underline underline-offset-2">{t("back")}</Link></nav>
       <article>
         <p className="text-xs text-ink/70">{t(`modes.${guide.mode}`)} · {guide.audience.map((audience) => t(`audiences.${audience}`)).join(" / ")}</p>
         <h1 className="mt-1 font-display text-2xl text-blood">{localName(guide, locale)}</h1>
-        <p className="mt-2 text-sm leading-relaxed text-ink/80">{localText(guide, locale)}</p>
+        <p className="mt-2 max-w-prose text-sm leading-relaxed text-ink/80">{localText(guide, locale)}</p>
         <GuideContent guide={guide} locale={locale} labels={{ quickReference: t("quickReference"), sources: t("sources"), sourceEdition: t("sourceEdition") }} />
         {related.length > 0 && <nav aria-label={t("related")} className="mt-5">
           <h2 className="font-display text-lg">{t("related")}</h2>

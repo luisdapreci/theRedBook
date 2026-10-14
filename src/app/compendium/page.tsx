@@ -29,7 +29,7 @@ export default async function CompendiumPage({ searchParams }: PageProps<"/compe
   return (
     <>
       <AppHeader />
-      <main className="mx-auto w-full max-w-4xl flex-1 p-4">
+      <main className="mx-auto w-full max-w-4xl flex-1 p-4 lg:max-w-[100rem] lg:px-8 lg:py-6">
         <h1 className="mb-4 font-display text-2xl">{t("title")}</h1>
         <form method="get" className="flex flex-wrap items-end gap-2" role="search">
           <label className="flex flex-1 flex-col text-sm">
@@ -64,9 +64,9 @@ export default async function CompendiumPage({ searchParams }: PageProps<"/compe
         </form>
 
         <p className="mt-3 text-sm text-ink/60">{t("results", { count: total, shown: results.length, more: total > results.length ? "yes" : "no" })}</p>
-        <ul className="mt-2 flex flex-col gap-2">
+        <ul className="mt-2 grid grid-cols-1 items-start gap-2 lg:grid-cols-2 lg:gap-5 2xl:grid-cols-3">
           {results.map((e) => (
-            <li key={e.key} className="rounded-lg border border-gold/50 bg-parchment-light p-3">
+            <li key={e.key} className="min-w-0 rounded-lg border border-gold/50 bg-parchment-light p-3 [overflow-wrap:anywhere]">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 className="font-display text-lg text-blood">{e.href ? <Link href={e.href} className="underline underline-offset-2">{e.title}</Link> : e.title}</h2>
                 <span className="text-xs text-ink/60">

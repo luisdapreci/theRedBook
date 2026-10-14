@@ -23,9 +23,9 @@ export default async function HomePage() {
   return (
     <>
       <AppHeader />
-      <main className="mx-auto w-full max-w-4xl flex-1 p-4">
+      <main className="mx-auto w-full max-w-4xl flex-1 p-4 lg:max-w-[100rem] lg:px-8 lg:py-6">
         <h1 className="mb-4 font-display text-2xl">{t("welcome", { name: user.displayName })}</h1>
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5 2xl:grid-cols-4">
           {MODULES.map((m) => {
             const card = (
               <>
@@ -38,7 +38,7 @@ export default async function HomePage() {
                 <p className="mt-1 text-sm text-ink/80">{t(`modules.${m.key}.description`)}</p>
               </>
             );
-            const cls = "block rounded-lg border border-gold/50 bg-parchment-light p-4 shadow-sm";
+            const cls = "block h-full rounded-lg border border-gold/50 bg-parchment-light p-4 shadow-sm lg:p-5";
             return (
               <li key={m.key}>
                 {"href" in m ? (

@@ -44,8 +44,8 @@ export function DiceRoller({ campaigns = [] }: { campaigns?: { id: string; name:
   const [latest, ...older] = history;
 
   return (
-    <div className="flex flex-col gap-4">
-      <section className="grid grid-cols-2 gap-3 rounded-lg border border-gold/50 bg-parchment-light p-4">
+    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-6">
+      <section className="grid min-w-0 grid-cols-2 gap-3 rounded-lg border border-gold/50 bg-parchment-light p-4">
         <Stepper label={t("rating")} value={options.rating} min={0} max={10} onChange={(v) => set("rating", v)} t={t} />
         <label className="flex flex-col gap-1 text-sm font-semibold">
           {t("tn")}
@@ -96,24 +96,27 @@ export function DiceRoller({ campaigns = [] }: { campaigns?: { id: string; name:
         </button>
       </section>
 
-      {latest && <ResultCard entry={latest} t={t} large />}
-
-      {older.length > 0 && (
-        <section>
-          <div className="mb-2 flex items-center justify-between">
-            <h2 className="font-display text-lg">{t("history")}</h2>
-            <button type="button" onClick={() => setHistory([])} className="text-sm underline">
-              {t("clear")}
-            </button>
-          </div>
-          <ul className="flex flex-col gap-2">
-            {older.map((e) => (
-              <li key={e.id}>
-                <ResultCard entry={e} t={t} />
-              </li>
-            ))}
-          </ul>
-        </section>
+      {latest && (
+        <div className="flex min-w-0 flex-col gap-4">
+          <ResultCard entry={latest} t={t} large />
+          {older.length > 0 && (
+            <section>
+              <div className="mb-2 flex items-center justify-between">
+                <h2 className="font-display text-lg">{t("history")}</h2>
+                <button type="button" onClick={() => setHistory([])} className="text-sm underline">
+                  {t("clear")}
+                </button>
+              </div>
+              <ul className="grid grid-cols-1 gap-2 2xl:grid-cols-2">
+                {older.map((e) => (
+                  <li key={e.id} className="min-w-0">
+                    <ResultCard entry={e} t={t} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
       )}
     </div>
   );
