@@ -15,6 +15,19 @@ Stack: Next.js 16 (App Router) · TypeScript · Tailwind 4 · next-intl (EN/ES) 
    - **Authentication > Users > Invite user**: invite yourself (and later your players).
 5. `npm run dev` and sign in at http://localhost:3000 with the invited email.
 
+## Google Sign-In (Free Tier)
+
+Google OAuth does not require custom SMTP, a paid domain, or a Supabase upgrade. Free-plan usage limits still apply. Email links remain available as a fallback, subject to Supabase's email delivery restrictions.
+
+1. Create a Google Cloud project and configure Google Auth Platform branding and audience. Use only the `openid`, email and profile scopes. If the consent screen is in Testing mode, add each player's Google account as a test user.
+2. Create an OAuth client of type **Web application**. Add the production app origin and `http://localhost:3000` as authorized JavaScript origins. The authorized redirect URI is **the Supabase callback**, not the app callback: `https://vqiicarewasxelhxrumz.supabase.co/auth/v1/callback` for the linked project (replace the project ref for other deployments).
+3. In Supabase **Authentication > Sign In / Providers > Google**, enable Google and enter the client ID and client secret. Keep nonce checks enabled. Store the secret only in Supabase or secure deployment tooling, never in source control, chat, or `NEXT_PUBLIC_*` variables.
+4. Keep **Allow new users to sign up** disabled. Existing users should choose the Google account with the same verified email as their app account. For new players without email delivery, an administrator must provision a user using the Supabase Admin API's `createUser({ email, email_confirm: true })`, after verifying the intended address, before they can sign in. Never expose the admin/service-role key in browser code or enable public signup to bypass this requirement.
+5. Keep the app's `/auth/callback` URLs in Supabase's redirect allow list. The server action uses the requesting origin so the PKCE verifier and callback stay in the same browser origin during local development and production.
+6. Verify an existing invited account can sign in, an unprovisioned account is rejected, cancellation returns to login, and successful sign-in returns to the requested page. Provider credentials and a real Google account are required for this end-to-end check.
+
+The Google button uses Google's official mark from https://developers.google.com/identity/images/g-logo.png. No Google SDK or additional package is loaded in the browser. Avoid an unrestricted `supabase config push`: review config drift and provider credentials first so deployment does not overwrite hosted authentication settings.
+
 ## Scripts
 
 | Command | Purpose |

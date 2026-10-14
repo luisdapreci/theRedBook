@@ -2,13 +2,14 @@ import { getTranslations } from "next-intl/server";
 import { safeNextPath } from "@/lib/safe-redirect";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { OneRingLogo } from "@/components/one-ring-logo";
-import { LoginForm } from "./login-form";
+import { GoogleSignInForm, LoginForm } from "./login-form";
 import { HashSessionHandler } from "./hash-session-handler";
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const params = await searchParams;
   const next = safeNextPath(typeof params.next === "string" ? params.next : null);
   const linkError = params.error === "link";
+  const googleError = params.error === "google";
   const t = await getTranslations();
 
   return (
@@ -34,6 +35,15 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           </p>
         )}
         <HashSessionHandler next={next} />
+        {googleError && (
+          <p role="alert" className="mb-3 text-sm text-blood">{t("login.googleError")}</p>
+        )}
+        <GoogleSignInForm next={next} />
+        <div className="my-4 flex items-center gap-3 text-sm text-ink/60">
+          <span className="h-px flex-1 bg-gold/40" />
+          <span>{t("login.or")}</span>
+          <span className="h-px flex-1 bg-gold/40" />
+        </div>
         <LoginForm next={next} />
       </section>
       <LocaleSwitcher />

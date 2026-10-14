@@ -15,16 +15,23 @@ export async function GET(request: NextRequest) {
   const supabase = await createClient();
   let ok = false;
 
-  if (code) {
-    ok = !(await supabase.auth.exchangeCodeForSession(code)).error;
-  } else if (tokenHash && type && OTP_TYPES.includes(type)) {
-    ok = !(await supabase.auth.verifyOtp({ token_hash: tokenHash, type })).error;
+  try {
+    if (!searchParams.has("error")) {
+      if (code) {
+        ok = !(await supabase.auth.exchangeCodeForSession(code)).error;
+      } else if (tokenHash && type && OTP_TYPES.includes(type)) {
+        ok = !(await supabase.auth.verifyOtp({ token_hash: tokenHash, type })).error;
+      }
+    }
+  } catch {
+    ok = false;
   }
 
   if (ok) {
     return NextResponse.redirect(new URL(next, request.nextUrl.origin));
   }
   const target = new URL("/login", request.nextUrl.origin);
-  target.searchParams.set("error", "link");
+  target.searchParams.set("error", searchParams.get("provider") === "google" ? "google" : "link");
+  target.searchParams.set("next", next);
   return NextResponse.redirect(target);
 }

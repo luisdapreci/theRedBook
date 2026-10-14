@@ -1,11 +1,37 @@
 "use server";
 
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { safeNextPath } from "@/lib/safe-redirect";
 
 export type LoginState = { status: "idle" | "sent" | "invalid" };
+export type GoogleLoginState = { status: "idle" | "error" };
+
+export async function signInWithGoogle(_prev: GoogleLoginState, formData: FormData): Promise<GoogleLoginState> {
+  let url: string;
+  try {
+    const origin = (await headers()).get("origin") ?? await siteOrigin();
+    const callback = new URL("/auth/callback", origin);
+    callback.searchParams.set("next", safeNextPath(String(formData.get("next") ?? "/")));
+    callback.searchParams.set("provider", "google");
+    const supabase = await createClient();
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: callback.toString(),
+        skipBrowserRedirect: true,
+        queryParams: { prompt: "select_account" },
+      },
+    });
+    if (error || !data.url) return { status: "error" };
+    url = data.url;
+  } catch {
+    return { status: "error" };
+  }
+  redirect(url);
+}
 
 const emailSchema = z.email().max(254);
 
