@@ -18,9 +18,12 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
     .maybeSingle();
 
   const email = typeof claims.email === "string" ? claims.email : "";
+  const metadata = claims.user_metadata;
+  const accountName = [metadata?.display_name, metadata?.full_name, metadata?.name]
+    .find((value): value is string => typeof value === "string" && value.trim().length > 0);
   return {
     id: claims.sub,
     email,
-    displayName: profile?.display_name || email.split("@")[0],
+    displayName: accountName?.trim() || profile?.display_name || email.split("@")[0],
   };
 });

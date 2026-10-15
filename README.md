@@ -4,6 +4,10 @@ Private companion app for *The One Ring* 2nd Edition (Free League): character bu
 
 Stack: Next.js 16 (App Router) · TypeScript · Tailwind 4 · next-intl (EN/ES) · Supabase (auth, Postgres, Realtime) · Vitest · Vercel.
 
+## Account display names
+
+Greetings use the account's `display_name`, `full_name` (including Google sign-in), or `name` metadata, in that order, before falling back to the saved profile name and email username. Blank metadata names are ignored. Apply [the display-name migration](supabase/migrations/20261024000000_profile_display_names.sql) with the normal Supabase migration workflow to backfill existing profiles and synchronize future account-name changes for campaign member lists. Profile names retain their 60-character limit; profiles without account-name metadata keep their existing names.
+
 ## Responsive Layout
 
 The app stays mobile-first. From 1024px, the main workspaces expand up to 1600px with wider gutters. Home, character and campaign libraries add desktop card columns; Compendium and Guides use multi-column results. The dice roller places results beside its controls, guide details place procedures beside the quick reference, and wide character/campaign views use additional panel columns. Maps use a desktop thumbnail rail beside the viewer.
