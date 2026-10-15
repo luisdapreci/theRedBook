@@ -1,6 +1,7 @@
 "use client";
 
 import { SearchableSelect } from "@/components/ui/searchable-select";
+import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent } from "@/content/schemas";
@@ -47,6 +48,7 @@ export function FellowshipPanel({ campaignId, isLm, state, patchState, onState, 
     patrons[0],
     state.fellowshipBonus,
   );
+  const unfinished = party.filter((hero) => !hero.character.retired && !hero.character.succumbed && hero.character.fellowship?.open);
 
   const call = (intent: unknown, fn: (requestId: string) => Promise<{ ok: boolean; error?: string; state?: CampaignState; errors?: Record<string, string> }>, onSuccess: () => void): void =>
     startTransition(async () => {
@@ -74,6 +76,7 @@ export function FellowshipPanel({ campaignId, isLm, state, patchState, onState, 
           ({t("parts", rating.parts)})
         </span>
       </p>
+      <p className="mt-1 text-xs text-ink/60">{t("ratingHelp")}</p>
       {isLm && (
         <div className="mt-1 flex flex-wrap gap-2">
           <button type="button" className={btn} onClick={() => patchState({ fellowship: rating.total, fellowshipMax: rating.total })}>
@@ -86,12 +89,16 @@ export function FellowshipPanel({ campaignId, isLm, state, patchState, onState, 
       {isLm && <HopeDistribution pending={pending} party={party} pool={state.fellowship} onSpend={(alloc, done) => call({ type: "hope", alloc }, (requestId) => distributeHope(campaignId, alloc, requestId), done)} />}
       <Songs isLm={isLm} songs={state.songs} onSongs={(songs) => patchState({ songs })} />
       <p className="mt-3 text-sm font-semibold">{t(state.fellowshipPhase?.open ? "phaseOpen" : "phaseClosed")}</p>
+      {!state.fellowshipPhase?.open && unfinished.length > 0 && <div role="alert" className="mt-2 text-sm text-blood">
+        <p>{t("unfinishedPhases")}</p>
+        <ul>{unfinished.map((hero) => <li key={hero.id}><Link className="underline" href={`/characters/${hero.id}#fellowship-recovery`}>{hero.name}</Link></li>)}</ul>
+      </div>}
       {isLm && (state.fellowshipPhase?.open
         ? <button type="button" className={`${primary} mt-2`} disabled={pending} onClick={() => {
           const phaseId = state.fellowshipPhase!.id;
           call({ type: "endPhase", phaseId }, (requestId) => endFellowshipPhase(campaignId, phaseId, requestId), () => {});
         }}>{t("endPhase")}</button>
-        : <PhaseWizard pending={pending} party={party.filter((hero) => !hero.character.retired && !hero.character.succumbed)} content={content} onRun={(plan, done) => call({ type: "phase", plan }, (requestId) => runFellowshipPhase(campaignId, plan, requestId), done)} />)}
+        : <PhaseWizard pending={pending || unfinished.length > 0} party={party.filter((hero) => !hero.character.retired && !hero.character.succumbed)} content={content} onRun={(plan, done) => call({ type: "phase", plan }, (requestId) => runFellowshipPhase(campaignId, plan, requestId), done)} />)}
       {state.pondered && <p className="mt-2 text-sm text-ink/70">{t("ponderedNote")}</p>}
       {state.counselled && <p className="mt-2 text-sm text-ink/70">{t("counselledNote")}</p>}
 

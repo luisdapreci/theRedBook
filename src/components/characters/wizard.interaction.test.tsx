@@ -12,6 +12,22 @@ vi.mock("@/app/characters/actions", () => ({ createCharacterAction: vi.fn() }));
 afterEach(cleanup);
 
 describe("creation wizard lifepaths", () => {
+  it("explains the missing Calling skills rather than rejecting a valid Calling", () => {
+    render(<NextIntlClientProvider locale="en" messages={en}><CreationWizard content={content} /></NextIntlClientProvider>);
+    const next = () => fireEvent.click(screen.getByRole("button", { name: en.characters.wizard.next }));
+    fireEvent.click(screen.getByRole("button", { name: /Hobbits of the Shire/ }));
+    next();
+    fireEvent.click(screen.getByRole("button", { name: /4\. Witty Gentlehobbit/ }));
+    next();
+    next();
+    fireEvent.click(screen.getByRole("button", { name: /^Messenger / }));
+    expect(screen.getByRole("alert").textContent).toContain("Choose two Favoured Skills for your Calling.");
+    expect(screen.getByRole("alert").textContent).not.toContain(en.characters.issues.notAnOption);
+    fireEvent.click(screen.getByRole("button", { name: "Song" }));
+    fireEvent.click(screen.getByRole("button", { name: "Travel" }));
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("hides already favoured Mastery options and clears conflicts after earlier choices change", () => {
     render(
       <NextIntlClientProvider locale="en" messages={en}>

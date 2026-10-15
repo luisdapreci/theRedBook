@@ -32,6 +32,7 @@ import type { ActivityStep } from "./roll-dialog";
 import { GearPanel } from "./gear-panel";
 import { HeirPanel, TreasurePanel } from "./treasure-panel";
 import { StriderPanel } from "./strider-panel";
+import { useServerState } from "@/lib/use-server-state";
 import { AttributeDiamond } from "./attribute-diamond";
 import { FavouredMark } from "@/components/ui/favoured-mark";
 import { SheetBanner, ThornRule } from "@/components/ornaments";
@@ -57,7 +58,7 @@ export function CharacterSheet({
   const t = useTranslations();
   const ts = useTranslations("sheet");
   const locale = useLocale();
-  const [character, setCharacter] = useState(initial);
+  const [character, setCharacter] = useServerState(initial);
   const [intent, setIntent] = useState<RollIntent | null>(null);
   const [events, setEvents] = useState<OperationEvent[]>([]);
   const [saveError, setSaveError] = useState(false);

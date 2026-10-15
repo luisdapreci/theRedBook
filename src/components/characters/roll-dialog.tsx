@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocale, useMessages, useTranslations } from "next-intl";
 import type { CoreContent, Patron } from "@/content/schemas";
 import { deriveStats, resolveAttackWeapon, type Character } from "@/rules/character";
-import { EYE, rollTest, successDiceCount, type RollResult } from "@/rules/dice";
+import { EYE, featDiceCount, rollTest, successDiceCount, type RollResult } from "@/rules/dice";
 import { analyzeAttack, buildRoll, firstAidDays, pierceIconCost, shadowReduction, type RollChoices, type RollRequest } from "@/rules/rolls";
 import { featTableEntry, fortuneFor, oracleEyeDelta, rollFeatDie } from "@/rules/strider";
 import { injuryOperation, intimidateReach, rallyStances, rollWoundSeverity, taskDice, type CombatTask, type Encounter, type EncounterAction, type InjuryLevel, type PendingTest } from "@/rules/combat";
@@ -267,7 +267,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
             <h2 className="font-display text-xl text-blood">{intent.label}</h2>
             <p className="text-sm text-ink/70">
               {t("rollSummary", {
-                feat: built.options.magical ? 0 : built.options.favoured !== built.options.illFavoured ? 2 : 1,
+                feat: featDiceCount(built.options),
                 success: successDiceCount(built.options),
                 tn: built.options.tn ?? "—",
               })}

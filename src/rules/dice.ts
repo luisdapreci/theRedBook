@@ -87,6 +87,12 @@ export function successDiceCount(o: RollOptions): number {
   return Math.max(0, o.rating + hope + support + (o.bonusDice ?? 0) - (o.penaltyDice ?? 0));
 }
 
+export function featDiceCount(o: RollOptions): number {
+  if (o.magical) return 0;
+  if (o.forceFeat) return 1;
+  return Boolean(o.favoured) !== Boolean(o.illFavoured) ? 2 : 1;
+}
+
 export function degreeFor(icons: number): Degree {
   if (icons >= 2) return "extraordinary";
   if (icons === 1) return "great";
@@ -100,7 +106,7 @@ export function rollTest(o: RollOptions, rng: Rng = cryptoRng): RollResult {
     o.favoured && !o.illFavoured ? "favoured" : o.illFavoured && !o.favoured ? "ill-favoured" : "normal";
   const count = successDiceCount(o);
 
-  const featDice: FeatFace[] = o.magical ? [] : o.forceFeat ? [o.forceFeat] : featMode === "normal" ? [roll(12, rng)] : [roll(12, rng), roll(12, rng)];
+  const featDice: FeatFace[] = o.magical ? [] : o.forceFeat ? [o.forceFeat] : Array.from({ length: featDiceCount(o) }, () => roll(12, rng));
   const eleven = Boolean(o.oneIsEleven) && side === "hero";
   const rank = (face: FeatFace) => (eleven && face === 1 ? 10.5 : featRank(face, side));
   let featKept: FeatFace | null = null;

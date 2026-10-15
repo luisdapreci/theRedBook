@@ -82,12 +82,9 @@ export function StriderPanel({
     <section className={panel}>
       <h2 className="font-display text-xl">{t("title")}</h2>
       <p className="text-xs text-ink/60">{t("summary", { fellowship: STRIDER_FELLOWSHIP })}</p>
-      <label className="mt-2 flex flex-col text-sm">{t("phase")}
-        <SearchableSelect className={input} disabled={busy} value={character.state.soloPhase ?? "adventure"} onChange={(event) => onOperation({ type: "striderPhase", phase: event.target.value as "adventure" | "fellowship" })}>
-          <option value="adventure">{t("phases.adventure")}</option>
-          <option value="fellowship">{t("phases.fellowship")}</option>
-        </SearchableSelect>
-      </label>
+      <p className="mt-2 text-sm">{t("phase")}: {t(character.fellowship?.open ? "phases.fellowship" : "phases.adventure")}</p>
+      <a href="#fellowship-recovery" className="text-sm text-blood underline">{t("managePhase")}</a>
+      <p className="text-xs text-ink/60">{t("phaseHelp")}</p>
 
       <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
         <span className="font-semibold">{t("eye.label")}</span>

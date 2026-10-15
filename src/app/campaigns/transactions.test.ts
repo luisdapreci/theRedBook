@@ -18,6 +18,7 @@ import { advanceCharacter, createCharacterAction, runCharacterOperation } from "
 import type { Creation } from "@/rules/creation";
 import { weaponAllowed } from "@/rules/creation";
 import { applyHeirlooms } from "@/rules/heir";
+import { applyOperation } from "@/rules/operations";
 import { commitSupportedSkill, grantSupport, listSupport } from "./support-actions";
 
 const provider = vi.hoisted(() => ({ client: vi.fn() }));
@@ -167,6 +168,29 @@ async function state() {
 }
 
 describe("PostgreSQL campaign transactions", () => {
+  it("closes an attached hero's earlier standalone phase, but never a company phase through the sheet", async () => {
+    const opened = applyOperation(getCoreContent(), initialHero, { type: "fellowshipPhase", yule: false, shadowRemoved: 0 });
+    if ("error" in opened) throw new Error(opened.error);
+    await db.query("update public.characters set data=$1::jsonb where id=$2", [JSON.stringify(opened.character), firstHero]);
+    const plan = { yule: false, shadowRemoved: 0, picks: [] };
+    expect(await runFellowshipPhase(campaignId, plan, requestId)).toMatchObject({ ok: false, errors: { [firstHero]: "phaseAlreadyOpen" } });
+    expect(await runCharacterOperation(firstHero, { type: "endFellowshipPhase", phaseId: opened.character.fellowship!.id })).toMatchObject({ ok: true, character: { fellowship: { open: false } } });
+    expect((await runFellowshipPhase(campaignId, plan, requestId)).ok).toBe(true);
+    expect(await runCharacterOperation(firstHero, { type: "endFellowshipPhase", phaseId: requestId })).toMatchObject({ ok: false, error: "companyPhaseRequired" });
+  });
+
+  it("persists a hoard claim and does not duplicate its Treasure when the action is retried", async () => {
+    const claim = { type: "addTreasure", points: 5, carried: true, claimId: requestId };
+    const first = await runCharacterOperation(firstHero, claim);
+    const retry = await runCharacterOperation(firstHero, claim);
+    expect(first.ok).toBe(true);
+    expect(retry).toMatchObject({ ok: true, character: {
+      treasure: first.character!.treasure,
+      treasureClaims: [requestId],
+      state: { carriedTreasure: 5 },
+    }, events: [{ code: "treasureAlreadyCollected" }] });
+  });
+
   it("matches every current culture's weapon and shield restrictions in the succession database", async () => {
     const content = getCoreContent();
     await db.exec("reset role");

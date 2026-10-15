@@ -39,7 +39,6 @@ export const MORIA_MADNESS = [
 
 export const operationSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("striderEye"), delta: z.number().int().min(-99).max(99), source: z.enum(["roll", "oracle", "magic", "manual"]) }),
-  z.object({ type: z.literal("striderPhase"), phase: z.enum(["adventure", "fellowship"]) }),
   z.object({ type: z.literal("endFellowshipPhase"), phaseId: z.string().min(1).max(60) }),
   z.object({ type: z.literal("striderRevelation") }),
   z.object({ type: z.literal("shortRest"), cram: z.number().int().min(0).max(6).optional() }),
@@ -114,7 +113,7 @@ export const operationSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("setHelm"), value: z.boolean() }),
   z.object({ type: z.literal("setShield"), id: gearId.nullable() }),
   // Treasure (p. 158-169).
-  z.object({ type: z.literal("addTreasure"), points: z.number().int().min(1).max(1000), carried: z.boolean() }),
+  z.object({ type: z.literal("addTreasure"), points: z.number().int().min(1).max(1000), carried: z.boolean(), claimId: z.uuid().optional() }),
   z.object({ type: z.literal("addMagicalItem"), item: magicalItemSchema, shadow: z.number().int().min(0).max(3).default(0) }),
   z.object({
     type: z.literal("updateMagicalItem"),
@@ -260,12 +259,7 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
       break;
     case "striderEye":
       if (!c.striderMode) return { error: "invalid" };
-      if (op.source === "manual" || (c.state.soloPhase !== "fellowship" && (op.source === "oracle" || op.source === "magic" || !context.combat))) c.state.eyeAwareness = Math.max(0, Math.min(99, c.state.eyeAwareness + op.delta));
-      break;
-    case "striderPhase":
-      if (!c.striderMode) return { error: "invalid" };
-      if (op.phase === "adventure" && c.state.soloPhase === "fellowship") c.state.eyeAwareness = striderStartingEye(c);
-      c.state.soloPhase = op.phase;
+      if (op.source === "manual" || (!c.fellowship?.open && (op.source === "oracle" || op.source === "magic" || !context.combat))) c.state.eyeAwareness = Math.max(0, Math.min(99, c.state.eyeAwareness + op.delta));
       break;
     case "shortRest": {
       // p. 134: a poisoned hero cannot rest.
@@ -585,8 +579,13 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
       break;
     }
     case "addTreasure": {
+      if (op.claimId && c.treasureClaims.includes(op.claimId)) {
+        events.push({ code: "treasureAlreadyCollected" });
+        break;
+      }
       c.treasure += op.points;
       if (op.carried) c.state.carriedTreasure += op.points;
+      if (op.claimId) c.treasureClaims = [...c.treasureClaims, op.claimId].slice(-100);
       events.push({ code: "treasureGained", params: { points: op.points } });
       break;
     }
@@ -684,7 +683,7 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
     }
     case "recountStory": {
       const i = c.distinctiveFeatures.indexOf(op.from);
-      if (i < 0 || op.from === "strider" || c.distinctiveFeatures.includes(op.to) || !content.distinctiveFeatures.some((f) => f.id === op.to)) return { error: "invalidFeature" };
+      if (i < 0 || op.from === "strider" || !content.distinctiveFeatures.some((f) => f.id === op.from) || c.distinctiveFeatures.includes(op.to) || !content.distinctiveFeatures.some((f) => f.id === op.to)) return { error: "invalidFeature" };
       c.distinctiveFeatures[i] = op.to;
       events.push({ code: "featureChanged" });
       break;
@@ -831,24 +830,31 @@ export function applyOperation(content: CoreContent, input: Character, op: Opera
       if (op.points) events.push({ code: "fatigueGained", params: { points: op.points } });
       break;
   }
-  if (c.striderMode && c.state.soloPhase !== "fellowship" && !context.combat) {
+  if (c.striderMode && !c.fellowship?.open && !context.combat) {
     const gained = Math.max(0, c.state.shadow + c.state.shadowScars - input.state.shadow - input.state.shadowScars);
     c.state.eyeAwareness = Math.min(99, c.state.eyeAwareness + gained);
   }
   const undertaking = op.type === "raiseHeir" ? "raise-heir" : op.type === "healScars" ? op.elfLand ? "speak-no-evil" : "heal-scars" : op.type === "recountStory" ? "recount-story" : op.type === "treasury" ? "visit-treasury" : null;
   if (undertaking) {
-    const phase = c.fellowship;
-    if (!phase?.open || c.retired || c.succumbed) return { error: "phaseRequired" };
-    if (!phase.yule && undertaking !== "visit-treasury" && !(op.type === "healScars" && op.elfLand && phase.elfLand)) return { error: "yuleOnly" };
-    if (op.type === "healScars" && op.elfLand && !phase.elfLand) return { error: "phaseRequired" };
-    if (phase.completed.includes(undertaking)) return { error: "undertakingUsed" };
+    const issue = undertakingIssue(c, undertaking);
+    if (issue) return { error: issue };
+    const phase = c.fellowship!;
     if (undertaking !== "speak-no-evil" && !phase.undertakings.includes(undertaking)) {
-      if (phase.campaignId || phase.undertakings.length) return { error: "undertakingNotChosen" };
       phase.undertakings.push(undertaking);
     }
     phase.completed.push(undertaking);
   }
   return { character: c, events };
+}
+
+export function undertakingIssue(c: Character, undertaking: "raise-heir" | "heal-scars" | "speak-no-evil" | "recount-story" | "visit-treasury") {
+  const phase = c.fellowship;
+  if (!phase?.open || c.retired || c.succumbed) return "phaseRequired";
+  if (!phase.yule && undertaking !== "visit-treasury" && !(undertaking === "speak-no-evil" && phase.elfLand)) return "yuleOnly";
+  if (undertaking === "speak-no-evil" && !phase.elfLand) return "phaseRequired";
+  if (phase.completed.includes(undertaking)) return "undertakingUsed";
+  if (undertaking !== "speak-no-evil" && !phase.undertakings.includes(undertaking) && (phase.campaignId || phase.undertakings.length)) return "undertakingNotChosen";
+  return null;
 }
 
 function addConditions(c: Character, conditions: Condition[]) {

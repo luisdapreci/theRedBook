@@ -133,6 +133,15 @@ export function CreationWizard({ content, parent }: { content: CoreContent; pare
   const stepIssues = (s: Step) => issues.filter((i) => STEP_FIELDS[s].includes(i.field));
   const index = STEPS.indexOf(step);
   const canAdvance = stepIssues(step).length === 0;
+  const issueKey = (issue: CreationIssue) => {
+    if (issue.field === "name" && !draft?.name.trim()) return "nameRequired";
+    if (issue.field === "callingFavouredSkills" && (draft?.callingFavouredSkills.length ?? 0) < 2) return "chooseCallingSkills";
+    if (issue.field === "distinctiveFeatures" && (draft?.distinctiveFeatures.length ?? 0) < 2) return "chooseFeatures";
+    if (issue.field === "callingId" && !draft?.callingId) return "chooseCalling";
+    if (issue.field === "virtue" && !draft?.virtue.id) return "chooseVirtue";
+    if (issue.field === "reward" && !draft?.reward.id) return "chooseReward";
+    return issue.code;
+  };
 
   const update = (patch: Partial<Creation>) => setDraft((d) => {
     if (!d) return d;
@@ -264,7 +273,7 @@ export function CreationWizard({ content, parent }: { content: CoreContent; pare
       {[...stepIssues(step), ...serverIssues].length > 0 && draft && (
         <ul role="alert" className="rounded-md border border-blood/40 bg-blood/5 p-3 text-sm text-blood">
           {[...stepIssues(step), ...serverIssues].map((i, n) => (
-            <li key={n}>{t(`characters.issues.${i.code}` as never, (i.params ?? {}) as never)}</li>
+            <li key={n}>{t(`characters.issues.${issueKey(i)}` as never, (i.params ?? {}) as never)}</li>
           ))}
         </ul>
       )}

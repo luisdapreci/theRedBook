@@ -67,6 +67,7 @@ export const characterSchema = z.object({
   valour: z.number().int().min(1).max(6),
   wisdom: z.number().int().min(1).max(6),
   treasure: count,
+  treasureClaims: z.array(z.uuid()).max(100).default([]),
   skillPoints: count,
   adventurePoints: count,
   fellowship: z.object({
@@ -395,6 +396,7 @@ export function createCharacter(content: CoreContent, creation: Creation, heir?:
     valour: 1,
     wisdom: 1,
     treasure: sol?.treasure ?? 0,
+    treasureClaims: [],
     skillPoints: 0,
     adventurePoints: 0,
     state: {

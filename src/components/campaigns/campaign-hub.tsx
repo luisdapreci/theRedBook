@@ -12,6 +12,7 @@ import { createClient } from "@/lib/supabase/client";
 import { campaignStateSchema, SEASONS, type CampaignRole, type CampaignState } from "@/lib/campaign";
 import type { RollLogRow } from "@/lib/roll-log";
 import { localName } from "@/lib/localize";
+import { useServerState } from "@/lib/use-server-state";
 import { characterSchema, deriveStats, resolveArmour, type Character } from "@/rules/character";
 import { deleteCampaign, leaveCampaign, setMyCharacter, updateCampaignState } from "@/app/campaigns/actions";
 import { encounterSchema, type Encounter } from "@/rules/combat";
@@ -47,26 +48,32 @@ type Props = {
   initialActivities?: Partial<ActivityData>;
 };
 
-export function CampaignHub({ campaign, me, members, initialRolls, myCharacters, content, rollTables = [], saruman = null, initialEncounter = null, initialActivities = {} }: Props) {
+const EMPTY_ACTIVITIES: Partial<ActivityData> = {};
+
+export function CampaignHub({ campaign, me, members, initialRolls, myCharacters, content, rollTables = [], saruman = null, initialEncounter = null, initialActivities = EMPTY_ACTIVITIES }: Props) {
   const t = useTranslations("campaigns");
   const tc = useTranslations("characters");
   const locale = useLocale();
   const router = useRouter();
   const isLm = me.role === "loremaster";
 
-  const [state, setState] = useState(campaign.state);
-  const [characters, setCharacters] = useState(() => new Map(members.flatMap((m) => (m.character && m.characterId ? [[m.characterId, m.character] as const] : []))));
-  const [rolls, setRolls] = useState(initialRolls);
-  const [encounter, setEncounter] = useState<Encounter | null>(initialEncounter);
-  const [activities, setActivities] = useState<Partial<ActivityData>>(initialActivities);
+  const [state, setState] = useServerState(campaign.state);
+  const initialCharacters = useMemo(() => new Map(members.flatMap((m) => (m.character && m.characterId ? [[m.characterId, m.character] as const] : []))), [members]);
+  const [characters, setCharacters] = useServerState(initialCharacters);
+  const [rolls, setRolls] = useServerState(initialRolls);
+  const [encounter, setEncounter] = useServerState<Encounter | null>(initialEncounter);
+  const [activities, setActivities] = useServerState<Partial<ActivityData>>(initialActivities);
+  const [saveError, setSaveError] = useState(false);
+  const [syncError, setSyncError] = useState(false);
   const [online, setOnline] = useState<Set<string>>(new Set());
   const [, startTransition] = useTransition();
   const stateTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingState = useRef<Partial<CampaignState>>({});
 
-  const characterIds = useMemo(() => new Set(members.flatMap((m) => (m.characterId ? [m.characterId] : []))), [members]);
+  const characterIdKey = members.flatMap((m) => m.characterId ? [m.characterId] : []).sort().join(",");
 
   useEffect(() => {
+    const characterIds = new Set(characterIdKey.split(","));
     const supabase = createClient();
     const channel = supabase.channel(`campaign:${campaign.id}`, { config: { presence: { key: me.userId } } });
     channel
@@ -116,24 +123,48 @@ export function CampaignHub({ campaign, me, members, initialRolls, myCharacters,
       })
       .on("presence", { event: "sync" }, () => setOnline(new Set(Object.keys(channel.presenceState()))))
       .subscribe((status) => {
-        if (status === "SUBSCRIBED") void channel.track({ name: me.displayName });
+        if (status === "SUBSCRIBED") {
+          setSyncError(false);
+          void channel.track({ name: me.displayName });
+          router.refresh();
+        } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+          setSyncError(true);
+        }
       });
+    const refresh = () => router.refresh();
+    const visible = () => { if (document.visibilityState === "visible") refresh(); };
+    window.addEventListener("pageshow", refresh);
+    window.addEventListener("popstate", refresh);
+    document.addEventListener("visibilitychange", visible);
     return () => {
+      window.removeEventListener("pageshow", refresh);
+      window.removeEventListener("popstate", refresh);
+      document.removeEventListener("visibilitychange", visible);
       void supabase.removeChannel(channel);
     };
-  }, [campaign.id, characterIds, me.displayName, me.userId, router]);
+  }, [campaign.id, characterIdKey, me.displayName, me.userId, router, setActivities, setCharacters, setEncounter, setRolls, setState]);
+
+  const savePending = () => {
+    const toSave = pendingState.current;
+    pendingState.current = {};
+    startTransition(async () => {
+      try {
+        const result = await updateCampaignState(campaign.id, toSave);
+        if (!result.ok) pendingState.current = { ...toSave, ...pendingState.current };
+        setSaveError(!result.ok);
+      } catch (error) {
+        console.error("Campaign state save failed:", error);
+        pendingState.current = { ...toSave, ...pendingState.current };
+        setSaveError(true);
+      }
+    });
+  };
 
   const patchState = (patch: Partial<CampaignState>) => {
     setState((s) => ({ ...s, ...patch }));
     pendingState.current = { ...pendingState.current, ...patch };
     if (stateTimer.current) clearTimeout(stateTimer.current);
-    stateTimer.current = setTimeout(() => {
-      const toSave = pendingState.current;
-      pendingState.current = {};
-      startTransition(async () => {
-        await updateCampaignState(campaign.id, toSave);
-      });
-    }, 500);
+    stateTimer.current = setTimeout(savePending, 500);
   };
 
   const nameFor = (row: RollLogRow) => {
@@ -154,6 +185,10 @@ export function CampaignHub({ campaign, me, members, initialRolls, myCharacters,
           </p>
         )}
       </header>
+      {(saveError || syncError) && <p role="alert" className="text-sm text-blood">
+        {t(syncError ? "syncFailed" : "saveFailed")}{" "}
+        <button type="button" className="underline" onClick={saveError ? savePending : () => router.refresh()}>{tc("retrySave")}</button>
+      </p>}
 
       <section className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Counter

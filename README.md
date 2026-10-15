@@ -255,7 +255,7 @@ For persisted solo play, create a campaign, link your Strider hero as its owner,
 
 The solo panel includes 36 Patron quest prompts, selectable or rolled, also indexed in the compendium. In an active encounter, a Strider hero in Skirmish stance can select a ranged weapon and attempt Escape. A successful committed roll leaves combat without damage; a failure still uses the action and roll costs. Escaped heroes are excluded from subsequent enemy targeting.
 
-Solo Eye updates automatically for non-combat sheet rolls and actual Shadow gains. Fortune/Ill-fortune and Revelation apply their Eye effects, and starting Eye includes the Grey Wizard modifier. The solo phase selector suspends automatic tracking during Fellowship; switch to Adventuring Phase to reset and resume it. Magical visibility remains an explicit 0-3 choice after magical successes. Manual tracker edits and narrative exceptions remain overrides, not inferred rules.
+Solo Eye updates automatically for non-combat sheet rolls and actual Shadow gains. Fortune/Ill-fortune and Revelation apply their Eye effects, and starting Eye includes the Grey Wizard modifier. The open Fellowship Phase is the single source for solo phase status, advancement and automatic Eye tracking. Use **Manage Fellowship Phase** to reach recovery controls; ending the phase resets and resumes Eye tracking. The old independent solo-phase toggle is no longer used. Magical visibility remains an explicit 0-3 choice after magical successes. Manual tracker edits and narrative exceptions remain overrides, not inferred rules.
 
 Run `npx vitest run src/rules/treasure.test.ts src/rules/combat.test.ts src/app/campaigns/transactions.test.ts src/components/characters/sheet.interaction.test.tsx src/content/search.test.ts` for focused Strider verification. Standalone Eye updates do not have combat-style replay receipts; inspect the score before repeating an uncertain save.
 
@@ -279,11 +279,23 @@ Start a Fellowship Phase from the Company controls, choose its undertakings, the
 
 Unlinked heroes can open/end a phase on their sheet. Raise an Heir, Heal Scars, Recount a Story and Visit the Treasury share its single implemented undertaking allowance; Company heroes use their recorded choices. Speak No Evil is a separate once-per-phase Elf-land benefit. Yule points are awarded at phase opening, not by a second advancement-panel button. Narrative eligibility and outcomes remain adjudicated.
 
+If a hero joins a campaign with an earlier standalone phase still open, the campaign lists that hero and blocks starting another phase. Follow the sheet link and **End Fellowship Phase** under Rest & recovery; detaching the hero is not required. Company-owned phases still require the Loremaster's company controls. Undertaking buttons use the same eligibility rules as the server, so a second undertaking or an already completed choice is disabled rather than offered and then rejected. In standalone play, the first undertaking action consumes that phase's choice; Recount a Story must be chosen instead of, not after, raising an heir.
+
 Creating a ready, named heir requires the parent's owner and a parent not already marked retired or succumbed. The server validates inherited gear against the heir's culture. One database transaction creates the heir, transfers selected items and their Rewards/notes, retires the parent, and records the result. Failed transactions leave everything unchanged. Replaying the same request returns the same heir; another request cannot create a second successor. A per-parent browser request ID survives reload when storage is available, but the creation draft is not persisted. Choose the heir in campaign membership separately after creation.
 
 Apply [supabase/migrations/20261021000000_heir_succession.sql](supabase/migrations/20261021000000_heir_succession.sql) before rollout. Review pending migrations with `npx supabase db push --dry-run` before applying the reviewed set. This migration has been applied to the linked project, and a subsequent dry run confirmed the remote database is up to date. Heir creation fails closed without it; reload clients after rollout. Existing historical phases and purchases are not reconstructed.
 
 Run `npx vitest run src/rules/advancement.test.ts src/rules/fellowship.test.ts src/rules/treasure.test.ts src/app/campaigns/transactions.test.ts src/components/campaigns/company-panel.test.tsx src/components/characters/sheet.interaction.test.tsx` for focused checks. PostgreSQL tests cover rollback, ownership, stale versions, retry receipts, cultural restrictions, and persistent phase allowances. Live signed-in multiplayer behavior remains unverified.
+
+## Campaign freshness and audit safeguards
+
+Campaigns refresh their server snapshot when the realtime channel connects or reconnects, when the page is restored, and when the tab becomes visible. Refreshed state, heroes, rolls, encounters and activities replace their initial cached values without remounting the whole hub. Connection and campaign-save failures are displayed with retry. The top Fellowship counter is the **current** rating; the calculated rating below explains what the next pool refresh will use.
+
+Dice previews and execution share one Feat-dice count, including cancelled modifiers, forced faces and Magical success. Each generated hoard has a claim ID: collecting its share disables that result, and the most recent 100 claim IDs are retained in the character JSON to make uncertain-save retries idempotent. Rolling a new hoard creates a new claim; ordinary narrative Treasure awards are unchanged. Older characters receive an empty claim history when parsed; no database migration is required.
+
+The Compendium has 60-entry pages, preserves search/type/book filters in navigation, and resets pagination on a new search. Invalid page numbers are normalized and out-of-range pages are clamped. A bilingual notice distinguishes original English rule entries from localized guides and controls.
+
+Audit regressions are covered by `src/components/characters/audit-regressions.test.tsx`, `src/components/campaigns/campaign-hub.interaction.test.tsx`, the guide-page tests, and the PostgreSQL campaign transaction tests. These local checks do not replace a signed-in, two-account browser retest after deployment.
 
 ## Equipment and Ability Support
 

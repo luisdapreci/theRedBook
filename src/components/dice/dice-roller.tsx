@@ -3,7 +3,7 @@
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { rollTest, successDiceCount, type RollOptions, type RollResult } from "@/rules/dice";
+import { featDiceCount, rollTest, successDiceCount, type RollOptions, type RollResult } from "@/rules/dice";
 import { createClient } from "@/lib/supabase/client";
 import { postRoll } from "@/lib/roll-log";
 import { FeatDie, SuccessDie } from "./die-face";
@@ -92,7 +92,7 @@ export function DiceRoller({ campaigns = [] }: { campaigns?: { id: string; name:
           onClick={doRoll}
           className="col-span-2 h-12 rounded-md bg-blood font-display text-lg text-parchment shadow hover:bg-blood-dark active:scale-[0.99]"
         >
-          {t("roll")} · 1{options.favoured !== options.illFavoured && !options.magical ? "+1" : ""}d12 +{" "}
+          {t("roll")} · {featDiceCount(options)}d12 +{" "}
           {successDiceCount(options)}d6
         </button>
       </section>

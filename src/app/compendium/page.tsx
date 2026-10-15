@@ -15,6 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
+const PAGE_SIZE = 60;
 
 export default async function CompendiumPage({ searchParams }: PageProps<"/compendium">) {
   const role = await getContentRole();
@@ -24,7 +25,13 @@ export default async function CompendiumPage({ searchParams }: PageProps<"/compe
   const book = (BOOK_IDS as readonly string[]).includes(one(params.book)) ? (one(params.book) as BookId) : undefined;
   const entries = [...compendiumEntries(getCoreContent(), getTables(), visibleContent(getLore(), role)), ...guideEntries(visibleContent(getGuides(), role), await getLocale())];
   const books = BOOK_IDS.filter((b) => entries.some((e) => e.source.book === b || e.relatedSources?.some((source) => source.book === b)));
-  const { total, results } = searchCompendium(entries, q, { kind, book });
+  const matches = searchCompendium(entries, q, { kind, book }, entries.length);
+  const total = matches.total;
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const requested = /^\d+$/.test(one(params.page)) ? Number(one(params.page)) : 1;
+  const page = Math.max(1, Math.min(pages, Number.isSafeInteger(requested) ? requested : 1));
+  const results = matches.results.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const pageHref = (next: number) => `/compendium?${new URLSearchParams({ q, kind: kind ?? "", book: book ?? "", page: String(next) })}`;
   const input = "h-10 rounded-md border border-ink/30 bg-white/70 px-2";
 
   return (
@@ -32,6 +39,7 @@ export default async function CompendiumPage({ searchParams }: PageProps<"/compe
       <AppHeader />
       <main className="mx-auto w-full max-w-4xl flex-1 p-4 lg:max-w-[100rem] lg:px-8 lg:py-6">
         <h1 className="mb-4 font-display text-2xl">{t("title")}</h1>
+        <p className="mb-3 text-sm text-ink/70">{t("sourceLanguage")}</p>
         <form method="get" className="flex flex-wrap items-end gap-2" role="search">
           <label className="flex flex-1 flex-col text-sm">
             {t("search")}
@@ -64,7 +72,7 @@ export default async function CompendiumPage({ searchParams }: PageProps<"/compe
           </button>
         </form>
 
-        <p className="mt-3 text-sm text-ink/60">{t("results", { count: total, shown: results.length, more: total > results.length ? "yes" : "no" })}</p>
+        <p className="mt-3 text-sm text-ink/60">{t("results", { count: total })}</p>
         <ul className="mt-2 grid grid-cols-1 items-start gap-2 lg:grid-cols-2 lg:gap-5 2xl:grid-cols-3">
           {results.map((e) => (
             <li key={e.key} className="min-w-0 rounded-lg border border-gold/50 bg-parchment-light p-3 [overflow-wrap:anywhere]">
@@ -84,6 +92,11 @@ export default async function CompendiumPage({ searchParams }: PageProps<"/compe
             </li>
           ))}
         </ul>
+        {pages > 1 && <nav aria-label={t("pagination")} className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
+          {page > 1 ? <Link href={pageHref(page - 1)} className="text-blood underline">{t("previousPage")}</Link> : <span />}
+          <span>{t("pageOf", { page, pages })}</span>
+          {page < pages ? <Link href={pageHref(page + 1)} className="text-blood underline">{t("nextPage")}</Link> : <span />}
+        </nav>}
       </main>
     </>
   );

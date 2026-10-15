@@ -140,7 +140,7 @@ export async function runCharacterOperation(id: string, input: unknown) {
   if (parsed.data.type === "fellowshipPhase" || parsed.data.type === "endFellowshipPhase") {
     const supabase = await createClient();
     const { data: memberships, error } = await supabase.from("campaign_members").select("campaign_id").eq("character_id", id);
-    if (error || memberships?.length) return { ok: false, error: "companyPhaseRequired" };
+    if (error || (parsed.data.type === "fellowshipPhase" && memberships?.length)) return { ok: false, error: "companyPhaseRequired" };
   }
   const content = getCoreContent();
   let events: OperationEvent[] = [];

@@ -10,7 +10,7 @@ import type { CoreContent, Craftsmanship } from "@/content/schemas";
 import { CRAFTSMANSHIPS } from "@/content/schemas";
 import { ATTRIBUTES, SKILLS_BY_ATTRIBUTE, type Attribute, type SkillId } from "@/rules/constants";
 import type { Character, Derived } from "@/rules/character";
-import type { Operation } from "@/rules/operations";
+import { undertakingIssue, type Operation } from "@/rules/operations";
 import { HEIR_MAX_RESERVE, HEIR_READY } from "@/rules/creation";
 import {
   BANES_BY_CRAFT,
@@ -58,11 +58,12 @@ export function TreasurePanel({ character, content, busy, run, onCarried }: Prop
   const t = useTranslations("sheet.treasure");
   const [rating, setRating] = useState<HoardRating>("lesser");
   const [heroes, setHeroes] = useState(1);
-  const [hoard, setHoard] = useState<HoardRoll | null>(null);
+  const [hoard, setHoard] = useState<(HoardRoll & { claimId: string }) | null>(null);
   const [share, setShare] = useState(0);
   const [carried, setCarried] = useState(true);
   const [seed, setSeed] = useState<{ nature: FindNature; shadow: number } | null>(null);
   const carriedNow = character.state.carriedTreasure;
+  const collected = Boolean(hoard && character.treasureClaims.includes(hoard.claimId));
 
   return (
     <section className={panel}>
@@ -104,9 +105,10 @@ export function TreasurePanel({ character, content, busy, run, onCarried }: Prop
           <button
             type="button"
             className={primary}
+            disabled={busy}
             onClick={() => {
               const h = rollHoard(rating, heroes);
-              setHoard(h);
+              setHoard({ ...h, claimId: crypto.randomUUID() });
               setShare(Math.round(h.value / heroes));
             }}
           >
@@ -126,8 +128,8 @@ export function TreasurePanel({ character, content, busy, run, onCarried }: Prop
                 <input type="checkbox" className="h-4 w-4" checked={carried} onChange={(e) => setCarried(e.target.checked)} />
                 {t("hoard.carry")}
               </label>
-              <button type="button" className={btn} disabled={busy || share < 1} onClick={() => run({ type: "addTreasure", points: share, carried })}>
-                {t("hoard.take")}
+              <button type="button" className={btn} disabled={busy || collected || share < 1} onClick={() => run({ type: "addTreasure", points: share, carried, claimId: hoard.claimId })}>
+                {t(collected ? "hoard.collected" : "hoard.take")}
               </button>
             </div>
             {hoard.finds.length === 0 ? (
@@ -651,7 +653,7 @@ export function HeirPanel({ id, character, busy, run }: { id: string; character:
         <button
           type="button"
           className={btn}
-          disabled={busy || !character.fellowship?.open || !character.fellowship.yule || character.fellowship.completed.includes("raise-heir") || (Boolean(character.fellowship.campaignId) && !character.fellowship.undertakings.includes("raise-heir")) || max === 0 || (!heir.name && !name.trim())}
+          disabled={busy || Boolean(undertakingIssue(character, "raise-heir")) || max === 0 || (!heir.name && !name.trim())}
           onClick={() => run({ type: "raiseHeir", name: name.trim(), points: Math.min(points, max) })}
         >
           {t("raise")}

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { createTranslator } from "next-intl";
+import { createTranslator, NextIntlClientProvider } from "next-intl";
 import en from "../../../messages/en.json";
 import es from "../../../messages/es.json";
 import { getGuides, getLore } from "@/content";
@@ -34,6 +34,28 @@ const detailProps = (id: string) => ({ params: Promise.resolve({ id }), searchPa
 const indexProps = (params: Record<string, string> = {}) => ({ params: Promise.resolve({}), searchParams: Promise.resolve(params) });
 
 describe("guide pages", () => {
+  it("paginates the complete compendium while preserving filters and resetting a new search", async () => {
+    const first = render(<NextIntlClientProvider locale="en" messages={en}>{await CompendiumPage(indexProps())}</NextIntlClientProvider>);
+    const firstTitles = [...first.container.querySelectorAll("h2")].map((node) => node.textContent);
+    expect(firstTitles).toHaveLength(60);
+    expect(screen.getByRole("link", { name: "Next page" }).getAttribute("href")).toContain("page=2");
+    cleanup();
+    const second = render(<NextIntlClientProvider locale="en" messages={en}>{await CompendiumPage(indexProps({ page: "2" }))}</NextIntlClientProvider>);
+    const secondTitles = [...second.container.querySelectorAll("h2")].map((node) => node.textContent);
+    expect(secondTitles).toHaveLength(60);
+    expect(secondTitles.some((title) => firstTitles.includes(title))).toBe(false);
+    expect(screen.getByRole("link", { name: "Previous page" }).getAttribute("href")).toContain("page=1");
+    expect(new FormData(screen.getByRole("search") as HTMLFormElement).has("page")).toBe(false);
+  });
+
+  it("clamps invalid/out-of-range pages and discloses English source content in Spanish", async () => {
+    state.locale = "es";
+    render(await CompendiumPage(indexProps({ kind: "culture", book: "core", page: "9999" })));
+    expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(6);
+    expect(screen.getByText(/contenido.*inglés/i)).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Página siguiente" })).toBeNull();
+  });
+
   it.each(["en", "es"] as const)("hides restricted listings, direct pages, related links and searches from players (%s)", async (locale) => {
     state.locale = locale;
     state.role = "player";

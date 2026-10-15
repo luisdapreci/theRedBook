@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attributeTn, EYE, GANDALF, rollTest, successDiceCount, type Rng } from "./dice";
+import { attributeTn, EYE, featDiceCount, GANDALF, rollTest, successDiceCount, type Rng, type RollOptions } from "./dice";
 
 /** Feeds exact faces: d12 faces first (Feat), then d6 faces (Success), in roll order. */
 function fixed(feat: number[], success: number[] = []): Rng {
@@ -19,6 +19,16 @@ describe("attributeTn (p. 18)", () => {
 });
 
 describe("rollTest basics (p. 17-18)", () => {
+  it.each<RollOptions>([
+    { rating: 0 }, { rating: 0, favoured: false }, { rating: 0, illFavoured: false },
+    { rating: 0, favoured: true }, { rating: 0, illFavoured: true },
+    { rating: 0, favoured: true, illFavoured: true },
+    { rating: 0, magical: true }, { rating: 0, magical: true, favoured: true },
+    { rating: 0, forceFeat: GANDALF, favoured: true },
+  ])("uses the same Feat count for previews and execution: %j", (options) => {
+    expect(rollTest(options, () => 0.5).featDice).toHaveLength(featDiceCount(options));
+  });
+
   it("adds Feat and Success dice and compares to TN", () => {
     // Hanar's example: Awareness 2, Feat 8, Success 4 and 5 vs TN 13.
     const r = rollTest({ rating: 2, tn: 13 }, fixed([8], [4, 5]));

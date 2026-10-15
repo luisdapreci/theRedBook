@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent } from "@/content/schemas";
 import type { Character, Derived } from "@/rules/character";
-import { DWARF_CULTURES, HEAL_SCARS_COST, INJURY_SOURCES, type InjurySource, type Operation } from "@/rules/operations";
+import { DWARF_CULTURES, HEAL_SCARS_COST, INJURY_SOURCES, undertakingIssue, type InjurySource, type Operation } from "@/rules/operations";
 import type { ShadowSource } from "@/rules/rolls";
 import { STRIDER_FELLOWSHIP } from "@/rules/strider";
 import { INJURY_LEVELS, injuryOperation, type InjuryLevel } from "@/rules/combat";
@@ -266,7 +266,7 @@ export function RecoveryPanel({ derived, content, busy, run, openRoll, character
   const [lorien, setLorien] = useState(false);
   const has = (id: string) => character.virtues.some((v) => v.id === id);
   const elfLandCost = HEAL_SCARS_COST + character.flaws.length;
-  const replaceable = character.distinctiveFeatures.filter((f) => f !== "strider");
+  const replaceable = character.distinctiveFeatures.filter((f) => f !== "strider" && content.distinctiveFeatures.some((feature) => feature.id === f));
   const [story, setStory] = useState({ from: replaceable[0] ?? "", to: "" });
   const newFeatures = content.distinctiveFeatures.filter((f) => f.id !== "strider" && !character.distinctiveFeatures.includes(f.id));
   return (
@@ -315,7 +315,7 @@ export function RecoveryPanel({ derived, content, busy, run, openRoll, character
           </button>
         )}
       </div>
-      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-ink/10 pt-3 text-sm">
+      <div id="fellowship-recovery" className="mt-3 flex flex-wrap items-center gap-2 border-t border-ink/10 pt-3 text-sm">
         <span className="font-semibold">{t("recovery.fellowshipPhase")}</span>
         <span>{t("recovery.shadowRemoved")}</span>
         {[0, 1, 2, 3].map((n) => (
@@ -341,8 +341,9 @@ export function RecoveryPanel({ derived, content, busy, run, openRoll, character
           {t("recovery.apply")}
         </ConfirmButton>
         <span>{tf(character.fellowship?.open ? "phaseOpen" : "phaseClosed")}</span>
-        {character.fellowship?.open && !campaignManaged && !character.fellowship.campaignId && <button type="button" className={btn} disabled={busy} onClick={() => run({ type: "endFellowshipPhase", phaseId: character.fellowship!.id })}>{tf("endPhase")}</button>}
+        {character.fellowship?.open && !character.fellowship.campaignId && <button type="button" className={btn} disabled={busy} onClick={() => run({ type: "endFellowshipPhase", phaseId: character.fellowship!.id })}>{tf("endPhase")}</button>}
       </div>
+      {campaignManaged && <p className="mt-2 text-sm text-blood">{t(character.fellowship?.open && !character.fellowship.campaignId ? "recovery.closeStandalone" : "recovery.companyManaged")}</p>}
       <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
         {has("favour-of-the-lady") && (
           <button
@@ -365,7 +366,7 @@ export function RecoveryPanel({ derived, content, busy, run, openRoll, character
         <button
           type="button"
           className={btn}
-          disabled={busy || character.state.shadowScars === 0 || character.adventurePoints < HEAL_SCARS_COST}
+          disabled={busy || Boolean(undertakingIssue(character, "heal-scars")) || character.state.shadowScars === 0 || character.adventurePoints < HEAL_SCARS_COST}
           onClick={() => run({ type: "healScars" })}
           title={t("undertakings.healScarsHelp", { cost: HEAL_SCARS_COST })}
         >
@@ -374,7 +375,7 @@ export function RecoveryPanel({ derived, content, busy, run, openRoll, character
         <button
           type="button"
           className={btn}
-          disabled={busy || character.state.shadowScars === 0 || character.adventurePoints < elfLandCost}
+          disabled={busy || Boolean(undertakingIssue(character, "speak-no-evil")) || character.state.shadowScars === 0 || character.adventurePoints < elfLandCost}
           onClick={() => run({ type: "healScars", elfLand: true })}
           title={t("undertakings.speakNoEvilHelp")}
         >
@@ -382,6 +383,7 @@ export function RecoveryPanel({ derived, content, busy, run, openRoll, character
         </button>
         {character.virtues.some((v) => v.id === "strange-as-news-from-bree") && <span className="text-ink/70">{t("undertakings.newsFromBree")}</span>}
       </div>
+      <p className="mt-2 text-xs text-ink/70">{t(character.fellowship?.open && character.fellowship.undertakings.length ? "undertakings.chosenHelp" : "undertakings.chooseHelp")}</p>
       {replaceable.length > 0 && (
         <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
           <span>{t("undertakings.recountStory")}</span>
@@ -404,9 +406,8 @@ export function RecoveryPanel({ derived, content, busy, run, openRoll, character
               </option>
             ))}
           </SearchableSelect>
-          <button type="button" className={btn} disabled={busy || !story.from || !story.to} onClick={() => {
+          <button type="button" className={btn} disabled={busy || Boolean(undertakingIssue(character, "recount-story")) || !story.from || !story.to} onClick={() => {
               run({ type: "recountStory", from: story.from, to: story.to });
-              setStory({ from: story.to, to: "" });
             }}>
             {t("apply")}
           </button>
