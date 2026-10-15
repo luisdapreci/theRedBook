@@ -27,9 +27,15 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  // getClaims() validates the JWT; must run right after client creation to refresh the session.
-  const { data } = await supabase.auth.getClaims();
-  const isAuthenticated = Boolean(data?.claims?.sub);
+  // A signed JWT can outlive its session; use the same live check as content access.
+  const { data, error } = await supabase.auth.getUser();
+  const isAuthenticated = !error && Boolean(data.user);
+
+  const redirectWithCookies = (url: URL) => {
+    const redirect = NextResponse.redirect(url);
+    response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+    return redirect;
+  };
 
   const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p));
 
@@ -37,14 +43,14 @@ export async function proxy(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = `?next=${encodeURIComponent(pathname + search)}`;
-    return NextResponse.redirect(url);
+    return redirectWithCookies(url);
   }
 
   if (isAuthenticated && pathname === "/login") {
     const url = request.nextUrl.clone();
     url.pathname = "/";
     url.search = "";
-    return NextResponse.redirect(url);
+    return redirectWithCookies(url);
   }
 
   return response;

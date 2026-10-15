@@ -18,6 +18,10 @@ Use `SearchableSelect` from `src/components/ui/searchable-select.tsx` with ordin
 
 Greetings use the account's `display_name`, `full_name` (including Google sign-in), or `name` metadata, in that order, before falling back to the saved profile name and email username. Blank metadata names are ignored. Apply [the display-name migration](supabase/migrations/20261024000000_profile_display_names.sql) with the normal Supabase migration workflow to backfill existing profiles and synchronize future account-name changes for campaign member lists. Profile names retain their 60-character limit; profiles without account-name metadata keep their existing names.
 
+## Expired or revoked sessions
+
+The authentication proxy validates the live Supabase session with `getUser()`, matching the content-access check. A still-signed JWT alone does not establish that its session exists. Invalid sessions reach the login page instead of looping between login and home; refreshed or cleared session cookies are preserved on redirects. Sign in again when a session has expired or been revoked.
+
 ## Character PDF export
 
 The **Export PDF** button and its accompanying guidance appear at the bottom of the character sheet. The action fills the Dwarf, Elf, Hobbit or Men template automatically from culture. It runs in the browser using the displayed character, including pending tracker changes; it neither forces a save nor confirms that autosave succeeded. Finish editing details before exporting. Unsupported cultures produce an error rather than selecting the wrong design.
