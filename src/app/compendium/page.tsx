@@ -1,3 +1,4 @@
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -38,25 +39,25 @@ export default async function CompendiumPage({ searchParams }: PageProps<"/compe
           </label>
           <label className="flex flex-col text-sm">
             {t("kind")}
-            <select name="kind" defaultValue={kind ?? ""} className={input}>
+            <SearchableSelect name="kind" defaultValue={kind ?? ""} className={input}>
               <option value="">{t("kinds.all")}</option>
               {ENTRY_KINDS.map((k) => (
                 <option key={k} value={k}>
                   {t(`kinds.${k}`)}
                 </option>
               ))}
-            </select>
+            </SearchableSelect>
           </label>
           <label className="flex flex-col text-sm">
             {t("book")}
-            <select name="book" defaultValue={book ?? ""} className={input}>
+            <SearchableSelect name="book" defaultValue={book ?? ""} className={input}>
               <option value="">{t("allBooks")}</option>
               {books.map((b) => (
                 <option key={b} value={b}>
                   {BOOKS[b]}
                 </option>
               ))}
-            </select>
+            </SearchableSelect>
           </label>
           <button type="submit" className="h-10 rounded-md bg-blood px-4 font-display text-parchment">
             {t("go")}

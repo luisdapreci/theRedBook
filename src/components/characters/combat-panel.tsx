@@ -1,5 +1,6 @@
 "use client";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent } from "@/content/schemas";
@@ -180,30 +181,30 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
       <div className="mt-3 flex flex-wrap items-end gap-2 text-sm">
         <label className="flex flex-col">
           {t("combat.weapon")}
-          <select className={input} value={weaponId} onChange={(e) => { setWeaponId(e.target.value); setSelectedMode(undefined); setTwoHanded(false); }}>
+          <SearchableSelect className={input} value={weaponId} onChange={(e) => { setWeaponId(e.target.value); setSelectedMode(undefined); setTwoHanded(false); }}>
             {refs.map((w) => (
               <option key={w} value={w}>
                 {label(w)}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
         </label>
         {modes.length > 1 && <label className="flex flex-col">{t("combat.mode")}
-          <select className={input} value={mode} onChange={(event) => { setSelectedMode(event.target.value as AttackMode); setTwoHanded(false); }}>
+          <SearchableSelect className={input} value={mode} onChange={(event) => { setSelectedMode(event.target.value as AttackMode); setTwoHanded(false); }}>
             {modes.map((value) => <option key={value} value={value}>{t(`combat.modes.${value}`)}</option>)}
-          </select>
+          </SearchableSelect>
         </label>}
         {enc && foes.length > 0 ? (
           <label className="flex flex-col">
             {t("combat.target")}
-            <select className={input} value={target?.uid ?? ""} onChange={(e) => setTargetUid(e.target.value)}>
+            <SearchableSelect className={input} value={target?.uid ?? ""} onChange={(e) => setTargetUid(e.target.value)}>
               {foes.map((f) => (
                 <option key={f.uid} value={f.uid}>
                   {f.name}
                   {f.engaged.includes(characterId) ? " ⚔" : ""}
                 </option>
               ))}
-            </select>
+            </SearchableSelect>
           </label>
         ) : (
           <>
@@ -252,13 +253,13 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
           </button>
         )}
         {stance === "defensive" && companions.length > 0 && (
-          <select className={input} value={protectId || companions[0].id} onChange={(e) => setProtectId(e.target.value)} aria-label={t("tasks.protectWho")}>
+          <SearchableSelect className={input} value={protectId || companions[0].id} onChange={(e) => setProtectId(e.target.value)} aria-label={t("tasks.protectWho")}>
             {companions.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
         )}
       </div>
       {stance === "rearward" && has("deadly-archery") && resolved?.def.id === "bow" && <p className="mt-1 text-xs text-blood">{t("virtues.deadlyArchery")}</p>}

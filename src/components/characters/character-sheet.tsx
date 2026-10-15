@@ -1,5 +1,7 @@
 "use client";
 
+import { ConfirmForm } from "@/components/ui/confirmation";
+
 import { SupportPanel } from "./support-panel";
 import { commitSupportedSkill } from "@/app/campaigns/support-actions";
 
@@ -465,17 +467,15 @@ export function CharacterSheet({
 
       <AdvancementPanel id={id} character={character} content={content} onChange={setCharacter} />
 
-      <form
+      <ConfirmForm
         action={() => deleteCharacter(id)}
-        onSubmit={(e) => {
-          if (!confirm(t("characters.confirmDelete", { name: character.name }))) e.preventDefault();
-        }}
+        message={t("characters.confirmDelete", { name: character.name })}
         className="mt-6 border-t border-ink/10 pt-4"
       >
         <button type="submit" className="text-sm text-blood underline">
           {t("characters.delete")}
         </button>
-      </form>
+      </ConfirmForm>
 
       {intent && (
         <RollDialog

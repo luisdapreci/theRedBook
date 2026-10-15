@@ -113,6 +113,14 @@ export function startingFavoured(c: Creation, heir?: HeirContext): Set<SkillId> 
   return favoured;
 }
 
+export function masterySkillOptions(c: Creation, heir?: HeirContext): SkillId[] {
+  const favoured = startingFavoured({ ...c, virtue: { id: "" } }, heir);
+  if (c.majorEvent && EVENT_SKILLS[c.majorEvent.id]?.add) {
+    for (const skill of c.majorEvent.skills) favoured.add(skill);
+  }
+  return SKILLS.filter((skill) => !favoured.has(skill));
+}
+
 /** Blessings that add 1 to an Attribute of the player's choice: Kings of Men (p. 42), Elven-wise (Rivendell p. 10). */
 export const blessingAddsAttribute = (culture: Culture) => ["kings-of-men", "elven-wise"].includes(culture.blessing.id);
 
@@ -289,6 +297,8 @@ export function validateCreation(content: CoreContent, c: Creation, heir?: HeirC
   if (!virtue) issues.push({ field: "virtue", code: "unknown" });
   else if (virtue.id === "mastery" && new Set(c.virtue.skills ?? []).size !== 2) {
     issues.push({ field: "virtue", code: "masteryNeedsTwoSkills" });
+  } else if (virtue.id === "mastery" && c.virtue.skills?.some((s) => !masterySkillOptions(c, heir).includes(s))) {
+    issues.push({ field: "virtue", code: "notAnOption" });
   } else if (virtue.id === "prowess" && !c.virtue.attribute) {
     issues.push({ field: "virtue", code: "prowessNeedsAttribute" });
   }

@@ -1,5 +1,8 @@
 "use client";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
+import { ConfirmButton } from "@/components/ui/confirmation";
+
 import { useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
@@ -86,13 +89,13 @@ export function TreasurePanel({ character, content, busy, run, onCarried }: Prop
         <div className="mt-1 flex flex-wrap items-end gap-2 text-sm">
           <label className="flex flex-col">
             {t("hoard.rating")}
-            <select className={input} value={rating} onChange={(e) => setRating(e.target.value as HoardRating)}>
+            <SearchableSelect className={input} value={rating} onChange={(e) => setRating(e.target.value as HoardRating)}>
               {(Object.keys(HOARDS) as HoardRating[]).map((r) => (
                 <option key={r} value={r}>
                   {t(`hoard.ratings.${r}`)}
                 </option>
               ))}
-            </select>
+            </SearchableSelect>
           </label>
           <label className="flex flex-col">
             {t("hoard.heroes")}
@@ -230,22 +233,23 @@ function ItemCard({ item, character, content, busy, run }: { item: MagicalItem; 
           </label>
           {item.qualities.some((q) => !q.active) && rewarded.length > 0 && (
             <>
-              <select className={input} value={target} onChange={(e) => setTarget(e.target.value)} aria-label={t("treasuryGift")}>
+              <SearchableSelect className={input} value={target} onChange={(e) => setTarget(e.target.value)} aria-label={t("treasuryGift")}>
                 <option value="">{t("treasuryGift")}</option>
                 {rewarded.map((x) => (
                   <option key={x} value={x}>
                     {gearLabel(x)} ({character.rewards.filter((r) => r.target === x).length})
                   </option>
                 ))}
-              </select>
-              <button
+              </SearchableSelect>
+              <ConfirmButton
                 type="button"
                 className={btn}
                 disabled={busy || !target}
-                onClick={() => confirm(t("treasuryConfirm", { item: gearLabel(target) })) && run({ type: "treasury", uid: item.uid, target })}
+                message={t("treasuryConfirm", { item: gearLabel(target) })}
+                onConfirm={() => run({ type: "treasury", uid: item.uid, target })}
               >
                 {t("treasury")}
-              </button>
+              </ConfirmButton>
             </>
           )}
         </div>
@@ -267,14 +271,15 @@ function ItemCard({ item, character, content, busy, run }: { item: MagicalItem; 
         </div>
       )}
       {item.notes && <p className="mt-1 whitespace-pre-wrap text-xs text-ink/70">{item.notes}</p>}
-      <button
+      <ConfirmButton
         type="button"
         className="mt-1 text-xs text-blood underline disabled:opacity-40"
         disabled={busy}
-        onClick={() => confirm(t("confirmRemove", { name: item.name })) && run({ type: "removeMagicalItem", uid: item.uid })}
+        message={t("confirmRemove", { name: item.name })}
+        onConfirm={() => run({ type: "removeMagicalItem", uid: item.uid })}
       >
         {t("remove")}
-      </button>
+      </ConfirmButton>
     </li>
   );
 }
@@ -409,7 +414,7 @@ function ItemForm({
       {d.kind === "artefact" && content.treasures.length > 0 && (
         <label className="flex flex-col">
           {t("fromIndex")}
-          <select
+          <SearchableSelect
             className={input}
             value=""
             onChange={(e) => {
@@ -423,14 +428,14 @@ function ItemForm({
                 {localName(x, locale)} ({x.blessings.map((s) => tt(`skills.${s}`)).join(", ")})
               </option>
             ))}
-          </select>
+          </SearchableSelect>
         </label>
       )}
 
       {d.kind === "famous" && content.famousItems.length > 0 && (
         <label className="flex flex-col">
           {t("fromIndex")}
-          <select
+          <SearchableSelect
             className={input}
             value=""
             onChange={(e) => {
@@ -454,7 +459,7 @@ function ItemForm({
                 {localName(x, locale)} ({t(`crafts.${x.craftsmanship}`)})
               </option>
             ))}
-          </select>
+          </SearchableSelect>
         </label>
       )}
 
@@ -462,13 +467,13 @@ function ItemForm({
         d.blessings.map((s, i) => (
           <div key={i} className="flex flex-wrap items-center gap-2">
             <span>{t("blessing", { n: i + 1 })}</span>
-            <select className={input} value={s} onChange={(e) => set({ blessings: d.blessings.map((x, j) => (j === i ? (e.target.value as SkillId) : x)) })}>
+            <SearchableSelect className={input} value={s} onChange={(e) => set({ blessings: d.blessings.map((x, j) => (j === i ? (e.target.value as SkillId) : x)) })}>
               {ALL_SKILLS.map((k) => (
                 <option key={k} value={k}>
                   {tt(`skills.${k}`)}
                 </option>
               ))}
-            </select>
+            </SearchableSelect>
             <button type="button" className={btn} onClick={() => set({ blessings: d.blessings.map((x, j) => (j === i ? rollBlessing() : x)) })}>
               {t("rollBlessing")}
             </button>
@@ -480,7 +485,7 @@ function ItemForm({
           <div className="flex flex-wrap gap-2">
             <label className="flex flex-col">
               {t("slot")}
-              <select
+              <SearchableSelect
                 className={input}
                 value={d.slot}
                 onChange={(e) => {
@@ -494,27 +499,27 @@ function ItemForm({
                     {t(`slots.${s}`)}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </label>
             <label className="flex flex-col">
               {t("base")}
-              <select className={input} value={d.baseId} onChange={(e) => set({ baseId: e.target.value, qualities: [] })}>
+              <SearchableSelect className={input} value={d.baseId} onChange={(e) => set({ baseId: e.target.value, qualities: [] })}>
                 {bases.map((b) => (
                   <option key={b.id} value={b.id}>
                     {localName(b, locale)}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </label>
             <label className="flex flex-col">
               {t("craftsmanship")}
-              <select className={input} value={d.craftsmanship} onChange={(e) => set({ craftsmanship: e.target.value as Craftsmanship, banes: [], qualities: [] })}>
+              <SearchableSelect className={input} value={d.craftsmanship} onChange={(e) => set({ craftsmanship: e.target.value as Craftsmanship, banes: [], qualities: [] })}>
                 {CRAFTSMANSHIPS.map((c) => (
                   <option key={c} value={c}>
                     {t(`crafts.${c}`)}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </label>
           </div>
           {bane.length > 0 && (
@@ -535,7 +540,7 @@ function ItemForm({
           {Array.from({ length: Math.min(MAX_QUALITIES, d.qualities.length + 1) }, (_, i) => (
             <label key={i} className="flex flex-wrap items-center gap-2">
               {t("quality", { n: i + 1 })}
-              <select
+              <SearchableSelect
                 className={`${input} flex-1`}
                 value={d.qualities[i] ?? ""}
                 onChange={(e) => {
@@ -557,7 +562,7 @@ function ItemForm({
                       </option>
                     );
                   })}
-              </select>
+              </SearchableSelect>
             </label>
           ))}
           <p className="text-xs text-ink/60">{t("qualitiesHelp")}</p>
@@ -567,33 +572,33 @@ function ItemForm({
       <div className="flex flex-wrap items-end gap-2">
         <label className="flex flex-col">
           {t("curse")}
-          <select className={input} value={d.curse} onChange={(e) => set({ curse: e.target.value as CurseId | "" })}>
+          <SearchableSelect className={input} value={d.curse} onChange={(e) => set({ curse: e.target.value as CurseId | "" })}>
             <option value="">{t("noCurse")}</option>
             {CURSE_IDS.map((c) => (
               <option key={c} value={c}>
                 {localName(content.curses.find((x) => x.id === c) ?? { name: c }, locale)}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
         </label>
         {d.curse === "weakening" && (
-          <select className={input} value={d.curseAttribute} onChange={(e) => set({ curseAttribute: e.target.value as Attribute })} aria-label={t("curseAttribute")}>
+          <SearchableSelect className={input} value={d.curseAttribute} onChange={(e) => set({ curseAttribute: e.target.value as Attribute })} aria-label={t("curseAttribute")}>
             {ATTRIBUTES.map((a) => (
               <option key={a} value={a}>
                 {tt(`attributes.${a}`)}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
         )}
         <label className="flex flex-col">
           {t("greedShadow")}
-          <select className={input} value={d.shadow} onChange={(e) => set({ shadow: Number(e.target.value) })}>
+          <SearchableSelect className={input} value={d.shadow} onChange={(e) => set({ shadow: Number(e.target.value) })}>
             {[0, ...Object.values(GREED_SHADOW)].map((n) => (
               <option key={n} value={n}>
                 {n}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
         </label>
       </div>
       <label className="flex flex-col">
@@ -635,13 +640,13 @@ export function HeirPanel({ id, character, busy, run }: { id: string; character:
         )}
         <label className="flex flex-col">
           {t("points")}
-          <select className={input} value={Math.min(points, Math.max(1, max))} onChange={(e) => setPoints(Number(e.target.value))}>
+          <SearchableSelect className={input} value={Math.min(points, Math.max(1, max))} onChange={(e) => setPoints(Number(e.target.value))}>
             {Array.from({ length: Math.max(1, max) }, (_, i) => i + 1).map((n) => (
               <option key={n} value={n}>
                 {n}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
         </label>
         <button
           type="button"

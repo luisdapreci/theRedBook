@@ -74,6 +74,24 @@ function setup(patch: (c: Character) => void = () => {}) {
 }
 
 describe("character sheet interactions", () => {
+  it.each([undefined, false, true])("only enables spending points during an open Fellowship phase (open: %s)", (open) => {
+    setup((c) => {
+      c.fellowship = open === undefined ? undefined : {
+        id: "test-phase", open, yule: false, skills: [], proficiencies: [],
+        rank: false, undertakings: [], completed: [],
+      };
+    });
+    const button = screen.getByRole<HTMLButtonElement>("button", { name: en.advancement.open });
+    expect(button.disabled).toBe(!open);
+    fireEvent.click(button);
+    expect(button.getAttribute("aria-expanded")).toBe(String(Boolean(open)));
+    if (open) {
+      fireEvent.click(screen.getByRole("button", { name: en.advancement.close }));
+      expect(button.getAttribute("aria-expanded")).toBe("false");
+    }
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "End of session (+3/+3)" }).disabled).toBe(false);
+  });
+
   it.each(["true", "false"])("places the export button and accompanying text at the end of the sheet (enabled: %s)", (enabled) => {
     vi.stubEnv("NEXT_PUBLIC_CHARACTER_PDF_EXPORT_ENABLED", enabled);
     try {

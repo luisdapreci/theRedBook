@@ -1,5 +1,6 @@
 "use client";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { setLocale } from "@/i18n/actions";
@@ -15,7 +16,7 @@ export function LocaleSwitcher() {
   return (
     <label className="flex items-center justify-center gap-2 text-sm">
       <span className="sr-only">{t("language")}</span>
-      <select
+      <SearchableSelect
         value={current}
         disabled={pending}
         onChange={(e) => startTransition(() => setLocale(e.target.value))}
@@ -26,7 +27,7 @@ export function LocaleSwitcher() {
             {LABELS[l]}
           </option>
         ))}
-      </select>
+      </SearchableSelect>
     </label>
   );
 }

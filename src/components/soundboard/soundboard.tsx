@@ -1,5 +1,6 @@
 "use client";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { CATEGORIES, filterTracks, type Catalog, type Category } from "@/lib/soundboard/catalog";
@@ -22,7 +23,7 @@ export function Soundboard({ catalog, userId }: { catalog: Catalog; userId: stri
       </label>
       {CATEGORIES.map((category) => <label key={category} className="flex min-w-0 flex-1 basis-40 flex-col text-sm">
         {t(`categories.${category}`)}
-        <select value={filters[category] ?? ""} onChange={(event) => {
+        <SearchableSelect value={filters[category] ?? ""} onChange={(event) => {
           const next = { ...filters };
           if (event.target.value) next[category] = Number(event.target.value);
           else delete next[category];
@@ -32,7 +33,7 @@ export function Soundboard({ catalog, userId }: { catalog: Catalog; userId: stri
           {catalog.tags.filter((tag) => tag.tag_category === category).map((tag) =>
             <option key={tag.tag_id} value={tag.tag_id}>{t(`tags.${tag.tag_id}`)}</option>,
           )}
-        </select>
+        </SearchableSelect>
       </label>)}
       <button type="button" onClick={() => { setSearch(""); setFilters({}); }} className="h-10 text-sm text-blood underline">{t("reset")}</button>
     </div>

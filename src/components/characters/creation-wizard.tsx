@@ -1,5 +1,6 @@
 "use client";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent, Culture } from "@/content/schemas";
@@ -15,6 +16,7 @@ import {
   previousExperienceSpent,
   startingStandard,
   startingFavoured,
+  masterySkillOptions,
   validateCreation,
   weaponAllowed,
   type Creation,
@@ -43,10 +45,10 @@ export function PregenPicker({ templates }: { templates: { id: string; name: str
     <h2 className="font-display text-lg">{t("pregens.title")}</h2>
     <div className="mt-2 flex flex-wrap items-end gap-2">
       <label className="flex min-w-0 flex-1 flex-col text-sm">{t("pregens.hero")}
-        <select className="h-10 w-full rounded-md border border-ink/30 bg-white/70 px-2" value={selected} disabled={pending} onChange={(event) => { setSelected(event.target.value); setFailed(false); }}>
+        <SearchableSelect className="h-10 w-full rounded-md border border-ink/30 bg-white/70 px-2" value={selected} disabled={pending} onChange={(event) => { setSelected(event.target.value); setFailed(false); }}>
           <option value="">{t("pregens.choose")}</option>
           {documents.map((document) => <optgroup key={document} label={document}>{templates.filter((template) => template.document === document).map((template) => <option key={template.id} value={template.id}>{template.name} (TN {template.tnBase})</option>)}</optgroup>)}
-        </select>
+        </SearchableSelect>
       </label>
       <button type="button" className="h-10 rounded-md bg-blood px-3 font-display text-parchment disabled:opacity-40" disabled={!selected || pending} onClick={() => startTransition(async () => { const result = await createPregenCharacter(selected); setFailed(!result.ok); })}>{t(pending ? "saving" : "pregens.create")}</button>
     </div>
@@ -132,7 +134,15 @@ export function CreationWizard({ content, parent }: { content: CoreContent; pare
   const index = STEPS.indexOf(step);
   const canAdvance = stepIssues(step).length === 0;
 
-  const update = (patch: Partial<Creation>) => setDraft((d) => (d ? { ...d, ...patch } : d));
+  const update = (patch: Partial<Creation>) => setDraft((d) => {
+    if (!d) return d;
+    const next = { ...d, ...patch };
+    if (next.virtue.id === "mastery") {
+      const options = masterySkillOptions(next, heir);
+      next.virtue = { ...next.virtue, skills: next.virtue.skills?.filter((s) => options.includes(s)) };
+    }
+    return next;
+  });
 
   const save = () =>
     startSaving(async () => {
@@ -246,7 +256,7 @@ export function CreationWizard({ content, parent }: { content: CoreContent; pare
         </>
       )}
       {draft && culture && step === "gear" && <GearStep content={content} culture={culture} draft={draft} update={update} heir={heir} />}
-      {draft && step === "virtues" && <VirtuesStep content={content} draft={draft} update={update} />}
+      {draft && step === "virtues" && <VirtuesStep content={content} draft={draft} update={update} heir={heir} />}
       {draft && culture && step === "review" && (
         <ReviewStep content={content} culture={culture} draft={draft} update={update} heir={heir} />
       )}
@@ -435,10 +445,10 @@ function AttributesStep({ culture, draft, update }: StepProps & { culture: Cultu
       )}
       <label className="flex flex-col text-sm">
         {t("sheet.details.tnBase")}
-        <select className="rounded-md border border-ink/30 bg-white/70 p-2" value={draft.tnBase ?? (draft.striderMode ? 18 : 20)} onChange={(event) => update({ tnBase: Number(event.target.value) as 18 | 20 })}>
+        <SearchableSelect className="rounded-md border border-ink/30 bg-white/70 p-2" value={draft.tnBase ?? (draft.striderMode ? 18 : 20)} onChange={(event) => update({ tnBase: Number(event.target.value) as 18 | 20 })}>
           <option value={20}>20</option>
           <option value={18}>18</option>
-        </select>
+        </SearchableSelect>
       </label>
       <p className="text-sm">
         {ATTRIBUTES.map((a) => (
@@ -729,7 +739,7 @@ function GearStep({ content, culture, draft, update, heir }: StepProps & { conte
         {COMBAT_PROFICIENCIES.filter((p) => profs[p] > 0).map((p) => (
           <label key={p} className="flex flex-col gap-1 text-sm">
             {t(`terms.proficiencies.${p}`)} ({profs[p]})
-            <select className={select} value={weaponFor(p)} onChange={(e) => setWeapon(p, e.target.value)}>
+            <SearchableSelect className={select} value={weaponFor(p)} onChange={(e) => setWeapon(p, e.target.value)}>
               <option value="">{t("characters.wizard.none")}</option>
               {content.weapons
                 .filter((w) => w.proficiency === p && weaponAllowed(culture, w.id))
@@ -738,12 +748,12 @@ function GearStep({ content, culture, draft, update, heir }: StepProps & { conte
                     {localName(w, locale)} — {t("characters.weaponStats", { damage: w.damage, injury: w.injury2h ? `${w.injury}/${w.injury2h}` : String(w.injury ?? "—"), load: w.load })}
                   </option>
                 ))}
-            </select>
+            </SearchableSelect>
           </label>
         ))}
       </Section>
       <Section title={t("characters.wizard.armour")}>
-        <select className={select} value={draft.armour ?? ""} onChange={(e) => update({ armour: e.target.value || null })}>
+        <SearchableSelect className={select} value={draft.armour ?? ""} onChange={(e) => update({ armour: e.target.value || null })}>
           <option value="">{t("characters.wizard.none")}</option>
           {content.armour
             .filter((a) => a.kind === "armour")
@@ -752,12 +762,12 @@ function GearStep({ content, culture, draft, update, heir }: StepProps & { conte
                 {localName(a, locale)} — {t("characters.armourStats", { protection: a.protection, load: a.load })}
               </option>
             ))}
-        </select>
+        </SearchableSelect>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={draft.helm} onChange={(e) => update({ helm: e.target.checked })} className="h-5 w-5" />
           {t("characters.wizard.helm")}
         </label>
-        <select className={select} value={draft.shield ?? ""} onChange={(e) => update({ shield: e.target.value || null })}>
+        <SearchableSelect className={select} value={draft.shield ?? ""} onChange={(e) => update({ shield: e.target.value || null })}>
           <option value="">{t("characters.wizard.noShield")}</option>
           {content.shields
             .filter((s) => !culture.shieldsForbidden.includes(s.id))
@@ -766,7 +776,7 @@ function GearStep({ content, culture, draft, update, heir }: StepProps & { conte
                 {localName(s, locale)} — {t("characters.shieldStats", { parry: s.parry, load: s.load })}
               </option>
             ))}
-        </select>
+        </SearchableSelect>
       </Section>
       <Section title={t("characters.wizard.usefulItems", { count: usefulItemAllowance(culture, sol.usefulItems) })}>
         {Array.from({ length: usefulItemAllowance(culture, sol.usefulItems) }, (_, i) => {
@@ -785,13 +795,13 @@ function GearStep({ content, culture, draft, update, heir }: StepProps & { conte
                 value={item.name}
                 onChange={(e) => setItem({ name: e.target.value })}
               />
-              <select className="h-10 rounded-md border border-ink/30 bg-white/70 px-2" value={item.skill} onChange={(e) => setItem({ skill: e.target.value as SkillId })}>
+              <SearchableSelect className="h-10 rounded-md border border-ink/30 bg-white/70 px-2" value={item.skill} onChange={(e) => setItem({ skill: e.target.value as SkillId })}>
                 {ATTRIBUTES.flatMap((a) => SKILLS_BY_ATTRIBUTE[a]).map((s) => (
                   <option key={s} value={s}>
                     {t(`terms.skills.${s}`)}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
             </div>
           );
         })}
@@ -800,7 +810,7 @@ function GearStep({ content, culture, draft, update, heir }: StepProps & { conte
   );
 }
 
-function VirtuesStep({ content, draft, update }: StepProps & { content: CoreContent }) {
+function VirtuesStep({ content, draft, update, heir }: StepProps & { content: CoreContent; heir?: HeirContext }) {
   const t = useTranslations();
   const locale = useLocale();
   const reward = content.rewards.find((r) => r.id === draft.reward.id);
@@ -815,6 +825,7 @@ function VirtuesStep({ content, draft, update }: StepProps & { content: CoreCont
       targets.push({ value: "shield", label: localName(content.shields.find((s) => s.id === draft.shield)!, locale) });
   }
   const masterySkills = draft.virtue.skills ?? [];
+  const masteryOptions = masterySkillOptions(draft, heir);
 
   return (
     <div className="flex flex-col gap-4">
@@ -830,7 +841,7 @@ function VirtuesStep({ content, draft, update }: StepProps & { content: CoreCont
         </div>
         {draft.virtue.id === "mastery" && (
           <div className="flex flex-wrap gap-2">
-            {ATTRIBUTES.flatMap((a) => SKILLS_BY_ATTRIBUTE[a]).map((s) => (
+            {ATTRIBUTES.flatMap((a) => SKILLS_BY_ATTRIBUTE[a]).filter((s) => masteryOptions.includes(s)).map((s) => (
               <Chip
                 key={s}
                 selected={masterySkills.includes(s)}
@@ -865,7 +876,7 @@ function VirtuesStep({ content, draft, update }: StepProps & { content: CoreCont
           ))}
         </div>
         {reward && (
-          <select
+          <SearchableSelect
             className="h-10 rounded-md border border-ink/30 bg-white/70 px-2"
             value={draft.reward.target}
             onChange={(e) => update({ reward: { id: reward.id, target: e.target.value } })}
@@ -876,7 +887,7 @@ function VirtuesStep({ content, draft, update }: StepProps & { content: CoreCont
                 {x.label}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
         )}
       </Section>
     </div>

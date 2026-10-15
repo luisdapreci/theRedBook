@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
+import { ConfirmButton } from "@/components/ui/confirmation";
 
 const MAX_SIDE = 480;
 const BUCKET = "portraits";
@@ -63,7 +64,7 @@ export function Portrait({ characterId, path, busy, onChange }: { characterId: s
   };
 
   const remove = () => {
-    if (!path || !confirm(t("removePortraitConfirm"))) return;
+    if (!path) return;
     void createClient().storage.from(BUCKET).remove([path]);
     setUrl(null);
     onChange(null);
@@ -100,9 +101,9 @@ export function Portrait({ characterId, path, busy, onChange }: { characterId: s
       />
       {state === "error" && <p className="text-xs text-blood">{t("portraitError")}</p>}
       {path && (
-        <button type="button" onClick={remove} disabled={busy} className="text-xs underline">
+        <ConfirmButton type="button" message={t("removePortraitConfirm")} onConfirm={remove} disabled={busy} className="text-xs underline">
           {t("removePortrait")}
-        </button>
+        </ConfirmButton>
       )}
     </div>
   );

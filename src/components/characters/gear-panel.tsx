@@ -1,5 +1,6 @@
 "use client";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent } from "@/content/schemas";
@@ -131,7 +132,7 @@ export function GearPanel({ character, derived, content, busy, run }: Props) {
       {editing && (
         <div className="mt-2 flex flex-col gap-2 rounded-md border border-ink/15 p-2 text-sm">
           <div className="flex flex-wrap items-center gap-2">
-            <select className={`${input} flex-1`} value={newWeapon} onChange={(e) => setNewWeapon(e.target.value)} aria-label={ts("addWeapon")}>
+            <SearchableSelect className={`${input} flex-1`} value={newWeapon} onChange={(e) => setNewWeapon(e.target.value)} aria-label={ts("addWeapon")}>
               <option value="">{ts("chooseWeapon")}</option>
               {content.weapons
                 .filter((w) => w.id !== "unarmed" && weaponAllowed(culture, w.id) && !character.gear.weapons.includes(w.id))
@@ -140,7 +141,7 @@ export function GearPanel({ character, derived, content, busy, run }: Props) {
                     {localName(w, locale)}
                   </option>
                 ))}
-            </select>
+            </SearchableSelect>
             <button
               type="button"
               className={btn}
@@ -155,7 +156,7 @@ export function GearPanel({ character, derived, content, busy, run }: Props) {
           </div>
           <label className="flex flex-wrap items-center gap-2">
             {t("characters.wizard.armour")}
-            <select
+            <SearchableSelect
               className={`${input} flex-1`}
               value={character.gear.armour ?? ""}
               disabled={busy || hasReward("armour") || equippedFamous(character, "armour").length > 0}
@@ -170,7 +171,7 @@ export function GearPanel({ character, derived, content, busy, run }: Props) {
                     {!affordable(a.minStandard) && ` (${t(`terms.standards.${a.minStandard!}`)})`}
                   </option>
                 ))}
-            </select>
+            </SearchableSelect>
           </label>
           <label className="flex items-center gap-2">
             <input
@@ -184,7 +185,7 @@ export function GearPanel({ character, derived, content, busy, run }: Props) {
           </label>
           <label className="flex flex-wrap items-center gap-2">
             {ts("shield")}
-            <select
+            <SearchableSelect
               className={`${input} flex-1`}
               value={character.gear.shield ?? ""}
               disabled={busy || hasReward("shield") || equippedFamous(character, "shield").length > 0}
@@ -199,7 +200,7 @@ export function GearPanel({ character, derived, content, busy, run }: Props) {
                     {!affordable(s.minStandard) && ` (${t(`terms.standards.${s.minStandard!}`)})`}
                   </option>
                 ))}
-            </select>
+            </SearchableSelect>
           </label>
           <p className="text-xs text-ink/60">{ts("help")}</p>
         </div>

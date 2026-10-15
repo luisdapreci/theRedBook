@@ -1,4 +1,14 @@
 {
+  "dropdown": {
+    "search": "Search options...",
+    "options": "Options",
+    "empty": "No matching options."
+  },
+  "confirmation": {
+    "title": "Please confirm",
+    "cancel": "Cancel",
+    "confirm": "Confirm"
+  },
   "installApp": {
     "button": "Install app",
     "prompting": "Opening install prompt...",
@@ -1438,6 +1448,7 @@
     "out": "Out",
     "confirmRemove": "Remove {name}?",
     "remove": "Remove {name}",
+    "removeButton": "Remove",
     "intimidated": "Intimidated (Weary)",
     "noHate": "No {kind}: Weary",
     "snakeReady": "Snake-like Speed ready",

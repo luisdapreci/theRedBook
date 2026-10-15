@@ -1,5 +1,8 @@
 "use client";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
+import { ConfirmButton } from "@/components/ui/confirmation";
+
 import { fellAbilitySupport } from "@/rules/fell-abilities";
 import { MechanicSupportLabel } from "@/components/ui/mechanic-support";
 
@@ -127,13 +130,13 @@ export function CombatTracker({ campaignId, isLm, encounter, onEncounter, party:
           <button type="button" className={primary} disabled={pending} onClick={() => act({ type: "nextRound" })}>
             {encounter.round === 0 ? t("closeQuarters") : t("nextRound")}
           </button>
-          <select className={input} value={encounter.light} onChange={(e) => act({ type: "settings", patch: { light: e.target.value as Encounter["light"] } })} aria-label={t("light")}>
+          <SearchableSelect className={input} value={encounter.light} onChange={(e) => act({ type: "settings", patch: { light: e.target.value as Encounter["light"] } })} aria-label={t("light")}>
             {(["normal", "darkness", "sunlight"] as const).map((l) => (
               <option key={l} value={l}>
                 {t(`lights.${l}`)}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
           <label className="flex items-center gap-1">
             <input type="checkbox" className="h-4 w-4" checked={encounter.cramped} onChange={(e) => act({ type: "settings", patch: { cramped: e.target.checked } })} />
             {t("cramped")}
@@ -153,19 +156,19 @@ export function CombatTracker({ campaignId, isLm, encounter, onEncounter, party:
             <label className="flex items-center gap-1"><input type="checkbox" checked={encounter.heroesSurprised} disabled={guarded} onChange={(event) => act({ type: "settings", patch: { heroesSurprised: event.target.checked } })} />{t("heroesSurprised")}</label>
             {guarded && <span>{t("luminescence")}</span>}
           </>}
-          <select className={input} value={encounter.modifier} onChange={(e) => act({ type: "settings", patch: { modifier: Number(e.target.value) } })} aria-label={t("modifier")}>
+          <SearchableSelect className={input} value={encounter.modifier} onChange={(e) => act({ type: "settings", patch: { modifier: Number(e.target.value) } })} aria-label={t("modifier")}>
             {[2, 1, 0, -1, -2].map((m) => (
               <option key={m} value={m}>
                 {t(`modifiers.${m}` as never)}
               </option>
             ))}
-          </select>
-          <button
+          </SearchableSelect>
+          <ConfirmButton
             type="button"
             className="ml-auto text-sm text-blood underline"
             disabled={pending}
-            onClick={() =>
-              confirm(t("confirmEnd")) &&
+            message={t("confirmEnd")}
+            onConfirm={() =>
               startTransition(async () => {
                 const res = await request.current.run({ campaignId, type: "end", instanceId: encounter.instanceId }, (requestId) => endEncounter(campaignId, encounter.instanceId, requestId));
                 if (res.ok) onEncounter(null);
@@ -174,7 +177,7 @@ export function CombatTracker({ campaignId, isLm, encounter, onEncounter, party:
             }
           >
             {t("end")}
-          </button>
+          </ConfirmButton>
         </div>
       )}
       {!isLm && encounter.modifier !== 0 && <p className="mt-1 text-sm">{t(`modifiers.${encounter.modifier}` as never)}</p>}
@@ -191,7 +194,7 @@ export function CombatTracker({ campaignId, isLm, encounter, onEncounter, party:
         <div className="mt-3 flex flex-wrap items-end gap-2 text-sm">
           <label className="flex flex-col">
             {t("adversary")}
-            <select className={input} value={adversaryId} onChange={(e) => setAdversaryId(e.target.value)}>
+            <SearchableSelect className={input} value={adversaryId} onChange={(e) => setAdversaryId(e.target.value)}>
               {ADVERSARY_FAMILIES.map((family) => (
                 <optgroup key={family} label={t(`families.${family}`)}>
                   {content.adversaries
@@ -203,17 +206,17 @@ export function CombatTracker({ campaignId, isLm, encounter, onEncounter, party:
                     ))}
                 </optgroup>
               ))}
-            </select>
+            </SearchableSelect>
           </label>
           <label className="flex flex-col">
             {t("count")}
-            <select className={input} value={count} onChange={(e) => setCount(Number(e.target.value))}>
+            <SearchableSelect className={input} value={count} onChange={(e) => setCount(Number(e.target.value))}>
               {[1, 2, 3, 4, 5, 6, 8, 10, 12].map((n) => (
                 <option key={n} value={n}>
                   {n}
                 </option>
               ))}
-            </select>
+            </SearchableSelect>
           </label>
           <button
             type="button"
@@ -365,12 +368,25 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, commit, oaths
 
   return (
     <li className={`rounded-md border p-2 text-sm ${foe.out ? "border-ink/10 opacity-60" : "border-ink/30"}`}>
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <strong className={`font-display text-base ${foe.out ? "line-through" : "text-blood"}`}>{foe.name}</strong>
-        <span className="text-xs text-ink/60">
-          {t("stats", { level: adv.attributeLevel, parry: adv.parry, armour: adv.armour, might: adv.might })}
-        </span>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <strong className={`min-w-0 flex-1 break-words font-display text-base ${foe.out ? "line-through" : "text-blood"}`}>{foe.name}</strong>
+        <ConfirmButton
+          type="button"
+          className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-md border border-blood/40 px-3 py-2 text-sm text-blood hover:border-blood hover:bg-blood/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blood disabled:opacity-40"
+          disabled={busy || saving}
+          message={t("confirmRemove", { name: foe.name })}
+          onConfirm={() => act({ type: "removeFoe", uid: foe.uid })}
+          aria-label={t("remove", { name: foe.name })}
+        >
+          <svg aria-hidden="true" focusable="false" className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6" />
+          </svg>
+          {t("removeButton")}
+        </ConfirmButton>
       </div>
+      <p className="mt-1 text-xs text-ink/60">
+        {t("stats", { level: adv.attributeLevel, parry: adv.parry, armour: adv.armour, might: adv.might })}
+      </p>
       <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
         <Tracker label={t("endurance")} value={foe.endurance} max={adv.endurance} onChange={(v) => set({ endurance: v, out: v === 0 ? true : foe.out && foe.wounds >= adv.might })} />
         <Tracker label={hateLabel} value={foe.hate} max={adv.hate} onChange={(v) => set({ hate: v })} />
@@ -379,9 +395,6 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, commit, oaths
           <input type="checkbox" className="h-4 w-4" checked={foe.out} onChange={(e) => set({ out: e.target.checked })} />
           {t("out")}
         </label>
-        <button type="button" className="ml-auto text-xs text-blood" onClick={() => confirm(t("confirmRemove", { name: foe.name })) && act({ type: "removeFoe", uid: foe.uid })} aria-label={t("remove", { name: foe.name })}>
-          ×
-        </button>
       </div>
       <div className="mt-1 flex flex-wrap gap-1 text-xs">
         {foe.knockedDown && <button type="button" className={btn} disabled={busy || saving || (foe.attacksUsed ?? 0) >= adv.might} onClick={() => act({ type: "standUp", uid: foe.uid })}>{t("standUp")}</button>}
@@ -433,7 +446,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, commit, oaths
 
       {!foe.out && party.length > 0 && attack && (
         <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-          <select className={input} value={attackIndex} onChange={(e) => setAttackIndex(Number(e.target.value))} aria-label={t("attack")}>
+          <SearchableSelect className={input} value={attackIndex} onChange={(e) => setAttackIndex(Number(e.target.value))} aria-label={t("attack")}>
             {adv.attacks.map((a, i) => (
               <option key={i} value={i}>
                 {a.name} {a.rating} ({a.damage}/{a.injury}
@@ -441,15 +454,15 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, commit, oaths
                 {a.fire ? `, ${t("fieryBlow", { level: t(`injuryLevels.${a.fire}`) })}` : ""})
               </option>
             ))}
-          </select>
-          <select className={input} value={target?.id ?? ""} onChange={(e) => setTargetId(e.target.value)} aria-label={t("target")}>
+          </SearchableSelect>
+          <SearchableSelect className={input} value={target?.id ?? ""} onChange={(e) => setTargetId(e.target.value)} aria-label={t("target")}>
             {party.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
                 {p.character.state.stance ? ` (${t(`stances.${p.character.state.stance}` as never)})` : ""}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
           {canSpend && (
             <label className="flex items-center gap-1">
               <input type="checkbox" className="h-4 w-4" checked={spendHate} onChange={(e) => setSpendHate(e.target.checked)} />
@@ -485,20 +498,20 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, commit, oaths
                       <span>{t("iconsLeft", { icons: iconsLeft })}</span>
                       <label className="flex items-center gap-1">
                         {t("heavyBlow", { value: outcome.heavyBlow })}
-                        <select className="h-7 rounded border border-ink/30" value={heavy} onChange={(e) => setHeavy(Number(e.target.value))}>
+                        <SearchableSelect className="h-7 rounded border border-ink/30" value={heavy} onChange={(e) => setHeavy(Number(e.target.value))}>
                           {Array.from({ length: outcome.icons + 1 }, (_, i) => (
                             <option key={i} value={i}>
                               {i}
                             </option>
                           ))}
-                        </select>
+                        </SearchableSelect>
                       </label>
                       {outcome.fire && (
                         <label className="flex items-center gap-1">
                           {t("fieryBlow", { level: t(`injuryLevels.${outcome.fire}`) })}
-                          <select className="h-7 rounded border border-ink/30" value={fieryBlows} onChange={(e) => setFieryBlows(Number(e.target.value))}>
+                          <SearchableSelect className="h-7 rounded border border-ink/30" value={fieryBlows} onChange={(e) => setFieryBlows(Number(e.target.value))}>
                             {Array.from({ length: outcome.icons + 1 }, (_, i) => <option key={i} value={i}>{i}</option>)}
-                          </select>
+                          </SearchableSelect>
                         </label>
                       )}
                       {outcome.pierceIcons !== null && (
@@ -529,14 +542,14 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, commit, oaths
         {firstborn.length > 0 && canSpend && (
           <label className="mt-1 flex flex-wrap items-center gap-1">
             {t("firstborn")}
-            <select className="h-7 rounded border border-ink/30" value={cancelBy} onChange={(e) => setCancelBy(e.target.value)}>
+            <SearchableSelect className="h-7 rounded border border-ink/30" value={cancelBy} onChange={(e) => setCancelBy(e.target.value)}>
               <option value="">{t("firstbornNone")}</option>
               {firstborn.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
                 </option>
               ))}
-            </select>
+            </SearchableSelect>
           </label>
         )}
         {hasAbility(adv, "combat-sorcerer") && <Check label={t("spellAsAttack")} checked={asAttack} onChange={setAsAttack} disabled={saving || Boolean(submission)} />}
@@ -651,13 +664,13 @@ function AbilityButton(props: {
       if (!hero) return null;
       return (
         <span className="ml-2 inline-flex items-center gap-1">
-          <select className="h-7 rounded border border-ink/30" value={hero.id} onChange={(e) => props.setSpellTarget(e.target.value)} aria-label={t("target")}>
+          <SearchableSelect className="h-7 rounded border border-ink/30" value={hero.id} onChange={(e) => props.setSpellTarget(e.target.value)} aria-label={t("target")}>
             {party.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
           {b(t("use"), () => (id === "frost-breath" || id === "drown" ? props.onFrost(hero) : id === "shadow-one" ? props.onShadow(hero) : id === "devilry-of-saruman" ? props.onDevilry(hero) : props.onSpell(hero)))}
         </span>
       );

@@ -1,4 +1,14 @@
 {
+  "dropdown": {
+    "search": "Buscar opciones...",
+    "options": "Opciones",
+    "empty": "No hay opciones coincidentes."
+  },
+  "confirmation": {
+    "title": "Confirmar acción",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar"
+  },
   "installApp": {
     "button": "Instalar aplicación",
     "prompting": "Abriendo solicitud de instalación...",
@@ -1438,6 +1448,7 @@
     "out": "Fuera",
     "confirmRemove": "¿Quitar a {name}?",
     "remove": "Quitar a {name}",
+    "removeButton": "Quitar",
     "intimidated": "Intimidado (Agotado)",
     "noHate": "Sin {kind}: Agotado",
     "snakeReady": "Velocidad de serpiente lista",

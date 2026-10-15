@@ -21,6 +21,30 @@ body {
     env(safe-area-inset-left);
 }
 
+.searchable-select {
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+  padding-inline-end: 2rem;
+  border-color: color-mix(in srgb, var(--color-gold) 60%, transparent);
+  background-color: var(--color-parchment-light);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%237a1712' stroke-width='1.5'%3E%3Cpath d='m5 7 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.5rem center;
+  background-size: 1rem;
+  cursor: pointer;
+}
+
+.searchable-select:focus-visible {
+  outline: 2px solid var(--color-blood);
+  outline-offset: 2px;
+}
+
+.searchable-select:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
 /* Book hierarchy: section heads are rubric display caps, all heads slightly letterspaced. Utilities still override. */
 @layer base {
   h1,

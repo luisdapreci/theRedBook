@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getCoreContent } from "@/content";
 import { createCharacter, deriveStats } from "./character";
-import { previousExperienceSpent, raiseCost, SKILL_LEVEL_COST, validateCreation, type Creation } from "./creation";
+import { masterySkillOptions, previousExperienceSpent, raiseCost, SKILL_LEVEL_COST, validateCreation, type Creation, type HeirContext } from "./creation";
 
 const content = getCoreContent();
 const culture = (id: string) => content.cultures.find((c) => c.id === id)!;
@@ -42,6 +42,45 @@ describe("previous experience (p. 46)", () => {
 });
 
 describe("validateCreation", () => {
+  it.each(["stealth", "explore", "scan"] as const)("rejects Mastery for already favoured %s", (skill) => {
+    expect(validateCreation(content, { ...hobbit, virtue: { id: "mastery", skills: [skill, "awe"] } }))
+      .toContainEqual({ field: "virtue", code: "notAnOption" });
+  });
+
+  it("keeps selected Mastery skills available and requires two distinct new skills", () => {
+    const draft: Creation = { ...hobbit, virtue: { id: "mastery", skills: ["awe", "lore"] } };
+    expect(masterySkillOptions(draft)).toEqual(expect.arrayContaining(["awe", "lore"]));
+    expect(validateCreation(content, draft)).toEqual([]);
+    expect(createCharacter(content, draft).favouredSkills).toHaveLength(5);
+    for (const skills of [[], ["awe"], ["awe", "awe"]] as const) {
+      expect(validateCreation(content, { ...draft, virtue: { id: "mastery", skills: [...skills] } }))
+        .toContainEqual({ field: "virtue", code: "masteryNeedsTwoSkills" });
+    }
+  });
+
+  it("excludes family heritage and skills added by a Major Event from Mastery", () => {
+    const heir: HeirContext = { reserve: 10, standard: "common", favouredSkills: ["lore"], heirlooms: [] };
+    const draft: Creation = {
+      ...hobbit,
+      heir: { of: "00000000-0000-4000-8000-000000000001", heritageSkill: "lore", heirlooms: [] },
+      majorEvent: { id: "reclusive", skills: ["hunting"] },
+      virtue: { id: "mastery", skills: ["lore", "hunting"] },
+    };
+    expect(masterySkillOptions(draft, heir)).not.toContain("lore");
+    expect(masterySkillOptions(draft, heir)).not.toContain("hunting");
+    expect(validateCreation(content, draft, heir)).toContainEqual({ field: "virtue", code: "notAnOption" });
+  });
+
+  it("preserves Major Events removing favoured status after Mastery", () => {
+    const draft: Creation = {
+      ...hobbit,
+      virtue: { id: "mastery", skills: ["awe", "lore"] },
+      majorEvent: { id: "mirthful", skills: ["awe"] },
+    };
+    expect(validateCreation(content, draft)).toEqual([]);
+    expect(createCharacter(content, draft).favouredSkills).not.toContain("awe");
+  });
+
   it("accepts a valid Hobbit", () => {
     expect(validateCreation(content, hobbit)).toEqual([]);
   });

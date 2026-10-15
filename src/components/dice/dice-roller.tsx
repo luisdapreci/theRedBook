@@ -1,5 +1,6 @@
 "use client";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { rollTest, successDiceCount, type RollOptions, type RollResult } from "@/rules/dice";
@@ -75,14 +76,14 @@ export function DiceRoller({ campaigns = [] }: { campaigns?: { id: string; name:
         {campaigns.length > 0 && (
           <label className="col-span-2 flex items-center gap-2 text-sm">
             {t("shareTo")}
-            <select value={shareTo} onChange={(e) => setShareTo(e.target.value)} className="h-9 flex-1 rounded-md border border-ink/30 bg-white/70 px-2">
+            <SearchableSelect value={shareTo} onChange={(e) => setShareTo(e.target.value)} className="h-9 flex-1 rounded-md border border-ink/30 bg-white/70 px-2">
               <option value="">{t("dontShare")}</option>
               {campaigns.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
                 </option>
               ))}
-            </select>
+            </SearchableSelect>
           </label>
         )}
 

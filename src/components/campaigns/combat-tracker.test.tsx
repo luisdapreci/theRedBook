@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { getCoreContent } from "@/content";
 import { instantiatePregen } from "@/content/pregens";
 import { encounterSchema, newFoe } from "@/rules/combat";
 import type { RollOptions } from "@/rules/dice";
-import { commitFoeAction } from "@/app/campaigns/encounter-actions";
+import { commitFoeAction, runEncounterAction } from "@/app/campaigns/encounter-actions";
 import en from "../../../messages/en.json";
 import es from "../../../messages/es.json";
 import { CombatTracker } from "./combat-tracker";
@@ -19,6 +19,77 @@ vi.mock("@/rules/dice", async (original) => {
   return { ...actual, rollTest: (options: RollOptions) => actual.rollTest(options, () => 0.9) };
 });
 afterEach(() => { cleanup(); vi.resetAllMocks(); });
+
+describe("Searchable adversary picker", () => {
+  it.each(["en", "es"] as const)("filters the catalog and adds the chosen adversary (%s)", async (locale) => {
+    const messages = locale === "en" ? en : es;
+    const content = getCoreContent();
+    const encounter = encounterSchema.parse({ round: 1 });
+    vi.mocked(runEncounterAction).mockResolvedValue({ ok: true, encounter });
+    render(<NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
+      <CombatTracker campaignId="campaign" isLm encounter={encounter} onEncounter={vi.fn()} party={[]} content={content} />
+    </NextIntlClientProvider>);
+    const select = screen.getByRole<HTMLSelectElement>("combobox", { name: messages.combat.adversary });
+    const choice = select.options[3];
+    fireEvent.click(select);
+    fireEvent.change(screen.getByRole("combobox", { name: messages.dropdown.search }), { target: { value: choice.label } });
+    fireEvent.click(within(screen.getByRole("listbox")).getByText(choice.label));
+    expect(select.value).toBe(choice.value);
+    expect(runEncounterAction).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: messages.combat.addFoes }));
+    await waitFor(() => expect(runEncounterAction).toHaveBeenCalledWith("campaign", expect.objectContaining({ adversaryId: choice.value })));
+  });
+});
+
+describe("Removing adversaries", () => {
+  beforeEach(() => {
+    // jsdom does not implement the native dialog API.
+    Object.defineProperties(HTMLDialogElement.prototype, {
+      showModal: { configurable: true, value() { this.setAttribute("open", ""); } },
+      close: { configurable: true, value() { this.removeAttribute("open"); } },
+    });
+  });
+
+  it.each(["en", "es"] as const)("labels removal and preserves confirmation and Out behavior (%s)", async (locale) => {
+    const messages = locale === "en" ? en : es;
+    const content = getCoreContent();
+    const foe = newFoe(content.adversaries[0], "removetest");
+    const encounter = encounterSchema.parse({ round: 1, foes: [foe] });
+    const onEncounter = vi.fn();
+    const updated = { ...encounter, foes: [] };
+    vi.mocked(runEncounterAction).mockResolvedValue({ ok: true, encounter: updated });
+    const tracker = (isLm: boolean) => <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
+      <CombatTracker campaignId="campaign" isLm={isLm} encounter={encounter} onEncounter={onEncounter} party={[]} content={content} />
+    </NextIntlClientProvider>;
+    const { rerender } = render(tracker(true));
+    const remove = screen.getByRole("button", { name: messages.combat.remove.replace("{name}", foe.name) });
+    expect(remove.textContent).toBe(messages.combat.removeButton);
+    expect(remove.classList.contains("min-h-11")).toBe(true);
+    expect(remove.classList.contains("min-w-11")).toBe(true);
+    expect(remove.parentElement?.querySelector("strong")?.textContent).toBe(foe.name);
+
+    fireEvent.click(remove);
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByText(messages.combat.confirmRemove.replace("{name}", foe.name))).toBeTruthy();
+    expect(runEncounterAction).not.toHaveBeenCalled();
+    fireEvent.click(within(dialog).getByRole("button", { name: messages.confirmation.cancel }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(runEncounterAction).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("checkbox", { name: messages.combat.out }));
+    await waitFor(() => expect(runEncounterAction).toHaveBeenCalledWith("campaign", { type: "setFoe", uid: foe.uid, patch: { out: true } }));
+    await waitFor(() => expect((remove as HTMLButtonElement).disabled).toBe(false));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    onEncounter.mockClear();
+
+    fireEvent.click(remove);
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: messages.confirmation.confirm }));
+    await waitFor(() => expect(runEncounterAction).toHaveBeenLastCalledWith("campaign", { type: "removeFoe", uid: foe.uid }));
+    await waitFor(() => expect(onEncounter).toHaveBeenLastCalledWith(updated));
+    rerender(tracker(false));
+    expect(screen.queryByRole("button", { name: messages.combat.remove.replace("{name}", foe.name) })).toBeNull();
+  });
+});
 
 describe("Fiery Blow choices", () => {
   it.each(["en", "es"] as const)("shares the icon budget and preserves selected fire effects on retry (%s)", async (locale) => {

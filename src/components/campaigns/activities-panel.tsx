@@ -1,5 +1,6 @@
 "use client";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import {
@@ -164,9 +165,9 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
         <h3 className="font-display text-lg">{t("journey.title")}</h3>
         <div className="mt-1 flex flex-wrap items-end gap-2">
           <label className="flex flex-col">{t("journey.mode")}
-            <select className={input} value={form.mode} onChange={(event) => setForm({ ...form, mode: event.target.value as typeof form.mode, mounted: false })}>
+            <SearchableSelect className={input} value={form.mode} onChange={(event) => setForm({ ...form, mode: event.target.value as typeof form.mode, mounted: false })}>
               {JOURNEY_MODES.map((mode) => <option key={mode} value={mode}>{t(`journey.modes.${mode}`)}</option>)}
-            </select>
+            </SearchableSelect>
           </label>
           <label className="flex flex-col">
             {t("journey.from")}
@@ -198,9 +199,9 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
             {t("journey.forced")}
           </Chip>
           {party.map((hero) => <label key={hero.id} className="flex flex-col">{t("journey.mountFor", { name: hero.name })}
-            <select className={input} value={form.mounts[hero.id] ?? 0} onChange={(event) => setForm({ ...form, mounted: false, mounts: { ...form.mounts, [hero.id]: Number(event.target.value) } })}>
+            <SearchableSelect className={input} value={form.mounts[hero.id] ?? 0} onChange={(event) => setForm({ ...form, mounted: false, mounts: { ...form.mounts, [hero.id]: Number(event.target.value) } })}>
               <option value={0}>{t("journey.noMount")}</option>{[1, 2, 3, 4].map((vigour) => <option key={vigour} value={vigour}>{t("journey.vigour", { vigour })}</option>)}
-            </select>
+            </SearchableSelect>
           </label>)}
           </>}
           {form.mode === "moria" && <MoriaSelect t={t} value={form.moria || "upper"} onChange={(moria) => setForm({ ...form, moria: moria || "upper", region: "dark", mounted: false })} />}
@@ -298,26 +299,26 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
         <div className="mt-2 flex flex-wrap items-end gap-2">
           {!hobbit && <label className="flex flex-col">
             {t("journey.terrain")}
-            <select className={input} value={terrain} onChange={(e) => setTerrain(e.target.value as typeof terrain)}>
+            <SearchableSelect className={input} value={terrain} onChange={(e) => setTerrain(e.target.value as typeof terrain)}>
               {(["normal", "road", "hard"] as const).map((x) => (
                 <option key={x} value={x}>
                   {t(`journey.terrains.${x}`)}
                 </option>
               ))}
-            </select>
+            </SearchableSelect>
           </label>}
           <button type="button" className={primary} disabled={pending} onClick={rollTheEvent}>
             {t("journey.rollEvent")}
           </button>
           {!hobbit && journey.peril === 0 && (
             <>
-              <select className={input} aria-label={t("journey.perilEvents")} value={peril} onChange={(e) => setPeril(Number(e.target.value))}>
+              <SearchableSelect className={input} aria-label={t("journey.perilEvents")} value={peril} onChange={(e) => setPeril(Number(e.target.value))}>
                 {[1, 2, 3].map((n) => (
                   <option key={n} value={n}>
                     {n}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
               <button type="button" className={btn} disabled={pending} onClick={() => act("journey", { type: "enterPeril", events: peril })}>
                 {t("journey.perilous")}
               </button>
@@ -338,10 +339,10 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
           {isLm && !hobbit && !solo && (!event.result || !target) && (
             <label className="mt-1 flex flex-wrap items-center gap-2">
               {t("journey.target")}
-              <select className={input} value={target ?? ""} disabled={pending} onChange={(change) => act("journey", { type: "eventTarget", targetId: change.target.value })}>
+              <SearchableSelect className={input} value={target ?? ""} disabled={pending} onChange={(change) => act("journey", { type: "eventTarget", targetId: change.target.value })}>
                 <option value="" disabled>{t("journey.chooseTarget")}</option>
                 {party.map((hero) => <option key={hero.id} value={hero.id}>{hero.name}</option>)}
-              </select>
+              </SearchableSelect>
             </label>
           )}
           {event.kind === "branchingPaths" && isLm && ctx.chambers.length > 0 && (
@@ -373,9 +374,9 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
             isLm && (
               <div className="mt-1 flex flex-wrap items-center gap-1">
                 <span className="text-ink/70">{t("journey.recordEvent")}</span>
-                {hobbit && <select className={input} value={reporter ?? ""} onChange={(change) => setManualHero(change.target.value)} aria-label={t("journey.target")}>
+                {hobbit && <SearchableSelect className={input} value={reporter ?? ""} onChange={(change) => setManualHero(change.target.value)} aria-label={t("journey.target")}>
                   {party.filter((hero) => journey.travellers.includes(hero.id)).map((hero) => <option key={hero.id} value={hero.id} disabled={Boolean(event.rolls?.[hero.id])}>{hero.name}</option>)}
-                </select>}
+                </SearchableSelect>}
                 <button type="button" className={btn} disabled={pending || !reporter || Boolean(event.rolls?.[reporter])} onClick={() => record("eventRoll", false)}>
                   {t("failed")}
                 </button>
@@ -441,13 +442,13 @@ function MoriaSelect({ t, value, onChange }: { t: Ctx["t"]; value: Journey["mori
   return (
     <label className="flex flex-col">
       {t("journey.underground")}
-      <select className={input} value={value} onChange={(e) => onChange(e.target.value as Journey["moria"])}>
+      <SearchableSelect className={input} value={value} onChange={(e) => onChange(e.target.value as Journey["moria"])}>
         {(["", "upper", "deep"] as const).map((m) => (
           <option key={m} value={m}>
             {t(`journey.moria.${m || "none"}`)}
           </option>
         ))}
-      </select>
+      </SearchableSelect>
     </label>
   );
 }
@@ -456,13 +457,13 @@ function RegionSelect({ t, value, onChange }: { t: Ctx["t"]; value: Region; onCh
   return (
     <label className="flex flex-col">
       {t("journey.region")}
-      <select className={input} value={value} onChange={(e) => onChange(e.target.value as Region)}>
+      <SearchableSelect className={input} value={value} onChange={(e) => onChange(e.target.value as Region)}>
         {REGIONS.map((r) => (
           <option key={r} value={r}>
             {t(`journey.regions.${r}`)}
           </option>
         ))}
-      </select>
+      </SearchableSelect>
     </label>
   );
 }
@@ -510,23 +511,23 @@ function CouncilCard({ ctx, council }: { ctx: Ctx; council?: Council }) {
           </label>
           <label className="flex flex-col">
             {t("resistance")}
-            <select className={input} value={form.resistance} onChange={(e) => setForm({ ...form, resistance: Number(e.target.value) as 3 | 6 | 9 })}>
+            <SearchableSelect className={input} value={form.resistance} onChange={(e) => setForm({ ...form, resistance: Number(e.target.value) as 3 | 6 | 9 })}>
               {RESISTANCES.map((r) => (
                 <option key={r} value={r}>
                   {t(`council.requests.${r}`)}
                 </option>
               ))}
-            </select>
+            </SearchableSelect>
           </label>
           <label className="flex flex-col">
             {t("council.attitude")}
-            <select className={input} value={form.attitude} onChange={(e) => setForm({ ...form, attitude: e.target.value as Council["attitude"] })}>
+            <SearchableSelect className={input} value={form.attitude} onChange={(e) => setForm({ ...form, attitude: e.target.value as Council["attitude"] })}>
               {(["reluctant", "open", "friendly"] as const).map((a) => (
                 <option key={a} value={a}>
                   {t(`council.attitudes.${a}`)}
                 </option>
               ))}
-            </select>
+            </SearchableSelect>
           </label>
           <Chip selected={form.dwarves} onClick={() => setForm({ ...form, dwarves: !form.dwarves })}>
             {t("council.dwarves")}
@@ -578,7 +579,7 @@ function CouncilCard({ ctx, council }: { ctx: Ctx; council?: Council }) {
       {isLm && (
         <>
           <div className="mt-1 flex flex-wrap items-center gap-2">
-            <select
+            <SearchableSelect
               className={input}
               aria-label={t("council.attitude")}
               value={council.attitude}
@@ -589,7 +590,7 @@ function CouncilCard({ ctx, council }: { ctx: Ctx; council?: Council }) {
                   {t(`council.attitudes.${a}`)}
                 </option>
               ))}
-            </select>
+            </SearchableSelect>
             <Chip selected={council.dwarves} onClick={() => act("council", { type: "councilSettings", patch: { dwarves: !council.dwarves } })}>
               {t("council.dwarves")}
             </Chip>
@@ -634,33 +635,33 @@ function EndeavourCard({ ctx, endeavour }: { ctx: Ctx; endeavour?: Endeavour }) 
           </label>
           <label className="flex flex-col">
             {t("resistance")}
-            <select className={input} value={form.resistance} onChange={(e) => setForm({ ...form, resistance: Number(e.target.value) as 3 | 6 | 9 })}>
+            <SearchableSelect className={input} value={form.resistance} onChange={(e) => setForm({ ...form, resistance: Number(e.target.value) as 3 | 6 | 9 })}>
               {RESISTANCES.map((r) => (
                 <option key={r} value={r}>
                   {t(`endeavour.resistances.${r}`)}
                 </option>
               ))}
-            </select>
+            </SearchableSelect>
           </label>
           <label className="flex flex-col">
             {t("endeavour.time")}
-            <select className={input} value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value as typeof form.time })}>
+            <SearchableSelect className={input} value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value as typeof form.time })}>
               {ENDEAVOUR_TIMES.map((x) => (
                 <option key={x} value={x}>
                   {t(`endeavour.times.${x}`)}
                 </option>
               ))}
-            </select>
+            </SearchableSelect>
           </label>
           <label className="flex flex-col">
             {t("endeavour.risk")}
-            <select className={input} value={form.risk} onChange={(e) => setForm({ ...form, risk: e.target.value as Endeavour["risk"] })}>
+            <SearchableSelect className={input} value={form.risk} onChange={(e) => setForm({ ...form, risk: e.target.value as Endeavour["risk"] })}>
               {(["standard", "hazardous", "foolish"] as const).map((x) => (
                 <option key={x} value={x}>
                   {t(`endeavour.risks.${x}`)}
                 </option>
               ))}
-            </select>
+            </SearchableSelect>
           </label>
           <button
             type="button"

@@ -1,5 +1,6 @@
 "use client";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { useMemo, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent } from "@/content/schemas";
@@ -123,7 +124,7 @@ export function AdvancementPanel({
       </div>
 
       <p className="mt-2 text-sm">{t(character.fellowship?.open ? "fellowship.phaseOpen" : "fellowship.phaseClosed")}</p>
-      <button type="button" onClick={() => { if (!open) { setPhaseId(character.fellowship?.id); reset(); } setOpen(!open); }} aria-expanded={open} className="mt-3 rounded-md bg-blood px-4 py-2 font-display text-parchment">
+      <button type="button" disabled={!character.fellowship?.open} onClick={() => { if (!open) { setPhaseId(character.fellowship?.id); reset(); } setOpen(!open); }} aria-expanded={open} className="mt-3 rounded-md bg-blood px-4 py-2 font-display text-parchment disabled:opacity-40">
         {open ? t("advancement.close") : t("advancement.open")}
       </button>
 
@@ -215,14 +216,14 @@ export function AdvancementPanel({
                 </div>
               )}
               {rewardDef && !awakenUid && (
-                <select className="h-10 rounded-md border border-ink/30 bg-white/70 px-2" value={reward.target} onChange={(e) => setReward({ ...reward, target: e.target.value })}>
+                <SearchableSelect className="h-10 rounded-md border border-ink/30 bg-white/70 px-2" value={reward.target} onChange={(e) => setReward({ ...reward, target: e.target.value })}>
                   <option value="">{t("characters.wizard.rewardTarget")}</option>
                   {rewardTargets.map((x) => (
                     <option key={x.value} value={x.value}>
                       {x.label}
                     </option>
                   ))}
-                </select>
+                </SearchableSelect>
               )}
             </Section>
           )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent, Patron } from "@/content/schemas";
@@ -293,10 +294,10 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
             {t("inspiredByFeature")}
           </Chip>
           {supportSkill && supportContext && <label className="flex min-w-0 flex-col text-sm">{ts("choose")}
-            <select className="h-9 max-w-full rounded-md border border-ink/30 bg-white/70 px-2" disabled={saving || Boolean(rolled)} value={choices.supportId ?? ""} onChange={(event) => set({ supportId: event.target.value || undefined })}>
+            <SearchableSelect className="h-9 max-w-full rounded-md border border-ink/30 bg-white/70 px-2" disabled={saving || Boolean(rolled)} value={choices.supportId ?? ""} onChange={(event) => set({ supportId: event.target.value || undefined })}>
               <option value="">{ts("none")}</option>
               {offers.map((offer) => <option key={offer.id} value={offer.id}>{ts("option", { name: offer.supporterName, dice: offer.dice, skill: terms(`skills.${offer.skill}`) })}</option>)}
-            </select>
+            </SearchableSelect>
           </label>}
           {built.offers.journeying && (
             <Chip selected={Boolean(choices.journeying)} onClick={() => set({ journeying: !choices.journeying })}>
@@ -396,7 +397,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
         {usefulItems.length > 0 && (
           <label className="mt-3 flex items-center gap-2 text-sm">
             {t("usefulItem")}
-            <select
+            <SearchableSelect
               className="h-9 flex-1 rounded-md border border-ink/30 bg-white/70 px-2"
               value={choices.usefulItem ?? ""}
               onChange={(e) => set({ usefulItem: e.target.value === "" ? undefined : Number(e.target.value) })}
@@ -407,7 +408,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
                   {character.usefulItems[i].name} (+1d)
                 </option>
               ))}
-            </select>
+            </SearchableSelect>
           </label>
         )}
 
@@ -502,9 +503,9 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
               <div>
               {taskTransaction && intent.purpose.task === "battle" && result.passed && <label className="mb-2 flex items-center gap-2 text-sm">
                 {t("tasks.battleEffect")}
-                <select className="h-9 rounded-md border border-ink/30 bg-white/70 px-2" disabled={saving || saveError} value={battleEffect} onChange={(event) => setBattleEffect(event.target.value as typeof battleEffect)}>
+                <SearchableSelect className="h-9 rounded-md border border-ink/30 bg-white/70 px-2" disabled={saving || saveError} value={battleEffect} onChange={(event) => setBattleEffect(event.target.value as typeof battleEffect)}>
                   {(["advantage", "remove", "defence"] as const).map((effect) => <option key={effect} value={effect}>{t(`tasks.battleEffects.${effect}`)}</option>)}
-                </select>
+                </SearchableSelect>
               </label>}
               {taskTransaction && intent.purpose.task === "battle" && result.passed && (rolled.context?.companions ?? []).filter((hero) => hero.id !== rolled.context?.characterId).map((hero) => <label key={hero.id} className="mb-1 flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={battleCompanions.includes(hero.id)} disabled={saving || saveError || (!battleCompanions.includes(hero.id) && battleCompanions.length >= result.icons)}
@@ -611,9 +612,9 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
             {character.striderMode && rolled.options.magical && result.passed && (!transactional || applied || supportSaved) && !magicNoted && (
               <div className="flex flex-wrap items-end gap-2 text-sm">
                 <label className="flex flex-col">{t("strider.magic.label")}
-                  <select className="h-9 rounded-md border border-ink/30 bg-white/70 px-2" value={magicEye} onChange={(event) => setMagicEye(Number(event.target.value))}>
+                  <SearchableSelect className="h-9 rounded-md border border-ink/30 bg-white/70 px-2" value={magicEye} onChange={(event) => setMagicEye(Number(event.target.value))}>
                     {([0, 1, 2, 3] as const).map((points) => <option key={points} value={points}>{t(`strider.magic.level${points}`)}</option>)}
-                  </select>
+                  </SearchableSelect>
                 </label>
                 <button type="button" className="rounded-md border border-ink/30 px-3 py-1.5" onClick={() => { if (magicEye) onOperation({ type: "striderEye", delta: magicEye, source: "magic" }); setMagicNoted(true); }}>{t("apply")}</button>
               </div>
@@ -747,13 +748,13 @@ function FoeHit({
       {icons > 0 && (
         <label className="flex items-center gap-1">
           {t("foeHit.heavy")}
-          <select className="h-8 rounded border border-ink/30 bg-white/70 px-1" value={heavy} disabled={busy || locked} onChange={(e) => setHeavy(Number(e.target.value))}>
+          <SearchableSelect className="h-8 rounded border border-ink/30 bg-white/70 px-1" value={heavy} disabled={busy || locked} onChange={(e) => setHeavy(Number(e.target.value))}>
             {Array.from({ length: icons + 1 }, (_, i) => (
               <option key={i} value={i} disabled={i + spentOnPierce + fend + thrust.length > icons}>
                 {i}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
         </label>
       )}
       {injury !== null && (
@@ -763,9 +764,9 @@ function FoeHit({
         </label>
       )}
       {fendOff > 0 && icons > 0 && <label className="flex items-center gap-1">{t("foeHit.fend")}
-        <select className="h-8 rounded border border-ink/30 bg-white/70 px-1" value={fend} disabled={busy || locked} onChange={(event) => setFend(Number(event.target.value))}>
+        <SearchableSelect className="h-8 rounded border border-ink/30 bg-white/70 px-1" value={fend} disabled={busy || locked} onChange={(event) => setFend(Number(event.target.value))}>
           {Array.from({ length: icons + 1 }, (_, count) => <option key={count} value={count} disabled={count + heavy + spentOnPierce + thrust.length > icons}>{count} (+{count * fendOff})</option>)}
-        </select>
+        </SearchableSelect>
       </label>}
       {icons > 0 && thrustTargets.map((target) => <label key={target.uid} className="flex items-center gap-1">
         <input type="checkbox" checked={thrust.includes(target.uid)} disabled={busy || locked || (!thrust.includes(target.uid) && iconsLeft <= 0)}

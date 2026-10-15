@@ -1,5 +1,6 @@
 "use client";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { useTranslations } from "next-intl";
 import type { Saruman } from "@/content/schemas";
 import type { CampaignState } from "@/lib/campaign";
@@ -44,13 +45,13 @@ export function SarumanPanel({ state, patchState, saruman }: { state: CampaignSt
       <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-ink/10 pt-2 text-sm">
         <label className="flex items-center gap-1">
           {t("pace")}
-          <select className={input} value={state.sarumanPace} onChange={(e) => patchState({ sarumanPace: Number(e.target.value) })}>
+          <SearchableSelect className={input} value={state.sarumanPace} onChange={(e) => patchState({ sarumanPace: Number(e.target.value) })}>
             {[0, 3, 2, 1].map((p) => (
               <option key={p} value={p}>
                 {t(`paces.${p}` as never)}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
         </label>
         {tracking && (
           <>

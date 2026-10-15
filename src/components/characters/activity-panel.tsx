@@ -1,5 +1,6 @@
 "use client";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { ATTRIBUTES, SKILLS_BY_ATTRIBUTE, type SkillId } from "@/rules/constants";
@@ -111,13 +112,13 @@ export function ActivityPanel({ characterId, character, activities, openRoll }: 
             <p className="font-semibold text-blood">{t(`council.outcomes.${council.outcome}`)}</p>
           ) : (
             <div className="mt-1 flex flex-wrap items-center gap-2">
-              <select className={input} value={councilSkill} onChange={(e) => setCouncilSkill(e.target.value as SkillId)} aria-label={t("skill")}>
+              <SearchableSelect className={input} value={councilSkill} onChange={(e) => setCouncilSkill(e.target.value as SkillId)} aria-label={t("skill")}>
                 {ALL_SKILLS.map((s) => (
                   <option key={s} value={s}>
                     {tt(`skills.${s}`)}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
               <button
                 type="button"
                 className={primary}
@@ -152,13 +153,13 @@ export function ActivityPanel({ characterId, character, activities, openRoll }: 
             <p className="font-semibold text-blood">{t(`endeavour.outcomes.${endeavour.outcome}`)}</p>
           ) : (
             <div className="mt-1 flex flex-wrap items-center gap-2">
-              <select className={input} value={endeavourSkill} onChange={(e) => setEndeavourSkill(e.target.value as SkillId)} aria-label={t("skill")}>
+              <SearchableSelect className={input} value={endeavourSkill} onChange={(e) => setEndeavourSkill(e.target.value as SkillId)} aria-label={t("skill")}>
                 {ALL_SKILLS.map((s) => (
                   <option key={s} value={s}>
                     {tt(`skills.${s}`)}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
               <button
                 type="button"
                 className={primary}

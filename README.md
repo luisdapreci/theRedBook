@@ -4,6 +4,16 @@ Private companion app for *The One Ring* 2nd Edition (Free League): character bu
 
 Stack: Next.js 16 (App Router) · TypeScript · Tailwind 4 · next-intl (EN/ES) · Supabase (auth, Postgres, Realtime) · Vitest · Vercel.
 
+## In-app confirmations
+
+Character, campaign, combat, fellowship, portrait and treasure confirmations use a shared, localized popup instead of browser alerts. Actions run only after **Confirm**; **Cancel** or Escape dismisses the popup without changes. Keyboard focus starts on Cancel, stays inside the popup, and returns to the initiating control after dismissal. The popup fits narrow screens and scrolls for longer messages. Browser-managed installation prompts remain unchanged.
+
+## Searchable dropdowns
+
+All dropdowns use a shared parchment-and-red search menu rather than the device's native picker. Search ignores case and accents and includes option-group names. Arrow keys navigate available options, Home/End jump to the first/last result, and Enter selects. Escape or clicking outside cancels without changing the value; Tab continues through the form. Long options wrap in a scrollable, viewport-constrained menu. Search and empty-result messages follow the English/Spanish locale.
+
+Use `SearchableSelect` from `src/components/ui/searchable-select.tsx` with ordinary `option`/`optgroup` children for single-choice dropdowns. It retains the actual select element for labels, disabled choices, controlled/default values, form resets and GET submission. Before hydration, the native picker remains usable.
+
 ## Account display names
 
 Greetings use the account's `display_name`, `full_name` (including Google sign-in), or `name` metadata, in that order, before falling back to the saved profile name and email username. Blank metadata names are ignored. Apply [the display-name migration](supabase/migrations/20261024000000_profile_display_names.sql) with the normal Supabase migration workflow to backfill existing profiles and synchronize future account-name changes for campaign member lists. Profile names retain their 60-character limit; profiles without account-name metadata keep their existing names.
@@ -209,6 +219,8 @@ Run `npx vitest run src/content/content.test.ts src/lib/content-access.test.ts s
 
 ## Combat Transactions
 
+Loremaster adversary cards have a labeled Remove button in the header, separate from the Out checkbox, with a minimum 44px touch target. Removal still requires confirmation; use Out to keep a defeated adversary in the encounter.
+
 Apply [supabase/migrations/20261018000000_combat_transactions.sql](supabase/migrations/20261018000000_combat_transactions.sql) before deploying the combat transaction changes. It assigns instance IDs to existing encounters and adds the combat commit RPC. Review the pending migration set before pushing it, and reload active clients after rollout.
 
 Player attacks, Loremaster attacks, hero/foe Protection rolls, and encounter cleanup use atomic commits. Attack rolls are previews until resolved: payment, effects, and logging then commit together. Misses must be resolved too. Failed confirmations retain the same submission for retry while its dialog/card remains open; verify current state before closing and recreating an action after an uncertain save.
@@ -255,7 +267,7 @@ Run `npx vitest run src/rules/fellowship.test.ts src/app/campaigns/transactions.
 
 ## Fellowship Progression and Heirs
 
-Start a Fellowship Phase from the Company controls, choose its undertakings, then make advancement purchases on each hero's sheet. The phase stays open until explicitly ended. Its identity, selected undertakings, recovery and purchase allowances persist across reloads. Each Skill and Combat Proficiency can rise once per phase; only one Valour or Wisdom rank may be purchased. Linked heroes cannot reset these allowances through the standalone sheet controls.
+Start a Fellowship Phase from the Company controls, choose its undertakings, then make advancement purchases on each hero's sheet. The "Fellowship Phase: spend points" button is disabled outside an open Fellowship Phase. The phase stays open until explicitly ended. Its identity, selected undertakings, recovery and purchase allowances persist across reloads. Each Skill and Combat Proficiency can rise once per phase; only one Valour or Wisdom rank may be purchased. Linked heroes cannot reset these allowances through the standalone sheet controls.
 
 Unlinked heroes can open/end a phase on their sheet. Raise an Heir, Heal Scars, Recount a Story and Visit the Treasury share its single implemented undertaking allowance; Company heroes use their recorded choices. Speak No Evil is a separate once-per-phase Elf-land benefit. Yule points are awarded at phase opening, not by a second advancement-panel button. Narrative eligibility and outcomes remain adjudicated.
 
@@ -280,6 +292,8 @@ Run `npx vitest run src/rules/combat.test.ts src/rules/treasure.test.ts src/rule
 `source/` holds the purchased PDFs and is git-ignored. Extracted game data goes to `content/` after manual review; drafts in `content/_drafts/` are git-ignored.
 
 New hero creation includes fourteen source-locked templates: six from The One Ring - Pregens and eight from the original Starter Set sheets. Selecting a template creates a normal editable character. Starter templates retain TN 18 without Strider mode; their absent Callings and blank starting equipment are preserved. Bilbo and Balin retain their printed ranks and named equipment profiles. Revised Hobbit Tales sheets are not silently substituted for the original Starter versions.
+
+During character creation, Mastery only offers skills not already favoured by culture, calling, family heritage, or an adding Major Event. Changing earlier choices clears conflicting Mastery selections so replacement skills can be chosen. Major Events that remove favoured status still apply after Mastery.
 
 The core catalogue now includes the Wight-king, Búrzgul, Ash and Lady Elwen. Their source-specific ability descriptions are preserved, but not every special trigger or narrative effect is automated. Starter Set adventure reprints and gear cards link to canonical compendium entries, and those entries can be found with the Starter Set filter. See the Source Imports section of [CONTENT_AUDIT.md](CONTENT_AUDIT.md) for the screen/card comparison and remaining gaps.
 

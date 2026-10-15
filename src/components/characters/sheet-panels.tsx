@@ -1,5 +1,6 @@
 "use client";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent } from "@/content/schemas";
@@ -12,6 +13,7 @@ import { rollFeat } from "@/rules/tools";
 import { virtueUsesLeft } from "@/rules/virtues";
 import { localName, localText } from "@/lib/localize";
 import { Chip } from "@/components/ui/choice";
+import { ConfirmButton } from "@/components/ui/confirmation";
 import { Portrait } from "./portrait";
 import type { RollIntent } from "./roll-dialog";
 
@@ -47,13 +49,13 @@ export function ShadowPanel({ character, derived, content, busy, run, openRoll }
       <div className="mt-2 flex flex-wrap items-end gap-2 text-sm">
         <label className="flex flex-col">
           {t("shadow.source")}
-          <select className={input} value={source} onChange={(e) => setSource(e.target.value as ShadowSource)}>
+          <SearchableSelect className={input} value={source} onChange={(e) => setSource(e.target.value as ShadowSource)}>
             {(["dread", "greed", "sorcery", "misdeed"] as const).map((s) => (
               <option key={s} value={s}>
                 {t(`shadow.sources.${s}`)}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
         </label>
         <NumberField label={t("shadow.points")} value={points} onChange={setPoints} min={1} />
         {source === "dread" && (
@@ -80,27 +82,29 @@ export function ShadowPanel({ character, derived, content, busy, run, openRoll }
         </button>
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
-        <button
+        <ConfirmButton
           type="button"
           className={btn}
           disabled={busy || character.state.shadow === 0 || derived.illFavoured}
-          onClick={() => confirm(t("shadow.confirmHarden")) && run({ type: "hardenWill" })}
+          message={t("shadow.confirmHarden")}
+          onConfirm={() => run({ type: "hardenWill" })}
         >
           {t("shadow.hardenWill")}
-        </button>
-        <button type="button" className={btn} disabled={busy || !derived.illFavoured} onClick={() => confirm(t("shadow.confirmMadness")) && run({ type: "boutOfMadness" })}>
+        </ConfirmButton>
+        <ConfirmButton type="button" className={btn} disabled={busy || !derived.illFavoured} message={t("shadow.confirmMadness")} onConfirm={() => run({ type: "boutOfMadness" })}>
           {t("shadow.boutOfMadness")}
-        </button>
+        </ConfirmButton>
         {DWARF_CULTURES.includes(character.cultureId) && (
-          <button
+          <ConfirmButton
             type="button"
             className={btn}
             disabled={busy || !derived.illFavoured}
             title={t("shadow.moriaMadnessHelp")}
-            onClick={() => confirm(t("shadow.confirmMadness")) && run({ type: "boutOfMadness", moria: true })}
+            message={t("shadow.confirmMadness")}
+            onConfirm={() => run({ type: "boutOfMadness", moria: true })}
           >
             {t("shadow.moriaMadness")}
-          </button>
+          </ConfirmButton>
         )}
         {character.fellowshipFocus && !character.striderMode && (
           <button type="button" className={btn} disabled={busy} onClick={() => run({ type: "gainShadow", points: 1, scars: 0 })} title={t("shadow.focusHelp")}>
@@ -207,20 +211,20 @@ export function WoundsPanel({ character, derived, busy, run, openRoll, onTakeWou
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-ink/10 pt-3 text-sm">
         <span className="font-semibold">{t("injury.title")}</span>
-        <select className={input} value={source} onChange={(e) => setSource(e.target.value as InjurySource)} aria-label={t("injury.source")}>
+        <SearchableSelect className={input} value={source} onChange={(e) => setSource(e.target.value as InjurySource)} aria-label={t("injury.source")}>
           {(Object.keys(INJURY_SOURCES) as InjurySource[]).map((x) => (
             <option key={x} value={x}>
               {t(`injury.sources.${x}`)}
             </option>
           ))}
-        </select>
-        <select className={input} value={level} onChange={(e) => setLevel(e.target.value as InjuryLevel)} aria-label={t("injury.level")}>
+        </SearchableSelect>
+        <SearchableSelect className={input} value={level} onChange={(e) => setLevel(e.target.value as InjuryLevel)} aria-label={t("injury.level")}>
           {INJURY_LEVELS.map((x) => (
             <option key={x} value={x}>
               {t(`injury.levels.${x}`)}
             </option>
           ))}
-        </select>
+        </SearchableSelect>
         <button type="button" className={btn} disabled={busy} onClick={() => sufferInjury(source, level)}>
           {t("injury.roll")}
         </button>
@@ -327,14 +331,15 @@ export function RecoveryPanel({ derived, content, busy, run, openRoll, character
           <input type="checkbox" className="h-4 w-4" checked={lorien} onChange={(e) => setLorien(e.target.checked)} />
           {t("recovery.lorien")}
         </label>
-        <button
+        <ConfirmButton
           type="button"
           className={primary}
           disabled={busy || campaignManaged || Boolean(character.fellowship?.open)}
-          onClick={() => confirm(t("recovery.confirmPhase")) && run({ type: "fellowshipPhase", shadowRemoved, yule, elfLand: lorien ? "lorien" : undefined })}
+          message={t("recovery.confirmPhase")}
+          onConfirm={() => run({ type: "fellowshipPhase", shadowRemoved, yule, elfLand: lorien ? "lorien" : undefined })}
         >
           {t("recovery.apply")}
-        </button>
+        </ConfirmButton>
         <span>{tf(character.fellowship?.open ? "phaseOpen" : "phaseClosed")}</span>
         {character.fellowship?.open && !campaignManaged && !character.fellowship.campaignId && <button type="button" className={btn} disabled={busy} onClick={() => run({ type: "endFellowshipPhase", phaseId: character.fellowship!.id })}>{tf("endPhase")}</button>}
       </div>
@@ -350,9 +355,9 @@ export function RecoveryPanel({ derived, content, busy, run, openRoll, character
             {t("recovery.favour")}
           </button>
         )}
-        <button type="button" className={btn} disabled={busy} title={t("recovery.mirrorHelp")} onClick={() => confirm(t("recovery.mirrorConfirm")) && run({ type: "gazeMirror", face: rollFeat() })}>
+        <ConfirmButton type="button" className={btn} disabled={busy} title={t("recovery.mirrorHelp")} message={t("recovery.mirrorConfirm")} onConfirm={() => run({ type: "gazeMirror", face: rollFeat() })}>
           {t("recovery.mirror")}
-        </button>
+        </ConfirmButton>
         {character.state.mirror && <span className="text-ink/70">{t(`recovery.mirrorHeld.${character.state.mirror}`)}</span>}
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-ink/10 pt-3 text-sm">
@@ -380,7 +385,7 @@ export function RecoveryPanel({ derived, content, busy, run, openRoll, character
       {replaceable.length > 0 && (
         <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
           <span>{t("undertakings.recountStory")}</span>
-          <select className={input} aria-label={t("undertakings.replace")} value={story.from} onChange={(e) => setStory({ ...story, from: e.target.value })}>
+          <SearchableSelect className={input} aria-label={t("undertakings.replace")} value={story.from} onChange={(e) => setStory({ ...story, from: e.target.value })}>
             {replaceable.map((f) => {
               const def = content.distinctiveFeatures.find((x) => x.id === f);
               return (
@@ -389,16 +394,16 @@ export function RecoveryPanel({ derived, content, busy, run, openRoll, character
                 </option>
               );
             })}
-          </select>
+          </SearchableSelect>
           →
-          <select className={input} aria-label={t("undertakings.with")} value={story.to} onChange={(e) => setStory({ ...story, to: e.target.value })}>
+          <SearchableSelect className={input} aria-label={t("undertakings.with")} value={story.to} onChange={(e) => setStory({ ...story, to: e.target.value })}>
             <option value="">—</option>
             {newFeatures.map((f) => (
               <option key={f.id} value={f.id}>
                 {localName(f, locale)}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
           <button type="button" className={btn} disabled={busy || !story.from || !story.to} onClick={() => {
               run({ type: "recountStory", from: story.from, to: story.to });
               setStory({ from: story.to, to: "" });
@@ -487,21 +492,21 @@ export function DetailsPanel({
         <NumberField label={t("details.treasure")} value={draft.treasure} onChange={(v) => setDraft({ ...draft, treasure: v })} max={100000} />
         <label className="flex flex-col">
           {t("details.tnBase")}
-          <select className={input} value={draft.tnBase} onChange={(event) => setDraft({ ...draft, tnBase: Number(event.target.value) as 18 | 20 })}>
+          <SearchableSelect className={input} value={draft.tnBase} onChange={(event) => setDraft({ ...draft, tnBase: Number(event.target.value) as 18 | 20 })}>
             <option value={20}>20</option>
             <option value={18}>18</option>
-          </select>
+          </SearchableSelect>
         </label>
         <label className="flex flex-col">
           {t("details.journeyRole")}
-          <select className={input} value={draft.journeyRole} onChange={(e) => setDraft({ ...draft, journeyRole: e.target.value as Character["journeyRole"] })}>
+          <SearchableSelect className={input} value={draft.journeyRole} onChange={(e) => setDraft({ ...draft, journeyRole: e.target.value as Character["journeyRole"] })}>
             <option value="">—</option>
             {(["guide", "hunter", "look-out", "scout"] as const).map((r) => (
               <option key={r} value={r}>
                 {t(`roles.${r}`)}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
         </label>
         <label className="flex flex-col sm:col-span-2">
           {t("details.fellowshipFocus")}
@@ -540,7 +545,7 @@ export function DetailsPanel({
                 value={u.name}
                 onChange={(e) => setDraft({ ...draft, usefulItems: draft.usefulItems.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)) })}
               />
-              <select
+              <SearchableSelect
                 className={input}
                 value={u.skill}
                 onChange={(e) =>
@@ -552,7 +557,7 @@ export function DetailsPanel({
                     {tt(`skills.${s}` as never)}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
               <button type="button" className={btn} onClick={() => setDraft({ ...draft, usefulItems: draft.usefulItems.filter((_, j) => j !== i) })} aria-label={t("details.remove")}>
                 ×
               </button>

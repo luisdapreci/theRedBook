@@ -1,5 +1,6 @@
 "use client";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { Culture, DistinctiveFeature, RollTable, Tables } from "@/content/schemas";
@@ -50,7 +51,7 @@ function BookTables({ tables }: { tables: RollTable[] }) {
     <section className={`${panel} lg:col-span-2`} aria-label={t("books.title")}>
       <h2 className="font-display text-xl">{t("books.title")}</h2>
       <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-        <select
+        <SearchableSelect
           className={input}
           aria-label={t("books.table")}
           value={table.id}
@@ -70,7 +71,7 @@ function BookTables({ tables }: { tables: RollTable[] }) {
                 ))}
             </optgroup>
           ))}
-        </select>
+        </SearchableSelect>
         {table.die === "feat" ? (
           (["favoured", "ill-favoured"] as const).map((m) => (
             <Chip key={m} selected={mode === m} onClick={() => setMode(mode === m ? "normal" : m)}>
@@ -171,13 +172,13 @@ function NameGenerator({ cultures, features }: { cultures: Culture[]; features: 
     <section className={panel} aria-label={t("names.title")}>
       <h2 className="font-display text-xl">{t("names.title")}</h2>
       <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-        <select className={input} aria-label={t("names.culture")} value={culture?.id} onChange={(e) => setCultureId(e.target.value)}>
+        <SearchableSelect className={input} aria-label={t("names.culture")} value={culture?.id} onChange={(e) => setCultureId(e.target.value)}>
           {cultures.map((c) => (
             <option key={c.id} value={c.id}>
               {localName(c, locale)}
             </option>
           ))}
-        </select>
+        </SearchableSelect>
         <button type="button" className={btn} onClick={() => roll("male")}>
           {t("names.male")}
         </button>
@@ -207,7 +208,7 @@ function EncounterTables({ tables }: { tables: Tables }) {
     <section className={panel} aria-label={t("encounters.title")}>
       <h2 className="font-display text-xl">{t("encounters.title")}</h2>
       <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-        <select
+        <SearchableSelect
           className={input}
           aria-label={t("encounters.table")}
           value={table?.id}
@@ -221,7 +222,7 @@ function EncounterTables({ tables }: { tables: Tables }) {
               {x.name} (p. {x.source.page})
             </option>
           ))}
-        </select>
+        </SearchableSelect>
         <button type="button" className={primary} onClick={() => setFace(rollFeat())}>
           {t("encounters.roll")}
         </button>

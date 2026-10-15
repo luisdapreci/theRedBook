@@ -1,5 +1,6 @@
 "use client";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent } from "@/content/schemas";
@@ -82,10 +83,10 @@ export function StriderPanel({
       <h2 className="font-display text-xl">{t("title")}</h2>
       <p className="text-xs text-ink/60">{t("summary", { fellowship: STRIDER_FELLOWSHIP })}</p>
       <label className="mt-2 flex flex-col text-sm">{t("phase")}
-        <select className={input} disabled={busy} value={character.state.soloPhase ?? "adventure"} onChange={(event) => onOperation({ type: "striderPhase", phase: event.target.value as "adventure" | "fellowship" })}>
+        <SearchableSelect className={input} disabled={busy} value={character.state.soloPhase ?? "adventure"} onChange={(event) => onOperation({ type: "striderPhase", phase: event.target.value as "adventure" | "fellowship" })}>
           <option value="adventure">{t("phases.adventure")}</option>
           <option value="fellowship">{t("phases.fellowship")}</option>
-        </select>
+        </SearchableSelect>
       </label>
 
       <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
@@ -98,20 +99,20 @@ export function StriderPanel({
           +
         </button>
         <span className="text-xs text-ink/60">{t("eye.start", { value: start })}</span>
-        <select className={input} value={region} onChange={(e) => setRegion(e.target.value as Region)} aria-label={t("eye.region")}>
+        <SearchableSelect className={input} value={region} onChange={(e) => setRegion(e.target.value as Region)} aria-label={t("eye.region")}>
           {(["border", "wild", "dark"] as const).map((r) => (
             <option key={r} value={r}>
               {t(`eye.regions.${r}`, { value: tables.huntThresholds[r] })}
             </option>
           ))}
-        </select>
-        <select className={input} value={modifier} onChange={(e) => setModifier(Number(e.target.value))} aria-label={t("eye.modifier")}>
+        </SearchableSelect>
+        <SearchableSelect className={input} value={modifier} onChange={(e) => setModifier(Number(e.target.value))} aria-label={t("eye.modifier")}>
           {MODIFIERS.map((m) => (
             <option key={m} value={m}>
               {m > 0 ? `+${m}` : m}
             </option>
           ))}
-        </select>
+        </SearchableSelect>
         <span>{t("eye.threshold", { value: threshold })}</span>
       </div>
       {eye >= threshold && (
@@ -125,13 +126,13 @@ export function StriderPanel({
       <p className="mt-1 text-xs text-ink/60">{t("eye.help")}</p>
 
       <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-ink/10 pt-3 text-sm">
-        <select className={input} value={chance} onChange={(e) => setChance(e.target.value as Chance)} aria-label={t("telling.chance")}>
+        <SearchableSelect className={input} value={chance} onChange={(e) => setChance(e.target.value as Chance)} aria-label={t("telling.chance")}>
           {CHANCES.map((c) => (
             <option key={c} value={c}>
               {t(`telling.chances.${c}`, { value: tables.telling.thresholds[c] })}
             </option>
           ))}
-        </select>
+        </SearchableSelect>
         <button type="button" className={btn} onClick={ask}>
           {t("telling.ask")}
         </button>
@@ -155,17 +156,17 @@ export function StriderPanel({
         <h3 className="font-semibold">{t("quests.title")}</h3>
         <div className="mt-1 flex flex-wrap items-end gap-2">
           <label className="flex min-w-0 flex-col">{t("quests.patron")}
-            <select className={`${input} max-w-full`} value={patronId} onChange={(event) => { setPatronId(event.target.value); setQuestDie(1); }}>
+            <SearchableSelect className={`${input} max-w-full`} value={patronId} onChange={(event) => { setPatronId(event.target.value); setQuestDie(1); }}>
               {tables.patronQuests.map((table) => {
                 const patron = content.patrons.find((entry) => entry.id === table.patronId);
                 return <option key={table.patronId} value={table.patronId}>{patron ? localName(patron, locale) : table.patronId}</option>;
               })}
-            </select>
+            </SearchableSelect>
           </label>
           <label className="flex flex-col">{t("quests.number")}
-            <select className={input} value={questDie} onChange={(event) => setQuestDie(Number(event.target.value))}>
+            <SearchableSelect className={input} value={questDie} onChange={(event) => setQuestDie(Number(event.target.value))}>
               {[1, 2, 3, 4, 5, 6].map((die) => <option key={die} value={die}>{die}</option>)}
-            </select>
+            </SearchableSelect>
           </label>
           <button type="button" className={btn} onClick={() => setQuestDie(rollSuccessDie())}>{t("quests.roll")}</button>
         </div>

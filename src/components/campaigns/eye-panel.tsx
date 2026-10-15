@@ -1,5 +1,6 @@
 "use client";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent, RollTable } from "@/content/schemas";
@@ -81,13 +82,13 @@ export function EyePanel({
       <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
         <label className="flex items-center gap-1">
           {t("region")}
-          <select className={input} value={state.huntRegion} onChange={(e) => patchState({ huntRegion: e.target.value as HuntRegion })}>
+          <SearchableSelect className={input} value={state.huntRegion} onChange={(e) => patchState({ huntRegion: e.target.value as HuntRegion })}>
             {(Object.keys(HUNT_REGIONS) as HuntRegion[]).map((r) => (
               <option key={r} value={r}>
                 {t(`regions.${r}`, { value: HUNT_REGIONS[r] })}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
         </label>
         {(Object.keys(HUNT_MODIFIERS) as HuntModifier[]).map((m) => (
           <Chip key={m} selected={state.huntModifiers.includes(m)} onClick={() => toggleModifier(m)}>
@@ -106,14 +107,14 @@ export function EyePanel({
           <button type="button" className={btn} onClick={() => setEpisode(rollRevelation())}>
             {t("rollRevelation")}
           </button>
-          <select className={input} aria-label={t("episode")} value={episode ?? ""} onChange={(e) => setEpisode(e.target.value === "" ? null : Number(e.target.value))}>
+          <SearchableSelect className={input} aria-label={t("episode")} value={episode ?? ""} onChange={(e) => setEpisode(e.target.value === "" ? null : Number(e.target.value))}>
             <option value="">—</option>
             {content.revelations.map((r, i) => (
               <option key={r.id} value={i}>
                 {i + 1}. {localName(r, locale)}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
         </div>
         {revelation && (
           <div className="mt-2 rounded-md border border-blood/40 bg-blood/5 p-2">
@@ -123,13 +124,13 @@ export function EyePanel({
             <p>{localText(revelation, locale)}</p>
             {revelation.effect === "shadow" && party.length > 0 && (
               <div className="mt-1 flex flex-wrap items-center gap-2">
-                <select className={input} aria-label={t("hero")} value={target?.id ?? ""} onChange={(e) => setHeroId(e.target.value)}>
+                <SearchableSelect className={input} aria-label={t("hero")} value={target?.id ?? ""} onChange={(e) => setHeroId(e.target.value)}>
                   {party.map((h) => (
                     <option key={h.id} value={h.id}>
                       {h.name}
                     </option>
                   ))}
-                </select>
+                </SearchableSelect>
                 <button
                   type="button"
                   className={btn}
@@ -167,13 +168,13 @@ export function EyePanel({
       {revelationTables.length > 0 && (
         <div className="mt-3 border-t border-ink/10 pt-2 text-sm">
           <div className="flex flex-wrap items-center gap-2">
-            <select className={input} aria-label={t("bookTable")} value={bookTable} onChange={(e) => setBookTable(e.target.value)}>
+            <SearchableSelect className={input} aria-label={t("bookTable")} value={bookTable} onChange={(e) => setBookTable(e.target.value)}>
               {revelationTables.map((x) => (
                 <option key={x.id} value={x.id}>
                   {x.name} (p. {x.source.page})
                 </option>
               ))}
-            </select>
+            </SearchableSelect>
             {(["favoured", "ill-favoured"] as const).map((m) => (
               <Chip key={m} selected={bookMode === m} onClick={() => setBookMode(bookMode === m ? "normal" : m)}>
                 {t(`modes.${m}`)}

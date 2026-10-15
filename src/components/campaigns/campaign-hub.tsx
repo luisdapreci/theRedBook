@@ -1,5 +1,8 @@
 "use client";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
+import { ConfirmForm } from "@/components/ui/confirmation";
+
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -167,7 +170,7 @@ export function CampaignHub({ campaign, me, members, initialRolls, myCharacters,
           <div className="text-xs uppercase tracking-wide text-ink/60">{t("when")}</div>
           {isLm ? (
             <div className="mt-1 flex justify-center gap-1">
-              <select
+              <SearchableSelect
                 aria-label={t("season")}
                 value={state.season}
                 onChange={(e) => patchState({ season: e.target.value as CampaignState["season"] })}
@@ -178,7 +181,7 @@ export function CampaignHub({ campaign, me, members, initialRolls, myCharacters,
                     {t(`seasons.${s}`)}
                   </option>
                 ))}
-              </select>
+              </SearchableSelect>
               <input
                 aria-label={t("year")}
                 inputMode="numeric"
@@ -338,7 +341,7 @@ export function CampaignHub({ campaign, me, members, initialRolls, myCharacters,
       <section className="flex flex-wrap items-end gap-2">
         <label className="flex flex-col gap-1 text-sm">
           {t("myCharacter")}
-          <select
+          <SearchableSelect
             className="h-10 rounded-md border border-ink/30 bg-white/70 px-2"
             defaultValue={me.characterId ?? ""}
             onChange={(e) =>
@@ -354,7 +357,7 @@ export function CampaignHub({ campaign, me, members, initialRolls, myCharacters,
                 {c.name}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
         </label>
         {myCharacters.length === 0 && (
           <Link href="/characters/new" className="text-sm underline">
@@ -368,17 +371,15 @@ export function CampaignHub({ campaign, me, members, initialRolls, myCharacters,
         <RollFeed rolls={rolls} nameFor={nameFor} />
       </section>
 
-      <form
+      <ConfirmForm
         action={() => (campaign.isOwner ? deleteCampaign(campaign.id) : leaveCampaign(campaign.id))}
-        onSubmit={(e) => {
-          if (!confirm(campaign.isOwner ? t("confirmDelete", { name: campaign.name }) : t("confirmLeave", { name: campaign.name }))) e.preventDefault();
-        }}
+        message={campaign.isOwner ? t("confirmDelete", { name: campaign.name }) : t("confirmLeave", { name: campaign.name })}
         className="border-t border-ink/10 pt-4"
       >
         <button type="submit" className="text-sm text-blood underline">
           {campaign.isOwner ? t("delete") : t("leave")}
         </button>
-      </form>
+      </ConfirmForm>
     </div>
   );
 }

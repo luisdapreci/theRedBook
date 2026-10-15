@@ -1,3 +1,4 @@
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -28,10 +29,10 @@ export default async function GuidesPage({ searchParams }: PageProps<"/guides">)
         <div className="flex flex-wrap items-end gap-2">
           <label className="flex min-w-0 flex-1 basis-48 flex-col gap-1 text-sm">{t("search")}<input name="q" type="search" maxLength={80} defaultValue={filters.q} className={input} /></label>
           <label className="flex min-w-0 flex-col gap-1 text-sm">{t("topic")}
-            <select name="topic" defaultValue={filters.topic ?? ""} className={`${input} max-w-full`}>
+            <SearchableSelect name="topic" defaultValue={filters.topic ?? ""} className={`${input} max-w-full`}>
               <option value="">{t("allTopics")}</option>
               {GUIDE_TOPICS.map((topic) => <option key={topic} value={topic}>{t(`topics.${topic}`)}</option>)}
-            </select>
+            </SearchableSelect>
           </label>
           <button type="submit" className="h-10 rounded-md bg-blood px-4 font-display text-parchment">{t("search")}</button>
         </div>

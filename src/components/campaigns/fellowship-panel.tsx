@@ -1,5 +1,6 @@
 "use client";
 
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { useRef, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent } from "@/content/schemas";
@@ -10,6 +11,7 @@ import { freeUndertakings, fellowshipRating, UNDERTAKING_IDS, UNDERTAKINGS, vali
 import { newUid } from "@/rules/treasure";
 import { distributeHope, endFellowshipPhase, runFellowshipPhase } from "@/app/campaigns/fellowship-actions";
 import { Chip } from "@/components/ui/choice";
+import { ConfirmButton } from "@/components/ui/confirmation";
 import { createActionRequest } from "@/lib/action-request";
 
 const panel = "rounded-lg border border-gold/50 bg-parchment-light p-3";
@@ -131,9 +133,9 @@ function Patrons({ isLm, state, patchState, content }: { isLm: boolean; state: C
               {isLm && (
                 <span className="flex gap-1">
                   {p.advantage === "intervention" && (
-                    <button type="button" className={btn} disabled={state.fellowship === 0} onClick={() => confirm(t("confirmIntervention")) && patchState({ fellowship: 0 })}>
+                    <ConfirmButton type="button" className={btn} disabled={state.fellowship === 0} message={t("confirmIntervention")} onConfirm={() => patchState({ fellowship: 0 })}>
                       {t("intervention")}
-                    </button>
+                    </ConfirmButton>
                   )}
                   {i > 0 && (
                     <button type="button" className={btn} onClick={() => patchState({ patrons: [id, ...state.patrons.filter((x) => x !== id)] })}>
@@ -151,14 +153,14 @@ function Patrons({ isLm, state, patchState, content }: { isLm: boolean; state: C
       </ul>
       {isLm && available.length > 0 && (
         <div className="mt-1 flex flex-wrap gap-2">
-          <select className={input} aria-label={t("addPatron")} value={adding} onChange={(e) => setAdding(e.target.value)}>
+          <SearchableSelect className={input} aria-label={t("addPatron")} value={adding} onChange={(e) => setAdding(e.target.value)}>
             <option value="">—</option>
             {available.map((p) => (
               <option key={p.id} value={p.id}>
                 {localName(p, locale)} (+{p.fellowship})
               </option>
             ))}
-          </select>
+          </SearchableSelect>
           <button
             type="button"
             className={btn}
@@ -265,13 +267,13 @@ function Songs({ isLm, songs, onSongs }: { isLm: boolean; songs: Song[]; onSongs
 function SongKindSelect({ value, onChange }: { value: Song["kind"]; onChange: (k: Song["kind"]) => void }) {
   const t = useTranslations("fellowship");
   return (
-    <select className={input} aria-label={t("songKind")} value={value} onChange={(e) => onChange(e.target.value as Song["kind"])}>
+    <SearchableSelect className={input} aria-label={t("songKind")} value={value} onChange={(e) => onChange(e.target.value as Song["kind"])}>
       {SONG_KINDS.map((k) => (
         <option key={k} value={k}>
           {t(`songKinds.${k}`)}
         </option>
       ))}
-    </select>
+    </SearchableSelect>
   );
 }
 
@@ -281,23 +283,23 @@ function PickEditor({ pick, options, content, onChange, label }: { pick: UPick |
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span>{label}</span>
-      <select className={input} aria-label={label} value={pick?.id ?? ""} onChange={(e) => onChange(e.target.value ? { ...(pick ?? { by: "", free: false }), id: e.target.value as UndertakingId } : null)}>
+      <SearchableSelect className={input} aria-label={label} value={pick?.id ?? ""} onChange={(e) => onChange(e.target.value ? { ...(pick ?? { by: "", free: false }), id: e.target.value as UndertakingId } : null)}>
         <option value="">—</option>
         {options.map((id) => (
           <option key={id} value={id}>
             {t(`undertakings.${id}.name`)}
           </option>
         ))}
-      </select>
+      </SearchableSelect>
       {pick?.id === "meet-patron" && (
-        <select className={input} aria-label={t("patron")} value={pick.patron ?? ""} onChange={(e) => onChange({ ...pick, patron: e.target.value || undefined })}>
+        <SearchableSelect className={input} aria-label={t("patron")} value={pick.patron ?? ""} onChange={(e) => onChange({ ...pick, patron: e.target.value || undefined })}>
           <option value="">{t("anyPatron")}</option>
           {content.patrons.map((p) => (
             <option key={p.id} value={p.id}>
               {localName(p, locale)}
             </option>
           ))}
-        </select>
+        </SearchableSelect>
       )}
       {pick?.id === "write-song" && (
         <>
@@ -350,13 +352,13 @@ function PhaseWizard({ pending, party, content, onRun }: { pending: boolean; par
         ))}
         <label className="flex items-center gap-1">
           {t("elfLand")}
-          <select className="h-8 rounded-md border border-ink/30 bg-white/70 px-1" value={elfLand} onChange={(e) => setElfLand(e.target.value as typeof elfLand)}>
+          <SearchableSelect className="h-8 rounded-md border border-ink/30 bg-white/70 px-1" value={elfLand} onChange={(e) => setElfLand(e.target.value as typeof elfLand)}>
             {(["", "lindon", "rivendell", "lorien"] as const).map((x) => (
               <option key={x} value={x}>
                 {t(`elfLands.${x || "none"}`)}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
         </label>
       </div>
       {elfLand && <p className="mt-1 text-xs text-ink/60">{t(elfLand === "lorien" ? "elfLandLorienHelp" : "elfLandHelp")}</p>}
@@ -387,12 +389,12 @@ function PhaseWizard({ pending, party, content, onRun }: { pending: boolean; par
       </div>
       {invalid && picks.length > 0 && <p className="mt-1 text-blood">{t(`errors.${invalid}` as never)}</p>}
       <p className="mt-1 text-xs text-ink/60">{t("phaseHelp")}</p>
-      <button
+      <ConfirmButton
         type="button"
         className={`${primary} mt-2`}
         disabled={pending || Boolean(invalid) || party.length === 0}
-        onClick={() => {
-          if (!confirm(t("confirmPhase"))) return;
+        message={t("confirmPhase")}
+        onConfirm={() => {
           onRun(plan, () => {
             setCompany(null);
             setPerHero({});
@@ -401,7 +403,7 @@ function PhaseWizard({ pending, party, content, onRun }: { pending: boolean; par
         }}
       >
         {t("runPhase")}
-      </button>
+      </ConfirmButton>
     </div>
   );
 }
