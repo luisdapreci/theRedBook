@@ -20,6 +20,18 @@ beforeEach(() => {
 });
 
 describe("public legal routes", () => {
+  it("serves the share image outside authentication without exposing gameplay to crawlers", async () => {
+    expect(unstable_doesMiddlewareMatch({
+      config, nextConfig: {}, url: "/share-preview.png",
+    })).toBe(false);
+    for (const agent of ["facebookexternalhit/1.1", "Twitterbot/1.0", "WhatsApp/2.0"]) {
+      const response = await proxy(new NextRequest("https://companion.example/characters", {
+        headers: { "user-agent": agent },
+      }));
+      expect(response.headers.get("location")).toBe("https://companion.example/login?next=%2Fcharacters");
+    }
+  });
+
   it("serves only the licensed font assets outside the authentication proxy", () => {
     for (const url of ["/fonts/NotoSans-Regular.ttf", "/fonts/OFL.txt"]) {
       expect(unstable_doesMiddlewareMatch({ config, nextConfig: {}, url })).toBe(false);

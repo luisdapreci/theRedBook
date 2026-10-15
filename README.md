@@ -31,6 +31,14 @@ Run focused checks with `npx vitest run src/lib/character-export src/components/
 
 Hosted-template access and manual editing in your chosen PDF reader must still be checked after provisioning. Automated edit/save/reopen and PDF.js rendering do not certify every PDF reader. Only the licensed font and its notice bypass the authentication proxy; the character sheets remain private.
 
+## Link sharing previews
+
+Open Graph and Twitter large-image cards use the app's localized name and description with a public 1200x630 PNG at `/share-preview.png`. The image contains only generic branding, not private table content. Signed-out links still redirect to login, which inherits the same preview; no crawler bypass is granted for characters or campaigns. Search indexing remains disabled.
+
+Set `NEXT_PUBLIC_SITE_URL` to the public HTTPS deployment origin before building (currently `https://the-red-book-companion.vercel.app`), never localhost in production. If unset, sharing metadata uses that production domain. The preview image uses fixed English branding; metadata follows the existing English/Spanish locale resolution.
+
+Regenerate the committed image with `node scripts/generate-share-image.mts`. It uses `public/icons/icon-512.png`, the app's parchment/rubric/gold palette, and its Cinzel and EB Garamond font families. Generation requires network access to download the SIL Open Font License fonts from the Google Fonts repository; serving the committed PNG requires no font downloads. After deployment, verify that `/share-preview.png` returns HTTP 200 with `image/png` without signing in and that the final login HTML includes `og:image` and `twitter:card`. Platforms cache previews; request a refresh in their sharing debugger after deploying updates.
+
 ## Install the web app
 
 The Android install name is **The One Ring Red Book Companion**. Both manifest name fields use this full name so the launcher does not fall back to "Red Book"; launchers may visually truncate long labels. Existing installations may take time to refresh the name after deployment.

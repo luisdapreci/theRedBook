@@ -12,9 +12,39 @@ const body = EB_Garamond({ variable: "--font-garamond", subsets: ["latin", "lati
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app");
+  const locale = await getLocale();
+  const metadataBase = new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://the-red-book-companion.vercel.app",
+  );
+  if (!["http:", "https:"].includes(metadataBase.protocol)) {
+    throw new Error("NEXT_PUBLIC_SITE_URL must be an HTTP or HTTPS URL");
+  }
+  const image = {
+    url: new URL("/share-preview.png", metadataBase).href,
+    width: 1200,
+    height: 630,
+    type: "image/png",
+    alt: t("name"),
+  };
   return {
+    metadataBase,
     title: { default: t("name"), template: `%s · ${t("name")}` },
     description: t("tagline"),
+    openGraph: {
+      type: "website",
+      url: new URL("/", metadataBase).href,
+      siteName: t("name"),
+      title: t("name"),
+      description: t("tagline"),
+      locale: locale === "es" ? "es_ES" : "en_US",
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: t("name"),
+      description: t("tagline"),
+      images: [image],
+    },
     robots: { index: false, follow: false },
     appleWebApp: { capable: true, title: "Red Book", statusBarStyle: "black-translucent" },
     icons: { apple: "/icons/icon-192.png" },
