@@ -5,6 +5,11 @@ import { supabasePublishableKey, supabaseUrl } from "@/lib/env";
 const PUBLIC_PATHS = ["/login", "/auth/"];
 
 export async function proxy(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  if (pathname === "/terms" || pathname === "/privacy") {
+    return NextResponse.next({ request });
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(supabaseUrl(), supabasePublishableKey(), {
@@ -26,7 +31,6 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const isAuthenticated = Boolean(data?.claims?.sub);
 
-  const { pathname, search } = request.nextUrl;
   const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p));
 
   if (!isAuthenticated && !isPublic) {

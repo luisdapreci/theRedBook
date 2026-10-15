@@ -3,6 +3,7 @@ import { Cinzel, EB_Garamond } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { SoundboardProvider } from "@/components/soundboard/soundboard-provider";
+import { AppFooter } from "@/components/app-footer";
 import "./globals.css";
 
 const display = Cinzel({ variable: "--font-cinzel", subsets: ["latin"] });
@@ -30,7 +31,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang={locale} className={`${display.variable} ${body.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <NextIntlClientProvider><SoundboardProvider>{children}</SoundboardProvider></NextIntlClientProvider>
+        <NextIntlClientProvider>
+          <SoundboardProvider>{children}<AppFooter /></SoundboardProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

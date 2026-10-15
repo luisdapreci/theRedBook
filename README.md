@@ -10,6 +10,12 @@ The app stays mobile-first. From 1024px, the main workspaces expand up to 1600px
 
 Character creation, campaign forms and sign-in remain constrained for comfortable input, and guide prose keeps a readable line length. Below the desktop breakpoints, content retains its stacked layout and reading order. No desktop-only navigation or gameplay behavior is introduced.
 
+## Public legal pages
+
+`/terms` and `/privacy` provide English/Spanish Terms of Service and Privacy Policy pages. Both bypass session validation and can be opened without signing in, including when authentication is unavailable. All existing gameplay routes remain protected. A shared footer links to both pages from the sign-in screen and the rest of the app.
+
+The text covers account and campaign data, Supabase/Vercel/Google, uploaded portraits, cookies and browser preferences, local-only soundboard audio, and requests to `luisdapreci@gmail.com`. Review the text with qualified legal counsel and confirm it matches actual hosting, retention, and operating practices before relying on it as a published policy. Keep both translations and the revision date in sync when practices change.
+
 ## Soundboard
 
 The native `/soundboard` page is available to **Loremaster accounts** (`app_metadata.account_role = 'loremaster'`) through the home card. Players cannot open the route or receive its catalog. The interface follows the Companion's English/Spanish and responsive layouts; soundtrack titles retain their original names.

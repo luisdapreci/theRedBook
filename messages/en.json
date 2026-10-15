@@ -56,6 +56,87 @@
     "subtitle": "Red Book Companion",
     "tagline": "A companion for The One Ring roleplaying game"
   },
+  "legal": {
+    "navigation": "Legal information",
+    "updated": "Last updated:",
+    "updatedDate": "October 14, 2026",
+    "contact": {
+      "title": "Contact",
+      "body": "For questions about these terms, this policy, or requests concerning your personal data, contact the app operator at"
+    },
+    "terms": {
+      "title": "Terms of Service",
+      "intro": "These terms describe your use of The One Ring Red Book Companion, a private, unofficial companion for tabletop roleplaying. By using the app, you agree to these terms.",
+      "sections": {
+        "scope": {
+          "title": "About the service",
+          "body": "The Companion provides character, campaign, dice, reference, map, and soundboard tools for personal tabletop play. It is not an official product and is not affiliated with or endorsed by the publishers or rights holders of The One Ring or the works on which it is based. It does not replace the published game books."
+        },
+        "accounts": {
+          "title": "Accounts and access",
+          "body": "You can read these terms and the Privacy Policy without signing in. Gameplay features require an account, and some content is restricted by account or campaign role. Keep your email account and sign-in links secure, use only an account you are authorized to access, and contact the operator if you suspect unauthorized use."
+        },
+        "conduct": {
+          "title": "Acceptable use",
+          "body": "Use the service lawfully and respectfully. Do not attempt to bypass access controls, access another person's private data, disrupt the service, upload malicious material, or share content you do not have permission to use. Access may be restricted or suspended for misuse or to protect the service and its users."
+        },
+        "content": {
+          "title": "Your content and third-party rights",
+          "body": "You retain any rights you hold in the characters, campaign notes, images, and other material you provide. You allow the service to store, process, and display that material as needed to operate the app and share it with authorized campaign participants. You are responsible for having the necessary permissions. Game text, artwork, maps, trademarks, and recordings remain the property of their respective rights holders; access to the app does not grant redistribution rights. Use only audio recordings you are authorized to play."
+        },
+        "availability": {
+          "title": "Availability and rules accuracy",
+          "body": "The app is provided as available, without a promise of uninterrupted service, permanent storage, or error-free rules calculations. Features may change or be discontinued. Keep your own copies of important campaign information and consult the published rules and your Loremaster when a result is uncertain."
+        },
+        "liability": {
+          "title": "Limitations",
+          "body": "To the extent permitted by applicable law, the service is provided without warranties and the operator is not liable for losses arising from interruptions, data loss, or reliance on its tools. Nothing in these terms excludes liability or limits consumer rights that cannot lawfully be excluded or limited."
+        },
+        "changes": {
+          "title": "Changes and stopping use",
+          "body": "You may stop using the app at any time and contact the operator to request account deletion. Updated terms will be published on this page with a revised date. Review them when returning to the service; if you do not agree with the revised terms, stop using the app."
+        }
+      }
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "intro": "This policy explains how The One Ring Red Book Companion handles information when you visit the site or use its tabletop tools. Reading this policy does not require an account.",
+      "sections": {
+        "collection": {
+          "title": "Information processed",
+          "body": "When you sign in by email or Google, Supabase processes your sign-in information, account identifier, email address, and any basic profile information supplied by your sign-in provider, such as a name or avatar. The app stores profile and role information, characters, campaign membership, notes, game state, roll and activity records, and portraits you upload. Hosting and authentication providers may also process technical request information such as IP addresses, browser details, timestamps, and error or security logs."
+        },
+        "use": {
+          "title": "How information is used",
+          "body": "Information is used to sign you in, manage access, save and display your game data, coordinate shared campaigns, remember preferences, and maintain and troubleshoot the service. Do not enter sensitive personal information about yourself or others into character or campaign fields."
+        },
+        "sharing": {
+          "title": "Sharing and service providers",
+          "body": "Authorized campaign participants, including the Loremaster, can see shared game information according to their permissions. The operator and service providers may process information as needed to run and support the app. Supabase provides authentication, database, file storage, and realtime services; Vercel provides hosting. If you choose Google sign-in, Google also processes information under its own privacy policy. These providers may process data outside your country. Information may also be disclosed where required by law or necessary to protect the service and its users."
+        },
+        "storage": {
+          "title": "Cookies and browser storage",
+          "body": "Authentication uses cookies to maintain your session. A language cookie remembers your selection for up to one year. Browser local storage remembers interface selections and soundboard volume and loop preferences until cleared. The app does not include advertising trackers or an analytics SDK. You can remove cookies and local storage through your browser settings; doing so may sign you out or reset preferences, but does not delete data saved to your account."
+        },
+        "audio": {
+          "title": "Local audio and uploaded portraits",
+          "body": "Soundboard audio you select stays on your device and is not uploaded to Supabase or sent to other players. Selected files, assignments, and the playback queue are held in memory and cleared on a full reload, sign-out, account change, or when the tab closes. Clear local library also releases selected files. In contrast, portraits you choose to upload are resized in the browser and stored in Supabase for use with your characters."
+        },
+        "retention": {
+          "title": "Retention and security",
+          "body": "Account and game information is stored to support ongoing use until removed through available controls or an operator-handled deletion request. Shared campaign records may need separate review when an account is removed. Provider logs and backups may persist according to provider retention settings and applicable legal requirements. Access controls and private file storage help protect data, but no online service can guarantee absolute security."
+        },
+        "rights": {
+          "title": "Your choices and requests",
+          "body": "You can stop using the app, clear browser storage, and edit or remove game content where the interface permits. Contact the operator below to request access, correction, a copy, or deletion of your personal data, or to raise a privacy concern. Identity verification may be needed before a request is fulfilled. Depending on your location, you may have additional rights to object to or restrict processing and to complain to your local data protection authority."
+        },
+        "changes": {
+          "title": "Policy updates",
+          "body": "Changes to this policy will be published here with a revised date. Review this page periodically for information about current data handling."
+        }
+      }
+    }
+  },
   "nav": {
     "home": "Home",
     "signOut": "Sign out",

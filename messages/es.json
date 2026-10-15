@@ -56,6 +56,87 @@
     "subtitle": "Red Book Companion",
     "tagline": "Un compañero para el juego de rol El Anillo Único"
   },
+  "legal": {
+    "navigation": "Información legal",
+    "updated": "Última actualización:",
+    "updatedDate": "14 de octubre de 2026",
+    "contact": {
+      "title": "Contacto",
+      "body": "Para consultas sobre estos términos, esta política o solicitudes relativas a tus datos personales, contacta con el responsable de la aplicación en"
+    },
+    "terms": {
+      "title": "Términos de servicio",
+      "intro": "Estos términos describen el uso de The One Ring Red Book Companion, una aplicación privada y no oficial de apoyo al juego de rol de mesa. Al utilizarla, aceptas estos términos.",
+      "sections": {
+        "scope": {
+          "title": "Acerca del servicio",
+          "body": "La aplicación ofrece herramientas de personajes, campañas, dados, consulta, mapas y sonido para partidas personales. No es un producto oficial ni está afiliada o respaldada por las editoriales o titulares de derechos de El Anillo Único o de las obras en las que se basa. No sustituye a los libros publicados del juego."
+        },
+        "accounts": {
+          "title": "Cuentas y acceso",
+          "body": "Puedes leer estos términos y la Política de privacidad sin iniciar sesión. Las funciones de juego requieren una cuenta y algunos contenidos están restringidos según el rol de la cuenta o de la campaña. Protege tu correo y tus enlaces de acceso, utiliza solo cuentas a las que tengas autorización para acceder y contacta con el responsable si sospechas un uso no autorizado."
+        },
+        "conduct": {
+          "title": "Uso aceptable",
+          "body": "Utiliza el servicio de forma legal y respetuosa. No intentes eludir los controles de acceso, acceder a datos privados de otra persona, interrumpir el servicio, subir material malicioso ni compartir contenido que no tengas permiso para utilizar. El acceso puede restringirse o suspenderse por uso indebido o para proteger el servicio y a sus usuarios."
+        },
+        "content": {
+          "title": "Tu contenido y los derechos de terceros",
+          "body": "Conservas los derechos que tengas sobre los personajes, notas de campaña, imágenes y demás material que aportes. Permites que el servicio almacene, procese y muestre ese material según sea necesario para operar la aplicación y compartirlo con participantes autorizados de la campaña. Es tu responsabilidad disponer de los permisos necesarios. Los textos, ilustraciones, mapas, marcas y grabaciones pertenecen a sus respectivos titulares; el acceso a la aplicación no concede derechos de redistribución. Utiliza únicamente grabaciones de audio que tengas autorización para reproducir."
+        },
+        "availability": {
+          "title": "Disponibilidad y exactitud de las reglas",
+          "body": "La aplicación se ofrece según disponibilidad, sin prometer un servicio ininterrumpido, almacenamiento permanente ni cálculos de reglas sin errores. Las funciones pueden cambiar o dejar de estar disponibles. Conserva tus propias copias de la información importante de la campaña y consulta las reglas publicadas y a tu Maestro del Saber cuando un resultado sea incierto."
+        },
+        "liability": {
+          "title": "Limitaciones",
+          "body": "En la medida permitida por la legislación aplicable, el servicio se ofrece sin garantías y el responsable no responde por pérdidas derivadas de interrupciones, pérdida de datos o confianza en sus herramientas. Nada en estos términos excluye responsabilidades ni limita derechos del consumidor que legalmente no puedan excluirse o limitarse."
+        },
+        "changes": {
+          "title": "Cambios y fin del uso",
+          "body": "Puedes dejar de utilizar la aplicación en cualquier momento y contactar con el responsable para solicitar la eliminación de tu cuenta. Los términos actualizados se publicarán en esta página con una nueva fecha. Revísalos al volver al servicio; si no aceptas los términos revisados, deja de utilizar la aplicación."
+        }
+      }
+    },
+    "privacy": {
+      "title": "Política de privacidad",
+      "intro": "Esta política explica cómo The One Ring Red Book Companion trata la información cuando visitas el sitio o utilizas sus herramientas de juego. No necesitas una cuenta para leerla.",
+      "sections": {
+        "collection": {
+          "title": "Información tratada",
+          "body": "Al iniciar sesión por correo o Google, Supabase procesa tus datos de acceso, identificador de cuenta, correo electrónico y la información básica de perfil que facilite tu proveedor de acceso, como nombre o avatar. La aplicación almacena información de perfil y rol, personajes, pertenencia a campañas, notas, estado del juego, registros de tiradas y actividades, y los retratos que subas. Los proveedores de alojamiento y autenticación también pueden procesar información técnica de las solicitudes, como direcciones IP, datos del navegador, marcas de tiempo y registros de errores o seguridad."
+        },
+        "use": {
+          "title": "Cómo se utiliza la información",
+          "body": "La información se utiliza para iniciar sesión, gestionar el acceso, guardar y mostrar tus datos de juego, coordinar campañas compartidas, recordar preferencias y mantener y resolver problemas del servicio. No introduzcas información personal sensible tuya ni de otras personas en los campos de personajes o campañas."
+        },
+        "sharing": {
+          "title": "Información compartida y proveedores",
+          "body": "Los participantes autorizados de una campaña, incluido el Maestro del Saber, pueden ver la información de juego compartida según sus permisos. El responsable y los proveedores pueden tratar información según sea necesario para operar y mantener la aplicación. Supabase proporciona autenticación, base de datos, almacenamiento de archivos y servicios en tiempo real; Vercel proporciona alojamiento. Si eliges acceder con Google, Google también procesa información conforme a su propia política de privacidad. Estos proveedores pueden tratar datos fuera de tu país. También puede comunicarse información cuando lo exija la ley o sea necesario para proteger el servicio y a sus usuarios."
+        },
+        "storage": {
+          "title": "Cookies y almacenamiento del navegador",
+          "body": "La autenticación utiliza cookies para mantener tu sesión. Una cookie de idioma recuerda tu selección durante un máximo de un año. El almacenamiento local del navegador recuerda selecciones de la interfaz y las preferencias de volumen y repetición hasta que lo borres. La aplicación no incluye rastreadores publicitarios ni un SDK de analítica. Puedes borrar las cookies y el almacenamiento local desde los ajustes del navegador; esto puede cerrar tu sesión o restablecer preferencias, pero no elimina los datos guardados en tu cuenta."
+        },
+        "audio": {
+          "title": "Audio local y retratos subidos",
+          "body": "El audio que seleccionas para la mesa de sonido permanece en tu dispositivo y no se sube a Supabase ni se envía a otros jugadores. Los archivos seleccionados, sus asignaciones y la cola de reproducción se mantienen en memoria y se vacían al recargar por completo, cerrar sesión, cambiar de cuenta o cerrar la pestaña. Vaciar biblioteca local también libera los archivos seleccionados. En cambio, los retratos que decides subir se redimensionan en el navegador y se almacenan en Supabase para utilizarlos con tus personajes."
+        },
+        "retention": {
+          "title": "Conservación y seguridad",
+          "body": "La información de cuenta y juego se almacena para permitir el uso continuado hasta que se elimine mediante los controles disponibles o una solicitud de eliminación gestionada por el responsable. Los registros compartidos de campañas pueden requerir una revisión aparte al eliminar una cuenta. Los registros y copias de seguridad de los proveedores pueden persistir según sus ajustes de conservación y los requisitos legales aplicables. Los controles de acceso y el almacenamiento privado de archivos ayudan a proteger los datos, pero ningún servicio en línea puede garantizar una seguridad absoluta."
+        },
+        "rights": {
+          "title": "Tus opciones y solicitudes",
+          "body": "Puedes dejar de utilizar la aplicación, borrar el almacenamiento del navegador y editar o eliminar contenido de juego donde la interfaz lo permita. Contacta con el responsable mediante la dirección indicada abajo para solicitar acceso, rectificación, una copia o eliminación de tus datos personales, o para plantear una inquietud sobre privacidad. Puede ser necesario verificar tu identidad antes de atender una solicitud. Según tu ubicación, puedes tener derechos adicionales de oposición o limitación del tratamiento y de reclamación ante la autoridad local de protección de datos."
+        },
+        "changes": {
+          "title": "Actualizaciones de la política",
+          "body": "Los cambios de esta política se publicarán aquí con una nueva fecha. Consulta esta página periódicamente para conocer el tratamiento actual de los datos."
+        }
+      }
+    }
+  },
   "nav": {
     "home": "Inicio",
     "signOut": "Cerrar sesión",
