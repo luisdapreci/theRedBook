@@ -1,7 +1,8 @@
 import type { Track } from "./catalog";
 
-export type Playback = { track: Track | null; playing: boolean; pending: boolean; error: "playback" | null };
-export const EMPTY_PLAYBACK: Playback = { track: null, playing: false, pending: false, error: null };
+type QueueEntry = { id: number; track: Track; file: File };
+export type Playback = { track: Track | null; playing: boolean; pending: boolean; error: "playback" | null; queue: readonly QueueEntry[] };
+export const EMPTY_PLAYBACK: Playback = { track: null, playing: false, pending: false, error: null, queue: [] };
 
 /** Owns only the active source URL; no audio is constructed during server rendering. */
 export class AudioPlayer {
@@ -13,6 +14,9 @@ export class AudioPlayer {
   private volume = 0.5;
   private loop = false;
   private listeners: AbortController | null = null;
+  private nextId = 0;
+  private idle = true;
+  private canAdvance = false;
 
   constructor(private notify: (state: Playback) => void) {}
 
@@ -35,11 +39,18 @@ export class AudioPlayer {
       if (audio.paused) this.update({ playing: false });
     }, options);
     audio.addEventListener("ended", () => {
-      if (audio.ended && !audio.loop) this.update({ playing: false, pending: false });
+      if (this.url && audio.src === this.url && audio.ended && !audio.loop && this.canAdvance) {
+        this.attempt++;
+        this.canAdvance = false;
+        this.idle = true;
+        this.update({ playing: false, pending: false });
+        this.next();
+      }
     }, options);
     audio.addEventListener("error", () => {
       if (this.url && audio.error && (!audio.currentSrc || audio.currentSrc === this.url)) {
         this.attempt++;
+        this.canAdvance = false;
         this.update({ playing: false, pending: false, error: "playback" });
       }
     }, options);
@@ -48,6 +59,8 @@ export class AudioPlayer {
 
   async play(track: Track, file: File) {
     const attempt = ++this.attempt;
+    this.idle = false;
+    this.canAdvance = true;
     try {
       const audio = this.audio ??= this.createAudio();
       if (!this.url || this.file !== file || this.state.track?.track_id !== track.track_id) {
@@ -60,16 +73,53 @@ export class AudioPlayer {
       await audio.play();
       if (attempt === this.attempt) this.update({ playing: !audio.paused, pending: false });
     } catch {
-      if (attempt === this.attempt) this.update({ track, playing: false, pending: false, error: "playback" });
+      if (attempt === this.attempt) {
+        this.canAdvance = false;
+        this.update({ track, playing: false, pending: false, error: "playback" });
+      }
+    }
+  }
+
+  enqueue(track: Track, file: File) {
+    this.update({ queue: [...this.state.queue, { id: ++this.nextId, track, file }] });
+    if (this.idle) this.next();
+  }
+
+  next() {
+    const [entry, ...queue] = this.state.queue;
+    if (!entry) return;
+    this.stop();
+    this.update({ queue });
+    void this.play(entry.track, entry.file);
+  }
+
+  removeQueued(id: number) {
+    this.update({ queue: this.state.queue.filter((entry) => entry.id !== id) });
+  }
+
+  clearQueue() {
+    this.update({ queue: [] });
+  }
+
+  replaceFile(track: Track, file: File) {
+    const queue = this.state.queue.map((entry) => entry.track.track_id === track.track_id ? { ...entry, file } : entry);
+    if (this.state.track?.track_id === track.track_id) {
+      this.clear();
+      this.update({ queue });
+    } else {
+      this.update({ queue });
     }
   }
 
   resume() {
     if (this.state.track && this.file) void this.play(this.state.track, this.file);
+    else this.next();
   }
 
   pause() {
     this.attempt++;
+    this.canAdvance = false;
+    this.idle = false;
     this.audio?.pause();
     this.update({ playing: false, pending: false });
   }
@@ -101,6 +151,8 @@ export class AudioPlayer {
 
   clear() {
     this.attempt++;
+    this.canAdvance = false;
+    this.idle = true;
     this.releaseSource();
     this.update(EMPTY_PLAYBACK);
   }

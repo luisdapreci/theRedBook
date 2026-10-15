@@ -7,7 +7,7 @@ import { useSoundboard } from "./soundboard-provider";
 import { LocalLibraryPicker } from "./local-library-picker";
 
 export function Soundboard({ catalog, userId }: { catalog: Catalog; userId: string }) {
-  const { register, library, playback, play, assign } = useSoundboard();
+  const { register, library, playback, play, enqueue, assign } = useSoundboard();
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<Partial<Record<Category, number>>>({});
   const t = useTranslations("soundboard");
@@ -45,7 +45,10 @@ export function Soundboard({ catalog, userId }: { catalog: Catalog; userId: stri
           <h2 className="break-words font-display text-base text-blood">{track.track_name}</h2>
           <p className="mt-1 break-words text-xs text-ink/70">{track.film_name ?? track.path.split("/").slice(0, -1).join(" / ")}</p>
           <p className="my-2 break-words text-sm">{file ? t("ready", { name: file.name }) : t("missingFile")}</p>
-          <button type="button" disabled={!file} onClick={() => play(track)} aria-label={t("playTrack", { name: track.track_name })} className="rounded bg-blood px-4 py-2 text-sm text-parchment disabled:opacity-40">{t("play")}</button>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" disabled={!file} onClick={() => play(track)} aria-label={t("playTrack", { name: track.track_name })} className="rounded bg-blood px-4 py-2 text-sm text-parchment disabled:opacity-40">{t("play")}</button>
+            <button type="button" disabled={!file} onClick={() => enqueue(track)} aria-label={t("queueTrack", { name: track.track_name })} className="rounded border border-ink/30 px-3 py-2 text-sm disabled:opacity-40">{t("addToQueue")}</button>
+          </div>
           <details className="mt-3 text-sm">
             <summary className="cursor-pointer text-blood">{t(file ? "replace" : "assign")}</summary>
             <p className="my-2 break-words text-xs text-ink/70">{t("expected", { path: track.path })}</p>

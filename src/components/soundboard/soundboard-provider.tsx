@@ -102,7 +102,7 @@ function useSoundboardState() {
 
   function assign(track: Track, file: File) {
     if (!isAudioFile(file)) { setError("unsupported"); return; }
-    if (playback.track?.track_id === track.track_id) player.clear();
+    player.replaceFile(track, file);
     setError(null);
     setLibrary((current) => current ? { ...current, matches: { ...current.matches, [track.track_id]: file } } : current);
   }
@@ -120,7 +120,15 @@ function useSoundboardState() {
     void player.play(track, file);
   }
 
-  return { library, register, playback, preferences, storageWarning, error, addFiles, assign, clearLibrary, play,
+  function enqueue(track: Track) {
+    const file = library?.matches[track.track_id];
+    if (!file) { setError("missing"); return; }
+    setError(null);
+    player.enqueue(track, file);
+  }
+
+  return { library, register, playback, preferences, storageWarning, error, addFiles, assign, clearLibrary, play, enqueue,
+    next: () => player.next(), removeQueued: (id: number) => player.removeQueued(id), clearQueue: () => player.clearQueue(),
     pause: () => player.pause(), resume: () => player.resume(), stop: () => player.stop(),
     setVolume: (volume: number) => updatePreferences({ ...preferences, volume }),
     setLoop: (loop: boolean) => updatePreferences({ ...preferences, loop }),

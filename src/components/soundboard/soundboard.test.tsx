@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
 import { getSoundboardCatalog } from "@/content/soundboard";
@@ -62,6 +62,7 @@ describe("soundboard UI and persistent provider", () => {
   it("matches local files, searches, filters, clears and supports manual reassignment", async () => {
     render(<App />);
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Play The Shire" }).disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Add The Shire to queue" }).disabled).toBe(true);
     selectFile();
     expect(screen.getByText("1 of 2 tracks have local files.")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Search track names"), { target: { value: "bag" } });
@@ -75,12 +76,15 @@ describe("soundboard UI and persistent provider", () => {
   it("keeps one player and file mappings across navigation and locale changes", async () => {
     const view = render(<App />);
     await start();
+    fireEvent.click(screen.getByRole("button", { name: "Add The Shire to queue" }));
     state.pathname = "/dice";
     view.rerender(<App page="dice" />);
     expect(screen.getByText("Playing")).toBeTruthy();
+    expect(screen.getByText("Up next (1)")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Dice" })).toBeTruthy();
     view.rerender(<App page="dice" locale="es" />);
     expect(screen.getByText("Reproduciendo")).toBeTruthy();
+    expect(screen.getByText("A continuación (1)")).toBeTruthy();
     state.pathname = "/soundboard";
     view.rerender(<App />);
     expect(screen.getByText("1 of 2 tracks have local files.")).toBeTruthy();
@@ -90,6 +94,7 @@ describe("soundboard UI and persistent provider", () => {
   it("persists only volume and loop, requires file reselection after remount, and never autoplays", async () => {
     const view = render(<App />);
     await start();
+    fireEvent.click(screen.getByRole("button", { name: "Add The Shire to queue" }));
     fireEvent.change(screen.getByLabelText("Volume"), { target: { value: "0.25" } });
     fireEvent.click(screen.getByRole("button", { name: "Loop" }));
     expect(JSON.parse(localStorage.getItem("red-book-soundboard-preferences")!)).toEqual({ volume: 0.25, loop: true });
@@ -103,6 +108,7 @@ describe("soundboard UI and persistent provider", () => {
   it("clears on sign-out and login navigation", async () => {
     const view = render(<App />);
     await start();
+    fireEvent.click(screen.getByRole("button", { name: "Add The Shire to queue" }));
     act(() => state.authChange?.("SIGNED_OUT", null));
     expect(screen.queryByRole("region", { name: "Soundboard player" })).toBeNull();
     expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:test");
@@ -117,6 +123,7 @@ describe("soundboard UI and persistent provider", () => {
   it("clears audio and mappings when a different account initializes the soundboard", async () => {
     const view = render(<App />);
     await start();
+    fireEvent.click(screen.getByRole("button", { name: "Add The Shire to queue" }));
     view.rerender(<App userId="different-loremaster" />);
     expect(screen.queryByRole("region", { name: "Soundboard player" })).toBeNull();
     expect(screen.getByText("0 of 2 tracks have local files.")).toBeTruthy();
@@ -151,5 +158,53 @@ describe("soundboard UI and persistent provider", () => {
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("could not be played"));
     fireEvent.click(screen.getByRole("button", { name: "Clear local library" }));
     expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:test");
+  });
+  it("starts queued playback, advances on ended, and offers localized queue controls", async () => {
+    const view = render(<App />);
+    selectFile();
+    fireEvent.change(screen.getByLabelText("Local audio for Bag End"), { target: { files: [new File(["x"], "bag.wav")] } });
+    fireEvent.click(screen.getByRole("button", { name: "Add The Shire to queue" }));
+    await screen.findByText("Playing");
+    fireEvent.click(screen.getByRole("button", { name: "Add Bag End to queue" }));
+    expect(screen.getByText("Up next (1)")).toBeTruthy();
+    Object.defineProperty(audio, "ended", { configurable: true, value: true });
+    act(() => { paused = true; audio.dispatchEvent(new Event("ended")); });
+    await waitFor(() => expect(within(screen.getByRole("region", { name: "Soundboard player" })).getByText("Bag End")).toBeTruthy());
+    expect(screen.getByText("Up next (0)")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Add The Shire to queue" }));
+    view.rerender(<App locale="es" />);
+    fireEvent.click(screen.getByText("A continuación (1)"));
+    expect(screen.getByRole("button", { name: "Quitar The Shire de la posición 1 de la cola" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
+    await waitFor(() => expect(screen.getByText("A continuación (0)")).toBeTruthy());
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Siguiente" }).disabled).toBe(true);
+  });
+  it("removes individual duplicates, clears the queue, and keeps playback running", async () => {
+    render(<App />);
+    await start();
+    fireEvent.click(screen.getByRole("button", { name: "Add The Shire to queue" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add The Shire to queue" }));
+    fireEvent.click(screen.getByText("Up next (2)"));
+    fireEvent.click(screen.getByRole("button", { name: "Remove The Shire at position 1 from queue" }));
+    expect(screen.getByText("Up next (1)")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Remove The Shire at position 1 from queue" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Clear queue" }));
+    expect(screen.getByText("No tracks queued.")).toBeTruthy();
+    expect(screen.getByText("Playing")).toBeTruthy();
+    expect(audio.play).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "Add The Shire to queue" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear local library" }));
+    expect(screen.queryByRole("region", { name: "Soundboard player" })).toBeNull();
+  });
+  it("keeps queue controls visible after replacing the active track", async () => {
+    render(<App />);
+    await start();
+    fireEvent.click(screen.getByRole("button", { name: "Add The Shire to queue" }));
+    fireEvent.change(screen.getByLabelText("Local audio for The Shire"), { target: { files: [new File(["new"], "new.wav")] } });
+    expect(screen.getByText("No track playing")).toBeTruthy();
+    expect(screen.getByText("Up next (1)")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    await screen.findByText("Playing");
+    expect(URL.createObjectURL).toHaveBeenLastCalledWith(expect.objectContaining({ name: "new.wav" }));
   });
 });
