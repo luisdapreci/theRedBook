@@ -1,4 +1,13 @@
 {
+  "installApp": {
+    "button": "Instalar aplicación",
+    "prompting": "Abriendo solicitud de instalación...",
+    "ios": "En iPhone o iPad, abre este sitio en Safari, pulsa Compartir, luego Añadir a la pantalla de inicio y confirma Añadir.",
+    "browser": "Si el navegador ofrece Instalar aplicación o Añadir a la pantalla de inicio en su menú o barra de direcciones, selecciona esa opción. En Mac, Safari ofrece Archivo > Añadir al Dock. Si no aparece ninguna opción, prueba Chrome o Edge mediante HTTPS; es posible que este navegador no admita la instalación o que la aplicación ya esté instalada.",
+    "accepted": "Instalación aceptada. Completa los pasos restantes en tu navegador.",
+    "dismissed": "Instalación cancelada. Puedes instalar más tarde desde el menú del navegador.",
+    "error": "No se pudo abrir la solicitud de instalación. Usa el menú de instalación del navegador o recarga la página e inténtalo de nuevo."
+  },
   "characterExport": {
     "export": "Exportar PDF", "exporting": "Preparando PDF...", "retry": "Reintentar exportación PDF",
     "downloaded": "Descarga del PDF iniciada. Los campos completados siguen siendo editables.",

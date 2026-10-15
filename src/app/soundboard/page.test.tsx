@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
-import { createTranslator } from "next-intl";
+import { createTranslator, NextIntlClientProvider } from "next-intl";
+import { InstallAppProvider } from "@/components/install-app";
 import en from "../../../messages/en.json";
 import es from "../../../messages/es.json";
 import SoundboardPage from "./page";
@@ -21,8 +22,19 @@ vi.mock("next-intl/server", () => ({
     locale: state.locale, messages: state.locale === "es" ? es : en, namespace,
   }),
 }));
-beforeEach(() => { state.role = "player"; state.authenticated = true; state.locale = "en"; state.catalog.mockReset(); });
-afterEach(cleanup);
+beforeEach(() => {
+  state.role = "player"; state.authenticated = true; state.locale = "en"; state.catalog.mockReset();
+  vi.stubGlobal("matchMedia", () => Object.assign(new EventTarget(), { matches: false }));
+});
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+
+async function renderHome() {
+  return render(
+    <NextIntlClientProvider locale="en" messages={en}>
+      <InstallAppProvider>{await HomePage()}</InstallAppProvider>
+    </NextIntlClientProvider>,
+  );
+}
 
 describe("soundboard access", () => {
   it("denies players before loading catalog metadata", async () => {
@@ -42,12 +54,14 @@ describe("soundboard access", () => {
     expect(state.catalog).toHaveBeenCalledOnce();
   });
   it("hides only the soundboard home entry from players and enables it for Loremasters", async () => {
-    const first = render(await HomePage());
+    const first = await renderHome();
+    expect(screen.getByRole("button", { name: en.installApp.button })).toBeTruthy();
     expect(first.container.querySelector('a[href="/soundboard"]')).toBeNull();
     expect(first.container.querySelector('a[href="/dice"]')).not.toBeNull();
     first.unmount();
     state.role = "loremaster";
-    const second = render(await HomePage());
+    const second = await renderHome();
+    expect(screen.getByRole("button", { name: en.installApp.button })).toBeTruthy();
     expect(second.container.querySelector('a[href="/soundboard"]')).not.toBeNull();
   });
 });

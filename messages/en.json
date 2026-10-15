@@ -1,4 +1,13 @@
 {
+  "installApp": {
+    "button": "Install app",
+    "prompting": "Opening install prompt...",
+    "ios": "On iPhone or iPad, open this site in Safari, tap Share, then Add to Home Screen and confirm Add.",
+    "browser": "If your browser offers Install app or Add to Home Screen in its menu or address bar, select it. On Mac, Safari offers File > Add to Dock. If no install option appears, try Chrome or Edge over HTTPS; this browser may not support installation, or the app may already be installed.",
+    "accepted": "Installation accepted. Complete any remaining steps in your browser.",
+    "dismissed": "Installation dismissed. You can still install later from your browser's menu.",
+    "error": "Could not open the install prompt. Use your browser's install menu, or reload the page and try again."
+  },
   "characterExport": {
     "export": "Export PDF", "exporting": "Preparing PDF...", "retry": "Retry PDF export",
     "downloaded": "PDF download started. Filled fields remain editable.",

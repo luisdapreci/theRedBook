@@ -31,6 +31,14 @@ Run focused checks with `npx vitest run src/lib/character-export src/components/
 
 Hosted-template access and manual editing in your chosen PDF reader must still be checked after provisioning. Automated edit/save/reopen and PDF.js rendering do not certify every PDF reader. Only the licensed font and its notice bypass the authentication proxy; the character sheets remain private.
 
+## Install the web app
+
+The Android install name is **The One Ring Red Book Companion**. Both manifest name fields use this full name so the launcher does not fall back to "Red Book"; launchers may visually truncate long labels. Existing installations may take time to refresh the name after deployment.
+
+Choose **Install app** on the home screen's main menu (**Instalar aplicación** in Spanish). When the browser makes a native installation prompt available, the button opens it directly. Otherwise, it shows manual installation instructions, including Safari's Share > Add to Home Screen flow on iPhone/iPad. Installation availability is controlled by the browser and requires HTTPS (or localhost for development).
+
+The button hides in standalone mode and after the browser reports a completed installation. Dismissing a prompt does not reuse the consumed event; users can use the browser menu or a fresh prompt when the browser offers one. Install prompt capture persists across client-side navigation. The manifest includes 192px and 512px PNG icons generated from the existing app icon. Installation does not add offline support; normal sign-in and network requirements still apply.
+
 ## Responsive Layout
 
 The app stays mobile-first. From 1024px, the main workspaces expand up to 1600px with wider gutters. Home, character and campaign libraries add desktop card columns; Compendium and Guides use multi-column results. The dice roller places results beside its controls, guide details place procedures beside the quick reference, and wide character/campaign views use additional panel columns. Maps use a desktop thumbnail rail beside the viewer.
