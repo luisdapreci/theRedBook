@@ -1,6 +1,7 @@
 "use client";
 
 import { SearchableSelect } from "@/components/ui/searchable-select";
+import { useRollInput } from "@/components/dice/roll-input";
 import { useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import {
@@ -22,8 +23,10 @@ import {
   journeySkill,
   JOURNEY_MODES,
   journeySchema,
+  journeyWound,
   REGIONS,
   rollEvent,
+  enterEvent,
   type ActivityAction,
   type ActivityData,
   type ActivityKind,
@@ -35,11 +38,12 @@ import {
 } from "@/rules/activities";
 import type { CampaignState } from "@/lib/campaign";
 import type { RollTable } from "@/content/schemas";
-import { rollTable } from "@/rules/tools";
+import { enterTable, rollTable } from "@/rules/tools";
 import { completeJourneyEvent, endActivity, runActivityAction, startActivity } from "@/app/campaigns/activity-actions";
 import { Chip } from "@/components/ui/choice";
 import { createActionRequest } from "@/lib/action-request";
 import { rollSuccessDie } from "@/rules/strider";
+import { collectConsequences, type PhysicalDice } from "@/rules/physical-consequences";
 
 const panel = "rounded-lg border border-gold/50 bg-parchment-light p-3";
 const btn = "rounded-md border border-ink/30 px-2 py-1 text-sm hover:border-blood disabled:opacity-40";
@@ -100,14 +104,14 @@ export function ActivitiesPanel({ campaignId, isLm, activities, onChange, party,
       else { say([], res.error ?? "failed"); setRetry(() => () => end(kind, applyFatigue)); }
     });
 
-  const complete = (snapshot: Journey): void => startTransition(async () => {
-    const expected = { instanceId: snapshot.instanceId, position: snapshot.position, event: snapshot.event };
+  const complete = (snapshot: Journey, physical?: PhysicalDice): void => startTransition(async () => {
+    const expected = { instanceId: snapshot.instanceId, position: snapshot.position, event: snapshot.event, physical };
     const res = await request.current.run({ campaignId, type: "completeJourneyEvent", expected }, (requestId) => completeJourneyEvent(campaignId, expected, requestId));
     if (res.ok) {
       setRetry(null);
       const next = journeySchema.safeParse(res.activity);
       if (next.success) onChange("journey", next.data);
-    } else { say([], res.error ?? "failed"); setRetry(() => () => complete(snapshot)); }
+    } else { say([], res.error ?? "failed"); setRetry(() => () => complete(snapshot, physical)); }
   });
   const nameOf = (id: string) => party.find((h) => h.id === id)?.name ?? "";
   const ctx = { t, pending, isLm, act, start, end, complete, party, nameOf, season, pondered, setMessages, onEye, chambers, voice };
@@ -139,7 +143,7 @@ type Ctx = {
   act: <K extends ActivityKind>(kind: K, action: ActivityAction) => void;
   start: <K extends ActivityKind>(kind: K, data: unknown) => void;
   end: (kind: ActivityKind, applyFatigue?: boolean) => void;
-  complete: (journey: Journey) => void;
+  complete: (journey: Journey, physical?: PhysicalDice) => void;
   party: PartyHero[];
   nameOf: (id: string) => string;
   season: CampaignState["season"];
@@ -158,6 +162,7 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
   const [terrain, setTerrain] = useState<"normal" | "road" | "hard">("normal");
   const [peril, setPeril] = useState(1);
   const [chamber, setChamber] = useState<string[]>([]);
+  const diceInput = useRollInput({ journey, terrain, party, pondered: ctx.pondered });
 
   if (!journey) {
     return (
@@ -227,18 +232,30 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
   const underground = mode === "moria";
   const roleName = (role: EventRole) => t(`journey.roles.${underground && role === "hunter" ? "delver" : role}`);
 
-  const rollTheEvent = () => {
-    const r = rollEvent(hobbit ? "wild" : journey.region, hobbit ? undefined : memory, undefined, hobbit ? 0 : ctx.pondered, underground, solo || hobbit);
+  const rollTheEvent = () => diceInput.run(() => ({
+    r: rollEvent(hobbit ? "wild" : journey.region, hobbit ? undefined : memory, undefined, hobbit ? 0 : ctx.pondered, underground, solo || hobbit),
+    detail: solo ? rollSuccessDie() : undefined,
+  }), async (ask) => ({
+    r: await enterEvent(hobbit ? "wild" : journey.region, hobbit ? () => false : memory, ask, hobbit ? 0 : ctx.pondered, underground, solo || hobbit),
+    detail: solo ? (await ask({ success: 1 })).successDice[0] : undefined,
+  }), ({ r, detail }) => {
     ctx.setMessages([solo || hobbit ? t(`journey.events.${hobbit ? hobbitEvent(r.face) : r.event}`) : t("journey.eventRolled", { die: r.targetDie, role: roleName(r.role), event: t(`journey.events.${r.event}`) })]);
     setChamber([]);
-    act("journey", { type: "setEvent", role: r.role, face: r.face, terrain: hobbit ? "normal" : terrain, detail: solo ? rollSuccessDie() : undefined });
-  };
+    act("journey", { type: "setEvent", role: r.role, face: r.face, terrain: hobbit ? "normal" : terrain, detail });
+  });
 
-  const rollChamber = () => setChamber(ctx.chambers.map((table) => `${table.name}: ${rollTable(table).row?.name ?? "?"}`));
+  const rollChamber = () => diceInput.run(() => ctx.chambers.map((table) => `${table.name}: ${rollTable(table).row?.name ?? "?"}`),
+    async (ask) => {
+      const rows = [];
+      for (const table of ctx.chambers) rows.push(`${table.name}: ${(await enterTable(table, "normal", ask)).row.name}`);
+      return rows;
+    }, setChamber);
 
   const applyConsequences = () => {
     if (!event?.result || (!target && !hobbit)) return;
-    ctx.complete(journey);
+    diceInput.run<PhysicalDice | undefined>(() => undefined,
+      (ask) => collectConsequences(ask, (physical) => journeyWound(journey, party.find((hero) => hero.id === target)?.character, physical)),
+      (physical) => ctx.complete(journey, physical));
   };
 
   const reporter = hobbit ? (manualHero && !event?.rolls?.[manualHero] ? manualHero : journey.travellers.find((id) => !event?.rolls?.[id]) || "") : target;
@@ -246,6 +263,7 @@ function JourneyCard({ ctx, journey }: { ctx: Ctx; journey?: Journey }) {
 
   return (
     <div className="pt-2 text-sm first:pt-0">
+      {diceInput.controls}{diceInput.dialog}
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="font-display text-lg">
           {t("journey.title")}: {journey.from || "?"} → {journey.to || "?"}

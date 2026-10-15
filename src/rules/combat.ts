@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { Adversary, AdversaryAttack, CoreContent } from "@/content/schemas";
 import { kinOf } from "./constants";
-import { cryptoRng, EYE, featValue, GANDALF, type FeatFace, type Rng, type RollOptions, type RollResult } from "./dice";
+import { cryptoRng, EYE, featValue, GANDALF, validFaces, type AskDice, type FeatFace, type Rng, type RollOptions, type RollResult } from "./dice";
 import { resolveShield, type Character, type Derived } from "./character";
 import { STANCES, type InjuryLevel, type Stance } from "./combat-state";
 import { INJURY_SOURCES, type InjurySource, type Operation } from "./operations";
@@ -652,12 +652,27 @@ export const rallied = (enc: Encounter | null, stance: Stance | "") =>
  */
 export function injuryRoll(level: InjuryLevel, rng: Rng = cryptoRng): FeatFace {
   const d = () => Math.floor(rng() * 12) + 1;
-  if (level === "severe") return d();
+  return injuryFace(level, Array.from({ length: level === "severe" ? 1 : 2 }, d));
+}
+
+export function injuryFace(level: InjuryLevel, faces: number[]): FeatFace {
+  if (!validFaces(faces, level === "severe" ? 1 : 2, 12)) throw new RangeError("Invalid injury dice");
+  if (level === "severe") return faces[0];
   const rank = (f: FeatFace) => (f === GANDALF ? 100 : f === EYE ? -1 : 11 - f);
-  const a = d();
-  const b = d();
+  const [a, b] = faces;
   const [better, worse] = rank(a) >= rank(b) ? [a, b] : [b, a];
   return level === "moderate" ? better : worse;
+}
+
+export const woundDiceCount = (favoured = false, illFavoured = false) => favoured === illFavoured ? 1 : 2;
+
+export function woundFromDice(faces: number[], favoured = false, illFavoured = false) {
+  return woundSeverity(injuryFace(favoured === illFavoured ? "severe" : favoured ? "moderate" : "grievous", faces));
+}
+
+export async function enterWound(ask: AskDice, favoured = false, illFavoured = false) {
+  const { featDice } = await ask({ feat: woundDiceCount(favoured, illFavoured) });
+  return { faces: featDice, severity: woundFromDice(featDice, favoured, illFavoured) };
 }
 
 export function rollWoundSeverity(favoured = false, illFavoured = false, rng: Rng = cryptoRng) {
@@ -677,4 +692,32 @@ export function injuryOperation(c: Character, source: InjurySource, level: Injur
   const tough = c.virtues.some((v) => v.id === "tough-as-old-tree-roots");
   const severity = knockedOut && INJURY_SOURCES[source] === "wounded" ? rollWoundSeverity(tough, false, rng) : undefined;
   return { type: "injury", source, level, roll, severity };
+}
+
+export type InjuryDice = { faces: number[]; wound?: number[] };
+
+export function injuryNeedsWound(c: Character, source: InjurySource, roll: FeatFace) {
+  return INJURY_SOURCES[source] === "wounded" && (roll === EYE || (roll <= 10 && c.state.endurance - roll <= 0));
+}
+
+export function injuryFromDice(c: Character, source: InjurySource, level: InjuryLevel, dice: InjuryDice): Operation {
+  const felt = injuryLevelFor(c, source, level);
+  if (!felt) {
+    if (dice.faces.length || dice.wound !== undefined) throw new RangeError("Unexpected injury dice");
+    return { type: "injury", source, level, roll: GANDALF };
+  }
+  const roll = injuryFace(felt, dice.faces);
+  const needsWound = injuryNeedsWound(c, source, roll);
+  if (needsWound !== (dice.wound !== undefined)) throw new RangeError("Invalid wound evidence");
+  const severity = needsWound ? woundFromDice(dice.wound!, c.virtues.some((v) => v.id === "tough-as-old-tree-roots")) : undefined;
+  return { type: "injury", source, level, roll, severity };
+}
+
+export async function enterInjury(c: Character, source: InjurySource, level: InjuryLevel, ask: AskDice): Promise<{ operation: Operation; dice: InjuryDice }> {
+  const felt = injuryLevelFor(c, source, level);
+  const faces = felt ? (await ask({ feat: felt === "severe" ? 1 : 2 })).featDice : [];
+  const roll = felt ? injuryFace(felt, faces) : GANDALF;
+  const wound = felt && injuryNeedsWound(c, source, roll) ? (await enterWound(ask, c.virtues.some((v) => v.id === "tough-as-old-tree-roots"))).faces : undefined;
+  const dice = { faces, wound };
+  return { operation: injuryFromDice(c, source, level, dice), dice };
 }

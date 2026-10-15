@@ -3,9 +3,10 @@ import type { CoreContent } from "@/content/schemas";
 import type { CampaignState } from "@/lib/campaign";
 import { kinOf, type SkillId } from "./constants";
 import { ATTACK_MODES, deriveStats, resolveAttackWeapon, resolveShield, resolveWeapon, weaponRefs, type Character } from "./character";
-import { analyzeFoeAttack, applyEncounterAction, engagedBy, flameOf, foeAttackRoll, foeProtectionRoll, foeSchema, hasAbility, heroHasRuneShield, injuryOperation, rallied, rollWoundSeverity, TASK_SKILL, TASK_STANCE, taskDice, type Encounter, type EncounterAction } from "./combat";
+import { analyzeFoeAttack, applyEncounterAction, engagedBy, flameOf, foeAttackRoll, foeProtectionRoll, foeSchema, hasAbility, heroHasRuneShield, rallied, TASK_SKILL, TASK_STANCE, taskDice, type Encounter, type EncounterAction } from "./combat";
+import { ConsequenceDice, physicalDiceSchema } from "./physical-consequences";
 import { pendingTestSchema } from "./combat-state";
-import { GANDALF, rollTest, type RollOptions } from "./dice";
+import { evaluateTest, GANDALF, validTestDice, type RollOptions } from "./dice";
 import { applyOperation, type Operation } from "./operations";
 import { analyzeAttack, buildRoll, pierceIconCost, type RollChoices } from "./rolls";
 import { resolveSupport, type SupportOffer } from "./support";
@@ -41,6 +42,7 @@ export const specialDamageSchema = z.object({
   thrust: z.array(z.string()).max(20).default([]),
 });
 export const heroAttackSchema = z.object({
+  physical: physicalDiceSchema.optional(),
   characterId: z.uuid(), instanceId: z.uuid(), round: z.number().int().min(0),
   targetUid: z.string(), weaponId: z.string(), twoHanded: flag, bane: flag,
   mode: z.enum(ATTACK_MODES).optional(),
@@ -54,13 +56,14 @@ export type HeroAttack = z.infer<typeof heroAttackSchema>;
 export type SpecialDamage = z.infer<typeof specialDamageSchema>;
 
 export const heroProtectionSchema = z.object({
+  physical: physicalDiceSchema.optional(),
   characterId: z.uuid(), instanceId: z.uuid(), round: z.number().int().min(0), index: z.number().int().min(0).max(11),
   pending: z.array(pendingTestSchema).max(12), choices: rollChoicesSchema, dice: diceEvidenceSchema,
   rerolls: z.array(z.enum(["patron", "foresight", "mirror"])).max(10).default([]), label: z.string().min(1).max(120),
 });
 export type HeroProtection = z.infer<typeof heroProtectionSchema>;
 
-export const heroTaskSchema = heroProtectionSchema.omit({ index: true, pending: true }).extend({
+export const heroTaskSchema = heroProtectionSchema.omit({ index: true, pending: true, physical: true }).extend({
   task: z.enum(["intimidate", "rally", "protect", "prepareShot", "gainGround", "riddle", "waver", "battle"]),
   targetId: z.uuid().optional(), foeUid: z.string().optional(),
   weaponId: z.string().optional(),
@@ -169,6 +172,7 @@ export function payCombatRoll(content: CoreContent, hero: Character, state: Camp
 }
 
 export function resolveHeroProtection(content: CoreContent, hero: Character, encounter: Encounter, state: CampaignState, action: HeroProtection) {
+  const consequences = new ConsequenceDice(action.physical);
   if (action.choices.supportId || action.choices.supported || action.choices.supportedByFocus) return { error: "invalidSupport" };
   if (encounter.instanceId !== action.instanceId || encounter.round !== action.round || JSON.stringify(pendingTestSchema.array().parse(hero.state.pending)) !== JSON.stringify(action.pending)) return { error: "conflict" };
   const test = hero.state.pending[action.index];
@@ -178,13 +182,15 @@ export function resolveHeroProtection(content: CoreContent, hero: Character, enc
   if (!result) return { error: "conflict" };
   const paid = payCombatRoll(content, hero, state, built, action);
   if ("error" in paid) return paid;
-  const severity = result.passed ? undefined : rollWoundSeverity(hero.virtues.some((virtue) => virtue.id === "tough-as-old-tree-roots"), test.deadly);
+  const severity = result.passed ? undefined : consequences.wound(`wound:${action.characterId}`, hero.virtues.some((virtue) => virtue.id === "tough-as-old-tree-roots"), test.deadly, hero.name);
   const applied = applyOperation(content, paid.character, { type: "resolveTest", index: action.index, passed: Boolean(result.passed), severity }, { combat: true });
   if ("error" in applied) return applied;
+  consequences.finish();
   return { character: applied.character, encounter, fellowship: paid.fellowship, options: built.options, result };
 }
 
 export const foeActionSchema = z.object({
+  physical: physicalDiceSchema.optional(),
   kind: z.enum(["attack", "protection"]), instanceId: z.uuid(), round: z.number().int().min(0), foeUid: z.string(), expectedFoe: foeSchema,
   targetId: z.uuid().optional(), attackIndex: z.number().int().min(0).max(9).default(0), protectionIndex: z.number().int().min(0).max(9).default(0),
   spendHate: z.boolean().default(false), fierce: z.boolean().default(false), thickHide: z.boolean().default(false), oath: z.boolean().default(false),
@@ -195,6 +201,7 @@ export const foeActionSchema = z.object({
 export type FoeAction = z.infer<typeof foeActionSchema>;
 
 export function resolveFoeAction(content: CoreContent, party: Record<string, Character>, encounter: Encounter, state: CampaignState, action: FoeAction) {
+  const consequences = new ConsequenceDice(action.physical);
   if (encounter.instanceId !== action.instanceId || encounter.round !== action.round) return { error: "conflict" };
   if (action.kind === "attack" && action.targetId && encounter.escaped.includes(action.targetId)) return { error: "notAllowed" };
   const foe = encounter.foes.find((entry) => entry.uid === action.foeUid && !entry.out);
@@ -225,6 +232,7 @@ export function resolveFoeAction(content: CoreContent, party: Record<string, Cha
     }
     const resolved = applyEncounterAction(content, combat, { type: "foeProtection", uid: foe.uid, index: action.protectionIndex, passed: Boolean(result.passed) });
     if ("error" in resolved) return resolved;
+    consequences.finish();
     return { encounter: resolved.encounter, heroes, fellowship, options, result };
   }
   const target = action.targetId && party[action.targetId];
@@ -271,12 +279,13 @@ export function resolveFoeAction(content: CoreContent, party: Record<string, Cha
     }
     for (let i = 0; i < action.fieryBlows; i++) {
       if (!attack.fire) return { error: "invalid" };
-      const burnt = applyOperation(content, character, injuryOperation(character, "fire", attack.fire));
+      const burnt = applyOperation(content, character, consequences.injury(`fire:${action.targetId}:${i}`, character, "fire", attack.fire));
       if ("error" in burnt) return burnt;
       character = burnt.character;
     }
     heroes[action.targetId] = character;
   }
+  consequences.finish();
   return { encounter: combat, heroes, fellowship, options: built.options, result };
 }
 
@@ -284,17 +293,11 @@ export function verifyCombatDice(options: RollOptions, evidence: z.infer<typeof 
   const supplied = evidence.options as Record<string, unknown>;
   const expected = options as Record<string, unknown>;
   if ([...new Set([...Object.keys(supplied), ...Object.keys(expected)])].some((key) => supplied[key] !== expected[key])) return null;
-  const values = [
-    ...(!options.magical && !options.forceFeat ? evidence.featDice.map((face) => (face - 0.5) / 12) : []),
-    ...evidence.successDice.map((face) => (face - 0.5) / 6),
-  ];
-  let cursor = 0;
-  const result = rollTest(options, () => values[cursor++] ?? Number.NaN);
-  if (cursor !== values.length || result.featDice.join() !== evidence.featDice.join() || result.successDice.join() !== evidence.successDice.join()) return null;
-  return result;
+  return validTestDice(options, evidence) ? evaluateTest(options, evidence) : null;
 }
 
 export function resolveHeroAttack(content: CoreContent, hero: Character, encounter: Encounter, state: CampaignState, action: HeroAttack) {
+  const consequences = new ConsequenceDice(action.physical);
   if (action.choices.supportId || action.choices.supported || action.choices.supportedByFocus) return { error: "invalidSupport" };
   if (encounter.instanceId !== action.instanceId || encounter.round !== action.round) return { error: "conflict" };
   if (encounter.escaped.includes(action.characterId)) return { error: "notAllowed" };
@@ -355,6 +358,7 @@ export function resolveHeroAttack(content: CoreContent, hero: Character, encount
       for (const foe of combat.foes) foe.engaged = foe.engaged.filter((id) => id !== action.characterId);
       character.state.stance = "";
     }
+    consequences.finish();
     return { character, encounter: combat, fellowship, recovery: 0, options: built.options, result };
   }
   if (outcome.hit) {
@@ -388,7 +392,7 @@ export function resolveHeroAttack(content: CoreContent, hero: Character, encount
     if (!weapon.def.ranged && weapon.enchanted.includes("hammering") && !woundedTarget.out && target.endurance - woundedTarget.endurance >= 2 * adversary.attributeLevel) woundedTarget.knockedDown = true;
     const flame = !weapon.def.ranged && flameOf(adversary);
     if (flame) {
-      const burnt = applyOperation(content, character, injuryOperation(character, "fire", flame));
+      const burnt = applyOperation(content, character, consequences.injury(`flame:${action.characterId}`, character, "fire", flame));
       if ("error" in burnt) return burnt;
       character = burnt.character;
     }
@@ -397,5 +401,6 @@ export function resolveHeroAttack(content: CoreContent, hero: Character, encount
   struck.snakeLike = false;
   const recovery = outcome.hit && !weapon.def.ranged && weapon.enchanted.includes("flame-of-hope") ? 1 + result.icons : 0;
   if (recovery) character.state.endurance = Math.min(deriveStats(content, character).maxEndurance, character.state.endurance + recovery);
+  consequences.finish();
   return { character, encounter: combat, fellowship, recovery, options: built.options, result };
 }

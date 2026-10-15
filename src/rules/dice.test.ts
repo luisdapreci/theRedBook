@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attributeTn, EYE, featDiceCount, GANDALF, rollTest, successDiceCount, type Rng, type RollOptions } from "./dice";
+import { attributeTn, evaluateTest, EYE, featDiceCount, GANDALF, rollTest, successDiceCount, type Rng, type RollOptions } from "./dice";
 
 /** Feeds exact faces: d12 faces first (Feat), then d6 faces (Success), in roll order. */
 function fixed(feat: number[], success: number[] = []): Rng {
@@ -10,6 +10,42 @@ function fixed(feat: number[], success: number[] = []): Rng {
     return values[i++];
   };
 }
+
+describe("physical dice", () => {
+  it("calculates the same complete result from entered faces", () => {
+    const options = { rating: 2, tn: 18 };
+    const faces = { featDice: [8], successDice: [4, 6] };
+    expect(evaluateTest(options, faces)).toEqual(rollTest(options, fixed([8], [4, 6])));
+    expect(evaluateTest(options, faces)).toMatchObject({ total: 18, icons: 1, passed: true, degree: "great" });
+    expect(evaluateTest({ ...options, weary: true }, { featDice: [8], successDice: [3, 6] }).total).toBe(14);
+  });
+
+  it.each<RollOptions>([
+    { rating: 2, favoured: true }, { rating: 2, illFavoured: true }, { rating: 2, favoured: true, illFavoured: true },
+    { rating: 2, side: "shadow", favoured: true }, { rating: 2, miserable: true }, { rating: 2, magical: true },
+    { rating: 2, forceFeat: GANDALF }, { rating: 0, eldar: true }, { rating: 2, oneIsEleven: true, favoured: true },
+    { rating: 1, spendHope: true, inspired: true, supported: true, modifier: 2, weary: true },
+  ])("preserves automatic evaluation for %j", (options) => {
+    for (const value of [0, 0.2, 0.79, 0.88, 0.99]) {
+      const result = rollTest(options, () => value);
+      expect(evaluateTest(options, result)).toEqual(result);
+    }
+  });
+
+  it.each([
+    { featDice: [], successDice: [1] }, { featDice: [1, 2], successDice: [1] },
+    { featDice: [13], successDice: [1] }, { featDice: [1.5], successDice: [1] },
+    { featDice: [1], successDice: [] }, { featDice: [1], successDice: [0] },
+    { featDice: [1], successDice: [7] }, { featDice: [1], successDice: [Number.NaN] },
+  ])("rejects invalid faces without substituting random dice: %j", (faces) => {
+    expect(() => evaluateTest({ rating: 1 }, faces)).toThrow("Invalid dice");
+  });
+
+  it("rejects editable replacements for a forced Feat and Feat dice on magical tests", () => {
+    expect(() => evaluateTest({ rating: 0, forceFeat: GANDALF }, { featDice: [1], successDice: [] })).toThrow();
+    expect(() => evaluateTest({ rating: 0, magical: true }, { featDice: [GANDALF], successDice: [] })).toThrow();
+  });
+});
 
 describe("attributeTn (p. 18)", () => {
   it("is 20 minus the attribute, or 18 for short campaigns", () => {

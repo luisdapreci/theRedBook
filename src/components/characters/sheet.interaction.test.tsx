@@ -516,7 +516,7 @@ describe("character sheet interactions", () => {
     fireEvent.click(screen.getByRole("button", { name: /Insight/ }));
     const dialog = screen.getByRole("dialog", { name: "Insight" });
     expect(within(dialog).getByText("Favoured skill")).toBeTruthy();
-    fireEvent.change(within(dialog).getByRole("combobox"), { target: { value: "0" } });
+    fireEvent.change(within(dialog).getByLabelText("Useful item"), { target: { value: "0" } });
     expect(within(dialog).getByText("Pipe: +1d")).toBeTruthy();
     fireEvent.click(within(dialog).getByRole("button", { name: "Roll" }));
     expect(within(dialog).getByText(/Total:/)).toBeTruthy();

@@ -35,6 +35,14 @@ export type RollOptions = {
 };
 
 export type Degree = "success" | "great" | "extraordinary";
+export type DiceFaces = { featDice: FeatFace[]; successDice: number[] };
+export type DiceRequest = { feat?: number; success?: number; fixedFeat?: FeatFace; label?: string; duplicate?: boolean };
+export type AskDice = (request: DiceRequest) => Promise<DiceFaces>;
+
+export async function enterTest(o: RollOptions, ask: AskDice): Promise<RollResult> {
+  const dice = await ask({ feat: o.forceFeat && !o.magical ? 0 : featDiceCount(o), success: successDiceCount(o), fixedFeat: o.magical ? undefined : o.forceFeat });
+  return evaluateTest(o, dice);
+}
 
 export type RollResult = {
   featDice: FeatFace[];
@@ -100,13 +108,30 @@ export function degreeFor(icons: number): Degree {
 }
 
 export function rollTest(o: RollOptions, rng: Rng = cryptoRng): RollResult {
+  const featDice = o.magical ? [] : o.forceFeat ? [o.forceFeat] : Array.from({ length: featDiceCount(o) }, () => roll(12, rng));
+  const successDice = Array.from({ length: successDiceCount(o) }, () => roll(6, rng));
+  return evaluateTest(o, { featDice, successDice });
+}
+
+export function validFaces(faces: readonly number[], count: number, sides: number): boolean {
+  return Number.isInteger(count) && count >= 0 && faces.length === count && faces.every((face) => Number.isInteger(face) && face >= 1 && face <= sides);
+}
+
+export function validTestDice(o: RollOptions, dice: DiceFaces): boolean {
+  return validFaces(dice.featDice, featDiceCount(o), 12) && validFaces(dice.successDice, successDiceCount(o), 6)
+    && (o.magical || !o.forceFeat || dice.featDice[0] === o.forceFeat);
+}
+
+export function evaluateTest(o: RollOptions, dice: DiceFaces): RollResult {
+  if (!validTestDice(o, dice)) throw new RangeError("Invalid dice");
+  const featDice = [...dice.featDice];
+  const successDice = [...dice.successDice];
   const side = o.side ?? "hero";
   // Favoured and Ill-favoured cancel out (p. 20).
   const featMode =
     o.favoured && !o.illFavoured ? "favoured" : o.illFavoured && !o.favoured ? "ill-favoured" : "normal";
   const count = successDiceCount(o);
 
-  const featDice: FeatFace[] = o.magical ? [] : o.forceFeat ? [o.forceFeat] : Array.from({ length: featDiceCount(o) }, () => roll(12, rng));
   const eleven = Boolean(o.oneIsEleven) && side === "hero";
   const rank = (face: FeatFace) => (eleven && face === 1 ? 10.5 : featRank(face, side));
   let featKept: FeatFace | null = null;
@@ -117,7 +142,6 @@ export function rollTest(o: RollOptions, rng: Rng = cryptoRng): RollResult {
     });
   }
 
-  const successDice = Array.from({ length: count }, () => roll(6, rng));
   const successValues = successDice.map((d) => (o.weary && d <= 3 ? 0 : d));
   const icons = successDice.filter((d) => d === SUCCESS_ICON).length;
   const fv = featKept === null ? 0 : eleven && featKept === 1 ? 11 : featValue(featKept, side);

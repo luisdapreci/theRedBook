@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { CRAFTSMANSHIPS, type Adversary, type CoreContent, type EnchantedReward, type Reward } from "@/content/schemas";
 import { ATTRIBUTES, SKILLS, type Attribute, type SkillId } from "./constants";
-import { cryptoRng, EYE, GANDALF, type Rng } from "./dice";
+import { cryptoRng, EYE, GANDALF, validFaces, type AskDice, type DiceFaces, type Rng } from "./dice";
 
 // Core Rulebook p. 158-169: Hoards, Magical Treasure, Famous Weapons and Armour, Curses.
 
@@ -234,15 +234,28 @@ export function rollHoard(rating: HoardRating, heroes: number, rng: Rng = crypto
   const h = HOARDS[rating];
   const successDice = Array.from({ length: h.successDice }, () => d(6, rng));
   const featDice = Array.from({ length: h.featRolls }, () => d(12, rng));
-  const finds = featDice
-    .filter((f) => f === EYE || f === GANDALF)
-    .map((f) => {
-      const die = d(6, rng);
+  const discoveries = featDice.filter((f) => f === EYE || f === GANDALF).map(() => d(6, rng));
+  return evaluateHoard(rating, heroes, { successDice, featDice }, discoveries);
+}
+
+export function evaluateHoard(rating: HoardRating, heroes: number, dice: DiceFaces, discoveries: number[]): HoardRoll {
+  const { successDice, featDice } = dice;
+  const symbols = featDice.filter((f) => f === EYE || f === GANDALF);
+  if (!validFaces(successDice, HOARDS[rating].successDice, 6) || !validFaces(featDice, HOARDS[rating].featRolls, 12) || !validFaces(discoveries, symbols.length, 6)) throw new RangeError("Invalid hoard dice");
+  const finds = symbols.map((f, i) => {
+      const die = discoveries[i];
       const nature = findNature(die);
       // Found on an Eye: the finder gains Greed Shadow.
       return { onEye: f === EYE, die, nature, greedShadow: f === EYE ? GREED_SHADOW[nature] : 0 };
     });
   return { rating, successDice, heroes, value: successDice.reduce((a, b) => a + b, 0) * heroes, featDice, finds };
+}
+
+export async function enterHoard(rating: HoardRating, heroes: number, ask: AskDice): Promise<HoardRoll> {
+  const dice = await ask({ feat: HOARDS[rating].featRolls, success: HOARDS[rating].successDice });
+  const count = dice.featDice.filter((f) => f === EYE || f === GANDALF).length;
+  const discoveries = count ? (await ask({ success: count })).successDice : [];
+  return evaluateHoard(rating, heroes, dice, discoveries);
 }
 
 // ---- Blessings tables (p. 162) ----
@@ -257,6 +270,7 @@ export const BLESSING_GROUPS = [
 ] as const satisfies readonly (readonly [string, readonly SkillId[]])[];
 
 export function blessingFor(groupDie: number, skillDie: number): SkillId {
+  if (!validFaces([groupDie, skillDie], 2, 6)) throw new RangeError("Invalid blessing dice");
   const [, skills] = BLESSING_GROUPS[groupDie - 1];
   return skills[Math.ceil(skillDie / 2) - 1];
 }

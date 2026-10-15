@@ -4,7 +4,8 @@ import { z } from "zod";
 import { isDeepStrictEqual } from "node:util";
 import { getCoreContent } from "@/content";
 import { characterSchema, resolveArmour } from "@/rules/character";
-import { rollWoundSeverity } from "@/rules/combat";
+import { journeyWound } from "@/rules/activities";
+import { physicalDiceSchema, validateConsequences } from "@/rules/physical-consequences";
 import { createClient } from "@/lib/supabase/server";
 import {
   ACTIVITY_KINDS,
@@ -88,7 +89,7 @@ export async function endActivity(campaignId: string, kind: unknown, applyFatigu
 export type ActivityResult<K extends ActivityKind = ActivityKind> = { ok: boolean; error?: string; data?: ActivityData[K]; events?: string[] };
 
 export async function completeJourneyEvent(campaignId: string, input: unknown, requestId: string) {
-  const expected = journeySchema.pick({ instanceId: true, position: true, event: true }).safeParse(input);
+  const expected = journeySchema.pick({ instanceId: true, position: true, event: true }).extend({ physical: physicalDiceSchema.optional() }).safeParse(input);
   if (!expected.success || !expected.data.event?.result) return { ok: false, error: "invalid" };
   return runCampaignTransaction(campaignId, requestId, { type: "completeJourneyEvent", expected: expected.data }, async ({ supabase, heroes, state }) => {
     const { data: row, error } = await supabase.from("activities").select("data, updated_at").eq("campaign_id", campaignId).eq("kind", "journey").maybeSingle();
@@ -105,8 +106,8 @@ export async function completeJourneyEvent(campaignId: string, input: unknown, r
     if (mode === "hobbit" && journey.travellers.some((id) => !event.rolls?.[id])) return { error: "invalid" };
     const content = getCoreContent();
     const party = heroes.filter((hero) => !journey.travellers.length || journey.travellers.includes(hero.id)).map((hero) => ({ ...hero, name: hero.character.name, armourType: resolveArmour(content, hero.character, "armour")?.def.type ?? null }));
-    const severity = !event.result!.passed && (event.kind === "terribleMisfortune" || event.kind === "deadlyDark")
-      ? { type: "wound" as const, severity: rollWoundSeverity(target!.character.virtues.some((virtue) => virtue.id === "tough-as-old-tree-roots")) } : undefined;
+    const severity = validateConsequences(() => journeyWound(journey, target?.character, expected.data.physical));
+    if (severity && "error" in severity) return severity;
     const consequences = eventConsequences(journey, party, target?.id ?? null, severity);
     const next = applyActivityAction("journey", journey, { type: "eventDone", fatigue: consequences.fatigue, days: consequences.days });
     if ("error" in next) return next;

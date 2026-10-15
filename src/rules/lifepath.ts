@@ -1,5 +1,11 @@
 import { z } from "zod";
 import { ATTRIBUTES, MAJOR_EVENTS, SKILLS, STANDARDS_OF_LIVING, type Attribute, type MajorEvent, type SkillId, type StandardOfLiving } from "./constants";
+import { EYE, GANDALF, validFaces } from "./dice";
+
+export function majorEventFor(face: number): MajorEvent {
+  if (!validFaces([face], 1, 12)) throw new RangeError("Invalid Major Event die");
+  return MAJOR_EVENTS[face === EYE ? 0 : face === GANDALF ? 11 : face];
+}
 
 // Character Lifepaths p. 9-10: Major Events.
 

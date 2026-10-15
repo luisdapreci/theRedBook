@@ -3,7 +3,8 @@
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { featDiceCount, rollTest, successDiceCount, type RollOptions, type RollResult } from "@/rules/dice";
+import { featDiceCount, successDiceCount, type RollOptions, type RollResult } from "@/rules/dice";
+import { useRollInput } from "./roll-input";
 import { createClient } from "@/lib/supabase/client";
 import { postRoll } from "@/lib/roll-log";
 import { FeatDie, SuccessDie } from "./die-face";
@@ -28,6 +29,8 @@ export function DiceRoller({ campaigns = [] }: { campaigns?: { id: string; name:
   const [tnText, setTnText] = useState("14");
   const [history, setHistory] = useState<Entry[]>([]);
   const [shareTo, setShareTo] = useState(campaigns[0]?.id ?? "");
+  const [shareFailed, setShareFailed] = useState(false);
+  const input = useRollInput({ options, tnText, shareTo });
 
   const set = <K extends keyof RollOptions>(key: K, value: RollOptions[K]) =>
     setOptions((o) => ({ ...o, [key]: value }));
@@ -35,11 +38,16 @@ export function DiceRoller({ campaigns = [] }: { campaigns?: { id: string; name:
   const doRoll = () => {
     const tn = Number.parseInt(tnText, 10);
     const opts = { ...options, tn: Number.isFinite(tn) ? tn : undefined };
-    const result = rollTest(opts);
-    setHistory((h) => [{ id: Date.now(), options: opts, result }, ...h].slice(0, 20));
-    if (shareTo) {
-      void postRoll(createClient(), { campaignId: shareTo, label: t("title"), options: opts, result });
-    }
+    input.test(opts, (result) => {
+      setShareFailed(false);
+      setHistory((h) => [{ id: Date.now(), options: opts, result }, ...h].slice(0, 20));
+      if (shareTo) {
+        void postRoll(createClient(), { campaignId: shareTo, label: t("title"), options: opts, result }).then((ok) => setShareFailed(!ok)).catch((error: unknown) => {
+          console.error("Roll sharing failed", error);
+          setShareFailed(true);
+        });
+      }
+    });
   };
 
   const [latest, ...older] = history;
@@ -47,6 +55,8 @@ export function DiceRoller({ campaigns = [] }: { campaigns?: { id: string; name:
   return (
     <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-6">
       <section className="grid min-w-0 grid-cols-2 gap-3 rounded-lg border border-gold/50 bg-parchment-light p-4">
+        <div className="col-span-2">{input.controls}{input.dialog}</div>
+        {shareFailed && <p role="alert" className="col-span-2 text-sm text-blood">{t("input.shareFailed")}</p>}
         <Stepper label={t("rating")} value={options.rating} min={0} max={10} onChange={(v) => set("rating", v)} t={t} />
         <label className="flex flex-col gap-1 text-sm font-semibold">
           {t("tn")}

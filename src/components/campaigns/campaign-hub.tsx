@@ -296,6 +296,7 @@ export function CampaignHub({ campaign, me, members, initialRolls, myCharacters,
       />
 
       <CombatTracker
+        state={state}
         campaignId={campaign.id}
         isLm={isLm}
         encounter={encounter}

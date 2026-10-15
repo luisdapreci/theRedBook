@@ -2,6 +2,7 @@
 
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { ConfirmButton } from "@/components/ui/confirmation";
+import { useRollInput } from "@/components/dice/roll-input";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -26,6 +27,8 @@ import {
   qualityFits,
   rollBlessing,
   rollHoard,
+  enterHoard,
+  blessingFor,
   validateFamousItem,
   type CurseId,
   type FamousItem,
@@ -58,6 +61,7 @@ export function TreasurePanel({ character, content, busy, run, onCarried }: Prop
   const t = useTranslations("sheet.treasure");
   const [rating, setRating] = useState<HoardRating>("lesser");
   const [heroes, setHeroes] = useState(1);
+  const diceInput = useRollInput({ rating, heroes });
   const [hoard, setHoard] = useState<(HoardRoll & { claimId: string }) | null>(null);
   const [share, setShare] = useState(0);
   const [carried, setCarried] = useState(true);
@@ -87,6 +91,7 @@ export function TreasurePanel({ character, content, busy, run, onCarried }: Prop
 
       <div className="mt-3 border-t border-ink/10 pt-3">
         <h3 className="font-display">{t("hoard.title")}</h3>
+        {diceInput.controls}{diceInput.dialog}
         <div className="mt-1 flex flex-wrap items-end gap-2 text-sm">
           <label className="flex flex-col">
             {t("hoard.rating")}
@@ -106,11 +111,10 @@ export function TreasurePanel({ character, content, busy, run, onCarried }: Prop
             type="button"
             className={primary}
             disabled={busy}
-            onClick={() => {
-              const h = rollHoard(rating, heroes);
+            onClick={() => diceInput.run(() => rollHoard(rating, heroes), (ask) => enterHoard(rating, heroes, ask), (h) => {
               setHoard({ ...h, claimId: crypto.randomUUID() });
               setShare(Math.round(h.value / heroes));
-            }}
+            })}
           >
             {t("hoard.roll")}
           </button>
@@ -362,6 +366,7 @@ function ItemForm({
     notes: "",
   });
   const set = (patch: Partial<Draft>) => setD((x) => ({ ...x, ...patch }));
+  const blessingInput = useRollInput(d);
   const curse = d.curse ? { id: d.curse, attribute: d.curse === "weakening" ? d.curseAttribute : undefined, active: true } : null;
 
   const famous: FamousItem = {
@@ -397,6 +402,7 @@ function ItemForm({
 
   return (
     <div className="mt-2 flex flex-col gap-2 rounded-md border border-gold/50 p-2 text-sm">
+      {blessingInput.controls}{blessingInput.dialog}
       <div className="flex flex-wrap gap-2">
         <Chip selected={d.kind === "artefact" && d.blessings.length === 1} onClick={() => set({ kind: "artefact", blessings: d.blessings.slice(0, 1) })}>
           {t("natures.artefact")}
@@ -476,7 +482,10 @@ function ItemForm({
                 </option>
               ))}
             </SearchableSelect>
-            <button type="button" className={btn} onClick={() => set({ blessings: d.blessings.map((x, j) => (j === i ? rollBlessing() : x)) })}>
+            <button type="button" className={btn} onClick={() => blessingInput.run(() => rollBlessing(), async (ask) => {
+              const { successDice: [group, skill] } = await ask({ success: 2 });
+              return blessingFor(group, skill);
+            }, (blessing) => set({ blessings: d.blessings.map((x, j) => j === i ? blessing : x) }))}>
               {t("rollBlessing")}
             </button>
           </div>

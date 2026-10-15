@@ -1,5 +1,8 @@
 "use client";
 
+import { useRollInput } from "@/components/dice/roll-input";
+import { majorEventFor } from "@/rules/lifepath";
+
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -115,6 +118,7 @@ export function CreationWizard({ content, parent }: { content: CoreContent; pare
   const [step, setStep] = useState<Step>("culture");
   const [strider, setStrider] = useState(parent?.character.striderMode ?? false);
   const [draft, setDraft] = useState<Creation | null>(null);
+  const cultureInput = useRollInput({ draft, strider });
   const [serverIssues, setServerIssues] = useState<CreationIssue[]>([]);
   const [saving, startSaving] = useTransition();
   const heirRequest = useRef<string | null>(null);
@@ -174,6 +178,7 @@ export function CreationWizard({ content, parent }: { content: CoreContent; pare
 
   return (
     <div className="flex flex-col gap-4">
+      {cultureInput.controls}{cultureInput.dialog}
       <ol className="flex gap-1 overflow-x-auto pb-1 text-xs" aria-label={t("characters.wizard.progress")}>
         {STEPS.map((s, i) => (
           <li key={s}>
@@ -222,8 +227,11 @@ export function CreationWizard({ content, parent }: { content: CoreContent; pare
             type="button"
             onClick={() => {
               const ids = content.lifepaths.cultures;
-              const c = content.cultures.find((x) => x.id === ids[randomInt(ids.length)]);
-              if (c) setDraft(defaultsFor(c, strider, parent));
+              cultureInput.run(() => randomInt(ids.length), async (ask) => (await ask({ success: 1 })).successDice[0] - 1, (index) => {
+                const c = content.cultures.find((x) => x.id === ids[index]);
+                if (!c) throw new RangeError("No culture for entered die");
+                setDraft(defaultsFor(c, strider, parent));
+              });
             }}
             className="self-start text-sm underline"
           >
@@ -317,6 +325,7 @@ type StepProps = { draft: Creation; update: (p: Partial<Creation>) => void };
 function BackstorySection({ content, culture, draft, update }: StepProps & { content: CoreContent; culture: Culture }) {
   const t = useTranslations();
   const stories = content.lifepaths.backstories.filter((b) => b.culture === culture.id);
+  const diceInput = useRollInput({ culture: culture.id, draft });
   if (stories.length === 0) return null;
   const choose = (id: string) => {
     const b = stories.find((x) => x.id === id)!;
@@ -331,6 +340,7 @@ function BackstorySection({ content, culture, draft, update }: StepProps & { con
   const featureName = (id: string) => content.distinctiveFeatures.find((f) => f.id === id)?.name ?? id;
   return (
     <Section title={t("characters.wizard.lifepath.backstory")}>
+      {diceInput.controls}{diceInput.dialog}
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {stories.map((b) => (
           <OptionCard
@@ -347,7 +357,12 @@ function BackstorySection({ content, culture, draft, update }: StepProps & { con
           </OptionCard>
         ))}
       </div>
-      <button type="button" onClick={() => choose(stories[randomInt(stories.length)].id)} className="self-start text-sm underline">
+      <button type="button" onClick={() => diceInput.run(() => stories[randomInt(stories.length)].id, async (ask) => {
+        const face = (await ask({ success: 1 })).successDice[0];
+        const story = stories.find((entry) => entry.roll === face);
+        if (!story) throw new RangeError("No backstory for entered die");
+        return story.id;
+      }, choose)} className="self-start text-sm underline">
         {t("characters.wizard.lifepath.rollBackstory")}
       </button>
     </Section>
@@ -357,6 +372,7 @@ function BackstorySection({ content, culture, draft, update }: StepProps & { con
 /** Character Lifepaths p. 9-10: an optional Major Event, rolled on the Feat die. */
 function MajorEventSection({ content, draft, update, heir }: StepProps & { content: CoreContent; heir?: HeirContext }) {
   const t = useTranslations();
+  const diceInput = useRollInput(draft);
   const event = draft.majorEvent;
   const def = event && content.lifepaths.majorEvents.find((e) => e.id === event.id);
   const raised = event && EVENT_TN[event.id];
@@ -371,6 +387,7 @@ function MajorEventSection({ content, draft, update, heir }: StepProps & { conte
   };
   return (
     <Section title={t("characters.wizard.lifepath.majorEvent")}>
+      {diceInput.controls}{diceInput.dialog}
       <div className="flex flex-wrap gap-2">
         <Chip selected={!event} onClick={() => update({ majorEvent: undefined })}>
           {t("characters.wizard.lifepath.noEvent")}
@@ -381,7 +398,7 @@ function MajorEventSection({ content, draft, update, heir }: StepProps & { conte
           </Chip>
         ))}
       </div>
-      <button type="button" onClick={() => choose(MAJOR_EVENTS[randomInt(MAJOR_EVENTS.length)])} className="self-start text-sm underline">
+      <button type="button" onClick={() => diceInput.run(() => MAJOR_EVENTS[randomInt(MAJOR_EVENTS.length)], async (ask) => majorEventFor((await ask({ feat: 1 })).featDice[0]), choose)} className="self-start text-sm underline">
         {t("characters.wizard.lifepath.rollEvent")}
       </button>
       {def && <p className="text-sm">{def.text}</p>}
@@ -412,15 +429,17 @@ function MajorEventSection({ content, draft, update, heir }: StepProps & { conte
 function AttributesStep({ culture, draft, update }: StepProps & { culture: Culture }) {
   const t = useTranslations();
   const locale = useLocale();
-  const rollSet = () => {
+  const diceInput = useRollInput({ culture: culture.id, draft });
+  const rollSet = () => diceInput.run(() => {
     const buf = new Uint32Array(1);
     crypto.getRandomValues(buf);
-    update({ attributeSet: buf[0] % 6 });
-  };
+    return buf[0] % 6;
+  }, async (ask) => (await ask({ success: 1 })).successDice[0] - 1, (attributeSet) => update({ attributeSet }));
   const attrs = baseAttributes(culture, draft);
   return (
     <div className="flex flex-col gap-4">
       <Section title={t("characters.wizard.chooseAttributes")}>
+        {diceInput.controls}{diceInput.dialog}
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {culture.attributeSets.map((set, i) => (
             <OptionCard

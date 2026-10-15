@@ -1,10 +1,12 @@
 import { z } from "zod";
 import type { Adversary, CoreContent } from "@/content/schemas";
 import type { Character } from "./character";
-import { applyEncounterAction, hasAbility, injuryOperation, type Encounter, type EncounterAction } from "./combat";
+import { applyEncounterAction, hasAbility, type Encounter, type EncounterAction } from "./combat";
+import { ConsequenceDice, physicalDiceSchema } from "./physical-consequences";
 import { applyOperation, type Operation } from "./operations";
 
 export const fellAbilitySchema = z.object({
+  physical: physicalDiceSchema.optional(),
   instanceId: z.uuid(), round: z.number().int().min(0), foeUid: z.string(), abilityId: z.string(),
   targetId: z.uuid().optional(), cancelBy: z.uuid().optional(), asAttack: z.boolean().default(false),
 });
@@ -22,6 +24,7 @@ export function fellAbilitySupport(ability: Adversary["abilities"][number]): Mec
 }
 
 export function resolveFellAbility(content: CoreContent, party: Record<string, Character>, encounter: Encounter, action: FellAbilityAction) {
+  const consequences = new ConsequenceDice(action.physical);
   if ((action.targetId && encounter.escaped.includes(action.targetId)) || (action.cancelBy && encounter.escaped.includes(action.cancelBy))) return { error: "invalid" };
   if (encounter.instanceId !== action.instanceId || encounter.round !== action.round) return { error: "conflict" };
   let combat = structuredClone(encounter);
@@ -72,6 +75,7 @@ export function resolveFellAbility(content: CoreContent, party: Record<string, C
   };
   if (action.cancelBy || loss) {
     pay();
+    consequences.finish();
     return { encounter: combat, heroes, name: ability?.name ?? action.abilityId, cancelled: Boolean(action.cancelBy) };
   }
 
@@ -94,12 +98,12 @@ export function resolveFellAbility(content: CoreContent, party: Record<string, C
     const targets = ["frost-breath", "drown"].includes(action.abilityId) ? one : action.abilityId === "devilry-of-saruman" ? ids.filter((id) => party[id].state.stance !== "") : close;
     if (!targets.length || (action.abilityId === "devilry-of-saruman" && (!action.targetId || !foe.engaged.includes(action.targetId)))) return { error: "invalid" };
     const source = action.abilityId === "drown" ? "suffocation" : action.abilityId === "frost-breath" ? "cold" : action.abilityId === "foul-dust" ? "poison" : "fire";
-    operations = targets.map((id) => ({ id, operation: injuryOperation(party[id], source, action.abilityId === "devilry-of-saruman" ? id === action.targetId ? "grievous" : "severe" : level) }));
+    operations = targets.map((id) => ({ id, operation: consequences.injury(`injury:${id}`, party[id], source, action.abilityId === "devilry-of-saruman" ? id === action.targetId ? "grievous" : "severe" : level) }));
   } else if (drain) {
     if (!action.targetId || !party[action.targetId]?.state.conditions.includes("seized") || !foe.engaged.includes(action.targetId)) return { error: "invalid" };
     operations = [
       { id: action.targetId, operation: { type: "takeHit", damage: 0, test: { kind: "protection", injury: drain.injury, illFavoured: false, deadly: hasAbility(adversary, "deadly-wound"), poison: false, from: foe.name }, conditions: [] } },
-      { id: action.targetId, operation: injuryOperation(party[action.targetId], "poison", party[action.targetId].state.wounded ? "severe" : "moderate") },
+      { id: action.targetId, operation: consequences.injury(`injury:${action.targetId}`, party[action.targetId], "poison", party[action.targetId].state.wounded ? "severe" : "moderate") },
     ];
   } else if (["deathless", "dwimmerlaik"].includes(action.abilityId)) effect = { type: "deathless", uid: foe.uid };
   else if (["yell-of-triumph", "howl-of-triumph"].includes(action.abilityId)) effect = { type: "yell", uid: foe.uid };
@@ -117,5 +121,6 @@ export function resolveFellAbility(content: CoreContent, party: Record<string, C
     if ("error" in result) return result;
     combat = result.encounter;
   } else pay();
+  consequences.finish();
   return { encounter: combat, heroes, name: ability?.name ?? action.abilityId, cancelled: false };
 }

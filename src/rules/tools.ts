@@ -1,5 +1,5 @@
 import type { Culture, RollTable, Tables } from "@/content/schemas";
-import { cryptoRng, EYE, GANDALF, rollTest, SUCCESS_ICON, type FeatFace, type Rng } from "./dice";
+import { cryptoRng, enterTest, EYE, GANDALF, rollTest, SUCCESS_ICON, type AskDice, type FeatFace, type Rng } from "./dice";
 
 type FeatColumn<T> = { gandalf: T; rows: T[]; eye: T };
 
@@ -29,8 +29,18 @@ export function rollTable(table: RollTable, mode: "normal" | "favoured" | "ill-f
     const value = rollSuccess(rng);
     return { value, row: tableRow(table, value) };
   }
+
   const value = mode === "normal" ? rollFeat(rng) : rollTest({ rating: 0, favoured: mode === "favoured", illFavoured: mode === "ill-favoured" }, rng).featKept!;
   return { value, row: tableRow(table, value) };
+}
+
+export async function enterTable(table: RollTable, mode: "normal" | "favoured" | "ill-favoured", ask: AskDice) {
+  const value = table.die === "success"
+    ? (await ask({ success: 1, label: table.name })).successDice[0]
+    : (await enterTest({ rating: 0, favoured: mode === "favoured", illFavoured: mode === "ill-favoured" }, (request) => ask({ ...request, label: table.name }))).featKept!;
+  const row = tableRow(table, value);
+  if (!row) throw new RangeError("No table row for entered dice");
+  return { value, row };
 }
 
 // ---- Roll odds ----
@@ -119,25 +129,42 @@ export function generateNamelessThing(t: Tables["namelessThing"], rng: Rng = cry
   const first = rollSuccess(rng) - 1;
   let second = rollSuccess(rng) - 1;
   for (let i = 0; i < 20 && t.attacks[second].name === t.attacks[first].name; i++) second = rollSuccess(rng) - 1;
-  const attacks = [first, second].map((i) => ({
-    name: t.attacks[i].name,
-    rating: stats.proficiency,
-    damage: stats.level + t.attacks[i].damage,
-    injury: t.attacks[i].injury,
-    special: t.attacks[i].special,
-  }));
   const abilities: string[] = [];
   for (let i = 0; i < 200 && abilities.length < stats.abilities; i++) {
     const a = featEntry(t.abilities, rollFeat(rng));
     if (!abilities.includes(a) && !t.always.includes(a)) abilities.push(a);
   }
+
+  const name = rollFeat(rng);
+  const where = rollSuccess(rng);
+  const by = rollSuccess(rng);
+  const shape = rollFeat(rng);
+  const detail = rollSuccess(rng);
+  return finishThing(t, stats, [first, second], abilities, [name, shape, rollFeat(rng), rollFeat(rng)], [where, by, detail]);
+}
+
+function finishThing(t: Tables["namelessThing"], stats: NamelessThing["stats"], attacks: number[], abilities: string[], feat: number[], success: number[]): NamelessThing {
   return {
-    name: `${featEntry(t.names, rollFeat(rng))} ${pick(t.where, rng)}, ${pick(t.by, rng)}`,
-    description: `${featEntry(t.shapes, rollFeat(rng))}, ${pick(t.details, rng)}`,
-    before: featEntry(t.before, rollFeat(rng)),
-    first: featEntry(t.first, rollFeat(rng)),
-    stats,
-    attacks,
+    name: `${featEntry(t.names, feat[0])} ${t.where[success[0] - 1]}, ${t.by[success[1] - 1]}`,
+    description: `${featEntry(t.shapes, feat[1])}, ${t.details[success[2] - 1]}`,
+    before: featEntry(t.before, feat[2]), first: featEntry(t.first, feat[3]), stats,
+    attacks: attacks.map((i) => ({ name: t.attacks[i].name, rating: stats.proficiency, damage: stats.level + t.attacks[i].damage, injury: t.attacks[i].injury, special: t.attacks[i].special })),
     abilities: [...abilities, ...t.always],
   };
+}
+
+export async function enterNamelessThing(t: Tables["namelessThing"], ask: AskDice): Promise<NamelessThing> {
+  const stats = featEntry(t.stats, (await ask({ feat: 1 })).featDice[0]);
+  const first = (await ask({ success: 1 })).successDice[0] - 1;
+  let second = (await ask({ success: 1 })).successDice[0] - 1;
+  while (t.attacks[second].name === t.attacks[first].name) second = (await ask({ success: 1, duplicate: true })).successDice[0] - 1;
+  const abilities: string[] = [];
+  let duplicate = false;
+  while (abilities.length < stats.abilities) {
+    const ability: string = featEntry(t.abilities, (await ask({ feat: 1, duplicate })).featDice[0]);
+    duplicate = abilities.includes(ability) || t.always.includes(ability);
+    if (!duplicate) abilities.push(ability);
+  }
+  const description = await ask({ feat: 4, success: 3 });
+  return finishThing(t, stats, [first, second], abilities, description.featDice, description.successDice);
 }

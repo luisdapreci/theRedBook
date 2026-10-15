@@ -8,7 +8,9 @@ import type { Character, Derived } from "@/rules/character";
 import { DWARF_CULTURES, HEAL_SCARS_COST, INJURY_SOURCES, undertakingIssue, type InjurySource, type Operation } from "@/rules/operations";
 import type { ShadowSource } from "@/rules/rolls";
 import { STRIDER_FELLOWSHIP } from "@/rules/strider";
-import { INJURY_LEVELS, injuryOperation, type InjuryLevel } from "@/rules/combat";
+import { enterInjury, INJURY_LEVELS, injuryOperation, type InjuryLevel } from "@/rules/combat";
+import { useRollInput } from "@/components/dice/roll-input";
+import type { RollMode } from "@/lib/use-roll-mode";
 import { rollFeat } from "@/rules/tools";
 import { virtueUsesLeft } from "@/rules/virtues";
 import { localName, localText } from "@/lib/localize";
@@ -135,17 +137,20 @@ export function ShadowPanel({ character, derived, content, busy, run, openRoll }
   );
 }
 
-export function WoundsPanel({ character, derived, busy, run, openRoll, onTakeWound }: PanelProps & { onTakeWound: () => void }) {
+export function WoundsPanel({ character, derived, busy, run, openRoll, onTakeWound }: PanelProps & { onTakeWound: (mode?: RollMode) => void }) {
   const t = useTranslations("sheet");
   const s = character.state;
   const [source, setSource] = useState<InjurySource>("falling");
   const [level, setLevel] = useState<InjuryLevel>("moderate");
-  const sufferInjury = (src: InjurySource, lvl: InjuryLevel) => run(injuryOperation(character, src, lvl));
+  const diceInput = useRollInput({ character, source, level });
+  const sufferInjury = (src: InjurySource, lvl: InjuryLevel) => diceInput.run(() => injuryOperation(character, src, lvl),
+    async (ask) => (await enterInjury(character, src, lvl, ask)).operation, run);
   // Staunching Song (Peoples of Wilderland p. 10): SONG for First Aid and saving the Dying, besides HEALING.
   const careSkills = character.virtues.some((v) => v.id === "staunching-song") ? (["healing", "song"] as const) : (["healing"] as const);
   return (
     <section className={panel}>
       <h2 className="font-display text-xl">{t("wounds.title")}</h2>
+      {diceInput.controls}{diceInput.dialog}
       <p className="text-sm">
         {s.dying
           ? t("wounds.dyingStatus")
@@ -167,7 +172,7 @@ export function WoundsPanel({ character, derived, busy, run, openRoll, onTakeWou
         </div>
       )}
       <div className="mt-2 flex flex-wrap gap-2">
-        <button type="button" className={primary} disabled={busy} onClick={onTakeWound}>
+        <button type="button" className={primary} disabled={busy} onClick={() => onTakeWound(diceInput.mode)}>
           {t("wounds.take")}
         </button>
         {careSkills.map((skill) => (
@@ -257,6 +262,7 @@ export function WoundsPanel({ character, derived, busy, run, openRoll, onTakeWou
 }
 
 export function RecoveryPanel({ derived, content, busy, run, openRoll, character, campaignManaged = false }: PanelProps & { campaignManaged?: boolean }) {
+  const diceInput = useRollInput(character);
   const t = useTranslations("sheet");
   const tf = useTranslations("fellowship");
   const locale = useLocale();
@@ -272,6 +278,7 @@ export function RecoveryPanel({ derived, content, busy, run, openRoll, character
   return (
     <section className={panel}>
       <h2 className="font-display text-xl">{t("recovery.title")}</h2>
+      {diceInput.controls}{diceInput.dialog}
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <button type="button" className={btn} disabled={busy} onClick={() => run({ type: "shortRest" })}>
           {t("recovery.shortRest")}
@@ -356,7 +363,7 @@ export function RecoveryPanel({ derived, content, busy, run, openRoll, character
             {t("recovery.favour")}
           </button>
         )}
-        <ConfirmButton type="button" className={btn} disabled={busy} title={t("recovery.mirrorHelp")} message={t("recovery.mirrorConfirm")} onConfirm={() => run({ type: "gazeMirror", face: rollFeat() })}>
+        <ConfirmButton type="button" className={btn} disabled={busy} title={t("recovery.mirrorHelp")} message={t("recovery.mirrorConfirm")} onConfirm={() => diceInput.run(() => rollFeat(), async (ask) => (await ask({ feat: 1 })).featDice[0], (face) => run({ type: "gazeMirror", face }))}>
           {t("recovery.mirror")}
         </ConfirmButton>
         {character.state.mirror && <span className="text-ink/70">{t(`recovery.mirrorHeld.${character.state.mirror}`)}</span>}

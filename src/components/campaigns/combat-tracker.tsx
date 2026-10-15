@@ -3,7 +3,10 @@
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { ConfirmButton } from "@/components/ui/confirmation";
 
-import { fellAbilitySupport } from "@/rules/fell-abilities";
+import { fellAbilitySupport, resolveFellAbility } from "@/rules/fell-abilities";
+import { useRollInput } from "@/components/dice/roll-input";
+import { collectConsequences } from "@/rules/physical-consequences";
+import type { CampaignState } from "@/lib/campaign";
 import { MechanicSupportLabel } from "@/components/ui/mechanic-support";
 
 import { useRef, useState, useTransition } from "react";
@@ -11,7 +14,7 @@ import { useTranslations } from "next-intl";
 import type { Adversary, CoreContent } from "@/content/schemas";
 import { ADVERSARY_FAMILIES } from "@/content/schemas";
 import { deriveStats, type Character } from "@/rules/character";
-import { rollTest, type RollOptions, type RollResult } from "@/rules/dice";
+import { type RollOptions, type RollResult } from "@/rules/dice";
 import {
   analyzeFoeAttack,
   foeAttackRoll,
@@ -28,7 +31,7 @@ import {
 import { luminescenceGuards, newUid } from "@/rules/treasure";
 import { commitFellAbility, commitFoeAction, endEncounter, runEncounterAction, startEncounter } from "@/app/campaigns/encounter-actions";
 import { createActionRequest } from "@/lib/action-request";
-import { foeActionSchema, type FoeAction } from "@/rules/combat-actions";
+import { foeActionSchema, resolveFoeAction, type FoeAction } from "@/rules/combat-actions";
 import type { FellAbilityAction } from "@/rules/fell-abilities";
 import { ResultCard, type DiceT } from "@/components/dice/dice-roller";
 import { Chip } from "@/components/ui/choice";
@@ -41,6 +44,7 @@ const primary = "rounded-md bg-blood px-3 py-1.5 text-sm font-display text-parch
 const input = "h-9 rounded-md border border-ink/30 bg-white/70 px-2 text-sm";
 
 type Props = {
+  state?: CampaignState;
   campaignId: string;
   isLm: boolean;
   encounter: Encounter | null;
@@ -52,7 +56,7 @@ type Props = {
 };
 
 /** Combat encounter (p. 94-103): the Loremaster runs adversaries; players see the foes and their state. */
-export function CombatTracker({ campaignId, isLm, encounter, onEncounter, party: members, content, oaths }: Props) {
+export function CombatTracker({ campaignId, isLm, encounter, onEncounter, party: members, content, oaths, state }: Props) {
   const party = members.filter((hero) => !encounter?.escaped.includes(hero.id));
   const t = useTranslations("combat");
   const [pending, startTransition] = useTransition();
@@ -237,7 +241,7 @@ export function CombatTracker({ campaignId, isLm, encounter, onEncounter, party:
             const adv = content.adversaries.find((a) => a.id === foe.adversaryId);
             if (!adv) return null;
             return isLm ? (
-              <FoeCard key={foe.uid} foe={foe} adv={adv} encounter={encounter} party={party} content={content} busy={pending} act={act} commit={commit} oaths={oaths} />
+              <FoeCard key={foe.uid} foe={foe} adv={adv} encounter={encounter} party={party} content={content} busy={pending} act={act} commit={commit} oaths={oaths} state={state} />
             ) : (
               <li key={foe.uid} className={`rounded-md border p-2 text-sm ${foe.out ? "border-ink/10 text-ink/40 line-through" : "border-ink/20"}`}>
                 <strong>{foe.name}</strong>
@@ -256,6 +260,7 @@ export function CombatTracker({ campaignId, isLm, encounter, onEncounter, party:
 }
 
 type FoeCardProps = {
+  state?: CampaignState;
   foe: Foe;
   adv: Adversary;
   encounter: Encounter;
@@ -267,7 +272,7 @@ type FoeCardProps = {
   oaths?: Props["oaths"];
 };
 
-function FoeCard({ foe, adv, encounter, party, content, busy, act, commit, oaths }: FoeCardProps) {
+function FoeCard({ foe, adv, encounter, party, content, busy, act, commit, oaths, state }: FoeCardProps) {
   const t = useTranslations("combat");
   const td = useTranslations("dice");
   const tr = useTranslations("characters");
@@ -282,12 +287,23 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, commit, oaths
   const [submission, setSubmission] = useState<FoeAction | FellAbilityAction | null>(null);
   const save = async (input: FoeAction | FellAbilityAction) => {
     if (saving) return;
-    const action = submission ?? input;
-    setSubmission(action);
-    setSaving(true);
-    const ok = await commit(action);
-    setSaving(false);
-    if (ok) { setRolled(null); setSubmission(null); setCancelBy(""); }
+    const submit = async (action: FoeAction | FellAbilityAction) => {
+      setSubmission(action);
+      setSaving(true);
+      const ok = await commit(action);
+      setSaving(false);
+      if (ok) { setRolled(null); setSubmission(null); setCancelBy(""); setOath(false); }
+    };
+    if (submission) { await submit(submission); return; }
+    diceInput.run(() => input, async (ask) => {
+      const heroes = Object.fromEntries(party.map((hero) => [hero.id, hero.character]));
+      const physical = await collectConsequences(ask, (physical) => {
+        if ("abilityId" in input) return resolveFellAbility(content, heroes, encounter, { ...input, physical });
+        if (!state) throw new Error("Missing campaign state");
+        return resolveFoeAction(content, heroes, encounter, state, { ...input, physical });
+      });
+      return { ...input, physical };
+    }, (action) => { void submit(action); }, input.physical === undefined ? "automatic" : "physical");
   };
   const [counter, setCounter] = useState(0);
   const [heavy, setHeavy] = useState(0);
@@ -300,6 +316,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, commit, oaths
   // Might of the Firstborn (Rivendell p. 12): a hero spends 1 Hope to cancel a Fell Ability paid with Hate or Resolve.
   const [cancelBy, setCancelBy] = useState("");
   const [asAttack, setAsAttack] = useState(false);
+  const diceInput = useRollInput({ encounter, party, state, attackIndex, targetId, spendHate, fierce, thickHide, oath, heavy, fieryBlows, pierce, breakShield, seize, horrible, cancelBy, asAttack });
   const firstborn = party.filter((p) => p.character.virtues.some((v) => v.id === "might-of-the-firstborn") && p.character.state.hope > 0);
   const activate = (abilityId: string, targetId?: string) => {
     if (!encounter.instanceId || saving || submission) return;
@@ -307,6 +324,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, commit, oaths
     const free = ability?.shadow?.free || abilityId === "thing-of-terror" || abilityId === "drain" || (asAttack && abilityId.startsWith("dreadful-spells"));
     const loss = abilityId === "fear-of-fire" || abilityId === "hate-sunlight";
     void save({ instanceId: encounter.instanceId, round: encounter.round, foeUid: foe.uid, abilityId, targetId,
+      physical: diceInput.mode === "physical" ? {} : undefined,
       cancelBy: free || loss ? undefined : cancelBy || undefined, asAttack: asAttack && abilityId.startsWith("dreadful-spells") });
   };
 
@@ -327,9 +345,10 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, commit, oaths
     if (!target || !attack) return;
     const derived = deriveStats(content, target.character);
     const built = foeAttackRoll(adv, foe, attack, { characterId: target.id, character: target.character, derived, runeShield: heroHasRuneShield(content, target.character) }, encounter, { spendHate, fierce });
-    const result = rollTest(built.options);
     if (!encounter.instanceId) return;
+    diceInput.test(built.options, (result, mode) => {
     const input = foeActionSchema.parse({ kind: "attack", instanceId: encounter.instanceId, round: encounter.round, foeUid: foe.uid, expectedFoe: foe,
+      physical: mode === "physical" ? {} : undefined,
       targetId: target.id, attackIndex, spendHate, fierce, label: `${foe.name} -> ${target.name} (${attack.name})`.slice(0, 120),
       dice: { options: built.options, featDice: result.featDice, successDice: result.successDice } });
     setRolled({ id: nextId(), options: built.options, result, kind: "attack", targetId: target.id, input });
@@ -339,19 +358,21 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, commit, oaths
     setBreakShield(false);
     setSeize(false);
     setHorrible(false);
+    });
   };
 
   const rollProtection = (index: number, injury: number, illFavoured: boolean) => {
     const sworn = oath && Boolean(oaths && oaths.pool > 0);
     const options = foeProtectionRoll(adv, foe, injury, { thickHide, illFavoured: illFavoured || sworn, surprised: encounter.surprised && encounter.round === 1, dark: encounter.light === "darkness" });
-    const result = rollTest(options);
     if (!encounter.instanceId) return;
+    diceInput.test(options, (result, mode) => {
     const input = foeActionSchema.parse({ kind: "protection", instanceId: encounter.instanceId, round: encounter.round, foeUid: foe.uid, expectedFoe: foe,
+      physical: mode === "physical" ? {} : undefined,
       protectionIndex: index, thickHide, oath: sworn, label: `${foe.name}: ${t("protection", { injury })}`.slice(0, 120),
       dice: { options, featDice: result.featDice, successDice: result.successDice } });
     setRolled({ id: nextId(), options, result, kind: "protection", input });
-    setOath(false);
     void save(input);
+    });
   };
 
   const outcome = rolled?.kind === "attack" ? analyzeFoeAttack(adv, adv.attacks[rolled.input.attackIndex], rolled.result) : null;
@@ -368,6 +389,7 @@ function FoeCard({ foe, adv, encounter, party, content, busy, act, commit, oaths
 
   return (
     <li className={`rounded-md border p-2 text-sm ${foe.out ? "border-ink/10 opacity-60" : "border-ink/30"}`}>
+      {diceInput.controls}{diceInput.dialog}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <strong className={`min-w-0 flex-1 break-words font-display text-base ${foe.out ? "line-through" : "text-blood"}`}>{foe.name}</strong>
         <ConfirmButton

@@ -14,6 +14,7 @@ import { foeActionSchema, heroAttackSchema, heroProtectionSchema, heroTaskSchema
 import type { CampaignState } from "@/lib/campaign";
 import { loremasterCampaign, type CampaignSnapshot } from "./hero-updates";
 import { fellAbilitySchema, resolveFellAbility } from "@/rules/fell-abilities";
+import { validateConsequences } from "@/rules/physical-consequences";
 import { luminescenceGuards } from "@/rules/treasure";
 
 const uuid = z.uuid();
@@ -119,7 +120,7 @@ export async function commitHeroAttack(campaignId: string, input: unknown, reque
   return runCombatTransaction(campaignId, requestId, { type: "heroAttack", attack: parsed.data }, (snapshot, encounter) => {
     const hero = snapshot.heroes.find((entry) => entry.id === parsed.data.characterId);
     if (!hero || (snapshot.role !== "loremaster" && snapshot.characterId !== hero.id)) return { error: "notAllowed" };
-    const result = resolveHeroAttack(getCoreContent(), hero.character, encounter, snapshot.state, parsed.data);
+    const result = validateConsequences(() => resolveHeroAttack(getCoreContent(), hero.character, encounter, snapshot.state, parsed.data));
     if ("error" in result) return result;
     return { encounter: result.encounter, heroes: { [hero.id]: result.character }, fellowship: result.fellowship, recovery: result.recovery,
       log: { characterId: hero.id, label: parsed.data.label, roll: { options: result.options, result: result.result, special: parsed.data.special } } };
@@ -131,7 +132,7 @@ export async function commitFoeAction(campaignId: string, input: unknown, reques
   if (!parsed.success) return { ok: false, error: "invalid" };
   return runCombatTransaction(campaignId, requestId, { type: "foeAction", action: parsed.data }, (snapshot, encounter) => {
     if (snapshot.role !== "loremaster") return { error: "notAllowed" };
-    const result = resolveFoeAction(getCoreContent(), Object.fromEntries(snapshot.heroes.map((hero) => [hero.id, hero.character])), encounter, snapshot.state, parsed.data);
+    const result = validateConsequences(() => resolveFoeAction(getCoreContent(), Object.fromEntries(snapshot.heroes.map((hero) => [hero.id, hero.character])), encounter, snapshot.state, parsed.data));
     if ("error" in result) return result;
     return { ...result, log: { characterId: null, label: parsed.data.label, roll: { options: result.options, result: result.result } } };
   });
@@ -143,7 +144,7 @@ export async function commitHeroProtection(campaignId: string, input: unknown, r
   return runCombatTransaction(campaignId, requestId, { type: "heroProtection", action: parsed.data }, (snapshot, encounter) => {
     const hero = snapshot.heroes.find((entry) => entry.id === parsed.data.characterId);
     if (!hero || (snapshot.role !== "loremaster" && snapshot.characterId !== hero.id)) return { error: "notAllowed" };
-    const result = resolveHeroProtection(getCoreContent(), hero.character, encounter, snapshot.state, parsed.data);
+    const result = validateConsequences(() => resolveHeroProtection(getCoreContent(), hero.character, encounter, snapshot.state, parsed.data));
     if ("error" in result) return result;
     return { encounter: result.encounter, heroes: { [hero.id]: result.character }, fellowship: result.fellowship,
       log: { characterId: hero.id, label: parsed.data.label, roll: { options: result.options, result: result.result } } };
@@ -157,7 +158,7 @@ export async function commitFellAbility(campaignId: string, input: unknown, requ
   if (!parsed.success) return { ok: false, error: "invalid" };
   return runCombatTransaction(campaignId, requestId, { type: "fellAbility", action: parsed.data }, (snapshot, encounter) => {
     if (snapshot.role !== "loremaster") return { error: "notAllowed" };
-    const result = resolveFellAbility(getCoreContent(), Object.fromEntries(snapshot.heroes.map((entry) => [entry.id, entry.character])), encounter, parsed.data);
+    const result = validateConsequences(() => resolveFellAbility(getCoreContent(), Object.fromEntries(snapshot.heroes.map((entry) => [entry.id, entry.character])), encounter, parsed.data));
     if ("error" in result) return result;
     const foe = encounter.foes.find((entry) => entry.uid === parsed.data.foeUid)!;
     return { ...result, log: { characterId: null, label: `${foe.name}: ${result.name}`.slice(0, 120), roll: { note: result.cancelled ? `${result.name} cancelled` : result.name } } };

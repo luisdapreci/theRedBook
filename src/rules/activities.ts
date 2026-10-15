@@ -1,10 +1,11 @@
 import { z } from "zod";
-import { cryptoRng, EYE, GANDALF, rollTest, type FeatFace, type Rng } from "./dice";
+import { cryptoRng, enterTest, EYE, GANDALF, rollTest, type AskDice, type FeatFace, type Rng } from "./dice";
 import type { Character } from "./character";
 import type { Operation } from "./operations";
 import { ponderFace } from "./fellowship";
 import { carriedFamous, equippedFamous } from "./treasure";
 import type { StriderTables } from "@/content/schemas";
+import { ConsequenceDice, type PhysicalDice } from "./physical-consequences";
 
 // Journeys (p. 108-118), councils (p. 104-108) and skill endeavours (p. 131-133).
 
@@ -95,6 +96,18 @@ export function rollEvent(
   const effective = memoryOfAncientDays(role) ? (region === "dark" ? "wild" : "border") : region;
   const rolled = rollTest({ rating: 0, favoured: effective === "border", illFavoured: effective === "dark" }, rng).featKept!;
   const face = ponderFace(rolled, Number(pondered));
+  return { role, face, event: underground ? moriaEvent(face) : journeyEvent(face), targetDie, region: effective };
+}
+
+export async function enterEvent(
+  region: Region, memory: (role: EventRole) => boolean, ask: AskDice,
+  pondered = 0, underground = false, solo = false,
+): Promise<ReturnType<typeof rollEvent>> {
+  const targetDie = solo ? 0 : (await ask({ success: 1 })).successDice[0];
+  const role = solo ? "scout" : eventRole(targetDie);
+  const effective = memory(role) ? (region === "dark" ? "wild" : "border") : region;
+  const rolled = await enterTest({ rating: 0, favoured: effective === "border", illFavoured: effective === "dark" }, ask);
+  const face = ponderFace(rolled.featKept!, pondered);
   return { role, face, event: underground ? moriaEvent(face) : journeyEvent(face), targetDie, region: effective };
 }
 
@@ -398,6 +411,18 @@ export function finalJourneyFatigue(journey: Journey, hero: PartyHero): number {
  * Consequences of a resolved journey event (p. 112): Fatigue for everyone (Cram −1, Endurance of the Ranger none),
  * plus effects on the target or the whole Company, returned as hero operations for the Loremaster to apply.
  */
+export function journeyWound(journey: Journey, target: Character | undefined, physical?: PhysicalDice): (Operation & { type: "wound" }) | undefined {
+  const dice = new ConsequenceDice(physical);
+  const event = journey.event;
+  let operation: (Operation & { type: "wound" }) | undefined;
+  if (event?.result && !event.result.passed && (event.kind === "terribleMisfortune" || event.kind === "deadlyDark")) {
+    if (!target) throw new Error("Missing journey wound target");
+    operation = { type: "wound", severity: dice.wound(`wound:${event.targetId || event.result.by}`, target.virtues.some((v) => v.id === "tough-as-old-tree-roots"), false, target.name) };
+  }
+  dice.finish();
+  return operation;
+}
+
 export function eventConsequences(j: Journey, party: PartyHero[], targetId: string | null, severity?: Operation & { type: "wound" }) {
   const event = j.event!;
   const passed = event.result?.passed ?? false;

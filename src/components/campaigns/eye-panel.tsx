@@ -8,7 +8,8 @@ import type { CampaignState } from "@/lib/campaign";
 import { localName, localText } from "@/lib/localize";
 import type { Character } from "@/rules/character";
 import { HUNT_MODIFIERS, HUNT_REGIONS, huntThreshold, isRevealed, rollRevelation, sarumanWard, startingEye, type HuntModifier, type HuntRegion } from "@/rules/eye";
-import { rollTable } from "@/rules/tools";
+import { enterTable, rollTable } from "@/rules/tools";
+import { useRollInput } from "@/components/dice/roll-input";
 import { runCharacterOperation } from "@/app/characters/actions";
 import { Chip } from "@/components/ui/choice";
 
@@ -41,6 +42,7 @@ export function EyePanel({
   const [bookTable, setBookTable] = useState(revelationTables[0]?.id ?? "");
   const [bookMode, setBookMode] = useState<"normal" | "favoured" | "ill-favoured">("normal");
   const [bookEpisode, setBookEpisode] = useState<{ table: string; name: string; text: string } | null>(null);
+  const diceInput = useRollInput({ bookTable, bookMode });
   const start = startingEye(party.map((h) => h.character));
   const threshold = huntThreshold(state.huntRegion, state.huntModifiers, state.sarumanWard ? state.sarumanShadow : undefined);
   const revealed = isRevealed(state.eyeAwareness, threshold);
@@ -167,6 +169,7 @@ export function EyePanel({
 
       {revelationTables.length > 0 && (
         <div className="mt-3 border-t border-ink/10 pt-2 text-sm">
+          {diceInput.controls}{diceInput.dialog}
           <div className="flex flex-wrap items-center gap-2">
             <SearchableSelect className={input} aria-label={t("bookTable")} value={bookTable} onChange={(e) => setBookTable(e.target.value)}>
               {revelationTables.map((x) => (
@@ -185,8 +188,8 @@ export function EyePanel({
               className={btn}
               onClick={() => {
                 const table = revelationTables.find((x) => x.id === bookTable) ?? revelationTables[0];
-                const row = rollTable(table, bookMode).row;
-                setBookEpisode({ table: table.name, name: row?.name ?? "?", text: row?.text ?? "" });
+                diceInput.run(() => rollTable(table, bookMode), (ask) => enterTable(table, bookMode, ask),
+                  ({ row }) => setBookEpisode({ table: table.name, name: row?.name ?? "?", text: row?.text ?? "" }));
               }}
             >
               {t("rollBookTable")}

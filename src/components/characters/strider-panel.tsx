@@ -1,6 +1,7 @@
 "use client";
 
 import { SearchableSelect } from "@/components/ui/searchable-select";
+import { useRollInput } from "@/components/dice/roll-input";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent } from "@/content/schemas";
@@ -53,34 +54,32 @@ export function StriderPanel({
   const [result, setResult] = useState<string | null>(null);
   const [region, setRegion] = useState<Region>("wild");
   const [modifier, setModifier] = useState(0);
+  const diceInput = useRollInput({ character, chance, patronId });
   const eye = character.state.eyeAwareness;
   const threshold = tables.huntThresholds[region] + modifier;
   const start = striderStartingEye(character);
 
-  const ask = () => {
-    const f = rollFeatDie();
+  const ask = () => diceInput.run(() => rollFeatDie(), async (entry) => (await entry({ feat: 1 })).featDice[0], (f) => {
     const a = tellingAnswer(tables, chance, f);
     setResult(t(a.extreme ? (a.yes ? "telling.yesExtreme" : "telling.noExtreme") : a.yes ? "telling.yes" : "telling.no", { die: face(f) }));
-  };
-  const lore = () => {
-    const f = rollFeatDie();
-    const s = rollSuccessDie();
+  });
+  const lore = () => diceInput.run(() => ({ featDice: [rollFeatDie()], successDice: [rollSuccessDie()] }), (entry) => entry({ feat: 1, success: 1 }), ({ featDice: [f], successDice: [s] }) => {
     const [action, aspect, focus] = loreEntry(tables, f, s);
     setResult(t("lore.result", { die: `${face(f)}/${s}`, action, aspect, focus }));
-  };
-  const table = (name: "fortune" | "illFortune" | "revelation") => {
-    const f = rollFeatDie();
+  });
+  const table = (name: "fortune" | "illFortune" | "revelation") => diceInput.run(() => rollFeatDie(), async (entry) => (await entry({ feat: 1, label: t(`tables.${name}`) })).featDice[0], (f) => {
     setResult(`${t(`tables.${name}`)} (${face(f)}): ${featTableEntry(tables[name], f)}`);
     // Strider p. 8: an Eye on the Ill-fortune table raises Eye Awareness by 2.
     const delta = oracleEyeDelta(name, f);
     if (delta) onOperation({ type: "striderEye", delta, source: "oracle" });
     // p. 14: a Revelation Episode resets Eye Awareness to its starting value.
     if (name === "revelation") onOperation({ type: "striderRevelation" });
-  };
+  });
 
   return (
     <section className={panel}>
       <h2 className="font-display text-xl">{t("title")}</h2>
+      {diceInput.controls}{diceInput.dialog}
       <p className="text-xs text-ink/60">{t("summary", { fellowship: STRIDER_FELLOWSHIP })}</p>
       <p className="mt-2 text-sm">{t("phase")}: {t(character.fellowship?.open ? "phases.fellowship" : "phases.adventure")}</p>
       <a href="#fellowship-recovery" className="text-sm text-blood underline">{t("managePhase")}</a>
@@ -165,7 +164,7 @@ export function StriderPanel({
               {[1, 2, 3, 4, 5, 6].map((die) => <option key={die} value={die}>{die}</option>)}
             </SearchableSelect>
           </label>
-          <button type="button" className={btn} onClick={() => setQuestDie(rollSuccessDie())}>{t("quests.roll")}</button>
+          <button type="button" className={btn} onClick={() => diceInput.run(() => rollSuccessDie(), async (entry) => (await entry({ success: 1 })).successDice[0], setQuestDie)}>{t("quests.roll")}</button>
         </div>
         <p className="mt-2" aria-live="polite">{patronQuestEntry(tables, patronId, questDie)}</p>
       </div>

@@ -10,7 +10,7 @@ import { completeJourneyEvent, endActivity, runActivityAction, startActivity } f
 import { updateCampaignState } from "./actions";
 import { commitFellAbility, commitFoeAction, commitHeroAttack, commitHeroProtection, commitHeroTask, endEncounter, runEncounterAction } from "./encounter-actions";
 import { encounterSchema, foeAttackRoll, newFoe } from "@/rules/combat";
-import { characterSchema, deriveStats } from "@/rules/character";
+import { characterSchema, deriveStats, type Character } from "@/rules/character";
 import { buildRoll } from "@/rules/rolls";
 import { rollTest } from "@/rules/dice";
 import { famousItemSchema } from "@/rules/treasure";
@@ -853,6 +853,7 @@ describe("combat commit permissions and rollback", () => {
       await db.query("update public.characters set data = jsonb_set(data, '{state,endurance}', '15') where id=$1", [secondHero]);
       return original(name, parameters);
     });
+
     expect((await commitHeroAttack(campaignId, attack, firstHero)).ok).toBe(true);
     expect((await commitHeroAttack(campaignId, attack, firstHero)).ok).toBe(true);
     const stored = await db.query<{ hope: number; endurance: number }>("select (data->'state'->>'hope')::int as hope, (data->'state'->>'endurance')::int as endurance from public.characters where id=$1", [secondHero]);
@@ -860,6 +861,34 @@ describe("combat commit permissions and rollback", () => {
     expect(stored.rows[0].endurance).toBe(15);
     const logs = await db.query<{ count: number }>("select count(*)::int as count from public.roll_log");
     expect(logs.rows[0].count).toBe(1);
+  });
+
+  it("validates physical Protection follow-ups before spending or committing, and replays them once", async () => {
+      const content = getCoreContent();
+      const hero = characterSchema.parse({ ...initialHero, state: { ...initialHero.state, hope: 1, pending: [
+        { kind: "protection", injury: 16, illFavoured: false, deadly: false, poison: false, from: "Test" },
+      ] } });
+      await db.query("update public.characters set data=$1::jsonb where id=$2", [JSON.stringify(hero), secondHero]);
+      const choices = { spendHope: true };
+      const options = buildRoll(content, hero, { kind: "protection", injury: 16, illFavoured: false }, choices).options;
+      const rolled = rollTest(options, () => 0);
+      expect(rolled.passed).toBe(false);
+      const action = { characterId: secondHero, instanceId: requestId, round: 1, index: 0, pending: hero.state.pending, choices, label: "Protection",
+        dice: { options, featDice: rolled.featDice, successDice: rolled.successDice } };
+      await db.exec(`set request.jwt.claim.sub = '${playerId}'`);
+      for (const physical of [{}, { wrongTarget: [4] }, { [`wound:${secondHero}`]: [4, 5] }, { [`wound:${secondHero}`]: [4], extra: [1] }]) {
+        expect(await commitHeroProtection(campaignId, { ...action, physical }, firstHero)).toMatchObject({ ok: false });
+        const row = await db.query<{ data: Character }>("select data from public.characters where id=$1", [secondHero]);
+        expect(row.rows[0].data.state).toEqual(hero.state);
+        expect((await db.query("select id from public.roll_log")).rows).toHaveLength(0);
+      }
+      expect(await commitHeroProtection(campaignId, { ...action, characterId: firstHero, physical: { [`wound:${firstHero}`]: [4] } }, firstHero)).toMatchObject({ ok: false, error: "notAllowed" });
+      const complete = { ...action, physical: { [`wound:${secondHero}`]: [4] } };
+      expect((await commitHeroProtection(campaignId, complete, firstHero)).ok).toBe(true);
+      expect((await commitHeroProtection(campaignId, complete, firstHero)).ok).toBe(true);
+      const stored = await db.query<{ data: Character }>("select data from public.characters where id=$1", [secondHero]);
+      expect(stored.rows[0].data.state).toMatchObject({ hope: 0, wounded: true, injuryDays: 4, pending: [] });
+      expect((await db.query("select id from public.roll_log")).rows).toHaveLength(1);
   });
 
   it("ends an encounter and clears all heroes atomically, including replay", async () => {

@@ -7,7 +7,8 @@ import type { Culture, DistinctiveFeature, RollTable, Tables } from "@/content/s
 import { BOOKS } from "@/content/books";
 import { localName } from "@/lib/localize";
 import type { FeatFace } from "@/rules/dice";
-import { featEntry, generateNamelessThing, randomName, rollFeat, rollOdds, rollTable, type NamelessThing } from "@/rules/tools";
+import { enterNamelessThing, enterTable, featEntry, generateNamelessThing, randomName, rollFeat, rollOdds, rollTable, type NamelessThing } from "@/rules/tools";
+import { useRollInput } from "@/components/dice/roll-input";
 import { Chip } from "@/components/ui/choice";
 import { FeatDie, SuccessDie } from "@/components/dice/die-face";
 import { useStoredState } from "@/lib/use-stored-state";
@@ -38,18 +39,25 @@ function BookTables({ tables }: { tables: RollTable[] }) {
   const [mode, setMode] = useState<"normal" | "favoured" | "ill-favoured">("normal");
   const [count, setCount] = useState(1);
   const [results, setResults] = useState<{ value: number; name: string; text: string }[]>([]);
+  const diceInput = useRollInput({ tableId, mode, count });
   const table = tables.find((x) => x.id === tableId) ?? tables[0];
   const books = [...new Set(tables.map((x) => x.source.book))];
-  const roll = () =>
-    setResults(
+  const roll = () => diceInput.run(() =>
       Array.from({ length: table.die === "success" ? count : 1 }, () => {
         const r = rollTable(table, mode);
         return { value: r.value, name: r.row?.name ?? "?", text: r.row?.text ?? "" };
-      }),
-    );
+      }), async (ask) => {
+        const rows = [];
+        for (let i = 0; i < (table.die === "success" ? count : 1); i++) {
+          const r = await enterTable(table, mode, ask);
+          rows.push({ value: r.value, name: r.row.name, text: r.row.text });
+        }
+        return rows;
+      }, setResults);
   return (
     <section className={`${panel} lg:col-span-2`} aria-label={t("books.title")}>
       <h2 className="font-display text-xl">{t("books.title")}</h2>
+      {diceInput.controls}{diceInput.dialog}
       <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
         <SearchableSelect
           className={input}
@@ -202,11 +210,13 @@ function EncounterTables({ tables }: { tables: Tables }) {
   const t = useTranslations("tools");
   const [tableId, setTableId] = useStoredState("tools.encounterTable", tables.encounters[0]?.id ?? "");
   const [face, setFace] = useState<FeatFace | null>(null);
+  const diceInput = useRollInput(tableId);
   const table = tables.encounters.find((x) => x.id === tableId) ?? tables.encounters[0];
   const entry = table && face ? featEntry(table, face) : null;
   return (
     <section className={panel} aria-label={t("encounters.title")}>
       <h2 className="font-display text-xl">{t("encounters.title")}</h2>
+      {diceInput.controls}{diceInput.dialog}
       <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
         <SearchableSelect
           className={input}
@@ -223,7 +233,7 @@ function EncounterTables({ tables }: { tables: Tables }) {
             </option>
           ))}
         </SearchableSelect>
-        <button type="button" className={primary} onClick={() => setFace(rollFeat())}>
+        <button type="button" className={primary} onClick={() => diceInput.run(() => rollFeat(), async (ask) => (await ask({ feat: 1 })).featDice[0], setFace)}>
           {t("encounters.roll")}
         </button>
       </div>
@@ -243,10 +253,12 @@ function EncounterTables({ tables }: { tables: Tables }) {
 function NamelessThingGenerator({ tables }: { tables: Tables }) {
   const t = useTranslations("tools");
   const [thing, setThing] = useState<NamelessThing | null>(null);
+  const diceInput = useRollInput();
   return (
     <section className={panel} aria-label={t("thing.title")}>
       <h2 className="font-display text-xl">{t("thing.title")}</h2>
-      <button type="button" className={`${primary} mt-2`} onClick={() => setThing(generateNamelessThing(tables.namelessThing))}>
+      {diceInput.controls}{diceInput.dialog}
+      <button type="button" className={`${primary} mt-2`} onClick={() => diceInput.run(() => generateNamelessThing(tables.namelessThing), (ask) => enterNamelessThing(tables.namelessThing, ask), setThing)}>
         {t("thing.generate")}
       </button>
       {thing && (

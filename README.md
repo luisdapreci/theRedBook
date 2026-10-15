@@ -4,6 +4,18 @@ Private companion app for *The One Ring* 2nd Edition (Free League): character bu
 
 Stack: Next.js 16 (App Router) · TypeScript · Tailwind 4 · next-intl (EN/ES) · Supabase (auth, Postgres, Realtime) · Vitest · Vercel.
 
+## Physical dice
+
+Dice-based actions offer **Automatic** and **Physical dice** modes. Automatic is the initial default. A mode change applies to the current action; **Remember on this device** makes it the default across pages and later visits in this browser. It is not an account-wide setting. If browser storage is unavailable, the current choice remains usable and a notice explains that it cannot be remembered.
+
+In Physical mode, roll at the table and enter each face in the labeled dice table, then choose **Calculate**. Feat dice offer 1-10, the Eye, and the Gandalf rune; Success dice offer 1-6, with the Success icon on 6. The app applies the same rules as automatic rolls, including Favoured/Ill-favoured, Hope, support, Weary, Miserable, and Shadow-side symbols. Fixed Feat results are shown rather than entered; magical tests do not request a Feat die.
+
+The option covers character and adversary tests, authorized rerolls, book/encounter tables, Strider oracles and quests, journeys and chambers, hoards and blessings, the Nameless Thing generator, wounds/injuries, Mirror results, and character-creation dice tables. Required follow-up dice are requested in sequence. Duplicate creature results require another physical roll, not an automatic replacement. Missing or invalid faces never become random results.
+
+Cancel discards the unfinished action without posting a roll, spending resources, or applying its consequences. Already completed rolls remain in history, and existing **Apply** controls still govern applying a completed result. If the underlying action changes while entering dice, restart with the updated context. Campaign consequences are revalidated server-side and committed through the existing atomic, retry-safe action flow.
+
+Physical results use the normal result cards and campaign feed, without a separate label. Random name/trait suggestions, the ten-example Revelation suggestion picker, and internal IDs are unchanged. Actual book Revelation dice tables and the six-entry lifepath culture table do support physical entry.
+
 ## In-app confirmations
 
 Character, campaign, combat, fellowship, portrait and treasure confirmations use a shared, localized popup instead of browser alerts. Actions run only after **Confirm**; **Cancel** or Escape dismisses the popup without changes. Keyboard focus starts on Cancel, stays inside the popup, and returns to the initiating control after dismissal. The popup fits narrow screens and scrolls for longer messages. Browser-managed installation prompts remain unchanged.

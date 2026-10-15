@@ -5,10 +5,13 @@ import { useEffect, useRef, useState } from "react";
 import { useLocale, useMessages, useTranslations } from "next-intl";
 import type { CoreContent, Patron } from "@/content/schemas";
 import { deriveStats, resolveAttackWeapon, type Character } from "@/rules/character";
-import { EYE, featDiceCount, rollTest, successDiceCount, type RollResult } from "@/rules/dice";
+import { enterTest, EYE, featDiceCount, rollTest, successDiceCount, type AskDice, type RollOptions, type RollResult } from "@/rules/dice";
+import { useRollInput } from "@/components/dice/roll-input";
+import type { CampaignState } from "@/lib/campaign";
+import { collectConsequences } from "@/rules/physical-consequences";
 import { analyzeAttack, buildRoll, firstAidDays, pierceIconCost, shadowReduction, type RollChoices, type RollRequest } from "@/rules/rolls";
 import { featTableEntry, fortuneFor, oracleEyeDelta, rollFeatDie } from "@/rules/strider";
-import { injuryOperation, intimidateReach, rallyStances, rollWoundSeverity, taskDice, type CombatTask, type Encounter, type EncounterAction, type InjuryLevel, type PendingTest } from "@/rules/combat";
+import { enterInjury, enterWound, injuryOperation, intimidateReach, rallyStances, rollWoundSeverity, taskDice, type CombatTask, type Encounter, type EncounterAction, type InjuryLevel, type PendingTest } from "@/rules/combat";
 import { localName, localText } from "@/lib/localize";
 import { ResultCard, type DiceT } from "@/components/dice/dice-roller";
 import { Chip } from "@/components/ui/choice";
@@ -16,7 +19,7 @@ import { FavouredMark } from "@/components/ui/favoured-mark";
 import type { Operation } from "@/rules/operations";
 import { virtueUsesLeft } from "@/rules/virtues";
 import { createActionRequest } from "@/lib/action-request";
-import type { HeroAttack, HeroProtection, HeroTask, SpecialDamage } from "@/rules/combat-actions";
+import { resolveHeroAttack, resolveHeroProtection, type HeroAttack, type HeroProtection, type HeroTask, type SpecialDamage } from "@/rules/combat-actions";
 import type { AvailableSupport } from "@/rules/support";
 import type { SupportedSkillRoll } from "@/app/campaigns/support-actions";
 
@@ -63,7 +66,7 @@ type Props = {
   patrons?: { list: Patron[]; pool: number; spend: (points: number) => void; voiceSkills?: string[] };
   /** Share a short note about this roll (e.g. Special Successes) with the Company. */
   onAnnounce?: (label: string, note: string) => void;
-  combat?: { campaignId: string; characterId: string; encounter: Encounter; companions?: { id: string; name: string }[] };
+  combat?: { campaignId: string; characterId: string; encounter: Encounter; state?: CampaignState; companions?: { id: string; name: string }[] };
   onCommitAttack?: (campaignId: string, attack: HeroAttack, requestId: string) => Promise<{ ok: boolean; error?: string }>;
   onCommitProtection?: (campaignId: string, protection: HeroProtection, requestId: string) => Promise<{ ok: boolean; error?: string }>;
   onCommitTask?: (campaignId: string, task: HeroTask, requestId: string) => Promise<{ ok: boolean; error?: string }>;
@@ -71,7 +74,9 @@ type Props = {
   onCommitSupportedSkill?: (campaignId: string, roll: SupportedSkillRoll, requestId: string) => Promise<{ ok: boolean; error?: string }>;
 };
 
-export function RollDialog({ intent, character, content, onClose, onRolled, onOperation, onWound, onEye, onEncounter, onActivity, patrons, onAnnounce, combat: combatContext, onCommitAttack, onCommitProtection, onCommitTask, support: supportContext, onCommitSupportedSkill }: Props) {
+type RollFollowup = { severity?: ReturnType<typeof rollWoundSeverity>; flame?: Operation };
+
+export function RollDialog({ intent, character, content, onClose, onRolled, onOperation, onEye, onEncounter, onActivity, patrons, onAnnounce, combat: combatContext, onCommitAttack, onCommitProtection, onCommitTask, support: supportContext, onCommitSupportedSkill }: Props) {
   const t = useTranslations("sheet");
   const td = useTranslations("dice");
   const ts = useTranslations("support");
@@ -81,7 +86,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
   const terms = useTranslations("terms");
   const locale = useLocale();
   const [choices, setChoices] = useState<RollChoices>(intent.defaults ?? {});
-  const [rolled, setRolled] = useState<{ id: number; options: ReturnType<typeof buildRoll>["options"]; result: RollResult; choices: RollChoices; context?: Props["combat"]; support?: Omit<NonNullable<Props["support"]>, "offers">; rerolls: HeroAttack["rerolls"]; pending: Character["state"]["pending"] } | null>(null);
+  const [rolled, setRolled] = useState<{ id: number; physical: boolean; followup?: RollFollowup; options: ReturnType<typeof buildRoll>["options"]; result: RollResult; choices: RollChoices; context?: Props["combat"]; support?: Omit<NonNullable<Props["support"]>, "offers">; rerolls: HeroAttack["rerolls"]; pending: Character["state"]["pending"] } | null>(null);
   const [supportSaved, setSupportSaved] = useState(false);
   const result = rolled?.result ?? null;
   const [applied, setApplied] = useState(false);
@@ -92,6 +97,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
   const dialogRef = useRef<HTMLDivElement>(null);
   const request = useRef(createActionRequest());
   const submitted = useRef<HeroAttack | null>(null);
+  const submittedProtection = useRef<HeroProtection | null>(null);
   const submittedTask = useRef<HeroTask | null>(null);
   const [battleEffect, setBattleEffect] = useState<"advantage" | "remove" | "defence">("advantage");
   const [battleCompanions, setBattleCompanions] = useState<string[]>([]);
@@ -109,6 +115,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
   const effectiveChoices = { ...choices, supported: supportDice > 0, supportedByFocus: supportDice === 2 };
 
   const built = buildRoll(content, character, intent.request, effectiveChoices);
+  const diceInput = useRollInput({ character, intent, choices: effectiveChoices, combatContext });
   const set = (patch: Partial<RollChoices>) => setChoices((c) => ({ ...c, ...patch }));
   const hopeLeft = character.state.hope;
   const canSpendHope = hopeLeft - (choices.magical ? 1 : 0) > 0 && !built.noHope;
@@ -120,14 +127,27 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
+  const enterRoll = async (options: RollOptions, ask: AskDice) => {
+    const result = await enterTest(options, ask);
+    const followup: RollFollowup = {};
+    if (!transactional && !result.passed && ((intent.purpose.kind === "pending" && intent.purpose.test.kind === "protection") || (intent.purpose.kind === "plain" && intent.request.kind === "protection"))) {
+      const deadly = intent.purpose.kind === "pending" && intent.purpose.test.kind === "protection" && intent.purpose.test.deadly;
+      followup.severity = (await enterWound((request) => ask({ ...request, label: td("input.wound") }), character.virtues.some((v) => v.id === "tough-as-old-tree-roots"), Boolean(deadly))).severity;
+    }
+    if (!transactional && intent.request.kind === "attack" && intent.target?.flame && result.passed && !resolveAttackWeapon(content, character, intent.request.weaponId, intent.request.mode)?.def.ranged) {
+      followup.flame = (await enterInjury(character, "fire", intent.target.flame, (request) => ask({ ...request, label: td("input.injury") }))).operation;
+    }
+    return { result, followup };
+  };
   const roll = () => {
     if (built.hopeCost > hopeLeft || saving || (transactional && rolled)) return;
+    diceInput.run<{ result: RollResult; followup?: RollFollowup }>(() => ({ result: rollTest(built.options) }), (ask) => enterRoll(built.options, ask), ({ result: r, followup }, mode) => {
     submitted.current = null;
+    submittedProtection.current = null;
     submittedTask.current = null;
     setBattleCompanions([]);
-    const r = rollTest(built.options);
     counter.current += 1;
-    setRolled({ id: counter.current, options: built.options, result: r, choices: effectiveChoices, context: transactional ? combatContext : undefined,
+    setRolled({ id: counter.current, physical: mode === "physical", followup, options: built.options, result: r, choices: effectiveChoices, context: transactional ? combatContext : undefined,
       support: supportedTransaction && supportContext ? { campaignId: supportContext.campaignId, characterId: supportContext.characterId, activity: supportContext.activity } : undefined,
       rerolls: [], pending: structuredClone(character.state.pending) });
     setSupportSaved(false);
@@ -145,6 +165,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
     if (built.options.forceFeat) onOperation({ type: "useMirror" });
     // Only the first roll counts towards a journey, council or endeavour.
     if (intent.purpose.kind === "activity" && counter.current === 1) onActivity?.(intent.purpose.step, { passed: Boolean(r.passed), icons: r.passed ? r.icons : 0 });
+    });
   };
 
   const pool = (patrons?.pool ?? 0) - (rolled?.context || rolled?.support ? rolled.rerolls.filter((reroll) => reroll === "patron").length + (rolled.choices.patron ? 1 : 0) : 0);
@@ -163,9 +184,9 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
   // Círdan (p. 52), Foresight of their Kindred (p. 88) or a Mirror vision (Realms p. 51): roll all dice again.
   const reroll = (by: "patron" | "foresight" | "mirror") => {
     if (!rolled || saving || saveError || applied || supportSaved) return;
-    const r = rollTest(rolled.options);
+    diceInput.run<{ result: RollResult; followup?: RollFollowup }>(() => ({ result: rollTest(rolled.options) }), (ask) => enterRoll(rolled.options, ask), ({ result: r, followup }) => {
     counter.current += 1;
-    setRolled({ ...rolled, id: counter.current, result: r, rerolls: [...rolled.rerolls, by] });
+    setRolled({ ...rolled, id: counter.current, result: r, followup, rerolls: [...rolled.rerolls, by] });
     setApplied(false);
     setFortune(null);
     setMagicNoted(false);
@@ -174,6 +195,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
     if (by === "patron") patrons?.spend(1);
     else if (by === "mirror") onOperation({ type: "useMirror" });
     else onOperation({ type: "useVirtue", id: "foresight-of-their-kindred" });
+    }, rolled.physical ? "physical" : "automatic");
   };
 
   const attack = intent.request.kind === "attack" ? intent.request : null;
@@ -211,11 +233,20 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
     const input: HeroProtection = { characterId: context.characterId, instanceId: context.encounter.instanceId!, round: context.encounter.round,
       index: intent.purpose.index, pending: rolled.pending, choices: rolled.choices, rerolls: rolled.rerolls, label: intent.label.slice(0, 120),
       dice: { options: rolled.options, featDice: rolled.result.featDice, successDice: rolled.result.successDice } };
-    setSaving(true);
-    const response = await request.current.run({ campaignId: context.campaignId, protection: input }, (requestId) => onCommitProtection(context.campaignId, input, requestId));
-    setSaving(false);
-    setSaveError(response.ok ? null : response.error ?? "failed");
-    if (response.ok) setApplied(true);
+    const submit = async (submission: HeroProtection) => {
+      submittedProtection.current = submission;
+      setSaving(true);
+      const response = await request.current.run({ campaignId: context.campaignId, protection: submission }, (requestId) => onCommitProtection(context.campaignId, submission, requestId));
+      setSaving(false);
+      setSaveError(response.ok ? null : response.error ?? "failed");
+      if (response.ok) setApplied(true);
+    };
+    if (submittedProtection.current) { await submit(submittedProtection.current); return; }
+    diceInput.run(() => input, async (ask) => {
+      if (!context.state) throw new Error("Missing campaign state");
+      const physical = await collectConsequences(ask, (physical) => resolveHeroProtection(content, character, context.encounter, context.state!, { ...input, physical }));
+      return { ...input, physical };
+    }, (submission) => { void submit(submission); }, rolled.physical ? "physical" : "automatic");
   };
   const commitAttack = async (special: SpecialDamage) => {
     if (!rolled?.context || !attack || !intent.target || !onCommitAttack || saving) return;
@@ -229,13 +260,20 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
       choices: rolled.choices, dice: { options: rolled.options, featDice: rolled.result.featDice, successDice: rolled.result.successDice },
       label: intent.label.slice(0, 120), special, rerolls: rolled.rerolls,
     };
-    setSaving(true);
-    const submission = submitted.current ?? input;
-    submitted.current = submission;
-    const response = await request.current.run({ campaignId: context.campaignId, attack: submission }, (requestId) => onCommitAttack(context.campaignId, submission, requestId));
-    setSaving(false);
-    setSaveError(response.ok ? null : response.error ?? "failed");
-    if (response.ok) setApplied(true);
+    const submit = async (submission: HeroAttack) => {
+      setSaving(true);
+      submitted.current = submission;
+      const response = await request.current.run({ campaignId: context.campaignId, attack: submission }, (requestId) => onCommitAttack(context.campaignId, submission, requestId));
+      setSaving(false);
+      setSaveError(response.ok ? null : response.error ?? "failed");
+      if (response.ok) setApplied(true);
+    };
+    if (submitted.current) { await submit(submitted.current); return; }
+    diceInput.run(() => input, async (ask) => {
+      if (!context.state) throw new Error("Missing campaign state");
+      const physical = await collectConsequences(ask, (physical) => resolveHeroAttack(content, character, context.encounter, context.state!, { ...input, physical }));
+      return { ...input, physical };
+    }, (submission) => { void submit(submission); }, rolled.physical ? "physical" : "automatic");
   };
   const thrustTargets = transactional && attack && outcome && !resolveAttackWeapon(content, character, attack.weaponId, attack.mode)?.def.ranged &&
     !attack.twoHanded && resolveAttackWeapon(content, character, attack.weaponId, attack.mode)?.def.grip !== "two-handed" && deriveStats(content, character).shieldParry > 0
@@ -244,11 +282,12 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
   const fortuneKind = character.striderMode && result ? fortuneFor(result) : null;
   const rollFortune = () => {
     if (!fortuneKind) return;
-    const f = rollFeatDie();
+    diceInput.run(() => rollFeatDie(), async (ask) => (await ask({ feat: 1 })).featDice[0], (f) => {
     setFortune(featTableEntry(content.strider[fortuneKind], f));
     // Strider p. 8: an Eye on the Ill-fortune table raises Eye Awareness by 2.
     const delta = oracleEyeDelta(fortuneKind, f);
     if (delta) onEye?.(delta);
+    });
   };
 
   return (
@@ -262,6 +301,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
         onClick={(e) => e.stopPropagation()}
         className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-parchment p-4 shadow-xl outline-none sm:rounded-2xl"
       >
+        {diceInput.controls}{diceInput.dialog}
         <div className="flex items-start justify-between gap-2">
           <div>
             <h2 className="font-display text-xl text-blood">{intent.label}</h2>
@@ -495,8 +535,14 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
                   const illFavoured = ranged ? virtue("fierce-shot") : virtue("splitting-blow");
                   const hate = virtue("gleam-of-wrath") ? 1 + result.icons : 0;
                   const undeadBane = Boolean(attack?.bane && weapon?.famous?.banes.some((target) => target === "undead" || target === "servants-of-the-enemy"));
+                  if (intent.target?.flame && !ranged && rolled.physical && !rolled.followup?.flame) { setSaveError("invalid"); return; }
                   onEncounter?.({ type: "hitFoe", uid: intent.target!.uid, damage, injury, weaponInjury: outcome.injury, source: weapon?.famous ? "magical" : "ordinary", undeadBane, illFavoured, hate, unarmed: attack?.weaponId === "unarmed" });
-                  if (intent.target?.flame && !ranged) onOperation(injuryOperation(character, "fire", intent.target.flame));
+                  if (intent.target?.flame && !ranged) {
+                    if (rolled.physical) {
+                      if (!rolled.followup?.flame) { setSaveError("invalid"); return; }
+                      onOperation(rolled.followup.flame);
+                    } else onOperation(injuryOperation(character, "fire", intent.target.flame));
+                  }
                   setApplied(true);
                 }}
               />
@@ -549,7 +595,8 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
                     if (protectionTransaction) { void commitProtection(); return; }
                     // Tough as Old Tree-roots favours the severity roll; Deadly Wound makes it Ill-favoured.
                     const tough = character.virtues.some((v) => v.id === "tough-as-old-tree-roots");
-                    const severity = rollWoundSeverity(tough, test.deadly);
+                    const severity = result.passed ? undefined : rolled.physical ? rolled.followup?.severity : rollWoundSeverity(tough, test.deadly);
+                    if (!result.passed && rolled.physical && !severity) { setSaveError("invalid"); return; }
                     onOperation({ type: "resolveTest", index, passed: Boolean(result.passed), severity: result.passed ? undefined : severity });
                   } else {
                     onOperation({ type: "resolveTest", index, passed: Boolean(result.passed), shadow: Math.max(0, test.points - shadowReduction(result)), eye: result.featKept === EYE });
@@ -653,7 +700,9 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
                 text={t("protection.failed")}
                 action={t("wounds.take")}
                 onApply={() => {
-                  onWound();
+                  const severity = rolled.physical ? rolled.followup?.severity : rollWoundSeverity(character.virtues.some((v) => v.id === "tough-as-old-tree-roots"));
+                  if (!severity) { setSaveError("invalid"); return; }
+                  onOperation({ type: "wound", severity });
                   setApplied(true);
                 }}
               />

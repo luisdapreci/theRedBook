@@ -24,7 +24,9 @@ import { useCampaignEncounter } from "./use-encounter";
 import { commitHeroAttack, commitHeroProtection, commitHeroTask, runEncounterAction } from "@/app/campaigns/encounter-actions";
 import { runActivityAction } from "@/app/campaigns/activity-actions";
 import { raiseEyeAwareness, spendFellowship } from "@/app/campaigns/fellowship-actions";
-import { rollWoundSeverity, type EncounterAction } from "@/rules/combat";
+import { enterWound, rollWoundSeverity, type EncounterAction } from "@/rules/combat";
+import { useRollInput } from "@/components/dice/roll-input";
+import type { RollMode } from "@/lib/use-roll-mode";
 import type { ActivityKind } from "@/rules/activities";
 import { LIMITED_VIRTUES, virtueUsesLeft, type LimitedVirtue } from "@/rules/virtues";
 import { ActivityPanel } from "./activity-panel";
@@ -160,10 +162,11 @@ export function CharacterSheet({
     });
   };
 
-  const takeWound = () => {
+  const woundInput = useRollInput(character);
+  const takeWound = (mode?: RollMode) => {
     // Tough as Old Tree-roots: roll two Feat dice for severity and keep the better (p. 86).
     const tough = character.virtues.some((v) => v.id === "tough-as-old-tree-roots");
-    run({ type: "wound", severity: rollWoundSeverity(tough) });
+    woundInput.run(() => rollWoundSeverity(tough), async (ask) => (await enterWound(ask, tough)).severity, (severity) => run({ type: "wound", severity }), mode);
   };
 
   const award = (skill: number, adventure: number) =>
@@ -183,6 +186,7 @@ export function CharacterSheet({
 
   return (
     <div className="flex flex-col gap-4">
+      {woundInput.dialog}
       <header className="flex flex-col gap-2">
         <SheetBanner cultureId={character.cultureId}>
           <h1
@@ -533,7 +537,7 @@ export function CharacterSheet({
             }
             return result;
           }}
-          combat={active && inCombat ? { campaignId: active.campaignId, characterId: id, encounter: active.encounter, companions: party.filter((hero) => !active.encounter.escaped.includes(hero.id)) } : undefined}
+          combat={active && inCombat ? { campaignId: active.campaignId, characterId: id, encounter: active.encounter, state: campaign?.state, companions: party.filter((hero) => !active.encounter.escaped.includes(hero.id)) } : undefined}
           onCommitAttack={async (campaignId, attack, requestId) => {
             await flushPending();
             const result = await commitHeroAttack(campaignId, attack, requestId);
