@@ -1,4 +1,27 @@
 {
+  "characterExport": {
+    "export": "Export PDF", "exporting": "Preparing PDF...", "retry": "Retry PDF export",
+    "downloaded": "PDF download started. Filled fields remain editable.",
+    "help": "Exports current displayed values, even if saving is pending or failed. Finish editing details first. Extra details continue on additional pages; * marks a continued field. Original printed labels remain English.",
+    "unavailable": "PDF export needs the table administrator to provision approved templates and enable it.",
+    "continuation": "Additional details (* continued fields)",
+    "seeContinuation": "*",
+    "culture": "Heroic Culture", "blessing": "Cultural Blessing", "calling": "Calling", "flaws": "Flaws",
+    "adventurePoints": "Adventure Points", "skillPoints": "Skill Points", "injury": "Injury", "damage": "Damage",
+    "rewards": "Rewards", "virtues": "Virtues", "enemyLore": "Enemy Lore",
+    "curseShadow": "Shadow from curses", "injuryDays": "Injury: days remaining", "status": "Status",
+    "notCarried": "Not carried", "notEquipped": "Not wielded or worn",
+    "poisonLevels": { "moderate": "Moderate", "severe": "Severe", "grievous": "Grievous" },
+    "errors": {
+      "culture": "This culture has no supported PDF template. Contact the table administrator.",
+      "data": "Some character details could not be resolved. Check the character's choices before retrying.",
+      "template": "The PDF template does not match the approved version. Ask the administrator to upload the original file.",
+      "access": "Could not download the private template. Check your sign-in and connection, or ask the administrator to provision it, then retry.",
+      "font": "Could not load the PDF font. Check your connection and retry.",
+      "glyph": "The PDF font cannot display a character in these details. Replace unsupported symbols and retry; no incomplete PDF was downloaded.",
+      "generate": "Could not create the PDF. Check your connection and retry. If it still fails, contact the table administrator."
+    }
+  },
   "soundboard": {
     "title": "Soundboard", "localLibrary": "Your local audio library", "player": "Soundboard player",
     "privacy": "Choose your own audio files. Nothing is uploaded or shared with other players. Files stay available while navigating, but must be selected again after reloading.",

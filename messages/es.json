@@ -1,4 +1,27 @@
 {
+  "characterExport": {
+    "export": "Exportar PDF", "exporting": "Preparando PDF...", "retry": "Reintentar exportación PDF",
+    "downloaded": "Descarga del PDF iniciada. Los campos completados siguen siendo editables.",
+    "help": "Exporta los valores mostrados, aunque el guardado esté pendiente o haya fallado. Termina de editar los detalles primero. La información adicional continúa en otras páginas; * indica un campo continuado. Los rótulos originales siguen en inglés.",
+    "unavailable": "El administrador de la mesa debe preparar las plantillas autorizadas y activar la exportación PDF.",
+    "continuation": "Detalles adicionales (* campos continuados)",
+    "seeContinuation": "*",
+    "culture": "Cultura heroica", "blessing": "Bendición cultural", "calling": "Vocación", "flaws": "Defectos",
+    "adventurePoints": "Puntos de aventura", "skillPoints": "Puntos de habilidad", "injury": "Herida", "damage": "Daño",
+    "rewards": "Recompensas", "virtues": "Virtudes", "enemyLore": "Saber del enemigo",
+    "curseShadow": "Sombra por maldiciones", "injuryDays": "Herida: días restantes", "status": "Estado",
+    "notCarried": "No se lleva encima", "notEquipped": "No se empuña ni se viste",
+    "poisonLevels": { "moderate": "Moderado", "severe": "Severo", "grievous": "Gravísimo" },
+    "errors": {
+      "culture": "Esta cultura no tiene una plantilla PDF compatible. Contacta con el administrador de la mesa.",
+      "data": "No se pudieron resolver algunos detalles del personaje. Revisa sus elecciones antes de reintentar.",
+      "template": "La plantilla PDF no coincide con la versión autorizada. Pide al administrador que suba el archivo original.",
+      "access": "No se pudo descargar la plantilla privada. Revisa tu sesión y conexión, o pide al administrador que la prepare, y reintenta.",
+      "font": "No se pudo cargar la fuente del PDF. Revisa tu conexión y reintenta.",
+      "glyph": "La fuente del PDF no puede mostrar un carácter de estos detalles. Sustituye los símbolos no compatibles y reintenta; no se descargó un PDF incompleto.",
+      "generate": "No se pudo crear el PDF. Revisa tu conexión y reintenta. Si sigue fallando, contacta con el administrador de la mesa."
+    }
+  },
   "soundboard": {
     "title": "Mesa de sonido", "localLibrary": "Tu biblioteca de audio local", "player": "Reproductor de la mesa de sonido",
     "privacy": "Selecciona tus propios archivos de audio. No se suben ni se comparten con otros jugadores. Siguen disponibles al navegar, pero debes seleccionarlos de nuevo al recargar.",

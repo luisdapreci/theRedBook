@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CoreContent } from "@/content/schemas";
-import { resolveArmour, resolveShield, resolveWeapon, weaponRefs, type Character, type Derived } from "@/rules/character";
+import { resolveArmour, resolveShield, resolveWeapon, weaponRefs, weaponSheetStats, type Character, type Derived } from "@/rules/character";
 import { weaponAllowed } from "@/rules/creation";
 import { STANDARDS_OF_LIVING } from "@/rules/constants";
 import { equippedFamous } from "@/rules/treasure";
@@ -66,8 +66,7 @@ export function GearPanel({ character, derived, content, busy, run }: Props) {
         {weaponRefs(character).map((ref) => {
           const w = resolveWeapon(content, character, ref);
           if (!w) return null;
-          const damage = w.def.damage + (w.rewards.includes("grievous") ? 1 : 0);
-          const injuries = [w.def.injury, w.def.injury2h].filter((x) => x != null).map((x) => x! + (w.rewards.includes("fell") ? 2 : 0));
+          const stats = weaponSheetStats(w);
           const extras = w.famous ? qualityNames([...w.rewards, ...w.enchanted]) : rewardNames(ref);
           const traits = [
             w.def.grip !== "one-handed" && ts(`traits.${w.def.grip}`),
@@ -80,7 +79,7 @@ export function GearPanel({ character, derived, content, busy, run }: Props) {
               <span className="min-w-0 flex-1">
                 <strong>{w.famous ? `★ ${w.famous.name}` : localName(w.def, locale)}</strong>{" "}
                 {w.famous && <span className="text-ink/60">({localName(w.def, locale)}) </span>}
-                {t("characters.weaponStats", { damage, injury: injuries.join("/") || "—", load: w.def.load })}
+                {t("characters.weaponStats", stats)}
                 {traits.length > 0 && <span className="text-ink/60"> · {traits.join(", ")}</span>}
                 {extras.length > 0 && <span className="text-gold"> · {extras.join(", ")}</span>}
                 {note(ref, w.famous ? w.famous.name : localName(w.def, locale))}

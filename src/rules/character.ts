@@ -213,6 +213,20 @@ export function resolveAttackWeapon(content: CoreContent, character: Character, 
 /** Weapons the hero carries: ordinary ones plus equipped famous weapons. */
 export const weaponRefs = (c: Character) => [...c.gear.weapons, ...equippedFamous(c, "weapon").map((i) => famousRef(i.uid))];
 
+export function weaponSheetStats(weapon: Resolved<Weapon>) {
+  return {
+    damage: weapon.def.damage + (weapon.rewards.includes("grievous") ? 1 : 0),
+    injury: [weapon.def.injury, weapon.def.injury2h].filter((value) => value != null)
+      .map((value) => value + (weapon.rewards.includes("fell") ? 2 : 0)).join("/") || "—",
+    load: weapon.def.load,
+  };
+}
+
+export function weaponLoad(weapon: Resolved<Weapon>, proficiencies: Character["proficiencies"]): number {
+  const rating = weapon.def.proficiency === "brawling" ? 0 : proficiencies[weapon.def.proficiency];
+  return weapon.enchanted.includes("mithril-weapon") ? Math.max(0, weapon.def.load - Math.max(1, rating)) : weapon.def.load;
+}
+
 export function resolveArmour(content: CoreContent, c: Character, slot: "armour" | "helm"): Resolved<Armour> | undefined {
   const famous = equippedFamous(c, slot)[0];
   if (famous) {
@@ -276,8 +290,7 @@ export function deriveStats(content: CoreContent, c: Character): Derived {
     const w = resolveWeapon(content, c, ref);
     if (!w) continue;
     // Mithril Weapon (Moria p. 184): Load lowered by 1 or the Combat Proficiency rating.
-    const rating = w.def.proficiency === "brawling" ? 0 : c.proficiencies[w.def.proficiency];
-    load += w.enchanted.includes("mithril-weapon") ? Math.max(0, w.def.load - Math.max(1, rating)) : w.def.load;
+    load += weaponLoad(w, c.proficiencies);
   }
 
   let protection = 0;

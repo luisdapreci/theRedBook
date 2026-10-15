@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import en from "../../../messages/en.json";
 import es from "../../../messages/es.json";
@@ -16,6 +16,8 @@ import { createPregenCharacter } from "@/app/characters/actions";
 import { famousItemSchema } from "@/rules/treasure";
 import { SupportPanel } from "./support-panel";
 import { grantSupport } from "@/app/campaigns/support-actions";
+import { generateCharacterPdf } from "@/lib/character-export/pdf";
+import { updateCharacterState } from "@/app/characters/actions";
 
 const content = getCoreContent();
 let stored: Character;
@@ -39,6 +41,7 @@ afterEach(cleanup);
 
 vi.mock("@/app/campaigns/encounter-actions", () => ({ runEncounterAction: vi.fn() }));
 vi.mock("@/app/campaigns/activity-actions", () => ({ runActivityAction: vi.fn() }));
+vi.mock("@/lib/character-export/pdf", () => ({ generateCharacterPdf: vi.fn().mockResolvedValue(new Uint8Array([1])) }));
 vi.mock("@/app/campaigns/support-actions", () => ({ grantSupport: vi.fn().mockResolvedValue({ ok: true }), revokeSupport: vi.fn().mockResolvedValue({ ok: true }), listSupport: vi.fn().mockResolvedValue([]), commitSupportedSkill: vi.fn() }));
 
 function setup(patch: (c: Character) => void = () => {}) {
@@ -71,6 +74,33 @@ function setup(patch: (c: Character) => void = () => {}) {
 }
 
 describe("character sheet interactions", () => {
+  it("exports a pending tracker change without forcing or disrupting autosave", async () => {
+    vi.stubEnv("NEXT_PUBLIC_CHARACTER_PDF_EXPORT_ENABLED", "true");
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: vi.fn(() => "blob:sheet-export"), revokeObjectURL: vi.fn() }));
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    vi.useFakeTimers();
+    try {
+      setup();
+      vi.mocked(updateCharacterState).mockClear();
+      vi.mocked(generateCharacterPdf).mockClear();
+      const endurance = stored.state.endurance - 1;
+      fireEvent.click(screen.getByRole("button", { name: "Decrease Endurance" }));
+      fireEvent.click(screen.getByRole("button", { name: "Export PDF" }));
+      await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+      await vi.waitFor(() => expect(generateCharacterPdf).toHaveBeenCalledOnce());
+      expect(vi.mocked(generateCharacterPdf).mock.calls[0][0].text["Current Endurance"].value).toBe(String(endurance));
+      expect(updateCharacterState).not.toHaveBeenCalled();
+      await act(async () => { await vi.advanceTimersByTimeAsync(600); });
+      expect(updateCharacterState).toHaveBeenCalledWith(expect.any(String), { endurance });
+      await act(async () => { await vi.runOnlyPendingTimersAsync(); });
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+      click.mockRestore();
+    }
+  });
+
   it.each(["en", "es"] as const)("offers the acting hero's support without immediately spending Hope (%s)", async (locale) => {
     setup();
     cleanup();

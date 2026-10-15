@@ -8,6 +8,29 @@ Stack: Next.js 16 (App Router) · TypeScript · Tailwind 4 · next-intl (EN/ES) 
 
 Greetings use the account's `display_name`, `full_name` (including Google sign-in), or `name` metadata, in that order, before falling back to the saved profile name and email username. Blank metadata names are ignored. Apply [the display-name migration](supabase/migrations/20261024000000_profile_display_names.sql) with the normal Supabase migration workflow to backfill existing profiles and synchronize future account-name changes for campaign member lists. Profile names retain their 60-character limit; profiles without account-name metadata keep their existing names.
 
+## Character PDF export
+
+The character sheet's **Export PDF** action fills the Dwarf, Elf, Hobbit or Men template automatically from culture. It runs in the browser using the displayed character, including pending tracker changes; it neither forces a save nor confirms that autosave succeeded. Finish editing details before exporting. Unsupported cultures produce an error rather than selecting the wrong design.
+
+Original form fields stay editable. Overflow fields show `*`, with their complete values on continuation pages, alongside notes, additional equipment and fellowship details. Values follow the app's English/Spanish setting; the original template's printed English labels do not change. Portraits, transient combat/roll history and internal bookkeeping are excluded. This is not a backup/import format. Generated PDFs are downloaded locally and are not uploaded or stored by the app.
+
+### Private-table provisioning
+
+Export is disabled by default. The owner confirmed that the copies are owned and the app is internal to one table; this is not evidence of a broader redistribution license. No publisher hosting grant was independently verified. Provision only copies you are authorized to use in this private deployment; do not publish templates, put them in Git/public assets, or expand access without reviewing permissions.
+
+1. Apply `supabase/migrations/20261023000000_character_sheet_templates.sql` through your normal migration process. It creates a private `character-sheet-templates` bucket with authenticated read access to exactly four filenames and no ordinary-user write policy.
+2. As an authorized administrator, upload the four **unaltered** originals from `source/The One Ring Downloads/The One Ring - Character Sheets` into that bucket's root. Keep their original filenames. Never make the bucket public. The SHA-256 manifest in `src/lib/character-export/templates.ts` rejects wrong or modified files.
+3. Set `NEXT_PUBLIC_CHARACTER_PDF_EXPORT_ENABLED=true` in the deployment environment and rebuild. Keep signups restricted to your table; never expose service-role credentials to the browser.
+4. Check all four designs in your deployment, including a signed-out denial, and open/edit/save an exported text field and checkbox in your normal PDF reader.
+
+The app requests templates through authenticated Supabase Storage only when exporting. No runtime access to `source/` is needed. Missing templates, access failures, unsupported glyphs and generation errors are shown with retry rather than downloading partial results.
+
+PDF writing uses lazy-loaded `pdf-lib` and `@pdf-lib/fontkit`. Noto Sans is embedded without subsetting so supported characters remain available when editing the downloaded form. The font comes from the Noto project's `hinted/ttf/NotoSans/NotoSans-Regular.ttf`; its SIL Open Font License is retained in `public/fonts/OFL.txt`. This font license does not license the character-sheet artwork.
+
+Run focused checks with `npx vitest run src/lib/character-export src/components/characters/export-character-button.test.tsx src/components/characters/sheet.interaction.test.tsx src/components/characters/sheet.test.tsx src/rules/character.test.ts src/rules/sheet-mechanics.test.ts src/proxy.test.ts`, then typecheck, lint, build and leak-check. Local-original tests verify the four hashes, fill both languages, reopen editable fields and render with PDF.js. They explicitly skip when the original PDFs are absent; synthetic-form, mapping, UI and storage-policy coverage still runs in CI.
+
+Hosted-template access and manual editing in your chosen PDF reader must still be checked after provisioning. Automated edit/save/reopen and PDF.js rendering do not certify every PDF reader. Only the licensed font and its notice bypass the authentication proxy; the character sheets remain private.
+
 ## Responsive Layout
 
 The app stays mobile-first. From 1024px, the main workspaces expand up to 1600px with wider gutters. Home, character and campaign libraries add desktop card columns; Compendium and Guides use multi-column results. The dice roller places results beside its controls, guide details place procedures beside the quick reference, and wide character/campaign views use additional panel columns. Maps use a desktop thumbnail rail beside the viewer.

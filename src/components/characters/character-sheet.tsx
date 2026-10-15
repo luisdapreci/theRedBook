@@ -34,6 +34,7 @@ import { AttributeDiamond } from "./attribute-diamond";
 import { FavouredMark } from "@/components/ui/favoured-mark";
 import { SheetBanner, ThornRule } from "@/components/ornaments";
 import { RankPips } from "@/components/ui/rank-pips";
+import { ExportCharacterButton } from "./export-character-button";
 
 type State = Character["state"];
 
@@ -222,6 +223,8 @@ export function CharacterSheet({
             {character.retired && <Badge>{ts("retired")}</Badge>}
           </div>
         </div>
+        <ExportCharacterButton character={character} content={content} busy={busy}
+          company={campaign ? { patrons: patrons.map((patron) => localName(patron, locale)), fellowship: campaign.state.fellowship } : undefined} />
       </header>
 
       {(saveError || events.length > 0) && (

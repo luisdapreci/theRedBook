@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
-import { proxy } from "./proxy";
+import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
+import { config, proxy } from "./proxy";
 
 const { createServerClient, getClaims } = vi.hoisted(() => ({
   createServerClient: vi.fn(),
@@ -19,6 +20,15 @@ beforeEach(() => {
 });
 
 describe("public legal routes", () => {
+  it("serves only the licensed font assets outside the authentication proxy", () => {
+    for (const url of ["/fonts/NotoSans-Regular.ttf", "/fonts/OFL.txt"]) {
+      expect(unstable_doesMiddlewareMatch({ config, nextConfig: {}, url })).toBe(false);
+    }
+    for (const url of ["/characters", "/fonts/private.pdf", "/fonts/NotoSans-Regular.ttf/private", "/characters/hero.ttf"]) {
+      expect(unstable_doesMiddlewareMatch({ config, nextConfig: {}, url })).toBe(true);
+    }
+  });
+
   it.each(["/terms", "/privacy", "/terms?source=login", "/privacy?source=login"])(
     "serves %s even when authentication is unavailable",
     async (path) => {
