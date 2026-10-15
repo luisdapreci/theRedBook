@@ -114,6 +114,8 @@ The Google button uses Google's official mark from https://developers.google.com
 | `npm run build` | Production build |
 | `npm run lint` / `npm run typecheck` / `npm test` | Checks (also run in CI) |
 
+`npm run typecheck` generates Next.js route types before running TypeScript, so it works on a fresh checkout without first running the dev server or a production build.
+
 ## Deploy
 
 Import the private GitHub repo in Vercel and set the same env vars, with `NEXT_PUBLIC_SITE_URL` set to the production URL.
