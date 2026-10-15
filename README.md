@@ -10,6 +10,41 @@ The app stays mobile-first. From 1024px, the main workspaces expand up to 1600px
 
 Character creation, campaign forms and sign-in remain constrained for comfortable input, and guide prose keeps a readable line length. Below the desktop breakpoints, content retains its stacked layout and reading order. No desktop-only navigation or gameplay behavior is introduced.
 
+## Soundboard
+
+The native `/soundboard` page is available to **Loremaster accounts** (`app_metadata.account_role = 'loremaster'`) through the home card. Players cannot open the route or receive its catalog. The interface follows the Companion's English/Spanish and responsive layouts; soundtrack titles retain their original names.
+
+The metadata catalog comes from [TheOneRingSoundBoard](https://github.com/luisdapreci/TheOneRingSoundBoard/tree/0c1e594677496cbf36c9126c7467c295e17c25e7): 219 tracks, 44 tags across Mood, People (source: Race), Region and Scene, and 1,134 associations. Track-name search and selected categories combine with AND. Ordering matches the source's film/disc/track ordering, with a track-ID tie-breaker. The 84 Hobbit entries have missing film/disc/track metadata in the source: these values remain null and sort first, rather than being invented. Original folder paths provide context for these tracks.
+
+### Using your own audio
+
+1. Open Soundboard as a Loremaster and choose **Add a folder** or **Add audio files**. You can add the two soundtrack folders separately. Browsers without folder selection can use the multiple-file picker.
+2. Original paths are matched first, then filenames only when unambiguous. Existing assignments are retained; the selection summary reports matched, duplicate, ambiguous, unmatched and unsupported files.
+3. Use **Choose file** or **Replace file** on an individual track for renamed or ambiguous recordings. The original expected path appears in that control. Unmatched catalog entries cannot play until a file is assigned.
+4. Press **Play**. The mini-player stays available while navigating to characters, campaigns, dice, and other pages. Pause retains the position; Stop rewinds to the beginning. Only one track plays at a time, with optional looping and volume control.
+
+Audio stays on the device: **no recordings are bundled, uploaded, stored in Supabase, or transmitted to other players**. Use recordings you are authorized to use. There is no Python backend to run.
+
+Files and their assignments are held only in memory. A full reload, sign-out, or closing the tab requires reselection; navigating within the app does not. Clear local library stops playback and releases all assignments. Only volume and loop preferences are saved in browser storage (default: 50% volume, looping off); playback never starts automatically. Browser storage failures show a warning while controls continue to work for the current session.
+
+Actual format support depends on the browser. If playback fails, retry with Play or replace the file with a supported, undamaged recording. On mobile browsers that ignore programmatic volume, use the device's volume buttons. Background playback can also be limited by the operating system. Playlists, mixing and synchronized playback are not included.
+
+### Updating and checking metadata
+
+With Node 24 and a separately obtained SQLite metadata database, run:
+
+```powershell
+node scripts\import-soundboard.mts "C:\path\to\lotr_soundboard.db" <upstream-commit-sha>
+npx vitest run src\lib\soundboard src\components\soundboard\soundboard.test.tsx src\app\soundboard\page.test.tsx scripts\import-soundboard.test.ts
+npm run typecheck
+npm run build
+npm run leak-check
+```
+
+The importer reads SQLite without modifying it, records its SHA-256 and upstream revision, and rejects malformed records or broken associations rather than silently dropping them. New tag IDs/categories require corresponding contract and EN/ES label updates. The catalog is loaded server-side after authorization and is not imported into the public JavaScript bundle. No database or storage migration is required.
+
+Automated coverage includes import fidelity, matching, controls, errors, cleanup, role restrictions, navigation/locale persistence and preferences-only storage. Media behavior is mocked in component tests; it does not certify real browser decoding or audible playback. Live anonymous redirect was checked, but authenticated browser playback/mobile verification remains outstanding: Google rejected sign-in in the integrated test browser. Verify selecting a local recording, playing it, navigating between pages, switching language, pausing/stopping, and signing out in your normal browser.
+
 ## Mechanics Guides
 
 The authenticated `/guides` library contains fourteen English/Spanish guides: seven shared Core references, two Loremaster references and five Strider guides. Each has an always-visible quick reference, expandable procedures, common mistakes, worked examples and related guides. Filter by audience, ruleset or mechanic, or find guides through Compendium search. Audience labels do not restrict access.

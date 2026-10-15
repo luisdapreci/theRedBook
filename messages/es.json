@@ -1,4 +1,38 @@
 {
+  "soundboard": {
+    "title": "Mesa de sonido", "localLibrary": "Tu biblioteca de audio local", "player": "Reproductor de la mesa de sonido",
+    "privacy": "Selecciona tus propios archivos de audio. No se suben ni se comparten con otros jugadores. Siguen disponibles al navegar, pero debes seleccionarlos de nuevo al recargar.",
+    "chooseFolder": "Añadir una carpeta", "chooseFiles": "Añadir archivos de audio",
+    "folderHelp": "Puedes añadir cada carpeta de la banda sonora por separado. Si no puedes seleccionar carpetas, usa Añadir archivos de audio.",
+    "browserHelp": "El audio solo empieza al pulsar Reproducir. En dispositivos móviles, usa los botones de volumen del dispositivo si el control no tiene efecto.",
+    "availability": "{matched} de {total} pistas tienen archivos locales.",
+    "report": "Última selección: {matched} vinculados, {duplicate} ya asignados, {ambiguous} ambiguos, {unmatched} sin coincidencia, {unsupported} no compatibles.",
+    "matchHelp": "Se conservaron las asignaciones existentes. Usa Elegir archivo o Sustituir archivo en una pista para resolver archivos renombrados, ambiguos o duplicados.",
+    "clearLibrary": "Vaciar biblioteca local", "search": "Buscar nombres de pistas", "all": "Todos", "reset": "Limpiar filtros",
+    "results": "{count, plural, =0 {Ninguna pista coincide con estos filtros.} one {# pista} other {# pistas}}",
+    "play": "Reproducir", "pause": "Pausar", "stop": "Detener", "loop": "Repetir", "volume": "Volumen",
+    "playing": "Reproduciendo", "paused": "Detenido o en pausa", "loading": "Iniciando reproducción...",
+    "playTrack": "Reproducir {name}", "ready": "Disponible: {name}", "missingFile": "Selecciona un archivo local para reproducir esta pista.",
+    "assign": "Elegir archivo", "replace": "Sustituir archivo", "assignTrack": "Audio local para {name}", "expected": "Ruta original: {path}",
+    "errors": {
+      "playback": "No se pudo reproducir este audio. Pulsa Reproducir para reintentar o elige un archivo compatible y sin daños para esta pista.",
+      "storage": "No se pudieron restaurar o guardar el volumen y la repetición. Los controles siguen funcionando en esta sesión; revisa el almacenamiento del navegador.",
+      "unsupported": "Algunos archivos seleccionados no se reconocen como audio. Elige un archivo de audio como MP3, WAV, OGG o M4A.",
+      "missing": "Esta pista no tiene un archivo local asignado. Elige un archivo e inténtalo de nuevo."
+    },
+    "categories": { "Mood": "Ambiente", "Race": "Pueblos", "Region": "Región", "Scene": "Escena" },
+    "tags": {
+      "101": "Calma y paz", "102": "Tensión y suspense", "103": "Oscuridad y presagios", "104": "Heroísmo y triunfo", "105": "Emoción y solemnidad",
+      "201": "Viaje: trayecto", "202": "Viaje: peligro", "203": "Comunidad: recuperación", "204": "Comunidad: reflexión",
+      "205": "Encuentro con la Sombra", "206": "Combate: escaramuza", "207": "Combate: gran batalla", "208": "Concilio o debate",
+      "209": "Taberna o festival", "210": "Partida y despedida", "211": "Revelación o profecía",
+      "301": "La Comarca", "302": "Rivendel", "303": "Montañas Nubladas", "304": "Moria y Khazad-dûm", "305": "Lothlórien",
+      "306": "Rohan", "307": "Gondor", "308": "Bosque de Fangorn", "309": "Ciénagas de los Muertos", "310": "Mordor", "311": "Isengard",
+      "312": "Barad-dûr y Minas Morgul", "313": "Erebor", "314": "Bosque Negro", "315": "Ciudad del Lago y Valle", "316": "Ciudad de los Trasgos",
+      "401": "Hobbits", "402": "Elfos", "403": "Enanos", "404": "Hombres de Rohan", "405": "Hombres de Gondor", "406": "Ents",
+      "407": "Orcos o Uruk-hai", "408": "Nazgûl", "409": "Maiar o magos", "410": "Sauron o el Anillo", "411": "Dragones", "412": "Hombres de Rhovanion"
+    }
+  },
   "guides": {
     "title": "Guías", "search": "Buscar", "topic": "Mecánica", "allTopics": "Todas las mecánicas", "audience": "Público", "mode": "Reglas", "reset": "Limpiar filtros",
     "audiences": { "all": "Todos", "player": "Jugadores", "loremaster": "Maestros del Saber" },

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { AppHeader } from "@/components/app-header";
 import { getCurrentUser } from "@/lib/auth";
+import { getContentRole } from "@/lib/content-access";
 
 const MODULES = [
   { key: "campaigns", href: "/campaigns" },
@@ -14,11 +15,11 @@ const MODULES = [
   { key: "compendium", href: "/compendium" },
   { key: "guides", href: "/guides" },
   { key: "maps", href: "/maps" },
-  { key: "soundboard" },
+  { key: "soundboard", href: "/soundboard" },
 ] as const satisfies readonly { key: string; href?: string }[];
 
 export default async function HomePage() {
-  const [user, t] = await Promise.all([getCurrentUser(), getTranslations("home")]);
+  const [user, t, role] = await Promise.all([getCurrentUser(), getTranslations("home"), getContentRole()]);
 
   return (
     <>
@@ -26,7 +27,7 @@ export default async function HomePage() {
       <main className="mx-auto w-full max-w-4xl flex-1 p-4 lg:max-w-[100rem] lg:px-8 lg:py-6">
         <h1 className="mb-4 font-display text-2xl">{t("welcome", { name: user.displayName })}</h1>
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5 2xl:grid-cols-4">
-          {MODULES.map((m) => {
+          {MODULES.filter((m) => m.key !== "soundboard" || role === "loremaster").map((m) => {
             const card = (
               <>
                 <div className="flex items-baseline justify-between gap-2">

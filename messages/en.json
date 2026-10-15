@@ -1,4 +1,38 @@
 {
+  "soundboard": {
+    "title": "Soundboard", "localLibrary": "Your local audio library", "player": "Soundboard player",
+    "privacy": "Choose your own audio files. Nothing is uploaded or shared with other players. Files stay available while navigating, but must be selected again after reloading.",
+    "chooseFolder": "Add a folder", "chooseFiles": "Add audio files",
+    "folderHelp": "Add each soundtrack folder separately if needed. If folder selection is unavailable, use Add audio files.",
+    "browserHelp": "Playback starts only when you press Play. On mobile devices, use the device volume buttons if the slider has no effect.",
+    "availability": "{matched} of {total} tracks have local files.",
+    "report": "Last selection: {matched} matched, {duplicate} already assigned, {ambiguous} ambiguous, {unmatched} unmatched, {unsupported} unsupported.",
+    "matchHelp": "Existing assignments were kept. Use Choose file or Replace file on a track to resolve renamed, ambiguous, or duplicate files.",
+    "clearLibrary": "Clear local library", "search": "Search track names", "all": "All", "reset": "Clear filters",
+    "results": "{count, plural, =0 {No tracks match these filters.} one {# track} other {# tracks}}",
+    "play": "Play", "pause": "Pause", "stop": "Stop", "loop": "Loop", "volume": "Volume",
+    "playing": "Playing", "paused": "Stopped or paused", "loading": "Starting playback...",
+    "playTrack": "Play {name}", "ready": "Ready: {name}", "missingFile": "Select a local file to play this track.",
+    "assign": "Choose file", "replace": "Replace file", "assignTrack": "Local audio for {name}", "expected": "Original path: {path}",
+    "errors": {
+      "playback": "This audio could not be played. Press Play to retry, or choose a supported, undamaged audio file for this track.",
+      "storage": "Volume and loop preferences could not be restored or saved. Controls still work for this session; check your browser storage settings.",
+      "unsupported": "Some selected files are not recognized as audio. Choose an audio file such as MP3, WAV, OGG, or M4A.",
+      "missing": "No local file is assigned to this track. Choose a file and try again."
+    },
+    "categories": { "Mood": "Mood", "Race": "People", "Region": "Region", "Scene": "Scene" },
+    "tags": {
+      "101": "Calm & Peaceful", "102": "Tense & Suspenseful", "103": "Dark & Foreboding", "104": "Heroic & Triumphant", "105": "Emotional & Solemn",
+      "201": "Journey Phase Travel", "202": "Journey Phase Hazard", "203": "Fellowship Phase Recovery", "204": "Fellowship Phase Reflection",
+      "205": "Shadow Encounter", "206": "Combat Skirmish", "207": "Combat Large Battle", "208": "Council or Debate",
+      "209": "Tavern or Festival", "210": "Departure & Farewell", "211": "Revelation or Prophecy",
+      "301": "The Shire", "302": "Rivendell", "303": "Misty Mountains", "304": "Moria & Khazad-dum", "305": "Lothlorien",
+      "306": "Rohan", "307": "Gondor", "308": "Fangorn Forest", "309": "Dead Marshes", "310": "Mordor", "311": "Isengard",
+      "312": "Barad-dur & Minas Morgul", "313": "Erebor", "314": "Mirkwood", "315": "Laketown & Dale", "316": "Goblintown",
+      "401": "Hobbits", "402": "Elves", "403": "Dwarves", "404": "Men of Rohan", "405": "Men of Gondor", "406": "Ents",
+      "407": "Orcs or Uruk-hai", "408": "Nazgul", "409": "Maiar or Wizards", "410": "Sauron or The Ring", "411": "Dragons", "412": "Men of Rhovanion"
+    }
+  },
   "guides": {
     "title": "Guides", "search": "Search", "topic": "Mechanic", "allTopics": "All mechanics", "audience": "Audience", "mode": "Rules", "reset": "Clear filters",
     "audiences": { "all": "Everyone", "player": "Players", "loremaster": "Loremasters" },

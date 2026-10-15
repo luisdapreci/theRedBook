@@ -1,0 +1,3774 @@
+{
+  "source": {
+    "repository": "https://github.com/luisdapreci/TheOneRingSoundBoard",
+    "revision": "0c1e594677496cbf36c9126c7467c295e17c25e7",
+    "sha256": "f774a82551b77fead76c32b675124664c54e6a06ccd8e1ac3b9e54df50210963"
+  },
+  "tracks": [
+    {
+      "track_id": 40101,
+      "track_name": "My Dear Frodo",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2012 - The Hobbit. An Unexpected Journey/CD1/01. My Dear Frodo.mp3",
+      "tags": [
+        101,
+        204,
+        301,
+        401
+      ]
+    },
+    {
+      "track_id": 40102,
+      "track_name": "Old Friends (Extended Version)",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2012 - The Hobbit. An Unexpected Journey/CD1/02. Old Friends (Extended Version).mp3",
+      "tags": [
+        101,
+        204,
+        301,
+        401,
+        409
+      ]
+    },
+    {
+      "track_id": 40103,
+      "track_name": "An Unexpected Party (Extended Version)",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2012 - The Hobbit. An Unexpected Journey/CD1/03. An Unexpected Party (Extended Version).mp3",
+      "tags": [
+        102,
+        208,
+        301,
+        403
+      ]
+    },
+    {
+      "track_id": 40104,
+      "track_name": "Blunt the Knives",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2012 - The Hobbit. An Unexpected Journey/CD1/04. Blunt the Knives (Exclusive Bonus Track).mp3",
+      "tags": [
+        104,
+        209,
+        301,
+        403
+      ]
+    },
+    {
+      "track_id": 40105,
+      "track_name": "Axe or Sword?",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2012 - The Hobbit. An Unexpected Journey/CD1/05. Axe or Sword.mp3",
+      "tags": [
+        105,
+        204,
+        313,
+        403
+      ]
+    },
+    {
+      "track_id": 40106,
+      "track_name": "Misty Mountains",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2012 - The Hobbit. An Unexpected Journey/CD1/06. Misty Mountains.mp3",
+      "tags": [
+        105,
+        209,
+        303,
+        313,
+        403
+      ]
+    },
+    {
+      "track_id": 40107,
+      "track_name": "The Adventure Begins",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2012 - The Hobbit. An Unexpected Journey/CD1/07. The Adventure Begins.mp3",
+      "tags": [
+        101,
+        201,
+        301,
+        401
+      ]
+    },
+    {
+      "track_id": 40108,
+      "track_name": "The World is Ahead",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2012 - The Hobbit. An Unexpected Journey/CD1/08. The World is Ahead.mp3",
+      "tags": [
+        101,
+        201,
+        301,
+        401,
+        403,
+        409
+      ]
+    },
+    {
+      "track_id": 40109,
+      "track_name": "An Ancient Enemy",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2012 - The Hobbit. An Unexpected Journey/CD1/09. An Ancient Enemy.mp3",
+      "tags": [
+        103,
+        202,
+        205,
+        207,
+        303,
+        304,
+        403,
+        407
+      ]
+    },
+    {
+      "track_id": 40110,
+      "track_name": "Radagast the Brown (Extended Version)",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2012 - The Hobbit. An Unexpected Journey/CD1/10. Radagast the Brown (Extended Version).mp3",
+      "tags": [
+        102,
+        201,
+        202,
+        211,
+        314,
+        409
+      ]
+    },
+    {
+      "track_id": 40111,
+      "track_name": "The Trollshaws",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2012 - The Hobbit. An Unexpected Journey/CD1/11. The Trollshaws (Exclusive Bonus Track).mp3",
+      "tags": [
+        102,
+        202,
+        303,
+        401,
+        403,
+        407
+      ]
+    },
+    {
+      "track_id": 40112,
+      "track_name": "Roast Mutton (Extended Version)",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2012 - The Hobbit. An Unexpected Journey/CD1/12. Roast Mutton (Extended Version).mp3",
+      "tags": [
+        102,
+        202,
+        206,
+        303,
+        401,
+        403,
+        407
+      ]
+    },
+    {
+      "track_id": 40113,
+      "track_name": "A Troll-Hoard",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2012 - The Hobbit. An Unexpected Journey/CD1/13. A Troll–hoard.mp3",
+      "tags": [
+        102,
+        201,
+        303,
+        401,
+        403,
+        409
+      ]
+    },
+    {
+      "track_id": 40114,
+      "track_name": "The Hill of Sorcery",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2012 - The Hobbit. An Unexpected Journey/CD1/14. The Hill of Sorcery.mp3",
+      "tags": [
+        102,
+        202,
+        205,
+        206,
+        211,
+        314,
+        409,
+        410
+      ]
+    },
+    {
+      "track_id": 40115,
+      "track_name": "Warg-Scouts",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2012 - The Hobbit. An Unexpected Journey/CD1/15. Warg–scouts.mp3",
+      "tags": [
+        102,
+        202,
+        206,
+        314,
+        407,
+        409
+      ]
+    },
+    {
+      "track_id": 40201,
+      "track_name": "The Hidden Valley",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2012 - The Hobbit. An Unexpected Journey/CD2/01. The Hidden Valley.mp3",
+      "tags": [
+        102,
+        201,
+        302,
+        402
+      ]
+    },
+    {
+      "track_id": 40202,
+      "track_name": "Moon Runes (Extended Version)",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2012 - The Hobbit. An Unexpected Journey/CD2/02. Moon Runes (Extended Version).mp3",
+      "tags": [
+        101,
+        204,
+        208,
+        302,
+        402,
+        403
+      ]
+    },
+    {
+      "track_id": 40203,
+      "track_name": "The Defiler",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2012 - The Hobbit. An Unexpected Journey/CD2/03. The Defiler.mp3",
+      "tags": [
+        103,
+        205,
+        314,
+        407
+      ]
+    },
+    {
+      "track_id": 40204,
+      "track_name": "The White Council (Extended Version)",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2012 - The Hobbit. An Unexpected Journey/CD2/04. The White Council (Extended Version).mp3",
+      "tags": [
+        101,
+        204,
+        302,
+        402,
+        409
+      ]
+    },
+    {
+      "track_id": 40205,
+      "track_name": "Over Hill",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2012 - The Hobbit. An Unexpected Journey/CD2/05. Over Hill.mp3",
+      "tags": [
+        104,
+        201,
+        210,
+        313,
+        403
+      ]
+    },
+    {
+      "track_id": 40206,
+      "track_name": "A Thunder Battle",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2012 - The Hobbit. An Unexpected Journey/CD2/06. A Thunder Battle.mp3",
+      "tags": [
+        102,
+        201,
+        206,
+        303,
+        403
+      ]
+    },
+    {
+      "track_id": 40207,
+      "track_name": "Under Hill",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2012 - The Hobbit. An Unexpected Journey/CD2/07. Under Hill.mp3",
+      "tags": [
+        103,
+        202,
+        303,
+        316,
+        407
+      ]
+    },
+    {
+      "track_id": 40208,
+      "track_name": "Riddles in the Dark",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2012 - The Hobbit. An Unexpected Journey/CD2/08. Riddles in the Dark.mp3",
+      "tags": [
+        102,
+        202,
+        316,
+        401,
+        410
+      ]
+    },
+    {
+      "track_id": 40209,
+      "track_name": "Brass Buttons",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2012 - The Hobbit. An Unexpected Journey/CD2/09. Brass Buttons.mp3",
+      "tags": [
+        102,
+        202,
+        205,
+        206,
+        316,
+        401,
+        410
+      ]
+    },
+    {
+      "track_id": 40210,
+      "track_name": "Out of the Frying-Pan",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2012 - The Hobbit. An Unexpected Journey/CD2/10. Out of the Frying–Pan.mp3",
+      "tags": [
+        102,
+        206,
+        316,
+        403,
+        407,
+        409
+      ]
+    },
+    {
+      "track_id": 40211,
+      "track_name": "A Good Omen",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2012 - The Hobbit. An Unexpected Journey/CD2/11. A Good Omen.mp3",
+      "tags": [
+        104,
+        203,
+        204,
+        303,
+        401,
+        403,
+        409
+      ]
+    },
+    {
+      "track_id": 40212,
+      "track_name": "Song of the Lonely Mountain (Extended Version)",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2012 - The Hobbit. An Unexpected Journey/CD2/12. Song of the Lonely Mountain (Extended Version).mp3",
+      "tags": [
+        105,
+        209,
+        303,
+        313,
+        403
+      ]
+    },
+    {
+      "track_id": 40213,
+      "track_name": "Dreaming of Bag End",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2012 - The Hobbit. An Unexpected Journey/CD2/13. Dreaming of Bag End.mp3",
+      "tags": [
+        101,
+        203,
+        210,
+        301,
+        401
+      ]
+    },
+    {
+      "track_id": 40214,
+      "track_name": "A Very Respectable Hobbit",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2012 - The Hobbit. An Unexpected Journey/CD2/14. A Very Respectable Hobbit (Exclusive Bonus Track).mp3",
+      "tags": [
+        101,
+        209,
+        301,
+        401
+      ]
+    },
+    {
+      "track_id": 40215,
+      "track_name": "Erebor",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2012 - The Hobbit. An Unexpected Journey/CD2/15. Erebor (Exclusive Bonus Track).mp3",
+      "tags": [
+        104,
+        209,
+        313,
+        403
+      ]
+    },
+    {
+      "track_id": 40216,
+      "track_name": "The Dwarf Lords",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2012 - The Hobbit. An Unexpected Journey/CD2/16. The Dwarf Lords (Exclusive Bonus Track).mp3",
+      "tags": [
+        104,
+        204,
+        303,
+        313,
+        403
+      ]
+    },
+    {
+      "track_id": 40217,
+      "track_name": "The Edge of the Wild",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2012 - The Hobbit. An Unexpected Journey/CD2/17. The Edge of the Wild (Exclusive Bonus Track).mp3",
+      "tags": [
+        101,
+        201,
+        301,
+        401,
+        403,
+        409
+      ]
+    },
+    {
+      "track_id": 50101,
+      "track_name": "The Quest for Erebor",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2013 - The Hobbit. The Desolation of Smaug/CD1/01. The Quest for Erebor.mp3",
+      "tags": [
+        102,
+        201,
+        204,
+        301,
+        401,
+        403,
+        409
+      ]
+    },
+    {
+      "track_id": 50102,
+      "track_name": "Wilderland",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2013 - The Hobbit. The Desolation of Smaug/CD1/02. Wilderland.mp3",
+      "tags": [
+        102,
+        202,
+        314,
+        401,
+        403,
+        409,
+        412
+      ]
+    },
+    {
+      "track_id": 50103,
+      "track_name": "A Necromancer",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2013 - The Hobbit. The Desolation of Smaug/CD1/03. A Necromancer.mp3",
+      "tags": [
+        102,
+        205,
+        314,
+        410
+      ]
+    },
+    {
+      "track_id": 50104,
+      "track_name": "The House of Beorn (Extended Version)",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2013 - The Hobbit. The Desolation of Smaug/CD1/04. The House of Beorn (Extended Version).mp3",
+      "tags": [
+        102,
+        202,
+        314,
+        412
+      ]
+    },
+    {
+      "track_id": 50105,
+      "track_name": "Mirkwood (Extended Version)",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2013 - The Hobbit. The Desolation of Smaug/CD1/05. Mirkwood (Extended Version).mp3",
+      "tags": [
+        102,
+        202,
+        314,
+        401,
+        403
+      ]
+    },
+    {
+      "track_id": 50106,
+      "track_name": "Flies and Spiders (Extended Version)",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2013 - The Hobbit. The Desolation of Smaug/CD1/06. Flies and Spiders (Extended Version).mp3",
+      "tags": [
+        102,
+        202,
+        206,
+        314,
+        401,
+        403,
+        407
+      ]
+    },
+    {
+      "track_id": 50107,
+      "track_name": "The Woodland Realm (Extended Version)",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2013 - The Hobbit. The Desolation of Smaug/CD1/07. The Woodland Realm (Extended Version).mp3",
+      "tags": [
+        102,
+        202,
+        314,
+        402
+      ]
+    },
+    {
+      "track_id": 50108,
+      "track_name": "Feast of Starlight",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2013 - The Hobbit. The Desolation of Smaug/CD1/08. Feast of Starlight.mp3",
+      "tags": [
+        105,
+        208,
+        314,
+        402
+      ]
+    },
+    {
+      "track_id": 50109,
+      "track_name": "Barrels Out of Bond",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2013 - The Hobbit. The Desolation of Smaug/CD1/09. Barrels Out of Bound.mp3",
+      "tags": [
+        102,
+        202,
+        314,
+        401,
+        403
+      ]
+    },
+    {
+      "track_id": 50110,
+      "track_name": "The Forest River (Extended Version)",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2013 - The Hobbit. The Desolation of Smaug/CD1/10. The Forest River (Extended Version).mp3",
+      "tags": [
+        102,
+        202,
+        314,
+        401,
+        402,
+        403
+      ]
+    },
+    {
+      "track_id": 50111,
+      "track_name": "Bard, a Man of Lake-Town (Extended Version)",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2013 - The Hobbit. The Desolation of Smaug/CD1/11. Bard, a Man of Lake–town (Extended Version).mp3",
+      "tags": [
+        102,
+        208,
+        315,
+        412
+      ]
+    },
+    {
+      "track_id": 50112,
+      "track_name": "The High Fells (Extended Version)",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2013 - The Hobbit. The Desolation of Smaug/CD1/12. The High Fells (Extended Version).mp3",
+      "tags": [
+        102,
+        202,
+        312,
+        409
+      ]
+    },
+    {
+      "track_id": 50113,
+      "track_name": "The Nature of Evil",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2013 - The Hobbit. The Desolation of Smaug/CD1/13. The Nature of Evil.mp3",
+      "tags": [
+        103,
+        205,
+        211,
+        314,
+        407,
+        409,
+        410
+      ]
+    },
+    {
+      "track_id": 50114,
+      "track_name": "Protector of the Common Folk",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2013 - The Hobbit. The Desolation of Smaug/CD1/14. Protector of the Common Folk.mp3",
+      "tags": [
+        102,
+        202,
+        315,
+        403,
+        412
+      ]
+    },
+    {
+      "track_id": 50201,
+      "track_name": "Thrice Welcome",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2013 - The Hobbit. The Desolation of Smaug/CD2/01. Thrice Welcome.mp3",
+      "tags": [
+        104,
+        201,
+        315,
+        412
+      ]
+    },
+    {
+      "track_id": 50202,
+      "track_name": "Girion, Lord of Dale (Extended Version)",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2013 - The Hobbit. The Desolation of Smaug/CD2/02. Girion, Lord of Dale (Extended Version).mp3",
+      "tags": [
+        102,
+        205,
+        206,
+        315,
+        411,
+        412
+      ]
+    },
+    {
+      "track_id": 50203,
+      "track_name": "Durins Folk (Extended Version)",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2013 - The Hobbit. The Desolation of Smaug/CD2/03. Durin's Folk (Extended Version).mp3",
+      "tags": [
+        104,
+        201,
+        313,
+        315,
+        403
+      ]
+    },
+    {
+      "track_id": 50204,
+      "track_name": "In the Shadow of the Mountain",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2013 - The Hobbit. The Desolation of Smaug/CD2/04. In the Shadow of the Mountain.mp3",
+      "tags": [
+        105,
+        204,
+        313,
+        403
+      ]
+    },
+    {
+      "track_id": 50205,
+      "track_name": "A Spell of Concealment (Extended Version)",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2013 - The Hobbit. The Desolation of Smaug/CD2/05. A Spell of Concealment (Extended Version).mp3",
+      "tags": [
+        102,
+        202,
+        314,
+        409
+      ]
+    },
+    {
+      "track_id": 50206,
+      "track_name": "On the Doorstep",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2013 - The Hobbit. The Desolation of Smaug/CD2/06. On The Doorstep.mp3",
+      "tags": [
+        104,
+        211,
+        313,
+        403
+      ]
+    },
+    {
+      "track_id": 50207,
+      "track_name": "The Courage of Hobbits",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2013 - The Hobbit. The Desolation of Smaug/CD2/07. The Courage of Hobbits.mp3",
+      "tags": [
+        102,
+        201,
+        313,
+        401
+      ]
+    },
+    {
+      "track_id": 50208,
+      "track_name": "Inside Information",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2013 - The Hobbit. The Desolation of Smaug/CD2/08. Inside Information.mp3",
+      "tags": [
+        102,
+        202,
+        205,
+        313,
+        401,
+        411
+      ]
+    },
+    {
+      "track_id": 50209,
+      "track_name": "Kingsfoil",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2013 - The Hobbit. The Desolation of Smaug/CD2/09. Kingsfoil.mp3",
+      "tags": [
+        102,
+        203,
+        315,
+        402,
+        403
+      ]
+    },
+    {
+      "track_id": 50210,
+      "track_name": "A Liar and a Thief",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2013 - The Hobbit. The Desolation of Smaug/CD2/10. A Liar and a Thief.mp3",
+      "tags": [
+        102,
+        202,
+        205,
+        313,
+        401,
+        411
+      ]
+    },
+    {
+      "track_id": 50211,
+      "track_name": "The Hunters (Extended Version)",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2013 - The Hobbit. The Desolation of Smaug/CD2/11. The Hunters (Extended Edition).mp3",
+      "tags": [
+        102,
+        202,
+        206,
+        315,
+        402,
+        412
+      ]
+    },
+    {
+      "track_id": 50212,
+      "track_name": "Smaug (Extended Version)",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2013 - The Hobbit. The Desolation of Smaug/CD2/12. Smaug (Extended Edition).mp3",
+      "tags": [
+        102,
+        205,
+        206,
+        313,
+        403,
+        412
+      ]
+    },
+    {
+      "track_id": 50213,
+      "track_name": "My Armor Is Iron",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2013 - The Hobbit. The Desolation of Smaug/CD2/13. My Armor is Iron.mp3",
+      "tags": [
+        102,
+        205,
+        206,
+        313,
+        403,
+        411
+      ]
+    },
+    {
+      "track_id": 50214,
+      "track_name": "I See Fire",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2013 - The Hobbit. The Desolation of Smaug/CD2/14. I See Fire.mp3",
+      "tags": [
+        105,
+        204,
+        209,
+        313,
+        401,
+        403
+      ]
+    },
+    {
+      "track_id": 50215,
+      "track_name": "Beyond the Forest",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2013 - The Hobbit. The Desolation of Smaug/CD2/15. Beyond the Forest.mp3",
+      "tags": [
+        101,
+        204,
+        314,
+        402
+      ]
+    },
+    {
+      "track_id": 60101,
+      "track_name": "Fire and Water",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2014 - The Hobbit. The Battle of the Five Armies/CD1/01. Fire And Water.mp3",
+      "tags": [
+        102,
+        205,
+        206,
+        315,
+        411,
+        412
+      ]
+    },
+    {
+      "track_id": 60102,
+      "track_name": "Shores of the Long Lake",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2014 - The Hobbit. The Battle of the Five Armies/CD1/02. Shores Of The Long Lake.mp3",
+      "tags": [
+        105,
+        201,
+        315,
+        412
+      ]
+    },
+    {
+      "track_id": 60103,
+      "track_name": "Beyond Sorrow and Grief (Extended Version)",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2014 - The Hobbit. The Battle of the Five Armies/CD1/03. Beyond Sorrow And Grief.mp3",
+      "tags": [
+        102,
+        203,
+        313,
+        403
+      ]
+    },
+    {
+      "track_id": 60104,
+      "track_name": "Guardians of the Three (Extended Version)",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2014 - The Hobbit. The Battle of the Five Armies/CD1/04. Guardians Of The Three.mp3",
+      "tags": [
+        102,
+        205,
+        206,
+        314,
+        402,
+        409,
+        410
+      ]
+    },
+    {
+      "track_id": 60105,
+      "track_name": "The Ruins of Dale",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2014 - The Hobbit. The Battle of the Five Armies/CD1/05. The Ruins Of Dale.mp3",
+      "tags": [
+        105,
+        203,
+        210,
+        315,
+        412
+      ]
+    },
+    {
+      "track_id": 60106,
+      "track_name": "The Gathering of the Clouds (Extended Version)",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2014 - The Hobbit. The Battle of the Five Armies/CD1/06. The Gathering Of The Clouds.mp3",
+      "tags": [
+        102,
+        208,
+        313,
+        403,
+        412
+      ]
+    },
+    {
+      "track_id": 60107,
+      "track_name": "Mithril",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2014 - The Hobbit. The Battle of the Five Armies/CD1/07. Mithril.mp3",
+      "tags": [
+        102,
+        203,
+        313,
+        401,
+        403
+      ]
+    },
+    {
+      "track_id": 60108,
+      "track_name": "Bred for War",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2014 - The Hobbit. The Battle of the Five Armies/CD1/08. Bred For War.mp3",
+      "tags": [
+        102,
+        206,
+        313,
+        402,
+        403
+      ]
+    },
+    {
+      "track_id": 60109,
+      "track_name": "A Thief in the Night",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2014 - The Hobbit. The Battle of the Five Armies/CD1/09. A Thief In The Night.mp3",
+      "tags": [
+        102,
+        201,
+        202,
+        313,
+        315,
+        401
+      ]
+    },
+    {
+      "track_id": 60110,
+      "track_name": "The Clouds Burst",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2014 - The Hobbit. The Battle of the Five Armies/CD1/10. The Clouds Burst.mp3",
+      "tags": [
+        102,
+        206,
+        208,
+        313,
+        403
+      ]
+    },
+    {
+      "track_id": 60111,
+      "track_name": "Battle For The Mountain",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2014 - The Hobbit. The Battle of the Five Armies/CD1/11. Battle For The Mountain.mp3",
+      "tags": [
+        102,
+        207,
+        313,
+        402,
+        403,
+        407
+      ]
+    },
+    {
+      "track_id": 60201,
+      "track_name": "The Darkest Hour",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2014 - The Hobbit. The Battle of the Five Armies/CD2/01. The Darkest Hour.mp3",
+      "tags": [
+        102,
+        207,
+        313,
+        403,
+        407
+      ]
+    },
+    {
+      "track_id": 60202,
+      "track_name": "Sons of Durin",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2014 - The Hobbit. The Battle of the Five Armies/CD2/02. Sons Of Durin.mp3",
+      "tags": [
+        104,
+        203,
+        207,
+        313,
+        403,
+        407
+      ]
+    },
+    {
+      "track_id": 60203,
+      "track_name": "The Fallen",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2014 - The Hobbit. The Battle of the Five Armies/CD2/03. The Fallen.mp3",
+      "tags": [
+        105,
+        210,
+        313,
+        402,
+        403,
+        407
+      ]
+    },
+    {
+      "track_id": 60204,
+      "track_name": "Ravenhill",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2014 - The Hobbit. The Battle of the Five Armies/CD2/04. Ravenhill.mp3",
+      "tags": [
+        102,
+        201,
+        202,
+        206,
+        313,
+        403,
+        407
+      ]
+    },
+    {
+      "track_id": 60205,
+      "track_name": "To the Death (Extended Version)",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2014 - The Hobbit. The Battle of the Five Armies/CD2/05. To The Death.mp3",
+      "tags": [
+        102,
+        205,
+        206,
+        315,
+        403,
+        407
+      ]
+    },
+    {
+      "track_id": 60206,
+      "track_name": "Courage and Wisdom",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2014 - The Hobbit. The Battle of the Five Armies/CD2/06. Courage And Wisdom.mp3",
+      "tags": [
+        105,
+        205,
+        206,
+        315,
+        403,
+        407
+      ]
+    },
+    {
+      "track_id": 60207,
+      "track_name": "The Return Journey",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2014 - The Hobbit. The Battle of the Five Armies/CD2/07. The Return Journey.mp3",
+      "tags": [
+        105,
+        210,
+        301,
+        313,
+        401,
+        403
+      ]
+    },
+    {
+      "track_id": 60208,
+      "track_name": "There and Back Again",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2014 - The Hobbit. The Battle of the Five Armies/CD2/08. There And Back Again.mp3",
+      "tags": [
+        101,
+        204,
+        301,
+        401,
+        409
+      ]
+    },
+    {
+      "track_id": 60209,
+      "track_name": "The Last Goodbye",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2014 - The Hobbit. The Battle of the Five Armies/CD2/09. The Last Goodbye.mp3",
+      "tags": [
+        105,
+        210,
+        313,
+        401,
+        403
+      ]
+    },
+    {
+      "track_id": 60210,
+      "track_name": "Ironfoot (Extended Version)",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2014 - The Hobbit. The Battle of the Five Armies/CD2/10. Ironfoot.mp3",
+      "tags": [
+        104,
+        203,
+        313,
+        315,
+        403,
+        412
+      ]
+    },
+    {
+      "track_id": 60211,
+      "track_name": "Dragon-Sickness",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2014 - The Hobbit. The Battle of the Five Armies/CD2/11. Dragon–Sickness.mp3",
+      "tags": [
+        102,
+        205,
+        313,
+        403
+      ]
+    },
+    {
+      "track_id": 60212,
+      "track_name": "Thrain",
+      "film_name": null,
+      "film_number": null,
+      "disc_number": null,
+      "track_number": null,
+      "path": "OST The Hobbit (mp3)/2014 - The Hobbit. The Battle of the Five Armies/CD2/12. Thrain [Bonus Track].mp3",
+      "tags": [
+        103,
+        205,
+        314,
+        403
+      ]
+    },
+    {
+      "track_id": 10101,
+      "track_name": "Prologue: One Ring to Rule Them All",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 1,
+      "track_number": 1,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 1/1.01 Prologue_ One Ring To Rule Them All.mp3",
+      "tags": [
+        103,
+        205,
+        211,
+        310,
+        408,
+        410
+      ]
+    },
+    {
+      "track_id": 10102,
+      "track_name": "The Shire",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 1,
+      "track_number": 2,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 1/1.02 The Shire.mp3",
+      "tags": [
+        101,
+        203,
+        301,
+        401
+      ]
+    },
+    {
+      "track_id": 10103,
+      "track_name": "Bag End",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 1,
+      "track_number": 3,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 1/1.03 Bag End.mp3",
+      "tags": [
+        101,
+        203,
+        204,
+        301,
+        401
+      ]
+    },
+    {
+      "track_id": 10104,
+      "track_name": "Very Old Friends",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 1,
+      "track_number": 4,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 1/1.04 Very Old Friends.mp3",
+      "tags": [
+        105,
+        204,
+        301,
+        401
+      ]
+    },
+    {
+      "track_id": 10105,
+      "track_name": "Flaming Red Hair",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 1,
+      "track_number": 5,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 1/1.05 Flaming Red Hair.mp3",
+      "tags": [
+        101,
+        209,
+        301,
+        401
+      ]
+    },
+    {
+      "track_id": 10106,
+      "track_name": "Farewell Dear Bilbo",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 1,
+      "track_number": 6,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 1/1.06 Farewell Dear Bilbo.mp3",
+      "tags": [
+        105,
+        210,
+        301,
+        401
+      ]
+    },
+    {
+      "track_id": 10107,
+      "track_name": "Keep It Secret, Keep It Safe",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 1,
+      "track_number": 7,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 1/1.07 Keep It Secret, Keep It Safe.mp3",
+      "tags": [
+        102,
+        205,
+        211,
+        301,
+        401,
+        410
+      ]
+    },
+    {
+      "track_id": 10108,
+      "track_name": "A Conspiracy Unmasked",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 1,
+      "track_number": 8,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 1/1.08 A Conspiracy Unmasked.mp3",
+      "tags": [
+        102,
+        205,
+        208,
+        301,
+        401,
+        410
+      ]
+    },
+    {
+      "track_id": 10109,
+      "track_name": "Three Is Company",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 1,
+      "track_number": 9,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 1/1.09 Three is Company.mp3",
+      "tags": [
+        104,
+        201,
+        301,
+        401
+      ]
+    },
+    {
+      "track_id": 10110,
+      "track_name": "The Passing of the Elves",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 1,
+      "track_number": 10,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 1/1.10 The Passing of the Elves.mp3",
+      "tags": [
+        105,
+        210,
+        211,
+        302,
+        305,
+        402
+      ]
+    },
+    {
+      "track_id": 10111,
+      "track_name": "Saruman the White",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 1,
+      "track_number": 11,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 1/1.11 Saruman the White.mp3",
+      "tags": [
+        103,
+        205,
+        211,
+        311,
+        409
+      ]
+    },
+    {
+      "track_id": 10112,
+      "track_name": "A Shortcut to Mushrooms",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 1,
+      "track_number": 12,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 1/1.12 A Shortcut to Mushrooms.mp3",
+      "tags": [
+        102,
+        202,
+        205,
+        301,
+        408,
+        410
+      ]
+    },
+    {
+      "track_id": 10113,
+      "track_name": "Strider",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 1,
+      "track_number": 13,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 1/1.13 Strider.mp3",
+      "tags": [
+        102,
+        205,
+        206,
+        307,
+        405
+      ]
+    },
+    {
+      "track_id": 10114,
+      "track_name": "The Nazgul",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 1,
+      "track_number": 14,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 1/1.14 The Nazgul.mp3",
+      "tags": [
+        103,
+        205,
+        206,
+        312,
+        408,
+        410
+      ]
+    },
+    {
+      "track_id": 10201,
+      "track_name": "Weathertop",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 2,
+      "track_number": 1,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 2/2.01 Weathertop.mp3",
+      "tags": [
+        103,
+        205,
+        206,
+        312,
+        408,
+        410
+      ]
+    },
+    {
+      "track_id": 10202,
+      "track_name": "The Caverns of Isengard",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 2,
+      "track_number": 2,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 2/2.02 The Caverns of Isengard.mp3",
+      "tags": [
+        103,
+        202,
+        211,
+        311,
+        407,
+        409
+      ]
+    },
+    {
+      "track_id": 10203,
+      "track_name": "Give Up the Halfling",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 2,
+      "track_number": 3,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 2/2.03 Give Up the Halfling.mp3",
+      "tags": [
+        102,
+        205,
+        206,
+        311,
+        402,
+        408
+      ]
+    },
+    {
+      "track_id": 10204,
+      "track_name": "Orthanc",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 2,
+      "track_number": 4,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 2/2.04 Orthanc.mp3",
+      "tags": [
+        103,
+        205,
+        208,
+        311,
+        409
+      ]
+    },
+    {
+      "track_id": 10205,
+      "track_name": "Rivendell",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 2,
+      "track_number": 5,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 2/2.05 Rivendell.mp3",
+      "tags": [
+        101,
+        203,
+        302,
+        402
+      ]
+    },
+    {
+      "track_id": 10206,
+      "track_name": "The Sword That Was Broken",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 2,
+      "track_number": 6,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 2/2.06 The Sword That Was Broken.mp3",
+      "tags": [
+        105,
+        211,
+        302,
+        405
+      ]
+    },
+    {
+      "track_id": 10207,
+      "track_name": "The Council of Elrond Assembles",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 2,
+      "track_number": 7,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 2/2.07 The Council of Elrond Assembles.mp3",
+      "tags": [
+        104,
+        208,
+        302,
+        402
+      ]
+    },
+    {
+      "track_id": 10208,
+      "track_name": "The Great Eye",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 2,
+      "track_number": 8,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 2/2.08 The Great Eye.mp3",
+      "tags": [
+        103,
+        202,
+        205,
+        310,
+        410
+      ]
+    },
+    {
+      "track_id": 10209,
+      "track_name": "Gilraen's Memorial",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 2,
+      "track_number": 9,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 2/2.09 Gilraen's Memorial.mp3",
+      "tags": [
+        105,
+        204,
+        302,
+        402,
+        405
+      ]
+    },
+    {
+      "track_id": 10210,
+      "track_name": "The Pass of Caradhras",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 2,
+      "track_number": 10,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 2/2.10 The Pass of Caradhras.mp3",
+      "tags": [
+        102,
+        202,
+        303,
+        304,
+        403,
+        409
+      ]
+    },
+    {
+      "track_id": 10211,
+      "track_name": "The Doors of Durin",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 2,
+      "track_number": 11,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 2/2.11 The Doors of Durin.mp3",
+      "tags": [
+        102,
+        202,
+        304,
+        403,
+        407
+      ]
+    },
+    {
+      "track_id": 10212,
+      "track_name": "Moria",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 2,
+      "track_number": 12,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 2/2.12 Moria.mp3",
+      "tags": [
+        103,
+        202,
+        205,
+        304,
+        403
+      ]
+    },
+    {
+      "track_id": 10213,
+      "track_name": "Gollum",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 2,
+      "track_number": 13,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 2/2.13 Gollum.mp3",
+      "tags": [
+        102,
+        205,
+        211,
+        303,
+        410
+      ]
+    },
+    {
+      "track_id": 10214,
+      "track_name": "Balin's Tomb",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 2,
+      "track_number": 14,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 2/2.14 Balin's Tomb.mp3",
+      "tags": [
+        104,
+        206,
+        304,
+        403,
+        407
+      ]
+    },
+    {
+      "track_id": 10301,
+      "track_name": "Khazad-dum",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 3,
+      "track_number": 1,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 3/3.01 Khazad-Dum.mp3",
+      "tags": [
+        103,
+        207,
+        304,
+        403,
+        407,
+        409
+      ]
+    },
+    {
+      "track_id": 10302,
+      "track_name": "Caras Galadhon",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 3,
+      "track_number": 2,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 3/3.02 Caras Galadhon.mp3",
+      "tags": [
+        101,
+        203,
+        305,
+        402
+      ]
+    },
+    {
+      "track_id": 10303,
+      "track_name": "The Mirror of Galadriel",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 3,
+      "track_number": 3,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 3/3.03 The Mirror of Galadriel.mp3",
+      "tags": [
+        105,
+        211,
+        305,
+        402
+      ]
+    },
+    {
+      "track_id": 10304,
+      "track_name": "The Fighting Uruk-hai",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 3,
+      "track_number": 4,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 3/3.04 The Fighting Uruk-hai.mp3",
+      "tags": [
+        102,
+        206,
+        311,
+        407
+      ]
+    },
+    {
+      "track_id": 10305,
+      "track_name": "Parth Galen",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 3,
+      "track_number": 5,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 3/3.05 Parth Galen.mp3",
+      "tags": [
+        104,
+        206,
+        311,
+        405
+      ]
+    },
+    {
+      "track_id": 10306,
+      "track_name": "The Departure of Boromir",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 3,
+      "track_number": 6,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 3/3.06 The Departure of Boromir.mp3",
+      "tags": [
+        105,
+        210,
+        307,
+        405
+      ]
+    },
+    {
+      "track_id": 10307,
+      "track_name": "The Road Goes Ever On... Pt. 1",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 3,
+      "track_number": 7,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 3/3.07 The Road Goes Ever On... Pt. 1.mp3",
+      "tags": [
+        104,
+        201,
+        301,
+        401,
+        402,
+        403,
+        405
+      ]
+    },
+    {
+      "track_id": 10308,
+      "track_name": "May It Be",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 3,
+      "track_number": 8,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 3/3.08 May It Be.mp3",
+      "tags": [
+        105,
+        210,
+        302,
+        307,
+        402,
+        405
+      ]
+    },
+    {
+      "track_id": 10309,
+      "track_name": "The Road Goes Ever On... Pt. 2",
+      "film_name": "The Fellowship of the Ring",
+      "film_number": 1,
+      "disc_number": 3,
+      "track_number": 9,
+      "path": "The Lord of the Rings - The Complete Recordings/01 - The Fellowship of the Ring/Disc 3/3.09 The Road Goes Ever On... Pt. 2.mp3",
+      "tags": [
+        101,
+        201,
+        204,
+        301,
+        401,
+        402,
+        403,
+        405
+      ]
+    },
+    {
+      "track_id": 20101,
+      "track_name": "Glamdring",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 1,
+      "track_number": 1,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 1/1.01 Glamdring.mp3",
+      "tags": [
+        104,
+        207,
+        304,
+        409
+      ]
+    },
+    {
+      "track_id": 20102,
+      "track_name": "Elven Rope",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 1,
+      "track_number": 2,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 1/1.02 Elven Rope.mp3",
+      "tags": [
+        102,
+        202,
+        306,
+        309,
+        401,
+        410
+      ]
+    },
+    {
+      "track_id": 20103,
+      "track_name": "Lost in Emyn Muil",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 1,
+      "track_number": 3,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 1/1.03 Lost in Emyn Muil.mp3",
+      "tags": [
+        102,
+        202,
+        309,
+        401
+      ]
+    },
+    {
+      "track_id": 20104,
+      "track_name": "My Precious",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 1,
+      "track_number": 4,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 1/1.04 My Precious.mp3",
+      "tags": [
+        103,
+        202,
+        205,
+        309,
+        401
+      ]
+    },
+    {
+      "track_id": 20105,
+      "track_name": "Ugluk's Warriors",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 1,
+      "track_number": 5,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 1/1.05 Ugluk's Warriors.mp3",
+      "tags": [
+        104,
+        206,
+        311,
+        407
+      ]
+    },
+    {
+      "track_id": 20106,
+      "track_name": "The Three Hunters",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 1,
+      "track_number": 6,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 1/1.06 The Three Hunters.mp3",
+      "tags": [
+        102,
+        202,
+        207,
+        306,
+        407
+      ]
+    },
+    {
+      "track_id": 20107,
+      "track_name": "The Banishment of Eomer",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 1,
+      "track_number": 7,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 1/1.07 The Banishment of Eomer.mp3",
+      "tags": [
+        105,
+        208,
+        306,
+        404
+      ]
+    },
+    {
+      "track_id": 20108,
+      "track_name": "Night Camp",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 1,
+      "track_number": 8,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 1/1.08 Night Camp.mp3",
+      "tags": [
+        102,
+        205,
+        308,
+        406,
+        407
+      ]
+    },
+    {
+      "track_id": 20109,
+      "track_name": "The Plains of Rohan",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 1,
+      "track_number": 9,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 1/1.09 The Plains of Rohan.mp3",
+      "tags": [
+        104,
+        201,
+        202,
+        306,
+        404
+      ]
+    },
+    {
+      "track_id": 20110,
+      "track_name": "Fangorn",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 1,
+      "track_number": 10,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 1/1.10 Fangorn.mp3",
+      "tags": [
+        105,
+        201,
+        308,
+        406
+      ]
+    },
+    {
+      "track_id": 20111,
+      "track_name": "The Dead Marshes",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 1,
+      "track_number": 11,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 1/1.11 The Dead Marshes.mp3",
+      "tags": [
+        103,
+        202,
+        205,
+        309,
+        401
+      ]
+    },
+    {
+      "track_id": 20112,
+      "track_name": "Wraiths on Wings",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 1,
+      "track_number": 12,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 1/1.12 Wraiths on Wings.mp3",
+      "tags": [
+        103,
+        205,
+        310,
+        408
+      ]
+    },
+    {
+      "track_id": 20113,
+      "track_name": "Gandalf the White",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 1,
+      "track_number": 13,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 1/1.13 Gandalf the White.mp3",
+      "tags": [
+        104,
+        211,
+        306,
+        308,
+        409
+      ]
+    },
+    {
+      "track_id": 20114,
+      "track_name": "The Dreams of Trees",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 1,
+      "track_number": 14,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 1/1.14 The Dreams of Trees.mp3",
+      "tags": [
+        101,
+        204,
+        308,
+        406
+      ]
+    },
+    {
+      "track_id": 20115,
+      "track_name": "The Heir of Numenor",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 1,
+      "track_number": 15,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 1/1.15 The Heir of Numenor.mp3",
+      "tags": [
+        102,
+        202,
+        208,
+        307,
+        405
+      ]
+    },
+    {
+      "track_id": 20116,
+      "track_name": "Ent-draught",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 1,
+      "track_number": 16,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 1/1.16 Ent-Draught.mp3",
+      "tags": [
+        101,
+        203,
+        308,
+        406
+      ]
+    },
+    {
+      "track_id": 20201,
+      "track_name": "Edoras",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 2,
+      "track_number": 1,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 2/2.01 Edoras.mp3",
+      "tags": [
+        105,
+        201,
+        204,
+        306,
+        404
+      ]
+    },
+    {
+      "track_id": 20202,
+      "track_name": "The Court of Meduseld",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 2,
+      "track_number": 2,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 2/2.02 The Courts of Meduseld.mp3",
+      "tags": [
+        102,
+        208,
+        306,
+        404,
+        409
+      ]
+    },
+    {
+      "track_id": 20203,
+      "track_name": "Theoden King",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 2,
+      "track_number": 3,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 2/2.03 Theoden King.mp3",
+      "tags": [
+        104,
+        208,
+        211,
+        306,
+        404
+      ]
+    },
+    {
+      "track_id": 20204,
+      "track_name": "The King's Decision",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 2,
+      "track_number": 4,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 2/2.04 The King's Decision.mp3",
+      "tags": [
+        105,
+        210,
+        306,
+        404
+      ]
+    },
+    {
+      "track_id": 20205,
+      "track_name": "Exodus from Edoras",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 2,
+      "track_number": 5,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 2/2.05 Exodus From Edoras.mp3",
+      "tags": [
+        105,
+        201,
+        210,
+        306,
+        404
+      ]
+    },
+    {
+      "track_id": 20206,
+      "track_name": "The Forests of Ithilien",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 2,
+      "track_number": 6,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 2/2.06 The Forests of Ithilien.mp3",
+      "tags": [
+        102,
+        202,
+        205,
+        307,
+        405
+      ]
+    },
+    {
+      "track_id": 20207,
+      "track_name": "One of the Dunedain",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 2,
+      "track_number": 7,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 2/2.07 One of the Dunedain.mp3",
+      "tags": [
+        104,
+        204,
+        307,
+        405
+      ]
+    },
+    {
+      "track_id": 20208,
+      "track_name": "The Wolves of Isengard",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 2,
+      "track_number": 8,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 2/2.08 The Wolves of Isengard.mp3",
+      "tags": [
+        103,
+        206,
+        311,
+        407,
+        409
+      ]
+    },
+    {
+      "track_id": 20209,
+      "track_name": "Refuge at Helm's Deep",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 2,
+      "track_number": 9,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 2/2.09 Refuge at Helm's Deep.mp3",
+      "tags": [
+        105,
+        201,
+        202,
+        306,
+        404
+      ]
+    },
+    {
+      "track_id": 20210,
+      "track_name": "The Voice of Saruman",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 2,
+      "track_number": 10,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 2/2.10 The Voice of Saruman.mp3",
+      "tags": [
+        103,
+        205,
+        208,
+        311,
+        409
+      ]
+    },
+    {
+      "track_id": 20211,
+      "track_name": "Arwen's Fate",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 2,
+      "track_number": 11,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 2/2.11 Arwen's Fate.mp3",
+      "tags": [
+        105,
+        204,
+        211,
+        302,
+        402
+      ]
+    },
+    {
+      "track_id": 20212,
+      "track_name": "The Story Foretold",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 2,
+      "track_number": 12,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 2/2.12 The Story Foretold.mp3",
+      "tags": [
+        105,
+        211,
+        302,
+        305,
+        402
+      ]
+    },
+    {
+      "track_id": 20213,
+      "track_name": "Sons of the Steward",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 2,
+      "track_number": 13,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 2/2.13 Sons of the Steward.mp3",
+      "tags": [
+        102,
+        202,
+        206,
+        307,
+        405
+      ]
+    },
+    {
+      "track_id": 20214,
+      "track_name": "Rock and Pool",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 2,
+      "track_number": 14,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 2/2.14 Rock and Pool.mp3",
+      "tags": [
+        102,
+        205,
+        307,
+        410
+      ]
+    },
+    {
+      "track_id": 20215,
+      "track_name": "Faramir's Good Council",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 2,
+      "track_number": 15,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 2/2.15 Faramir's Good Council.mp3",
+      "tags": [
+        101,
+        208,
+        307,
+        405
+      ]
+    },
+    {
+      "track_id": 20301,
+      "track_name": "Aragorn's Return",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 3,
+      "track_number": 1,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 3/3.01 Aragorn's Return.mp3",
+      "tags": [
+        104,
+        202,
+        207,
+        306,
+        404,
+        405
+      ]
+    },
+    {
+      "track_id": 20302,
+      "track_name": "War is Upon Us",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 3,
+      "track_number": 2,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 3/3.02 War is Upon Us.mp3",
+      "tags": [
+        102,
+        208,
+        306,
+        404
+      ]
+    },
+    {
+      "track_id": 20303,
+      "track_name": "Where Is the Horse and the Rider?",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 3,
+      "track_number": 3,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 3/3.03 ''Where is the Horse and Rider''.mp3",
+      "tags": [
+        105,
+        204,
+        306,
+        404
+      ]
+    },
+    {
+      "track_id": 20304,
+      "track_name": "The Host of the Eldar",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 3,
+      "track_number": 4,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 3/3.04 The Host of the Eldar.mp3",
+      "tags": [
+        104,
+        207,
+        305,
+        306,
+        402
+      ]
+    },
+    {
+      "track_id": 20305,
+      "track_name": "The Battle of the Hornburg",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 3,
+      "track_number": 5,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 3/3.05 The Battle of the Hornburg.mp3",
+      "tags": [
+        102,
+        207,
+        306,
+        404,
+        407
+      ]
+    },
+    {
+      "track_id": 20306,
+      "track_name": "The Breach of the Deeping Wall",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 3,
+      "track_number": 6,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 3/3.06 The Breach of the Deeping Wall.mp3",
+      "tags": [
+        102,
+        207,
+        306,
+        404,
+        407
+      ]
+    },
+    {
+      "track_id": 20307,
+      "track_name": "The Entmoot Decides",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 3,
+      "track_number": 7,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 3/3.07 The Entmoot Decides.mp3",
+      "tags": [
+        105,
+        208,
+        211,
+        308,
+        406
+      ]
+    },
+    {
+      "track_id": 20308,
+      "track_name": "Retreat",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 3,
+      "track_number": 8,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 3/3.08 Retreat.mp3",
+      "tags": [
+        102,
+        206,
+        207,
+        306,
+        311,
+        404,
+        407
+      ]
+    },
+    {
+      "track_id": 20309,
+      "track_name": "Master Peregrin's Plan",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 3,
+      "track_number": 9,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 3/3.09 Master Peregrin's Plan.mp3",
+      "tags": [
+        101,
+        204,
+        308,
+        401,
+        406
+      ]
+    },
+    {
+      "track_id": 20310,
+      "track_name": "The Last March of the Ents",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 3,
+      "track_number": 10,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 3/3.10 The Last March of the Ents.mp3",
+      "tags": [
+        104,
+        207,
+        211,
+        308,
+        311,
+        406
+      ]
+    },
+    {
+      "track_id": 20311,
+      "track_name": "The Nazgul Attack",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 3,
+      "track_number": 11,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 3/3.11 The Nazgul Attack.mp3",
+      "tags": [
+        103,
+        206,
+        207,
+        310,
+        312,
+        408
+      ]
+    },
+    {
+      "track_id": 20312,
+      "track_name": "Theoden Rides Forth",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 3,
+      "track_number": 12,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 3/3.12 Theoden Rides Forth.mp3",
+      "tags": [
+        104,
+        206,
+        207,
+        306,
+        404
+      ]
+    },
+    {
+      "track_id": 20313,
+      "track_name": "The Tales That Really Matter",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 3,
+      "track_number": 13,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 3/3.13 The Tales That Really Matter.mp3",
+      "tags": [
+        105,
+        204,
+        211,
+        301,
+        312,
+        401
+      ]
+    },
+    {
+      "track_id": 20314,
+      "track_name": "Long Ways to Go Yet",
+      "film_name": "The Two Towers",
+      "film_number": 2,
+      "disc_number": 3,
+      "track_number": 14,
+      "path": "The Lord of the Rings - The Complete Recordings/02 - The Two Towers/Disc 3/3.14 Long Ways To Go Yet.mp3",
+      "tags": [
+        105,
+        201,
+        203,
+        310,
+        312,
+        401
+      ]
+    },
+    {
+      "track_id": 30101,
+      "track_name": "Roots and Beginnings",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 1,
+      "track_number": 1,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 1/1.01 Roots And Beginnings.mp3",
+      "tags": [
+        102,
+        211,
+        310,
+        410
+      ]
+    },
+    {
+      "track_id": 30102,
+      "track_name": "Journey to the Cross-roads",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 1,
+      "track_number": 2,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 1/1.02 Journey To The Cross-Roads.mp3",
+      "tags": [
+        105,
+        201,
+        310,
+        312,
+        401,
+        410
+      ]
+    },
+    {
+      "track_id": 30103,
+      "track_name": "The Road to Isengard",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 1,
+      "track_number": 3,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 1/1.03 The Road To Isengard.mp3",
+      "tags": [
+        101,
+        201,
+        203,
+        311,
+        401,
+        406
+      ]
+    },
+    {
+      "track_id": 30104,
+      "track_name": "The Foot of Orthanc",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 1,
+      "track_number": 4,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 1/1.04 The Foot Of Orthanc.mp3",
+      "tags": [
+        103,
+        205,
+        208,
+        311,
+        409
+      ]
+    },
+    {
+      "track_id": 30105,
+      "track_name": "Return to Edoras",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 1,
+      "track_number": 5,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 1/1.05 Return To Edoras.mp3",
+      "tags": [
+        102,
+        201,
+        306,
+        404
+      ]
+    },
+    {
+      "track_id": 30106,
+      "track_name": "The Chalice Passed",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 1,
+      "track_number": 6,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 1/1.06 The Chalice Passed.mp3",
+      "tags": [
+        105,
+        204,
+        306,
+        307,
+        404,
+        405
+      ]
+    },
+    {
+      "track_id": 30107,
+      "track_name": "The Green Dragon - Ft. Billy Boyd And Dominic Monaghan",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 1,
+      "track_number": 7,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 1/1.07 The Green Dragon - Ft. Billy Boyd And Dominic Monaghan.mp3",
+      "tags": [
+        104,
+        209,
+        301,
+        401
+      ]
+    },
+    {
+      "track_id": 30108,
+      "track_name": "Gollum's Villainy",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 1,
+      "track_number": 8,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 1/1.08 Gollum's Villainy.mp3",
+      "tags": [
+        103,
+        205,
+        310,
+        410
+      ]
+    },
+    {
+      "track_id": 30109,
+      "track_name": "Eowyn's Dream",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 1,
+      "track_number": 9,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 1/1.09 Eowyn's Dream.mp3",
+      "tags": [
+        105,
+        204,
+        306,
+        404
+      ]
+    },
+    {
+      "track_id": 30110,
+      "track_name": "The Palantir",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 1,
+      "track_number": 10,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 1/1.10 The Palantir.mp3",
+      "tags": [
+        103,
+        211,
+        307,
+        311,
+        405
+      ]
+    },
+    {
+      "track_id": 30111,
+      "track_name": "Flight from Edoras",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 1,
+      "track_number": 11,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 1/1.11 Flight From Edoras.mp3",
+      "tags": [
+        104,
+        201,
+        210,
+        306,
+        404
+      ]
+    },
+    {
+      "track_id": 30112,
+      "track_name": "The Grace Of Undomiel - Ft. Renee Fleming",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 1,
+      "track_number": 12,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 1/1.12 The Grace Of Undomiel - Ft. Renee Fleming.mp3",
+      "tags": [
+        105,
+        211,
+        302,
+        307,
+        402,
+        405
+      ]
+    },
+    {
+      "track_id": 30113,
+      "track_name": "The Eyes of the White Tower",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 1,
+      "track_number": 13,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 1/1.13 The Eyes Of The White Tower.mp3",
+      "tags": [
+        102,
+        208,
+        211,
+        307,
+        405
+      ]
+    },
+    {
+      "track_id": 30114,
+      "track_name": "A Coronal of Silver and Gold",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 1,
+      "track_number": 14,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 1/1.14 A Coronal Of Silver And Gold.mp3",
+      "tags": [
+        102,
+        201,
+        202,
+        312,
+        408
+      ]
+    },
+    {
+      "track_id": 30115,
+      "track_name": "The Lighting of the Beacons",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 1,
+      "track_number": 15,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 1/1.15 The Lighting Of The Beacons.mp3",
+      "tags": [
+        104,
+        201,
+        306,
+        307,
+        404,
+        405
+      ]
+    },
+    {
+      "track_id": 30201,
+      "track_name": "Osgiliath Invaded - Ft. Ben Del Maestro",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 2,
+      "track_number": 1,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 2/2.01 Osgiliath Invaded - Ft. Ben Del Maestro.mp3",
+      "tags": [
+        103,
+        205,
+        207,
+        307,
+        312,
+        405,
+        407,
+        408
+      ]
+    },
+    {
+      "track_id": 30202,
+      "track_name": "The Stairs of Cirith Ungol",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 2,
+      "track_number": 2,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 2/2.02 The Stairs Of Cirith Ungol.mp3",
+      "tags": [
+        102,
+        202,
+        205,
+        310,
+        401,
+        407,
+        410
+      ]
+    },
+    {
+      "track_id": 30203,
+      "track_name": "Allegiance to Denethor",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 2,
+      "track_number": 3,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 2/2.03 Allegiance To Denethor.mp3",
+      "tags": [
+        105,
+        208,
+        307,
+        405
+      ]
+    },
+    {
+      "track_id": 30204,
+      "track_name": "Sacrifice Of Faramir- Ft. Billy Boyd Performing The Edge Of Night",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 2,
+      "track_number": 4,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 2/2.04 Sacrifice Of Faramir- Ft. Billy Boyd Performing The Edge Of Night.mp3",
+      "tags": [
+        102,
+        201,
+        210,
+        307,
+        405
+      ]
+    },
+    {
+      "track_id": 30205,
+      "track_name": "The Parting of Sam and Frodo",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 2,
+      "track_number": 5,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 2/2.05 The Parting Of Sam And Frodo.mp3",
+      "tags": [
+        103,
+        205,
+        210,
+        310,
+        401
+      ]
+    },
+    {
+      "track_id": 30206,
+      "track_name": "Marshalling at Dunharrow",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 2,
+      "track_number": 6,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 2/2.06 Marshalling At Dunharrow.mp3",
+      "tags": [
+        104,
+        201,
+        206,
+        306,
+        307,
+        404,
+        405
+      ]
+    },
+    {
+      "track_id": 30207,
+      "track_name": "Anduril Flame of the West",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 2,
+      "track_number": 7,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 2/2.07 Anduril - Flame Of The West.mp3",
+      "tags": [
+        104,
+        211,
+        307,
+        405
+      ]
+    },
+    {
+      "track_id": 30208,
+      "track_name": "The Passing of the Grey Company",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 2,
+      "track_number": 8,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 2/2.08 The Passing Of The Grey Company.mp3",
+      "tags": [
+        102,
+        201,
+        307,
+        405
+      ]
+    },
+    {
+      "track_id": 30209,
+      "track_name": "Dwimorberg - The Haunted Mountain",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 2,
+      "track_number": 9,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 2/2.09 Dwimorberg - The Haunted Mountain.mp3",
+      "tags": [
+        103,
+        205,
+        211,
+        307,
+        405
+      ]
+    },
+    {
+      "track_id": 30210,
+      "track_name": "Master Meriadoc, Swordthain",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 2,
+      "track_number": 10,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 2/2.10 Master Meriadoc, Swordthain.mp3",
+      "tags": [
+        104,
+        206,
+        207,
+        306,
+        401,
+        404
+      ]
+    },
+    {
+      "track_id": 30211,
+      "track_name": "The Paths of the Dead",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 2,
+      "track_number": 11,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 2/2.11 The Paths Of The Dead.mp3",
+      "tags": [
+        103,
+        205,
+        307,
+        405
+      ]
+    },
+    {
+      "track_id": 30212,
+      "track_name": "The Siege of Gondor",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 2,
+      "track_number": 12,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 2/2.12 The Siege Of Gondor.mp3",
+      "tags": [
+        102,
+        207,
+        307,
+        405
+      ]
+    },
+    {
+      "track_id": 30213,
+      "track_name": "Shelob's Lair",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 2,
+      "track_number": 13,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 2/2.13 Shelob's Lair.mp3",
+      "tags": [
+        103,
+        205,
+        206,
+        310,
+        410
+      ]
+    },
+    {
+      "track_id": 30214,
+      "track_name": "Merry's Simple Courage",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 2,
+      "track_number": 14,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 2/2.14 Merry's Simple Courage.mp3",
+      "tags": [
+        104,
+        206,
+        207,
+        306,
+        401,
+        404
+      ]
+    },
+    {
+      "track_id": 30301,
+      "track_name": "Grond - The Hammer of the Underworld",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 3,
+      "track_number": 1,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 3/3.01 Grond - The Hammer Of The Underworld.mp3",
+      "tags": [
+        103,
+        206,
+        207,
+        307,
+        310,
+        407
+      ]
+    },
+    {
+      "track_id": 30302,
+      "track_name": "Shelob the Great",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 3,
+      "track_number": 2,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 3/3.02 Shelob The Great.mp3",
+      "tags": [
+        103,
+        205,
+        206,
+        310,
+        410
+      ]
+    },
+    {
+      "track_id": 30303,
+      "track_name": "The Tomb of the Stewards",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 3,
+      "track_number": 3,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 3/3.03 The Tomb Of The Stewards.mp3",
+      "tags": [
+        102,
+        205,
+        211,
+        307,
+        405
+      ]
+    },
+    {
+      "track_id": 30304,
+      "track_name": "The Battle of the Pelennor Fields",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 3,
+      "track_number": 4,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 3/3.04 The Battle Of The Pelennor Fields.mp3",
+      "tags": [
+        104,
+        207,
+        306,
+        307,
+        404,
+        405,
+        407
+      ]
+    },
+    {
+      "track_id": 30305,
+      "track_name": "The Pyre of Denethor",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 3,
+      "track_number": 5,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 3/3.05 The Pyre Of Denethor.mp3",
+      "tags": [
+        105,
+        205,
+        307,
+        405
+      ]
+    },
+    {
+      "track_id": 30306,
+      "track_name": "The Mumakil",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 3,
+      "track_number": 6,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 3/3.06 The Mumakil.mp3",
+      "tags": [
+        104,
+        207,
+        306,
+        307,
+        404,
+        405
+      ]
+    },
+    {
+      "track_id": 30307,
+      "track_name": "Dernhelm in Battle",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 3,
+      "track_number": 7,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 3/3.07 Dernhelm In Battle.mp3",
+      "tags": [
+        104,
+        206,
+        207,
+        306,
+        307,
+        404,
+        405
+      ]
+    },
+    {
+      "track_id": 30308,
+      "track_name": "A Far Green Country",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 3,
+      "track_number": 8,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 3/3.08 A Far Green Country.mp3",
+      "tags": [
+        105,
+        202,
+        211,
+        301,
+        310,
+        401,
+        410
+      ]
+    },
+    {
+      "track_id": 30309,
+      "track_name": "Shieldmaiden of Rohan",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 3,
+      "track_number": 9,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 3/3.09 Shieldmaiden Of Rohan.mp3",
+      "tags": [
+        104,
+        206,
+        207,
+        306,
+        310,
+        404,
+        408
+      ]
+    },
+    {
+      "track_id": 30310,
+      "track_name": "The Passing of Theoden",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 3,
+      "track_number": 10,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 3/3.10 The Passing Of Theoden.mp3",
+      "tags": [
+        105,
+        210,
+        306,
+        404
+      ]
+    },
+    {
+      "track_id": 30311,
+      "track_name": "The Houses Of Healing - Ft. Liv Tyler",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 3,
+      "track_number": 11,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 3/3.11 The Houses Of Healing - Ft. Liv Tyler.mp3",
+      "tags": [
+        101,
+        203,
+        302,
+        306,
+        307,
+        402,
+        404,
+        405
+      ]
+    },
+    {
+      "track_id": 30312,
+      "track_name": "The Tower of Cirith Ungol",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 3,
+      "track_number": 12,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 3/3.12 The Tower Of Cirith Ungol.mp3",
+      "tags": [
+        102,
+        202,
+        205,
+        310,
+        407,
+        410
+      ]
+    },
+    {
+      "track_id": 30313,
+      "track_name": "The Last Debate - Ft. Sissel Performing Asea Aranion",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 3,
+      "track_number": 13,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 3/3.13 The Last Debate - Ft. Sissel Performing Asea Aranion.mp3",
+      "tags": [
+        105,
+        208,
+        307,
+        405
+      ]
+    },
+    {
+      "track_id": 30314,
+      "track_name": "The Land of Shadow",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 3,
+      "track_number": 14,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 3/3.14 The Land Of Shadow.mp3",
+      "tags": [
+        103,
+        202,
+        310,
+        407,
+        410
+      ]
+    },
+    {
+      "track_id": 30315,
+      "track_name": "The Mouth of Sauron (feat. Sir James Galway)",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 3,
+      "track_number": 15,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 3/3.15 The Mouth Of Sauron - Ft. Sir James Galway.mp3",
+      "tags": [
+        103,
+        205,
+        208,
+        310,
+        404,
+        405,
+        410
+      ]
+    },
+    {
+      "track_id": 30316,
+      "track_name": "For Frodo - Ft. Ben Del Maestro",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 3,
+      "track_number": 16,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 3/3.16 For Frodo - Ft. Ben Del Maestro.mp3",
+      "tags": [
+        104,
+        207,
+        310,
+        404,
+        405,
+        410
+      ]
+    },
+    {
+      "track_id": 30401,
+      "track_name": "Mount Doom - Ft. Renee Fleming",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 4,
+      "track_number": 1,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 4/4.01 Mount Doom - Ft. Renee Fleming.mp3",
+      "tags": [
+        103,
+        205,
+        211,
+        310,
+        410
+      ]
+    },
+    {
+      "track_id": 30402,
+      "track_name": "The Crack of Doom",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 4,
+      "track_number": 2,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 4/4.02 The Crack Of Doom.mp3",
+      "tags": [
+        104,
+        211,
+        310,
+        401
+      ]
+    },
+    {
+      "track_id": 30403,
+      "track_name": "The Eagles - Ft. Renee Fleming",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 4,
+      "track_number": 3,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 4/4.03 The Eagles - Ft. Renee Fleming.mp3",
+      "tags": [
+        105,
+        204,
+        210,
+        307,
+        401
+      ]
+    },
+    {
+      "track_id": 30404,
+      "track_name": "The Fellowship Reunited - Ft. Sir James Galway, Viggo Mortensen And Renee Fleming",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 4,
+      "track_number": 4,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 4/4.04 The Fellowship Reunited - Ft. Sir James Galway, Viggo Mortensen And Renee Fleming.mp3",
+      "tags": [
+        101,
+        203,
+        307,
+        401
+      ]
+    },
+    {
+      "track_id": 30405,
+      "track_name": "The Journey To The Grey Havens - Ft. Sir James Galway",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 4,
+      "track_number": 5,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 4/4.05 The Journey To The Grey Havens - Ft. Sir James Galway.mp3",
+      "tags": [
+        105,
+        201,
+        210,
+        302,
+        305,
+        401,
+        402
+      ]
+    },
+    {
+      "track_id": 30406,
+      "track_name": "Elanor - Ft. Sir James Galway",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 4,
+      "track_number": 6,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 4/4.06 Elanor - Ft. Sir James Galway.mp3",
+      "tags": [
+        101,
+        204,
+        301,
+        401
+      ]
+    },
+    {
+      "track_id": 30407,
+      "track_name": "Days Of The Ring - Ft. Annie Lennox Performing Into The West",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 4,
+      "track_number": 7,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 4/4.07 Days Of The Ring - Ft. Annie Lennox Performing Into The West.mp3",
+      "tags": [
+        105,
+        201,
+        210,
+        301,
+        401
+      ]
+    },
+    {
+      "track_id": 30408,
+      "track_name": "Bilbo's Song",
+      "film_name": "The Return of the King",
+      "film_number": 3,
+      "disc_number": 4,
+      "track_number": 8,
+      "path": "The Lord of the Rings - The Complete Recordings/03 - The Return Of The King/Disc 4/4.08 Bilbo's Song.mp3",
+      "tags": [
+        105,
+        210,
+        301,
+        401,
+        402
+      ]
+    }
+  ],
+  "tags": [
+    {
+      "tag_id": 101,
+      "tag_name": "Calm & Peaceful",
+      "tag_category": "Mood"
+    },
+    {
+      "tag_id": 102,
+      "tag_name": "Tense & Suspenseful",
+      "tag_category": "Mood"
+    },
+    {
+      "tag_id": 103,
+      "tag_name": "Dark & Foreboding",
+      "tag_category": "Mood"
+    },
+    {
+      "tag_id": 104,
+      "tag_name": "Heroic & Triumphant",
+      "tag_category": "Mood"
+    },
+    {
+      "tag_id": 105,
+      "tag_name": "Emotional & Solemn",
+      "tag_category": "Mood"
+    },
+    {
+      "tag_id": 201,
+      "tag_name": "Journey Phase Travel",
+      "tag_category": "Scene"
+    },
+    {
+      "tag_id": 202,
+      "tag_name": "Journey Phase Hazard",
+      "tag_category": "Scene"
+    },
+    {
+      "tag_id": 203,
+      "tag_name": "Fellowship Phase Recovery",
+      "tag_category": "Scene"
+    },
+    {
+      "tag_id": 204,
+      "tag_name": "Fellowship Phase Reflection",
+      "tag_category": "Scene"
+    },
+    {
+      "tag_id": 205,
+      "tag_name": "Shadow Encounter",
+      "tag_category": "Scene"
+    },
+    {
+      "tag_id": 206,
+      "tag_name": "Combat Skirmish",
+      "tag_category": "Scene"
+    },
+    {
+      "tag_id": 207,
+      "tag_name": "Combat Large Battle",
+      "tag_category": "Scene"
+    },
+    {
+      "tag_id": 208,
+      "tag_name": "Council or Debate",
+      "tag_category": "Scene"
+    },
+    {
+      "tag_id": 209,
+      "tag_name": "Tavern or Festival",
+      "tag_category": "Scene"
+    },
+    {
+      "tag_id": 210,
+      "tag_name": "Departure & Farewell",
+      "tag_category": "Scene"
+    },
+    {
+      "tag_id": 211,
+      "tag_name": "Revelation or Prophecy",
+      "tag_category": "Scene"
+    },
+    {
+      "tag_id": 301,
+      "tag_name": "The Shire",
+      "tag_category": "Region"
+    },
+    {
+      "tag_id": 302,
+      "tag_name": "Rivendell",
+      "tag_category": "Region"
+    },
+    {
+      "tag_id": 303,
+      "tag_name": "Misty Mountains",
+      "tag_category": "Region"
+    },
+    {
+      "tag_id": 304,
+      "tag_name": "Moria & Khazad-dum",
+      "tag_category": "Region"
+    },
+    {
+      "tag_id": 305,
+      "tag_name": "Lothlorien",
+      "tag_category": "Region"
+    },
+    {
+      "tag_id": 306,
+      "tag_name": "Rohan",
+      "tag_category": "Region"
+    },
+    {
+      "tag_id": 307,
+      "tag_name": "Gondor",
+      "tag_category": "Region"
+    },
+    {
+      "tag_id": 308,
+      "tag_name": "Fangorn Forest",
+      "tag_category": "Region"
+    },
+    {
+      "tag_id": 309,
+      "tag_name": "Dead Marshes",
+      "tag_category": "Region"
+    },
+    {
+      "tag_id": 310,
+      "tag_name": "Mordor",
+      "tag_category": "Region"
+    },
+    {
+      "tag_id": 311,
+      "tag_name": "Isengard",
+      "tag_category": "Region"
+    },
+    {
+      "tag_id": 312,
+      "tag_name": "Barad-dur & Minas Morgul",
+      "tag_category": "Region"
+    },
+    {
+      "tag_id": 313,
+      "tag_name": "Erebor",
+      "tag_category": "Region"
+    },
+    {
+      "tag_id": 314,
+      "tag_name": "Mirkwood",
+      "tag_category": "Region"
+    },
+    {
+      "tag_id": 315,
+      "tag_name": "Laketown & Dale",
+      "tag_category": "Region"
+    },
+    {
+      "tag_id": 316,
+      "tag_name": "Goblintown",
+      "tag_category": "Region"
+    },
+    {
+      "tag_id": 401,
+      "tag_name": "Hobbits",
+      "tag_category": "Race"
+    },
+    {
+      "tag_id": 402,
+      "tag_name": "Elves",
+      "tag_category": "Race"
+    },
+    {
+      "tag_id": 403,
+      "tag_name": "Dwarves",
+      "tag_category": "Race"
+    },
+    {
+      "tag_id": 404,
+      "tag_name": "Men of Rohan",
+      "tag_category": "Race"
+    },
+    {
+      "tag_id": 405,
+      "tag_name": "Men of Gondor",
+      "tag_category": "Race"
+    },
+    {
+      "tag_id": 406,
+      "tag_name": "Ents",
+      "tag_category": "Race"
+    },
+    {
+      "tag_id": 407,
+      "tag_name": "Orcs or Uruk-hai",
+      "tag_category": "Race"
+    },
+    {
+      "tag_id": 408,
+      "tag_name": "Nazgul",
+      "tag_category": "Race"
+    },
+    {
+      "tag_id": 409,
+      "tag_name": "Maiar or Wizards",
+      "tag_category": "Race"
+    },
+    {
+      "tag_id": 410,
+      "tag_name": "Sauron or The Ring",
+      "tag_category": "Race"
+    },
+    {
+      "tag_id": 411,
+      "tag_name": "Dragons",
+      "tag_category": "Race"
+    },
+    {
+      "tag_id": 412,
+      "tag_name": "Men of Rhovanion",
+      "tag_category": "Race"
+    }
+  ]
+}

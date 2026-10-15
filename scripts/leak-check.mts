@@ -2,6 +2,7 @@
 // Usage: node scripts/leak-check.mts
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
+import { CatalogSchema } from "../src/lib/soundboard/catalog.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const PROSE_KEYS = new Set(["text", "summary", "agenda"]);
@@ -30,6 +31,8 @@ function phrases(value: unknown, key = "", acc: string[] = []): string[] {
 async function main() {
   const sources = await files(path.join(ROOT, "content"), (f) => f.endsWith(".json"));
   const needles = (await Promise.all(sources.map(async (f) => phrases(JSON.parse(await readFile(f, "utf8")))))).flat();
+  const soundboard = CatalogSchema.parse(JSON.parse(await readFile(path.join(ROOT, "content", "soundboard", "catalog.json"), "utf8")));
+  needles.push(soundboard.source.sha256, ...soundboard.tracks.map((track) => track.path));
   const bundle = await files(path.join(ROOT, ".next", "static"), (f) => /\.(js|css|html|txt|json)$/.test(f));
   let hits = 0;
   for (const f of bundle) {
