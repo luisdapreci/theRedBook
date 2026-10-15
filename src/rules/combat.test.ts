@@ -132,7 +132,7 @@ describe("hero attacks in combat (p. 96, 102-103)", () => {
     expect(resolved.encounter.foes[0]).toMatchObject({ endurance: enemy.endurance, hate: enemy.hate, protection: [], engaged: success ? [] : [characterId] });
     expect(resolved.character.state).toMatchObject({ hope: hero.state.hope - 1, attackBonus: 0, stance: success ? "" : "skirmish" });
     expect(resolved.encounter.mainActions).toContain(characterId);
-    expect(resolveHeroAttack(content, resolved.character, resolved.encounter, campaignStateSchema.parse({}), action)).toHaveProperty("error", "notAllowed");
+    expect(resolveHeroAttack(content, resolved.character, resolved.encounter, campaignStateSchema.parse({}), action)).toHaveProperty("error", success ? "notAllowed" : "mainActionUsed");
     expect(resolveHeroAttack(content, hero, encounter, campaignStateSchema.parse({}), { ...action, special: { ...action.special, pierce: true } })).toHaveProperty("error", "invalid");
     expect(resolveHeroAttack(content, hero, encounter, campaignStateSchema.parse({}), { ...action, weaponId: "short-sword" })).toHaveProperty("error", "notAllowed");
   });
@@ -162,7 +162,7 @@ describe("hero attacks in combat (p. 96, 102-103)", () => {
     if ("error" in prepared) throw new Error(prepared.error);
     expect(prepared.encounter.battleAttack).toEqual({ [characterId]: "advantage", [companionId]: "advantage" });
     expect(prepared.encounter.mainActions).toContain(characterId);
-    expect(resolveHeroTask(content, { [characterId]: prepared.character, [companionId]: make() }, prepared.encounter, campaignStateSchema.parse({}), battle)).toHaveProperty("error", "notAllowed");
+    expect(resolveHeroTask(content, { [characterId]: prepared.character, [companionId]: make() }, prepared.encounter, campaignStateSchema.parse({}), battle)).toHaveProperty("error", "mainActionUsed");
   });
 
   it("prepares task payment and effects together and rejects the wrong stance", () => {
@@ -382,7 +382,7 @@ describe("enchanted combat effects", () => {
     expect(first.encounter.cleaving[characterId]).toBeUndefined();
     const killed = act(first.encounter, { type: "foeProtection", uid: "firstfoe", index: 0, passed: false }).encounter;
     expect(killed.cleaving[characterId]).toMatchObject({ weaponId: "famous:auditweapon", defeated: "firstfoe", round: 1 });
-    expect(resolve(first.character, killed, "secondfoe")).toHaveProperty("error", "notAllowed");
+    expect(resolve(first.character, killed, "secondfoe")).toHaveProperty("error", "mainActionUsed");
     const follow = resolve(first.character, killed, "secondfoe", {}, true);
     if ("error" in follow) throw new Error(follow.error);
     expect(follow.encounter.cleaving[characterId]).toBeUndefined();
@@ -412,8 +412,8 @@ describe("enchanted combat effects", () => {
     const shot = resolve(hero, encounter, "chief");
     if ("error" in shot) throw new Error(shot.error);
     expect(shot.encounter.volleysUsed[characterId]).toBe(1);
-    expect(resolve(shot.character, shot.encounter, "chief")).toHaveProperty("error", "notAllowed");
-    expect(resolve(hero, { ...encounter, heroesSurprised: true }, "chief")).toHaveProperty("error", "notAllowed");
+    expect(resolve(shot.character, shot.encounter, "chief")).toHaveProperty("error", "volleyLimit");
+    expect(resolve(hero, { ...encounter, heroesSurprised: true }, "chief")).toHaveProperty("error", "heroesSurprised");
   });
 
   it("Luminescence protects the company only while an active matching Bane weapon is carried", () => {

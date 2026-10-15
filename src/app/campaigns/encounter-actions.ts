@@ -75,7 +75,10 @@ async function runCombatTransaction(campaignId: string, requestId: string, input
   const supabase = await createClient();
   for (let attempt = 0; attempt < 3; attempt++) {
     const { data: receipt, error: receiptError } = await supabase.from("campaign_action_receipts").select("intent").eq("campaign_id", campaignId).eq("request_id", requestId).maybeSingle();
-    if (receiptError) return { ok: false, error: "failed" };
+    if (receiptError) {
+      console.error("combat receipt lookup failed:", receiptError.code, receiptError.message);
+      return { ok: false, error: "failed" };
+    }
     if (receipt) return isDeepStrictEqual(receipt.intent, intent) ? currentCombat(campaignId) : { ok: false, error: "invalid" };
     const snapshot = await loremasterCampaign(campaignId, true);
     if (!snapshot) return { ok: false, error: "notAllowed" };
@@ -101,7 +104,10 @@ async function runCombatTransaction(campaignId: string, requestId: string, input
       ...(plan.log ? { log: plan.log } : {}),
     } });
     if (error?.code === "40001") continue;
-    if (error || !data?.ok) return { ok: false, error: error?.code === "42501" ? "notAllowed" : "failed" };
+    if (error || !data?.ok) {
+      console.error("combat commit failed:", input.type, error?.code, error?.message ?? "Missing commit confirmation");
+      return { ok: false, error: error?.code === "42501" ? "notAllowed" : "failed" };
+    }
     return currentCombat(campaignId);
   }
   return { ok: false, error: "conflict" };

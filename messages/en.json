@@ -1516,7 +1516,14 @@
       "conflict": "Someone else changed the fight at the same time; try again.",
       "tooManyFoes": "Too many foes in this fight.",
       "failed": "Could not save the change.",
-      "heroUpdate": "Could not update the hero."
+      "heroUpdate": "Could not update the hero.",
+      "openingVolleys": "Opening volleys: only ranged attacks are available. Ask the Loremaster to start close combat before making a melee attack or combat task.",
+      "mainActionUsed": "This hero has already used their main action this round. Ask the Loremaster to advance to the next round; permitted secondary actions and Cleaving follow-ups are still available.",
+      "heroesSurprised": "Surprised heroes cannot make opening volleys. Ask the Loremaster to start close combat.",
+      "volleyLimit": "This hero has used all available opening volleys. Ask the Loremaster to start close combat.",
+      "invalidSupport": "This support is no longer available. Check the support offer before rolling again.",
+      "notEnoughHope": "The hero does not have enough Hope to pay for this roll.",
+      "notEnoughFellowship": "The Company does not have enough Fellowship to pay for this roll."
     }
   },
   "characters": {

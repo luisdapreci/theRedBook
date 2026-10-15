@@ -2,7 +2,7 @@
 
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { useEffect, useRef, useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useLocale, useMessages, useTranslations } from "next-intl";
 import type { CoreContent, Patron } from "@/content/schemas";
 import { deriveStats, resolveAttackWeapon, type Character } from "@/rules/character";
 import { EYE, rollTest, successDiceCount, type RollResult } from "@/rules/dice";
@@ -75,6 +75,9 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
   const t = useTranslations("sheet");
   const td = useTranslations("dice");
   const ts = useTranslations("support");
+  const te = useTranslations("combat.errors");
+  const saveErrors = useMessages().combat.errors;
+  const isSaveErrorKey = (key: string): key is keyof typeof saveErrors => Object.hasOwn(saveErrors, key);
   const terms = useTranslations("terms");
   const locale = useLocale();
   const [choices, setChoices] = useState<RollChoices>(intent.defaults ?? {});
@@ -93,7 +96,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
   const [battleEffect, setBattleEffect] = useState<"advantage" | "remove" | "defence">("advantage");
   const [battleCompanions, setBattleCompanions] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const protectionTransaction = Boolean(combatContext && onCommitProtection && intent.request.kind === "protection" && intent.purpose.kind === "pending");
   const taskTransaction = Boolean(combatContext && onCommitTask && intent.purpose.kind === "task");
   const supportSkill = intent.request.kind === "skill" ? intent.request.skill : null;
@@ -131,7 +134,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
     setApplied(false);
     setFortune(null);
     setMagicNoted(false);
-    setSaveError(false);
+    setSaveError(null);
     if (transactional) return;
     const spend: Operation | null = built.hopeCost || built.shadowCost ? { type: "spendRoll", hope: built.hopeCost, shadow: built.shadowCost } : null;
     onRolled({ result: r, options: built.options, label: intent.label, spend });
@@ -183,7 +186,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
     setSaving(true);
     const response = await request.current.run({ campaignId: rolled.support.campaignId, supportedSkill: input }, (requestId) => onCommitSupportedSkill(rolled.support!.campaignId, input, requestId));
     setSaving(false);
-    setSaveError(!response.ok);
+    setSaveError(response.ok ? null : response.error ?? "failed");
     if (response.ok) setSupportSaved(true);
   };
   const commitTask = async () => {
@@ -199,7 +202,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
     submittedTask.current = submission;
     const response = await request.current.run({ campaignId: context.campaignId, task: submission }, (requestId) => onCommitTask(context.campaignId, submission, requestId));
     setSaving(false);
-    setSaveError(!response.ok);
+    setSaveError(response.ok ? null : response.error ?? "failed");
     if (response.ok) setApplied(true);
   };
   const commitProtection = async () => {
@@ -211,7 +214,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
     setSaving(true);
     const response = await request.current.run({ campaignId: context.campaignId, protection: input }, (requestId) => onCommitProtection(context.campaignId, input, requestId));
     setSaving(false);
-    setSaveError(!response.ok);
+    setSaveError(response.ok ? null : response.error ?? "failed");
     if (response.ok) setApplied(true);
   };
   const commitAttack = async (special: SpecialDamage) => {
@@ -231,7 +234,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
     submitted.current = submission;
     const response = await request.current.run({ campaignId: context.campaignId, attack: submission }, (requestId) => onCommitAttack(context.campaignId, submission, requestId));
     setSaving(false);
-    setSaveError(!response.ok);
+    setSaveError(response.ok ? null : response.error ?? "failed");
     if (response.ok) setApplied(true);
   };
   const thrustTargets = transactional && attack && outcome && !resolveAttackWeapon(content, character, attack.weaponId, attack.mode)?.def.ranged &&
@@ -466,7 +469,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
               <p className="text-sm text-blood">{t("virtues.artOfDisappearing")}</p>
             )}
 
-            {saveError && <p role="alert" className="text-sm text-blood">{t("foeHit.failed")}</p>}
+            {saveError && <p role="alert" className="text-sm text-blood">{saveError !== "failed" && isSaveErrorKey(saveError) ? te(saveError) : t("foeHit.failed")}</p>}
             {transactional && outcome && !attack?.escape && !outcome.hit && !applied && <button type="button" className="rounded-md bg-blood px-3 py-2 text-parchment disabled:opacity-40" disabled={saving}
               onClick={() => commitAttack({ heavy: 0, pierce: false, fend: 0, thrust: [] })}>{t("foeHit.resolve")}</button>}
             {attack?.escape && transactional && !applied && <ApplyBox disabled={saving} text={t(result.passed ? "combat.escapeSuccess" : "combat.escapeFailure")} action={t("apply")} onApply={() => { void commitAttack({ heavy: 0, pierce: false, fend: 0, thrust: [] }); }} />}
@@ -483,7 +486,7 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
                 fendOff={transactional ? outcome.fendOff : 0}
                 thrustTargets={thrustTargets}
                 busy={saving}
-                locked={saveError}
+                locked={Boolean(saveError)}
                 onApply={(damage, injury, special) => {
                   if (transactional) { void commitAttack(special); return; }
                   // Fierce Shot (p. 81), Splitting Blow (Peoples of Wilderland p. 4) and Gleam of Wrath (p. 85).
@@ -503,12 +506,12 @@ export function RollDialog({ intent, character, content, onClose, onRolled, onOp
               <div>
               {taskTransaction && intent.purpose.task === "battle" && result.passed && <label className="mb-2 flex items-center gap-2 text-sm">
                 {t("tasks.battleEffect")}
-                <SearchableSelect className="h-9 rounded-md border border-ink/30 bg-white/70 px-2" disabled={saving || saveError} value={battleEffect} onChange={(event) => setBattleEffect(event.target.value as typeof battleEffect)}>
+                <SearchableSelect className="h-9 rounded-md border border-ink/30 bg-white/70 px-2" disabled={saving || Boolean(saveError)} value={battleEffect} onChange={(event) => setBattleEffect(event.target.value as typeof battleEffect)}>
                   {(["advantage", "remove", "defence"] as const).map((effect) => <option key={effect} value={effect}>{t(`tasks.battleEffects.${effect}`)}</option>)}
                 </SearchableSelect>
               </label>}
               {taskTransaction && intent.purpose.task === "battle" && result.passed && (rolled.context?.companions ?? []).filter((hero) => hero.id !== rolled.context?.characterId).map((hero) => <label key={hero.id} className="mb-1 flex items-center gap-2 text-sm">
-                <input type="checkbox" checked={battleCompanions.includes(hero.id)} disabled={saving || saveError || (!battleCompanions.includes(hero.id) && battleCompanions.length >= result.icons)}
+                <input type="checkbox" checked={battleCompanions.includes(hero.id)} disabled={saving || Boolean(saveError) || (!battleCompanions.includes(hero.id) && battleCompanions.length >= result.icons)}
                   onChange={(event) => setBattleCompanions(event.target.checked ? [...battleCompanions, hero.id] : battleCompanions.filter((id) => id !== hero.id))} />
                 {hero.name}
               </label>)}

@@ -119,6 +119,14 @@ export const encounterSchema = z.object({
 });
 export type Encounter = z.infer<typeof encounterSchema>;
 
+export function openingVolleyError(encounter: Encounter, characterId: string, ranged: boolean, extraVolley = false) {
+  if (encounter.round !== 0) return null;
+  if (!ranged) return "openingVolleys";
+  if (encounter.heroesSurprised) return "heroesSurprised";
+  if ((encounter.volleysUsed[characterId] ?? 0) >= encounter.volleys + Number(extraVolley)) return "volleyLimit";
+  return null;
+}
+
 export const hasAbility = (adv: Adversary, id: string) => adv.abilities.some((a) => a.id === id);
 export const abilityValue = (adv: Adversary, id: string) => adv.abilities.find((a) => a.id === id)?.value;
 

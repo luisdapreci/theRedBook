@@ -8,6 +8,7 @@ import { resolveAttackWeapon, resolveWeapon, weaponRefs, type AttackMode, type C
 import { knockbackRecovery, type Operation } from "@/rules/operations";
 import { CONDITIONS, engagedBy, flameOf, hasAbility, rallied, STANCES, TASK_SKILL, TASK_STANCE, type CombatTask, type Condition, type EncounterAction } from "@/rules/combat";
 import { virtueUsesLeft } from "@/rules/virtues";
+import { openingVolleyError } from "@/rules/combat";
 import { localName } from "@/lib/localize";
 import { Chip } from "@/components/ui/choice";
 import type { RollIntent } from "./roll-dialog";
@@ -33,6 +34,7 @@ type Props = {
 
 export function CombatPanel({ characterId, character, derived, content, busy, run, openRoll, active, party, onEncounter }: Props) {
   const t = useTranslations("sheet");
+  const te = useTranslations("combat.errors");
   const locale = useLocale();
   const enc = active?.encounter ?? null;
   const refs = [...weaponRefs(character), "dagger", "unarmed"].filter((w, i, a) => a.indexOf(w) === i);
@@ -53,6 +55,7 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
   const mode = selectedMode && modes.includes(selectedMode) ? selectedMode : modes[0];
   const resolved = resolveAttackWeapon(content, character, weaponId, mode);
   const weapon = resolved?.def;
+  const volleyError = enc ? openingVolleyError(enc, characterId, Boolean(weapon?.ranged), resolved?.enchanted.includes("hollow-steel")) : null;
   const foes = enc?.foes.filter((f) => !f.out) ?? [];
   const engagedFoes = foes.filter((f) => f.engaged.includes(characterId));
   const target = foes.find((f) => f.uid === targetUid) ?? engagedFoes[0] ?? (enc ? foes[0] : undefined);
@@ -227,18 +230,20 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
         <button
           type="button"
           className={primary}
-          disabled={busy || (stance === "skirmish" && !weapon?.ranged) || Boolean(enc && enc.round > 0 && enc.mainActions.includes(characterId) && !cleaving)}
+          disabled={busy || Boolean(volleyError) || (stance === "skirmish" && !weapon?.ranged) || Boolean(enc && enc.round > 0 && enc.mainActions.includes(characterId) && !cleaving)}
           onClick={() => openAttack()}
         >
           {t(cleaving ? "combat.cleaving" : "combat.attack")}
         </button>
         {character.striderMode && stance === "skirmish" && <button type="button" className={btn} disabled={busy || !weapon?.ranged || !target || !enc?.instanceId || enc.round === 0 || enc.mainActions.includes(characterId) || character.state.pending.some((test) => test.kind === "protection")} onClick={() => openAttack(true)}>{t("combat.escape")}</button>}
       </div>
+      {enc?.round === 0 && <p role="status" className="mt-2 text-sm text-blood">{te(volleyError ?? "openingVolleys")}</p>}
+      {enc && enc.round > 0 && enc.mainActions.includes(characterId) && <p role="status" className="mt-2 text-sm text-blood">{te("mainActionUsed")}</p>}
       {character.state.attackBonus > 0 && <p className="mt-1 text-xs text-blood">{t("combat.prepared", { dice: character.state.attackBonus })}</p>}
 
       <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
         {tasks.map((task) => (
-          <button key={task} type="button" className={btn} disabled={busy} onClick={() => openTask(task)}>
+          <button key={task} type="button" className={btn} disabled={busy || enc?.round === 0 || Boolean(task === "battle" && enc?.mainActions.includes(characterId))} onClick={() => openTask(task)}>
             {t(`tasks.names.${task}`)}
           </button>
         ))}
@@ -246,7 +251,7 @@ export function CombatPanel({ characterId, character, derived, content, busy, ru
           <button
             type="button"
             className={btn}
-            disabled={busy}
+            disabled={busy || enc.round === 0}
             onClick={() => openTask("rally", true)}
           >
             {t("virtues.royaltyButton")}

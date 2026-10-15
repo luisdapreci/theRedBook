@@ -9,6 +9,7 @@ import { GANDALF, rollTest, type RollOptions } from "./dice";
 import { applyOperation, type Operation } from "./operations";
 import { analyzeAttack, buildRoll, pierceIconCost, type RollChoices } from "./rolls";
 import { resolveSupport, type SupportOffer } from "./support";
+import { openingVolleyError } from "./combat";
 
 const flag = z.boolean().optional();
 const modifier = z.number().int().min(-40).max(40).optional();
@@ -72,7 +73,8 @@ export function resolveHeroTask(content: CoreContent, party: Record<string, Char
   if (encounter.instanceId !== action.instanceId || encounter.round !== action.round) return { error: "conflict" };
   if (encounter.escaped.includes(action.characterId) || (action.targetId && encounter.escaped.includes(action.targetId))) return { error: "notAllowed" };
   const hero = party[action.characterId];
-  if (!hero || hero.state.endurance === 0 || hero.state.dying || hero.retired || hero.succumbed || hero.state.conditions.includes("unconscious") || encounter.round === 0) return { error: "notAllowed" };
+  if (!hero || hero.state.endurance === 0 || hero.state.dying || hero.retired || hero.succumbed || hero.state.conditions.includes("unconscious")) return { error: "notAllowed" };
+  if (encounter.round === 0) return { error: "openingVolleys" };
   const stance = TASK_STANCE[action.task];
   if ((stance && hero.state.stance !== stance) || (action.task === "gainGround" && !hero.striderMode)) return { error: "notAllowed" };
   const companion = action.targetId ? party[action.targetId] : undefined;
@@ -83,7 +85,8 @@ export function resolveHeroTask(content: CoreContent, party: Record<string, Char
   const deadlyArchery = action.task === "prepareShot" && hero.virtues.some((virtue) => virtue.id === "deadly-archery") && action.weaponId && resolveWeapon(content, hero, action.weaponId)?.def.id === "bow";
   const baruk = action.task === "intimidate" && encounter.secondaryTasks[action.characterId]?.includes("baruk");
   const secondary = Boolean(action.royalty || dwarfFriend || deadlyArchery || baruk);
-  if ((secondary && encounter.secondaryTasks[action.characterId]?.includes(action.task)) || (!secondary && encounter.mainActions.includes(action.characterId))) return { error: "notAllowed" };
+  if (secondary && encounter.secondaryTasks[action.characterId]?.includes(action.task)) return { error: "notAllowed" };
+  if (!secondary && encounter.mainActions.includes(action.characterId)) return { error: "mainActionUsed" };
   if (action.task === "protect" && (!action.targetId || action.targetId === action.characterId || !party[action.targetId])) return { error: "invalid" };
   if (action.task === "riddle" || action.task === "waver") {
     const foe = encounter.foes.find((entry) => entry.uid === action.foeUid && !entry.out);
@@ -307,11 +310,9 @@ export function resolveHeroAttack(content: CoreContent, hero: Character, encount
   if (action.escape && (action.special.heavy || action.special.pierce || action.special.fend || action.special.thrust.length)) return { error: "invalid" };
   const followUp = encounter.cleaving[action.characterId];
   if (action.cleaving && (!followUp || followUp.round !== encounter.round || followUp.weaponId !== action.weaponId || followUp.defeated === target.uid || !target.engaged.includes(action.characterId))) return { error: "notAllowed" };
-  if (encounter.round > 0 && !action.cleaving && encounter.mainActions.includes(action.characterId)) return { error: "notAllowed" };
-  if (encounter.round === 0) {
-    const limit = encounter.volleys + (weapon.enchanted.includes("hollow-steel") ? 1 : 0);
-    if (encounter.heroesSurprised || !weapon.def.ranged || (encounter.volleysUsed[action.characterId] ?? 0) >= limit) return { error: "notAllowed" };
-  }
+  if (encounter.round > 0 && !action.cleaving && encounter.mainActions.includes(action.characterId)) return { error: "mainActionUsed" };
+  const volleyError = openingVolleyError(encounter, action.characterId, Boolean(weapon.def.ranged), weapon.enchanted.includes("hollow-steel"));
+  if (volleyError) return { error: volleyError };
   const request = {
     kind: "attack" as const, weaponId: action.weaponId, twoHanded: action.twoHanded, bane: action.bane,
     mode: action.mode,

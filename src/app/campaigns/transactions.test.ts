@@ -598,6 +598,52 @@ describe("application actions using PostgreSQL transactions", () => {
 });
 
 describe("combat commit permissions and rollback", () => {
+  it("explains opening-phase rejections, then persists Battle and attack effects in successive rounds", async () => {
+    const content = getCoreContent();
+    const hero = characterSchema.parse({ ...initialHero, gear: { ...initialHero.gear, weapons: ["short-sword"] }, state: { ...initialHero.state, stance: "open" } });
+    const adversary = content.adversaries.find((entry) => entry.id === "orc-soldier")!;
+    const encounter = encounterSchema.parse({ instanceId: requestId, foes: [newFoe(adversary, "soldier")] });
+    await db.query("update public.characters set data=$1::jsonb where id=$2", [JSON.stringify(hero), secondHero]);
+    await db.query("update public.encounters set data=$1::jsonb where campaign_id=$2", [JSON.stringify(encounter), campaignId]);
+    const choices = { tn: 1, inspired: true };
+    const evidence = (options: ReturnType<typeof buildRoll>["options"]) => {
+      const result = rollTest(options, () => 0.6);
+      return { options, featDice: result.featDice, successDice: result.successDice };
+    };
+    const battle = { characterId: secondHero, instanceId: requestId, round: 0, task: "battle", choices, label: "Seek advantage",
+      battle: { effect: "advantage", targets: [secondHero] },
+      dice: evidence(buildRoll(content, hero, { kind: "skill", skill: "battle", task: "battle" }, choices).options) };
+    const attack = { characterId: secondHero, instanceId: requestId, round: 0, targetUid: "soldier", weaponId: "short-sword", choices, special: {}, label: "Attack",
+      dice: evidence(buildRoll(content, hero, { kind: "attack", weaponId: "short-sword", parry: adversary.parry, round: 0 }, choices).options) };
+    await db.exec(`set request.jwt.claim.sub = '${playerId}'`);
+    expect(await commitHeroTask(campaignId, battle, firstHero)).toEqual({ ok: false, error: "openingVolleys" });
+    expect(await commitHeroAttack(campaignId, attack, secondHero)).toEqual({ ok: false, error: "openingVolleys" });
+    expect((await db.query<{ count: number }>("select count(*)::int as count from public.roll_log")).rows[0].count).toBe(0);
+
+    await db.exec(`set request.jwt.claim.sub = '${loremasterId}'`);
+    expect((await runEncounterAction(campaignId, { type: "nextRound" })).ok).toBe(true);
+    await db.exec(`set request.jwt.claim.sub = '${playerId}'`);
+    const task = { ...battle, round: 1 };
+    expect((await commitHeroTask(campaignId, task, firstHero)).ok).toBe(true);
+    expect((await commitHeroTask(campaignId, task, firstHero)).ok).toBe(true);
+    const savedBattle = await db.query<{ data: unknown }>("select data from public.encounters where campaign_id=$1", [campaignId]);
+    expect(encounterSchema.parse(savedBattle.rows[0].data).battleAttack[secondHero]).toBe("advantage");
+    expect(await commitHeroAttack(campaignId, { ...attack, round: 1 }, secondHero)).toEqual({ ok: false, error: "mainActionUsed" });
+
+    await db.exec(`set request.jwt.claim.sub = '${loremasterId}'`);
+    expect((await runEncounterAction(campaignId, { type: "nextRound" })).ok).toBe(true);
+    await db.exec(`set request.jwt.claim.sub = '${playerId}'`);
+    const hit = { ...attack, round: 2, dice: evidence(buildRoll(content, hero, { kind: "attack", weaponId: "short-sword", parry: adversary.parry, targetMight: adversary.might, round: 2, battle: "advantage", engagedBy: 0, rallied: false, snakeLike: false }, choices).options) };
+    expect((await commitHeroAttack(campaignId, hit, secondHero)).ok).toBe(true);
+    expect((await commitHeroAttack(campaignId, hit, secondHero)).ok).toBe(true);
+    const savedAttack = await db.query<{ data: unknown }>("select data from public.encounters where campaign_id=$1", [campaignId]);
+    const persisted = encounterSchema.parse(savedAttack.rows[0].data);
+    expect(persisted.foes[0].endurance).toBe(adversary.endurance - 3);
+    expect(persisted.battleAttack[secondHero]).toBeUndefined();
+    expect(persisted.mainActions).toContain(secondHero);
+    expect((await db.query<{ count: number }>("select count(*)::int as count from public.roll_log")).rows[0].count).toBe(2);
+  });
+
   it("commits a thrown spear with ranged qualities once and rejects a melee interpretation in Rearward", async () => {
     const content = getCoreContent();
     const hero = characterSchema.parse({ ...initialHero, virtues: [{ id: "fierce-shot" }], state: { ...initialHero.state, stance: "rearward" }, magicalItems: [famousItemSchema.parse({ uid: "rangespear", kind: "famous", name: "Spear", slot: "weapon", baseId: "spear", craftsmanship: "elven", banes: ["orcs"], qualities: [{ id: "biting-dart", active: true }] })] });

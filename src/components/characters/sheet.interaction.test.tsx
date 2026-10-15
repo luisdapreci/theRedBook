@@ -5,7 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import en from "../../../messages/en.json";
 import es from "../../../messages/es.json";
 import { getCoreContent } from "@/content";
-import { createCharacter, type Character } from "@/rules/character";
+import { createCharacter, deriveStats, type Character } from "@/rules/character";
 import { applyOperation } from "@/rules/operations";
 import { CharacterSheet } from "./character-sheet";
 import { RollDialog } from "./roll-dialog";
@@ -18,6 +18,7 @@ import { SupportPanel } from "./support-panel";
 import { grantSupport } from "@/app/campaigns/support-actions";
 import { generateCharacterPdf } from "@/lib/character-export/pdf";
 import { updateCharacterState } from "@/app/characters/actions";
+import { CombatPanel } from "./combat-panel";
 
 const content = getCoreContent();
 let stored: Character;
@@ -74,6 +75,46 @@ function setup(patch: (c: Character) => void = () => {}) {
 }
 
 describe("character sheet interactions", () => {
+  it("blocks melee attacks and tasks during opening volleys, but permits an available ranged volley", () => {
+    setup((hero) => { hero.gear.weapons = ["short-sword", "bow"]; });
+    cleanup();
+    const openRoll = vi.fn();
+    const encounter = encounterSchema.parse({ instanceId: "00000000-0000-4000-8000-000000000003", foes: [newFoe(content.adversaries[0], "enemy")] });
+    const panel = (current: typeof encounter) => <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
+      <CombatPanel characterId="hero" character={stored} derived={deriveStats(content, stored)} content={content} busy={false} run={vi.fn()} openRoll={openRoll}
+        active={{ campaignId: "campaign", encounter: current }} party={[]} />
+    </NextIntlClientProvider>;
+    const rendered = render(panel(encounter));
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Attack" }).disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Seek advantage (BATTLE)" }).disabled).toBe(true);
+    expect(screen.getByRole("status").textContent).toBe(en.combat.errors.openingVolleys);
+    fireEvent.change(screen.getByRole("combobox", { name: "Weapon" }), { target: { value: "bow" } });
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Attack" }).disabled).toBe(false);
+    rendered.rerender(panel({ ...encounter, volleysUsed: { hero: 1 } }));
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Attack" }).disabled).toBe(true);
+    expect(screen.getByRole("status").textContent).toBe(en.combat.errors.volleyLimit);
+    rendered.rerender(panel({ ...encounter, round: 1 }));
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Attack" }).disabled).toBe(false);
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Seek advantage (BATTLE)" }).disabled).toBe(false);
+    rendered.rerender(panel({ ...encounter, round: 1, mainActions: ["hero"] }));
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Seek advantage (BATTLE)" }).disabled).toBe(true);
+    expect(openRoll).not.toHaveBeenCalled();
+  });
+
+  it.each(["openingVolleys", "mainActionUsed", "conflict", "noEncounter"] as const)("shows the server's %s rejection instead of an uncertain save", async (error) => {
+    setup();
+    cleanup();
+    render(<NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
+      <RollDialog character={stored} content={content} onClose={() => {}} onRolled={vi.fn()} onOperation={vi.fn()} onWound={() => {}}
+        intent={{ request: { kind: "skill", skill: "battle", task: "battle" }, purpose: { kind: "task", task: "battle" }, label: "Battle" }}
+        combat={{ campaignId: "00000000-0000-4000-8000-000000000001", characterId: "00000000-0000-4000-8000-000000000002", encounter: encounterSchema.parse({ instanceId: "00000000-0000-4000-8000-000000000003", round: 1 }) }}
+        onCommitTask={vi.fn().mockResolvedValue({ ok: false, error })} />
+    </NextIntlClientProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "Roll" }));
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect((await screen.findByRole("alert")).textContent).toBe(en.combat.errors[error]);
+  });
+
   it.each([undefined, false, true])("only enables spending points during an open Fellowship phase (open: %s)", (open) => {
     setup((c) => {
       c.fellowship = open === undefined ? undefined : {

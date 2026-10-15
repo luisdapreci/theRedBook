@@ -1516,7 +1516,14 @@
       "conflict": "Otra persona cambió el combate a la vez; inténtalo de nuevo.",
       "tooManyFoes": "Demasiados enemigos en este combate.",
       "failed": "No se pudo guardar el cambio.",
-      "heroUpdate": "No se pudo actualizar al héroe."
+      "heroUpdate": "No se pudo actualizar al héroe.",
+      "openingVolleys": "Voleas iniciales: solo se permiten ataques a distancia. Pide al Maestro del Saber que inicie el combate cuerpo a cuerpo antes de atacar en melé o realizar una tarea de combate.",
+      "mainActionUsed": "Este héroe ya ha usado su acción principal este asalto. Pide al Maestro del Saber que avance al siguiente; las acciones secundarias y los ataques adicionales de Hender permitidos siguen disponibles.",
+      "heroesSurprised": "Los héroes sorprendidos no pueden realizar voleas iniciales. Pide al Maestro del Saber que inicie el combate cuerpo a cuerpo.",
+      "volleyLimit": "Este héroe ya ha usado todas sus voleas iniciales. Pide al Maestro del Saber que inicie el combate cuerpo a cuerpo.",
+      "invalidSupport": "Este apoyo ya no está disponible. Comprueba la oferta de apoyo antes de volver a tirar.",
+      "notEnoughHope": "El héroe no tiene suficiente Esperanza para pagar esta tirada.",
+      "notEnoughFellowship": "La Compañía no tiene suficientes puntos de Comunidad para pagar esta tirada."
     }
   },
   "characters": {
