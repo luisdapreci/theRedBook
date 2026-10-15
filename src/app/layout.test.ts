@@ -60,7 +60,13 @@ describe("link sharing metadata", () => {
       images,
     });
     expect(metadata.robots).toEqual({ index: false, follow: false });
-    expect(metadata.icons).toEqual({ apple: "/icons/icon-192.png" });
+    expect(metadata.icons).toEqual({
+      icon: [
+        { url: "/icons/icon-192.png", type: "image/png", sizes: "192x192" },
+        { url: "/icon.svg", type: "image/svg+xml", sizes: "any" },
+      ],
+      apple: "/icons/icon-192.png",
+    });
   });
 
   it("uses the production domain when no site URL is configured", async () => {

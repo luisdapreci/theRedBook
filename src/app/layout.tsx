@@ -47,7 +47,13 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     robots: { index: false, follow: false },
     appleWebApp: { capable: true, title: "Red Book", statusBarStyle: "black-translucent" },
-    icons: { apple: "/icons/icon-192.png" },
+    icons: {
+      icon: [
+        { url: "/icons/icon-192.png", type: "image/png", sizes: "192x192" },
+        { url: "/icon.svg", type: "image/svg+xml", sizes: "any" },
+      ],
+      apple: "/icons/icon-192.png",
+    },
   };
 }
 

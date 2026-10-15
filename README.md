@@ -53,6 +53,8 @@ Regenerate the committed image with `node scripts/generate-share-image.mts`. It 
 
 ## Install the web app
 
+Browser tab icons are explicitly declared in the root layout metadata: `/icon.svg` with `/icons/icon-192.png` as a PNG fallback. Keep these `icon` entries alongside the `apple` entry so the rendered page includes `rel="icon"`, not only `rel="apple-touch-icon"`. Both assets are public and available before sign-in.
+
 The Android install name is **The One Ring Red Book Companion**. Both manifest name fields use this full name so the launcher does not fall back to "Red Book"; launchers may visually truncate long labels. Existing installations may take time to refresh the name after deployment.
 
 Choose **Install app** on the home screen's main menu (**Instalar aplicación** in Spanish). When the browser makes a native installation prompt available, the button opens it directly. Otherwise, it shows manual installation instructions, including Safari's Share > Add to Home Screen flow on iPhone/iPad. Installation availability is controlled by the browser and requires HTTPS (or localhost for development).

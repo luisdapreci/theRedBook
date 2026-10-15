@@ -20,6 +20,13 @@ beforeEach(() => {
 });
 
 describe("public legal routes", () => {
+  it.each(["/icon.svg", "/icon.svg?v=1", "/icons/icon-192.png", "/apple-icon.png"])(
+    "serves the app icon %s outside authentication",
+    (url) => {
+      expect(unstable_doesMiddlewareMatch({ config, nextConfig: {}, url })).toBe(false);
+    },
+  );
+
   it("serves the share image outside authentication without exposing gameplay to crawlers", async () => {
     expect(unstable_doesMiddlewareMatch({
       config, nextConfig: {}, url: "/share-preview.png",
