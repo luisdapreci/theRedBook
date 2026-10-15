@@ -74,6 +74,21 @@ function setup(patch: (c: Character) => void = () => {}) {
 }
 
 describe("character sheet interactions", () => {
+  it.each(["true", "false"])("places the export button and accompanying text at the end of the sheet (enabled: %s)", (enabled) => {
+    vi.stubEnv("NEXT_PUBLIC_CHARACTER_PDF_EXPORT_ENABLED", enabled);
+    try {
+      setup();
+      const button = screen.getByRole("button", { name: "Export PDF" });
+      const exportPanel = button.parentElement!;
+      expect(button.closest("header")).toBeNull();
+      expect(exportPanel.parentElement!.lastElementChild).toBe(exportPanel);
+      expect(within(exportPanel).getByText(enabled === "true" ? en.characterExport.help : en.characterExport.unavailable)).toBeTruthy();
+      expect(screen.getByRole("button", { name: en.characters.delete }).compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("exports a pending tracker change without forcing or disrupting autosave", async () => {
     vi.stubEnv("NEXT_PUBLIC_CHARACTER_PDF_EXPORT_ENABLED", "true");
     vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: vi.fn(() => "blob:sheet-export"), revokeObjectURL: vi.fn() }));

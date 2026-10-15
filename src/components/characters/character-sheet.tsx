@@ -223,8 +223,6 @@ export function CharacterSheet({
             {character.retired && <Badge>{ts("retired")}</Badge>}
           </div>
         </div>
-        <ExportCharacterButton character={character} content={content} busy={busy}
-          company={campaign ? { patrons: patrons.map((patron) => localName(patron, locale)), fellowship: campaign.state.fellowship } : undefined} />
       </header>
 
       {(saveError || events.length > 0) && (
@@ -584,6 +582,8 @@ export function CharacterSheet({
           }
         />
       )}
+      <ExportCharacterButton character={character} content={content} busy={busy}
+        company={campaign ? { patrons: patrons.map((patron) => localName(patron, locale)), fellowship: campaign.state.fellowship } : undefined} />
     </div>
   );
 }

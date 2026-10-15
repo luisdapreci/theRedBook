@@ -10,7 +10,7 @@ Greetings use the account's `display_name`, `full_name` (including Google sign-i
 
 ## Character PDF export
 
-The character sheet's **Export PDF** action fills the Dwarf, Elf, Hobbit or Men template automatically from culture. It runs in the browser using the displayed character, including pending tracker changes; it neither forces a save nor confirms that autosave succeeded. Finish editing details before exporting. Unsupported cultures produce an error rather than selecting the wrong design.
+The **Export PDF** button and its accompanying guidance appear at the bottom of the character sheet. The action fills the Dwarf, Elf, Hobbit or Men template automatically from culture. It runs in the browser using the displayed character, including pending tracker changes; it neither forces a save nor confirms that autosave succeeded. Finish editing details before exporting. Unsupported cultures produce an error rather than selecting the wrong design.
 
 Original form fields stay editable. Overflow fields show `*`, with their complete values on continuation pages, alongside notes, additional equipment and fellowship details. Values follow the app's English/Spanish setting; the original template's printed English labels do not change. Portraits, transient combat/roll history and internal bookkeeping are excluded. This is not a backup/import format. Generated PDFs are downloaded locally and are not uploaded or stored by the app.
 
