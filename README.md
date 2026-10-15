@@ -94,21 +94,25 @@ See the [source intake plan](docs/source-intake/SOURCE_BOOK_PIPELINE.md) for the
 2. Create a Supabase project, then copy `.env.example` to `.env.local` and fill in the URL and publishable key.
 3. Apply the database schema: `npx supabase login`, `npx supabase link --project-ref <ref>`, `npx supabase db push`.
 4. In the Supabase dashboard:
-   - **Authentication > Sign In / Providers**: turn off "Allow new users to sign up" (invite-only).
+   - **Authentication > Sign In / Providers**: turn on "Allow new users to sign up". Keep anonymous sign-ins disabled and email confirmation enabled.
    - **Authentication > URL Configuration**: set Site URL to your Vercel domain and add `http://localhost:3000/auth/callback` and `https://<your-domain>/auth/callback` to Redirect URLs.
-   - **Authentication > Users > Invite user**: invite yourself (and later your players).
-5. `npm run dev` and sign in at http://localhost:3000 with the invited email.
+   - Enable Google using the steps below. For email links to reach arbitrary player addresses, configure custom SMTP; Supabase's built-in mail service restricts recipients and is not suitable for general signups.
+5. `npm run dev` and sign in at http://localhost:3000 with Google or an email link. New accounts and profiles are created automatically; no administrator invitation or manual user creation is needed.
+
+Anyone who reaches the app URL can now register; the URL is not an invitation token or access secret. Authentication is still required, new accounts default to player access, and existing character ownership, campaign membership and Loremaster restrictions remain in place. Player-visible shared content becomes available to anyone who signs up.
+
+For an existing deployment, enable **Allow new users to sign up** in the hosted Supabase dashboard and deploy the updated app. The local `supabase/config.toml` setting does not update the hosted project automatically. No database migration is required: the existing auth-user trigger creates profiles.
 
 ## Google Sign-In (Free Tier)
 
 Google OAuth does not require custom SMTP, a paid domain, or a Supabase upgrade. Free-plan usage limits still apply. Email links remain available as a fallback, subject to Supabase's email delivery restrictions.
 
-1. Create a Google Cloud project and configure Google Auth Platform branding and audience. Use only the `openid`, email and profile scopes. If the consent screen is in Testing mode, add each player's Google account as a test user.
+1. Create a Google Cloud project and configure Google Auth Platform branding and audience. Use only the `openid`, email and profile scopes. For access without manually adding test users, use an **External** audience and publish the consent screen to **In production**. Testing mode still requires each Google account to be added as a test user; satisfy any Google publishing requirements shown in the console.
 2. Create an OAuth client of type **Web application**. Add the production app origin and `http://localhost:3000` as authorized JavaScript origins. The authorized redirect URI is **the Supabase callback**, not the app callback: `https://vqiicarewasxelhxrumz.supabase.co/auth/v1/callback` for the linked project (replace the project ref for other deployments).
 3. In Supabase **Authentication > Sign In / Providers > Google**, enable Google and enter the client ID and client secret. Keep nonce checks enabled. Store the secret only in Supabase or secure deployment tooling, never in source control, chat, or `NEXT_PUBLIC_*` variables.
-4. Keep **Allow new users to sign up** disabled. Existing users should choose the Google account with the same verified email as their app account. For new players without email delivery, an administrator must provision a user using the Supabase Admin API's `createUser({ email, email_confirm: true })`, after verifying the intended address, before they can sign in. Never expose the admin/service-role key in browser code or enable public signup to bypass this requirement.
+4. Enable **Allow new users to sign up**. Google sign-in creates new accounts automatically, without custom SMTP or the Admin API. Existing users should choose the Google account with the same verified email as their app account. Never expose an admin/service-role key in browser code.
 5. Keep the app's `/auth/callback` URLs in Supabase's redirect allow list. The server action uses the requesting origin so the PKCE verifier and callback stay in the same browser origin during local development and production.
-6. Verify an existing invited account can sign in, an unprovisioned account is rejected, cancellation returns to login, and successful sign-in returns to the requested page. Provider credentials and a real Google account are required for this end-to-end check.
+6. Verify both an existing account and a Google account that has never used the app can sign in, cancellation returns to login, and successful sign-in returns to the requested page. Also verify a new email address can request and redeem a link when custom SMTP is configured. Provider credentials, a real Google account and email delivery are required for these end-to-end checks.
 
 The Google button uses Google's official mark from https://developers.google.com/identity/images/g-logo.png. No Google SDK or additional package is loaded in the browser. Avoid an unrestricted `supabase config push`: review config drift and provider credentials first so deployment does not overwrite hosted authentication settings.
 

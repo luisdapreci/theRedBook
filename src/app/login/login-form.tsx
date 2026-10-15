@@ -31,7 +31,7 @@ export function LoginForm({ next }: { next: string }) {
   const [editing, setEditing] = useState(true);
   const [retryAt, setRetryAt] = useState(0);
   const [remaining, setRemaining] = useState(0);
-  const [state, action, pending] = useActionState<LoginState | { status: "unavailable" }, FormData>(
+  const [state, action, pending] = useActionState<LoginState, FormData>(
     async (_previous, formData) => {
       try {
         const result = await sendMagicLink({ status: "idle" }, formData);

@@ -108,6 +108,17 @@ describe("sign-in recovery", () => {
     expect(screen.getByRole("textbox").getAttribute("aria-describedby")).toBe(screen.getByRole("alert").id);
   });
 
+  it.each(["en", "es"] as const)("shows provider failures without confirmation or cooldown (%s)", async (locale) => {
+    const messages = locale === "es" ? es : en;
+    vi.mocked(sendMagicLink).mockResolvedValue({ status: "unavailable" });
+    mount(locale);
+    await submit("new-player@example.com");
+    expect(screen.getByRole("alert").textContent).toBe(messages.login.unavailable);
+    expect(screen.queryByRole("status")).toBeNull();
+    expect((screen.getByRole("textbox") as HTMLInputElement).value).toBe("new-player@example.com");
+    expect(screen.getByRole("button", { name: messages.login.submit }).hasAttribute("disabled")).toBe(false);
+  });
+
   it("renders the confirmation and recovery action in Spanish", async () => {
     vi.mocked(sendMagicLink).mockResolvedValue({ status: "sent" });
     mount("es");

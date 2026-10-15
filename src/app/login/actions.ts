@@ -6,7 +6,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { safeNextPath } from "@/lib/safe-redirect";
 
-export type LoginState = { status: "idle" | "sent" | "invalid" };
+export type LoginState = { status: "idle" | "sent" | "invalid" | "unavailable" };
 export type GoogleLoginState = { status: "idle" | "error" };
 
 export async function signInWithGoogle(_prev: GoogleLoginState, formData: FormData): Promise<GoogleLoginState> {
@@ -54,10 +54,12 @@ export async function sendMagicLink(_prev: LoginState, formData: FormData): Prom
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithOtp({
     email: email.data,
-    options: { shouldCreateUser: false, emailRedirectTo: redirectTo.toString() },
+    options: { shouldCreateUser: true, emailRedirectTo: redirectTo.toString() },
   });
-  if (error) console.error("signInWithOtp failed:", error.message);
+  if (error) {
+    console.error("signInWithOtp failed:", error.message);
+    return { status: "unavailable" };
+  }
 
-  // Same response whether or not the address is invited, so membership can't be probed.
   return { status: "sent" };
 }
