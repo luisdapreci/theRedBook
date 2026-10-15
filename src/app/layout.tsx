@@ -29,20 +29,20 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase,
     title: { default: t("name"), template: `%s · ${t("name")}` },
-    description: t("tagline"),
+    description: t("metaDescription"),
     openGraph: {
       type: "website",
       url: new URL("/", metadataBase).href,
       siteName: t("name"),
       title: t("name"),
-      description: t("tagline"),
+      description: t("socialDescription"),
       locale: locale === "es" ? "es_ES" : "en_US",
       images: [image],
     },
     twitter: {
       card: "summary_large_image",
       title: t("name"),
-      description: t("tagline"),
+      description: t("socialDescription"),
       images: [image],
     },
     robots: { index: false, follow: false },

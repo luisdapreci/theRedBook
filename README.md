@@ -35,6 +35,8 @@ Hosted-template access and manual editing in your chosen PDF reader must still b
 
 Open Graph and Twitter large-image cards use the app's localized name and description with a public 1200x630 PNG at `/share-preview.png`. The image contains only generic branding, not private table content. Signed-out links still redirect to login, which inherits the same preview; no crawler bypass is granted for characters or campaigns. Search indexing remains disabled.
 
+English and Spanish use separate social descriptions (80–125 characters) and default meta descriptions (120–160 characters), with length checks in the metadata tests. The short in-app tagline is unchanged.
+
 Set `NEXT_PUBLIC_SITE_URL` to the public HTTPS deployment origin before building (currently `https://the-red-book-companion.vercel.app`), never localhost in production. If unset, sharing metadata uses that production domain. The preview image uses fixed English branding; metadata follows the existing English/Spanish locale resolution.
 
 Regenerate the committed image with `node scripts/generate-share-image.mts`. It uses `public/icons/icon-512.png`, the app's parchment/rubric/gold palette, and its Cinzel and EB Garamond font families. Generation requires network access to download the SIL Open Font License fonts from the Google Fonts repository; serving the committed PNG requires no font downloads. After deployment, verify that `/share-preview.png` returns HTTP 200 with `image/png` without signing in and that the final login HTML includes `og:image` and `twitter:card`. Platforms cache previews; request a refresh in their sharing debugger after deploying updates.

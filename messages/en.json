@@ -86,7 +86,9 @@
     "name": "The One Ring Red Book Companion",
     "loading": "Loading page...",
     "subtitle": "Red Book Companion",
-    "tagline": "A companion for The One Ring roleplaying game"
+    "tagline": "A companion for The One Ring roleplaying game",
+    "socialDescription": "Bring your fellowship together with character sheets, campaigns and dice for The One Ring roleplaying game.",
+    "metaDescription": "Your companion for The One Ring roleplaying game: build characters, manage campaigns, roll dice and track your fellowship's adventures in one place."
   },
   "legal": {
     "navigation": "Legal information",

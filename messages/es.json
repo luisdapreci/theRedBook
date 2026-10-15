@@ -86,7 +86,9 @@
     "name": "The One Ring Red Book Companion",
     "loading": "Cargando página...",
     "subtitle": "Red Book Companion",
-    "tagline": "Un compañero para el juego de rol El Anillo Único"
+    "tagline": "Un compañero para el juego de rol El Anillo Único",
+    "socialDescription": "Reúne a tu compañía con hojas de personaje, campañas y dados para el juego de rol El Anillo Único.",
+    "metaDescription": "Tu compañero para el juego de rol El Anillo Único: crea personajes, gestiona campañas, tira dados y sigue las aventuras de tu compañía en un solo lugar."
   },
   "legal": {
     "navigation": "Información legal",

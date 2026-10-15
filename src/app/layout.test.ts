@@ -39,19 +39,24 @@ describe("link sharing metadata", () => {
       alt: copy.name,
     }];
     expect(metadata.metadataBase?.toString()).toBe("https://companion.example/");
+    expect(metadata.description).toBe(copy.metaDescription);
+    expect(copy.metaDescription.length).toBeGreaterThanOrEqual(120);
+    expect(copy.metaDescription.length).toBeLessThanOrEqual(160);
+    expect(copy.socialDescription.length).toBeGreaterThanOrEqual(80);
+    expect(copy.socialDescription.length).toBeLessThanOrEqual(125);
     expect(metadata.openGraph).toEqual({
       type: "website",
       url: "https://companion.example/",
       siteName: copy.name,
       title: copy.name,
-      description: copy.tagline,
+      description: copy.socialDescription,
       locale: locale === "es" ? "es_ES" : "en_US",
       images,
     });
     expect(metadata.twitter).toEqual({
       card: "summary_large_image",
       title: copy.name,
-      description: copy.tagline,
+      description: copy.socialDescription,
       images,
     });
     expect(metadata.robots).toEqual({ index: false, follow: false });
