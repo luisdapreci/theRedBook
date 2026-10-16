@@ -12,7 +12,7 @@ beforeEach(() => {
   media = Object.assign(new EventTarget(), { matches: false });
   vi.stubGlobal("matchMedia", vi.fn(() => media));
 });
-afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); window.localStorage.clear(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 function Menu({ locale = "en", visible = true }: { locale?: "en" | "es"; visible?: boolean }) {
   return (
@@ -128,6 +128,17 @@ describe("main menu installation", () => {
     vi.stubGlobal("navigator", { standalone: true });
     render(<Menu />);
     expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("remembers an installation after the provider is remounted", async () => {
+    const view = render(<Menu />);
+    act(() => { window.dispatchEvent(new Event("appinstalled")); });
+    expect(screen.queryByRole("button")).toBeNull();
+    view.unmount();
+
+    render(<Menu />);
+    await waitFor(() => expect(screen.queryByRole("button")).toBeNull());
+    expect(window.localStorage.getItem("red-book-companion-installed")).toBe("true");
   });
 
   it("removes browser listeners on unmount", () => {

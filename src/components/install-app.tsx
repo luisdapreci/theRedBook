@@ -24,6 +24,36 @@ function subscribeDisplayMode(onChange: () => void) {
 }
 
 type InstallStatus = "idle" | "prompting" | "accepted" | "dismissed" | "error";
+const installedStorageKey = "red-book-companion-installed";
+
+function isInstallationRemembered() {
+  try {
+    return window.localStorage.getItem(installedStorageKey) === "true";
+  } catch {
+    return false;
+  }
+}
+
+function subscribeInstallation(onChange: () => void) {
+  const onInstalled = () => {
+    try {
+      window.localStorage.setItem(installedStorageKey, "true");
+    } catch {
+      // Keep the current session updated even when storage is unavailable.
+    }
+    onChange();
+  };
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === installedStorageKey) onChange();
+  };
+  window.addEventListener("appinstalled", onInstalled);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    window.removeEventListener("appinstalled", onInstalled);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
 const InstallContext = createContext<{
   installed: boolean;
   available: boolean;
@@ -33,21 +63,20 @@ const InstallContext = createContext<{
 
 export function InstallAppProvider({ children }: { children: ReactNode }) {
   const [prompt, setPrompt] = useState<InstallPromptEvent | null>(null);
-  const [installed, setInstalled] = useState(false);
   const [status, setStatus] = useState<InstallStatus>("idle");
   const running = useRef(false);
   const standalone = useSyncExternalStore(subscribeDisplayMode, isStandalone, () => true);
+  const installed = useSyncExternalStore(subscribeInstallation, isInstallationRemembered, () => false);
 
   useEffect(() => {
+    const onInstalled = () => {
+      setPrompt(null);
+      setStatus("idle");
+    };
     const onPrompt = (event: Event) => {
       if (!isInstallPrompt(event)) return;
       event.preventDefault();
       setPrompt(event);
-      setStatus("idle");
-    };
-    const onInstalled = () => {
-      setInstalled(true);
-      setPrompt(null);
       setStatus("idle");
     };
     window.addEventListener("beforeinstallprompt", onPrompt);
